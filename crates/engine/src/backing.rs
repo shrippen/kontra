@@ -161,7 +161,7 @@ mod tests {
         let audio = song.interleaved_softer(1.0, Resolution::default(), &[(0.2, 0.4)], 0.5);
 
         let fade = (FADE_S * 1000.0) as usize;
-        for (i, frame) in plain.chunks_exact_mut(STEREO).enumerate() {
+        for (i, frame) in plain.as_chunks_mut::<STEREO>().0.iter_mut().enumerate() {
             let edge = i.saturating_sub(200).min(400usize.saturating_sub(i));
             let level = 1.0 - 0.5 * (edge as f32 / fade as f32).min(1.0);
             frame.iter_mut().for_each(|s| *s *= level);
