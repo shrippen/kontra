@@ -39,7 +39,7 @@ const TIMING_MS: u16 = 25;
 
 /// Attributes each block takes; anything else is a typo (`step=` for `steps=`).
 const FIGURE_KEYS: &[&str] = &["root", "steps", "labels", "string"];
-const LISTEN_KEYS: &[&str] = &["root", "steps", "labels", "rhythm", "accents"];
+const LISTEN_KEYS: &[&str] = &["root", "steps", "labels", "string", "rhythm", "accents"];
 const TRY_KEYS: &[&str] = &["root", "steps", "labels", "string", "octave"];
 const PRACTICE_KEYS: &[&str] = &[
     "bundled", "speeds", "kind", "variant", "rhythm", "key", "bpm", "judging", "goal", "target",
@@ -902,16 +902,17 @@ Wie viele Halbtöne hat die kleine Septime?
         );
     }
 
-    /// Review #119: `octave=Any` was taken as "this octave"; `string=` on listen did nothing.
+    /// Review #119: `octave=Any` was taken as "this octave"; `octave=` on listen would do
+    /// nothing.
     #[test]
     fn checks_attribute_values() {
         let octave = "# T\nid: t\n\n## P\n::: try root=E octave=Any\n";
         let e = unit("u/de.md", octave).unwrap_err();
         assert_eq!((e.line, e.reason.as_str()), (5, "octave= takes only any"));
 
-        let listen = "# T\nid: t\n\n## P\n::: listen root=A string=A\n";
+        let listen = "# T\nid: t\n\n## P\n::: listen root=A octave=any\n";
         let e = unit("u/de.md", listen).unwrap_err();
-        assert_eq!(e.reason, "unknown attribute string=");
+        assert_eq!(e.reason, "unknown attribute octave=");
     }
 
     /// Review #119: `step=` instead of `steps=` was ignored and asked for the root alone.

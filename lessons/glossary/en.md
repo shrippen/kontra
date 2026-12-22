@@ -3,7 +3,7 @@ id: leersaite
 for: strings
 lesson: bass-teile
 A string you pluck without pressing it down. Tabs write it as 0.
-::: listen root=A steps="0" labels="0"
+::: listen root=A steps="0" labels="0" string=A
 
 ## Fret
 id: bund
@@ -16,7 +16,7 @@ You press right behind it.
 ::: variant for=fretless
 Your bass has none; the markers show where they would be, and that is where you press.
 :::
-::: listen root=A steps="0 1 2" labels="0 1 2"
+::: listen root=A steps="0 1 2" labels="0 1 2" string=A
 
 ## Tuning
 id: stimmen
@@ -147,6 +147,7 @@ The distance between two notes, counted in semitones: third, fourth, fifth, seve
 id: terz
 lesson: terzen
 Three (minor third) or four semitones (major third) above the root. It decides whether a chord sounds minor or major.
+
 You hear the minor third first, then the major third.
 ::: listen root=A steps="0 3" labels="1 b3"
 ::: listen root=A steps="0 4" labels="1 3"
@@ -196,6 +197,7 @@ Several notes sounding together. The bass mostly plays its root or its notes one
 id: dreiklang
 lesson: dreiklang
 Chord of root, third and fifth. With a major third it is major, with a minor third minor.
+
 You hear major first, then minor.
 ::: listen root=A steps="0 4 7" labels="1 3 5"
 ::: listen root=A steps="0 3 7" labels="1 b3 5"
@@ -251,7 +253,7 @@ for: strings
 lesson: ghost-notes
 A very quiet, short note between accented notes, felt more than heard.
 Tabs write it in parentheses.
-::: listen root=A steps="0 0 0 0" labels="(0) (0) (0) (0)" rhythm="2 2 2 2" accents="n g n g"
+::: listen root=A steps="2 0 2 0" labels="2 (0) 2 (0)" string=A rhythm="2 2 2 2" accents="n g n g"
 
 ## Dead note
 id: dead-note

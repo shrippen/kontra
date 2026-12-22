@@ -763,13 +763,15 @@ impl Core {
             .iter()
             .map(|p| self.note_label(&p.to_string()))
             .collect();
-        let at: Vec<Value> = positions(tones, &instrument)
-            .into_iter()
-            .map(|(step, string, fret)| {
-                let label = tones.labels.get(step).cloned().unwrap_or_default();
-                json!({ "string": string, "fret": fret, "label": label })
-            })
-            .collect();
+        // A place that sounds more than once is marked (and read out) once.
+        let mut at: Vec<Value> = Vec::new();
+        for (step, string, fret) in positions(tones, &instrument) {
+            let label = tones.labels.get(step).cloned().unwrap_or_default();
+            let mark = json!({ "string": string, "fret": fret, "label": label });
+            if !at.contains(&mark) {
+                at.push(mark);
+            }
+        }
         json!({ "kind": kind, "notes": notes, "positions": at })
     }
 }
