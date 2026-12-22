@@ -1208,7 +1208,8 @@ Orca nicht genutzt, statt dessen der AT-SPI-Baum.
   Fenster nebeneinander; bei 1280×720, 150 % haben die Noten mindestens `unit(120)` statt 106 (`tst_workshoproom`).
 - [ ] Extreme Vergrößerung und kleine Auflösungen (Eigentümer, 28.10.): getrennt anschauen, jede Seite und jeder Modus
   bei 200 % und mehr sowie bei kleinen Auflösungen als Screenshot, dazu Ideen je Seite; mit dem Eigentümer
-  entscheiden. Stand 22.12.: Screenshots bei 200 % und 1280×720/150 % ausgewertet, B6 erledigt, Vorschläge offen.
+  entscheiden. Stand 22.12.: Screenshots bei 200 % und 1280×720/150 % ausgewertet; B6, Suchfeld der
+  Bibliothek und „Noten + Tab“ erledigt, das Quiz mit #400 (Eigentümer: „alle drei“).
 - [x] B7 (mittel, Kante 1.51, übernommen #176): Saitenfarben der Tabulatur in Kante Light auf hellem Grund 1,7–2,6:1, am Beamer kaum lesbar.
 - [ ] B8 (niedrig): Nach Seitenwechsel Fokus auf der ScrollView (behoben Runde 22: sie trägt den Seitentitel als Namen, `PageFocusName`, `tst_pagefocusname`; im Fenster über AT-SPI geprüft); Trenner der Seitenleiste als unbenannte
   Listeneinträge (gehört nach Kante: `KanteScope.popup`); Tempo-Regler mit zwei Tab-Halten (behoben 13.11. mit Kante #164); nach „Klinke direkt“ zeigte der Eingang weiter „Automatisch:

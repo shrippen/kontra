@@ -111,6 +111,19 @@ Item {
         name: "WorkshopRoom"
         when: windowShown
 
+        property int kindBefore
+        function initTestCase() {
+            kindBefore = KanteStyle.kind
+            KanteStyle.kind = KanteStyle.Kind.Kante
+        }
+        function cleanupTestCase() { KanteStyle.kind = kindBefore }
+        function init() {
+            root.ctl.playing = false
+            root.ctl.levelState = ""
+            root.ctl.suggestLaptop = false
+            root.ctl.inputState = "idle"
+        }
+
         // The page beside the sidebar: the window minus about 150 px.
         function pageAt(width, height, view) {
             root.ctl.view = view
@@ -122,7 +135,7 @@ Item {
 
         function test_notesReadable_data() {
             var rows = []
-            var screens = [{ name: "p4", w: 705, h: 480 }, { name: "p7", w: 812, h: 540 }]
+            var screens = [{ name: "p4", w: 680, h: 480 }, { name: "p4 wide", w: 705, h: 480 }, { name: "p7", w: 812, h: 540 }]
             var views = ["lane", "tab", "combined"]
             screens.forEach(function(s) {
                 views.forEach(function(v) { rows.push({ tag: s.name + " " + v, w: s.w, h: s.h, view: v }) })
@@ -136,6 +149,58 @@ Item {
             verify(notes, "notes")
             tryVerify(function() { return notes.height >= KanteStyle.unit(120) }, 1000,
                       "notes " + notes.height + " of " + page.height)
+        }
+
+        // No room for a staff over a tablature: the tablature alone, readable (owner 22.12.).
+        function test_combinedShowsTheTabInALowWindow() {
+            var low = pageAt(680, 480, "combined")
+            tryCompare(findChild(low, "tabStaff"), "visible", true)
+            compare(low.shownView, "tab")
+            var high = pageAt(1000, 1000, "combined")
+            tryCompare(high, "shownView", "combined")
+            compare(findChild(high, "tabStaff").visible, false)
+        }
+
+        // Side by side the meter keeps its width whatever the advice says, and no advice is cut
+        // (review #398: 207 to 442 px, the laptop's advice without its end).
+        function test_adviceFitsBesideTheMeter_data() {
+            return [{ tag: "p4", w: 680, h: 480 }, { tag: "p7", w: 812, h: 540 }]
+        }
+
+        function test_adviceFitsBesideTheMeter(data) {
+            var page = pageAt(data.w, data.h, "tab")
+            var meter = findChild(page, "levelMeter")
+            var advice = findChild(page, "levelAdvice")
+            verify(meter && advice, "level row")
+            root.ctl.playing = true
+            root.ctl.inputState = "connected"
+            waitForRendering(page)
+            var width = meter.width
+            var states = ["silent", "quiet", "loud", "clip", "good"]
+            for (var i = 0; i < states.length * 2; i++) {
+                root.ctl.levelState = states[i % states.length]
+                root.ctl.suggestLaptop = i >= states.length
+                waitForRendering(page)
+                compare(meter.width, width, states[i % states.length])
+                compare(cut(advice), "", "cut")
+            }
+        }
+
+        // The first shown text that is cut, "" if none.
+        function cut(item) {
+            if (!item.visible) {
+                return ""
+            }
+            if (item.truncated === true) {
+                return item.text
+            }
+            for (var i = 0; i < item.children.length; i++) {
+                var found = cut(item.children[i])
+                if (found !== "") {
+                    return found
+                }
+            }
+            return ""
         }
 
         // Play, level and advice do not move the notes (owner 12.11.), side by side too.
