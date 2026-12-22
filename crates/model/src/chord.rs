@@ -15,13 +15,13 @@ const MAJOR_SCALE: [u8; 7] = [0, 2, 4, 5, 7, 9, 11];
 const FIFTH: i32 = 7;
 
 /// Chord suffixes and their intervals above the root; the longest match wins ("maj7" over "m").
-/// Covers every suffix the MusicXML import writes (`kind_suffix` in kontra-content).
-const QUALITIES: [(&str, &[u8]); 34] = [
+/// Covers every suffix the MusicXML import writes (`kind_suffix` in kontra-content); a "sus"
+/// behind one of them is `SUSPENDED`.
+const QUALITIES: [(&str, &[u8]); 33] = [
     ("m(maj7)", &[0, 3, 7, 11]),
     ("maj11", &[0, 4, 7, 11, 2, 5]),
     ("maj13", &[0, 4, 7, 11, 2, 9]),
     ("aug7", &[0, 4, 8, 10]),
-    ("7sus4", &[0, 5, 7, 10]),
     ("min7", &[0, 3, 7, 10]),
     ("m11", &[0, 3, 7, 10, 2, 5]),
     ("m13", &[0, 3, 7, 10, 2, 9]),
@@ -52,6 +52,9 @@ const QUALITIES: [(&str, &[u8]); 34] = [
     ("6", &[0, 4, 7, 9]),
     ("5", &[0, 7]),
 ];
+/// What stands for the third in a chord named so ("C9sus4", "C7sus2").
+const SUSPENDED: [(&str, u8); 3] = [("sus2", 2), ("sus4", 5), ("sus", 5)];
+const THIRDS: [u8; 2] = [3, 4];
 /// No suffix: the major triad.
 const MAJOR: &[u8] = &[0, 4, 7];
 
@@ -80,8 +83,15 @@ impl Chord {
         if intervals == MAJOR && !rest.is_empty() && !rest.starts_with(['(', '#', 'b']) {
             return None;
         }
+        let suspended = SUSPENDED.iter().find(|(name, _)| rest.contains(name));
+        let instead = |i: u8| {
+            suspended
+                .filter(|_| THIRDS.contains(&i))
+                .map_or(i, |(_, s)| *s)
+        };
         let mut tones = intervals
             .iter()
+            .map(|i| instead(*i))
             .fold(0u16, |set, i| set | 1 << ((root + i) % PITCH_CLASSES));
         if let Some((bass, _)) = bass.and_then(root_of) {
             tones |= 1 << bass;

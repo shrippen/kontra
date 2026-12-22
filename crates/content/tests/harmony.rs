@@ -63,7 +63,7 @@ fn on_c(kind: &str, degrees: &[(u8, i8, &str)]) -> String {
 #[test]
 fn degrees_change_the_symbol() {
     type Degrees = &'static [(u8, i8, &'static str)];
-    let table: [(&str, Degrees, &str); 12] = [
+    let table: [(&str, Degrees, &str); 16] = [
         ("dominant", &[(9, 1, "alter")], "C7#9"),
         ("dominant", &[(9, 1, "add")], "C7#9"),
         ("major", &[(9, 0, "add")], "Cadd9"),
@@ -76,6 +76,14 @@ fn degrees_change_the_symbol() {
         ("major", &[(3, 0, "subtract")], "C(no3)"),
         ("major", &[(5, -1, "alter")], "C(b5)"),
         ("major", &[(11, 1, "add")], "C(add#11)"),
+        ("suspended-second", &[(7, 0, "add")], "C7sus2"),
+        ("major", &[(9, 0, "add"), (5, 0, "subtract")], "Cadd9(no5)"),
+        (
+            "other",
+            &[(3, 0, "add"), (5, 0, "add"), (7, 0, "add")],
+            "C7",
+        ),
+        ("minor", &[(7, 0, "add")], "Cm7"),
     ];
     for (kind, degrees, symbol) in table {
         let found = chords(&[&on_c(kind, degrees)]);
@@ -93,16 +101,27 @@ fn degrees_stay_before_the_bass() {
     assert_eq!(chords(&[&harmony]), [(0, "C7#9/E".to_string())]);
 }
 
-/// A sus chord has the fourth and no third.
+/// A sus chord has the fourth or second and no third, whatever stands before "sus".
 #[test]
-fn seventh_sus4_reads_as_its_tones() {
+fn sus_chords_read_as_their_tones() {
+    const D2: u8 = 38;
+    const E_FLAT_2: u8 = 39;
     const E2: u8 = 40;
     const F2: u8 = 41;
-    let chord = Chord::parse("C7sus4").unwrap();
-    assert!(chord.has(F2) && !chord.has(E2));
+    let fourths = ["C7sus4", "C9sus4", "C13sus4", "Cm7sus4", "Cmaj7sus4"];
+    for symbol in fourths {
+        let chord = Chord::parse(symbol).unwrap();
+        let third = chord.has(E2) || chord.has(E_FLAT_2);
+        assert!(chord.has(F2) && !third, "{symbol}");
+    }
+    let chord = Chord::parse("C7sus2").unwrap();
+    assert!(chord.has(D2) && !chord.has(E2));
+    // The seventh stays.
+    assert!(chord.has(E2 + 6));
 }
 
-/// `<offset>` is in divisions and may be negative; a chord never leaves its bar to the left.
+/// `<offset>` is in divisions and may be negative; a chord may move into the bar before (review
+/// #388), but not before the piece.
 #[test]
 fn negative_offset_moves_the_chord_earlier() {
     // Divisions 480, after a half note's worth of rest: beat 3.
@@ -118,10 +137,18 @@ fn negative_offset_moves_the_chord_earlier() {
         ("-240", bar + 3 * TICKS_PER_QUARTER / 2),
         ("-240.0", bar + 3 * TICKS_PER_QUARTER / 2),
         ("240", bar + 5 * TICKS_PER_QUARTER / 2),
-        ("-4800", bar),
+        ("-960", bar),
+        ("-1440", bar - TICKS_PER_QUARTER),
+        ("-9600", 0),
     ];
     for (offset, tick) in table {
         let found = chords(&["", &at_beat_3(offset)]);
         assert_eq!(found, [(tick, "C".to_string())], "offset {offset}");
     }
+    let found = chords(&[&at_beat_3("-9600")]);
+    assert_eq!(
+        found,
+        [(0, "C".to_string())],
+        "nothing before the first bar"
+    );
 }

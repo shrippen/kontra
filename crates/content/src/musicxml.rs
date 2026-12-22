@@ -195,6 +195,7 @@ impl PartReader {
         let mut head = BarHead::new(self.signature);
         let mut parsed: Vec<Parsed> = Vec::new();
         let mut chords = 0usize;
+        let mut symbols = Vec::new();
         let mut position = 0u64;
         let mut furthest = 0u64;
         let mut last_start = 0u64;
@@ -232,10 +233,7 @@ impl PartReader {
                 "forward" => position = position.saturating_add(self.ticks(child)),
                 "direction" => direction(child, position, &mut head),
                 "harmony" => {
-                    if let Some(name) = chord::symbol(child) {
-                        let tick = chord::start(child, position, self.divisions);
-                        head.chords.push((tick, name));
-                    }
+                    symbols.extend(chord::read(child, position, self.divisions));
                 }
                 "sound" => sound(child, position, &mut head),
                 "barline" => self.barline(child, &mut head),
@@ -259,6 +257,7 @@ impl PartReader {
         notes.sort_by_key(|n| (n.offset, n.pitch));
         part.bar_mut(index).extend(notes);
 
+        chord::place(&mut score.bars, index, symbols);
         let Some(target) = score.bars.get_mut(index) else {
             return Ok(());
         };
@@ -268,10 +267,6 @@ impl PartReader {
         // Every part writes the same concert key; the first part that has one wins.
         if target.key.is_none() {
             target.key = head.key;
-        }
-        // Chord symbols often sit on the melody's part: the first part that has some wins.
-        if target.chords.is_empty() {
-            target.chords = head.chords;
         }
         if self.role == Role::Leading {
             target.signature = head.signature;
