@@ -19,10 +19,8 @@ ColumnLayout {
     // took half the notes' room on the practice page (owner 12.11.).
     Layout.fillHeight: false
 
-    Row {
+    BetweenRuns {
         visible: callResponse.possible || callResponse.ctl.call
-        spacing: KanteStyle.unit(8)
-        height: KanteStyle.heightMedium
         KanteSwitch {
             anchors.verticalCenter: parent.verticalCenter
             checked: callResponse.ctl.call

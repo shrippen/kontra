@@ -88,7 +88,7 @@ Kirigami.ScrollablePage {
             var right = ctl.quizAnswer(ctl.tunerMidi)
             page.question = JSON.parse(ctl.quizJson())
             if (right) {
-                prompt.Accessible.announce(texts.t("quiz.right"))
+                prompt.announce(texts.t("quiz.right"))
                 advance.restart()
             }
         }
@@ -111,6 +111,43 @@ Kirigami.ScrollablePage {
             currentIndex: page.kind
             onActivated: function(index) { page.kind = index; page.start() }
         }
+        TaskPrompt {
+            id: prompt
+            Layout.fillWidth: true
+            solved: page.question !== null && page.question.solved
+            task: page.question ? page.question.prompt : ""
+            status: solved ? texts.t("quiz.right")
+                : page.heard !== "" ? texts.t("quiz.played", { note: page.heard }) : texts.t("quiz.listening")
+            KanteButton {
+                text: texts.t("quiz.next")
+                Accessible.name: texts.t("quiz.next")
+                onClicked: { advance.stop(); page.next() }
+            }
+        }
+
+        // The fretboard is the answer here: it grows with the width (a fifth of it, at most
+        // 240), so the marks read from further away.
+        KanteFretboard {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Layout.maximumHeight
+            Layout.maximumHeight: Math.max(KanteStyle.unit(160), Math.min(KanteStyle.unit(240), width / 5))
+            strings: page.stringNames.length
+            stringNames: page.stringNames
+            frets: 15
+            lowStringOnTop: ctl.lowStringOnTop
+            markers: page.question ? page.question.positions : []
+            accessibleName: texts.t("fretboard.name")
+            markerText: texts.t("fretboard.marker")
+        }
+
+        QQC2.Label {
+            color: KanteStyle.strongTextColor
+            font.pointSize: KanteStyle.defaultFont.pointSize * 1.3
+            text: page.question ? page.question.score : ""
+            Accessible.name: text
+        }
+
+        // Set once, then out of the way: below the task and its answer.
         KanteSettingRow {
             Layout.fillWidth: true
             visible: page.kinds[page.kind] === "notes"
@@ -147,44 +184,6 @@ Kirigami.ScrollablePage {
                     onValueModified: { page.high = value; page.low = Math.min(page.low, value); page.start() }
                 }
             }
-        }
-
-        KanteCallout {
-            id: prompt
-            Layout.fillWidth: true
-            kind: page.question && page.question.solved ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info
-            autoHide: false
-            title: page.question ? page.question.prompt : ""
-            text: page.question && page.question.solved ? texts.t("quiz.right")
-                : page.heard !== "" ? texts.t("quiz.played", { note: page.heard }) : texts.t("quiz.listening")
-            Accessible.name: title
-            KanteButton {
-                text: texts.t("quiz.next")
-                Accessible.name: texts.t("quiz.next")
-                onClicked: { advance.stop(); page.next() }
-            }
-        }
-
-        // The fretboard is the answer here: it grows with the width (a fifth of it, at most
-        // 240), so the marks read from further away.
-        KanteFretboard {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Layout.maximumHeight
-            Layout.maximumHeight: Math.max(KanteStyle.unit(160), Math.min(KanteStyle.unit(240), width / 5))
-            strings: page.stringNames.length
-            stringNames: page.stringNames
-            frets: 15
-            lowStringOnTop: ctl.lowStringOnTop
-            markers: page.question ? page.question.positions : []
-            accessibleName: texts.t("fretboard.name")
-            markerText: texts.t("fretboard.marker")
-        }
-
-        QQC2.Label {
-            color: KanteStyle.strongTextColor
-            font.pointSize: KanteStyle.defaultFont.pointSize * 1.3
-            text: page.question ? page.question.score : ""
-            Accessible.name: text
         }
 
         // Overview of the answers (LH-LRN-18): share found right per place, the counts in the

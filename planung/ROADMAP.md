@@ -1046,7 +1046,12 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   `end_s`, `schedule`, `beat_at`), `LoopFrom`, `Core::is_past_pass`, `SHUFFLE_OFFBEAT` (vorher privat); Invokable
   `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
   gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen).
-- [ ] Paket 2, Lesbarkeit: großer Aufgabentext, ruhige Bedienelemente beim Spielen, Noten über Tab bündig.
+- [x] Paket 2, Lesbarkeit mit dem Bass in der Hand: Die Aufgabe in Griffbrett-Quiz und Gehör ist der größte Text
+  der Seite, der Stand steht darunter, Einstellungen unter dem Griffbrett (LH-LRN-02, LH-LRN-03); Transponieren,
+  Pocket, Notendichte und „Vormachen, nachspielen“ blenden beim Spielen aus und behalten ihren Platz; Noten und Tab
+  stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
+  Tonnamen, der erreichte Pegelbereich hervorgehoben (LH-TUN-01, LH-EIN-03, Kante). Neue Bauteile
+  `BetweenRuns.qml`, `TaskPrompt.qml`.
 - [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
 
 ## QA-Runden

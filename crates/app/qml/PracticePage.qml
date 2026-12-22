@@ -453,10 +453,8 @@ Kirigami.Page {
             }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
             // again. Beside modes and views, so the notes keep the height (QA 13.10.).
-            Row {
+            BetweenRuns {
             visible: !page.simple && !page.lean
-            spacing: KanteStyle.unit(8)
-            height: KanteStyle.heightMedium
             KanteHud {
                 anchors.verticalCenter: parent.verticalCenter
                 fullText: texts.t("transpose.title")
@@ -482,11 +480,9 @@ Kirigami.Page {
             }
             }
             // Aim against the beat (LH-BEW-08, DIDAKTIK I5): the summary says if the run held it.
-            Row {
+            BetweenRuns {
                 visible: !page.simple && !page.lean
                 readonly property var pockets: JSON.parse(ctl.choicesJson()).pocket
-                spacing: KanteStyle.unit(8)
-                height: KanteStyle.heightMedium
                 KanteHud {
                     anchors.verticalCenter: parent.verticalCenter
                     fullText: texts.t("pocket.title")
@@ -509,6 +505,7 @@ Kirigami.Page {
             }
             KanteButton {
                 visible: page.compact
+                enabled: !ctl.playing
                 checkable: true
                 checked: page.unfolded
                 emphasis: KanteButton.Emphasis.Quiet
@@ -881,8 +878,7 @@ Kirigami.Page {
             spacing: KanteStyle.unit(8)
             // In a run-through the part is the whole piece (QA 14.10.: "this section" without one).
             readonly property string fixedText: ctl.mode === "workshop" ? texts.t("density.fixed") : texts.t("density.fixed.piece")
-            Row {
-                spacing: KanteStyle.unit(8)
+            BetweenRuns {
                 KanteHud { anchors.verticalCenter: parent.verticalCenter; fullText: texts.t("density.title"); color: KanteStyle.mutedTextColor }
                 KanteSegmented {
                     Accessible.name: texts.t("density.title")
@@ -893,9 +889,7 @@ Kirigami.Page {
                     onActivated: function(index) { ctl.changeDensity((index + 1) * 25, ctl.densityFixed ? "fixed" : "free") }
                 }
             }
-            Row {
-                spacing: KanteStyle.unit(8)
-                height: KanteStyle.heightMedium
+            BetweenRuns {
                 KanteSwitch {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: ctl.densityFixed
@@ -1035,6 +1029,7 @@ Kirigami.Page {
                                              / (hasChords ? 16.5 : 14.5))
                         // The same bars as the tablature below, so each bar sits over its tab.
                         barsPerSystem: combinedTab.perSystem
+                        alignTo: combinedTab
                         notes: combined.visible ? page.shownStaff : []
                         rests: page.staff.rests
                         keyFifths: page.staff.keyFifths
@@ -1048,6 +1043,7 @@ Kirigami.Page {
                     }
                     KanteTabStaff {
                         id: combinedTab
+                        alignTo: combinedBass
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
                         Layout.fillHeight: true
