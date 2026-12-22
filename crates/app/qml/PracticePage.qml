@@ -444,6 +444,14 @@ Kirigami.Page {
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
             }
+            KanteButton {
+                visible: page.compact
+                checkable: true
+                checked: page.unfolded
+                emphasis: KanteButton.Emphasis.Quiet
+                text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
+                onToggled: page.unfolded = checked
+            }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
             // again. Beside modes and views, so the notes keep the height (QA 13.10.).
             Row {
@@ -499,14 +507,6 @@ Kirigami.Page {
                     info: texts.t("pocket.hint")
                     accessibleName: texts.t("help.about", { term: texts.t("pocket.title") })
                 }
-            }
-            KanteButton {
-                visible: page.compact
-                checkable: true
-                checked: page.unfolded
-                emphasis: KanteButton.Emphasis.Quiet
-                text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
-                onToggled: page.unfolded = checked
             }
         }
 
