@@ -14,14 +14,16 @@
 //! (`bassbuzz.anschlag`) so nothing bundled is replaced, and videos stream only from the hosts
 //! the manifest names. The same folder unpacked is what an author edits (`from_dir`).
 
-use super::{Block, Doc, Lang, LessonError, Lessons};
+use super::{Block, Doc, Lang, Lessons};
 use crate::zip::{self, Zip};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{BufReader, Read, Seek};
 use std::path::Path;
-use thiserror::Error;
+
+mod error;
+pub use error::PackError;
 
 pub const COURSE_FORMAT: &str = "kontra-course";
 pub const COURSE_VERSION: u32 = 1;
@@ -97,31 +99,13 @@ pub struct CoursePack {
     pub media: BTreeSet<String>,
 }
 
-/// A package that cannot be read at all; what reads but does not fit is in `problems`.
-#[derive(Debug, Error, PartialEq)]
-pub enum PackError {
-    #[error(transparent)]
-    Lesson(#[from] LessonError),
-    #[error("{0}")]
-    Archive(String),
-    /// Made for a later Kontra (format version); said as such, not as a parse error.
-    #[error("version {0} is newer than this Kontra")]
-    Newer(u64),
-}
-
-impl PackError {
-    fn archive(reason: impl Into<String>) -> PackError {
-        PackError::Archive(reason.into())
-    }
-}
-
 impl CoursePack {
     /// Reads a `.kontrakurs` archive; media stay packed.
     pub fn read(data: &[u8]) -> Result<CoursePack, PackError> {
         if data.len() as u64 > MAX_COURSE_BYTES {
-            return Err(PackError::archive(format!("{} bytes", data.len())));
+            return Err(PackError::Damaged(format!("{} bytes", data.len())));
         }
-        let zip = Zip::open(data).map_err(|e| PackError::archive(e.to_string()))?;
+        let zip = Zip::open(data).map_err(|e| PackError::Damaged(e.to_string()))?;
         CoursePack::unzip(&zip)
     }
 
@@ -356,13 +340,13 @@ pub fn read_media(path: &Path, src: &str) -> Result<Vec<u8>, PackError> {
 /// video picked by mistake) is refused before anything is read.
 fn packed(path: &Path) -> Result<Zip<BufReader<File>>, PackError> {
     // The caller names the file (`kontra-cli course check x.kontrakurs` says "x.kontrakurs: …").
-    let fail = |e: std::io::Error| PackError::archive(e.to_string());
+    let fail = |e: std::io::Error| PackError::Io(e.kind(), e.to_string());
     let size = std::fs::metadata(path).map_err(fail)?.len();
     if size > MAX_COURSE_BYTES {
-        return Err(PackError::archive(format!("{size} bytes")));
+        return Err(PackError::Damaged(format!("{size} bytes")));
     }
     let file = File::open(path).map_err(fail)?;
-    Zip::new(BufReader::new(file)).map_err(|e| PackError::archive(e.to_string()))
+    Zip::new(BufReader::new(file)).map_err(|e| PackError::Damaged(e.to_string()))
 }
 
 /// Packs the folder `dir` as a `.kontrakurs` archive (every file, hidden ones left out). Check

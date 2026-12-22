@@ -1367,7 +1367,7 @@
   "reason.io.blocked": "eine Datei steht im Weg",
   "reason.io.folder": "das Ziel ist ein Ordner",
   "reason.http.offline": "keine Verbindung",
-  "reason.http.timeout": "keine Antwort nach {seconds} s",
+  "reason.http.timeout": "der Server antwortet nicht rechtzeitig",
   "reason.http.status": "der Server antwortet mit Status {status}",
   "reason.fetch.ended": "der Abruf brach ab",
   "reason.pack.damaged": "das Paket ist beschädigt oder zu groß",
@@ -1376,7 +1376,7 @@
   "reason.audio.nooutput": "kein Ausgang gefunden",
   "reason.audio.denied": "der Zugriff auf das Gerät ist nicht erlaubt",
   "reason.audio.busy": "das Gerät ist belegt",
-  "reason.audio.gone": "das Gerät ist nicht verfügbar",
+  "reason.audio.gone": "getrennt oder ausgeschaltet",
   "reason.audio.format": "das Gerät kann dieses Format nicht",
   "reason.file.missing": "die Datei fehlt",
   "reason.file.unreadable": "die Datei ist nicht lesbar",
@@ -1387,5 +1387,5 @@
   "reason.plugin.unlisted": "es fehlt in den Einstellungen",
   "reason.plugin.effect": "es ist kein Effekt",
   "reason.plugin.channels": "es hat zu viele Kanäle",
-  "reason.plugin.load": "die Datei lässt sich nicht laden"
+  "reason.plugin.load": "die Datei ist defekt oder ihr fehlt eine Bibliothek"
 }

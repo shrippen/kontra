@@ -3,9 +3,7 @@
 //! system's own words.
 
 use crate::Core;
-use kontra_model::{
-    DeviceFault, Fault, HttpError, PluginFault, PluginProblem, SecretError, HTTP_TIMEOUT,
-};
+use kontra_model::{DeviceFault, Fault, HttpError, PluginFault, PluginProblem, SecretError};
 use kontra_session::lesson::PackError;
 use kontra_session::{CourseError, EngineError, ImportError, LiveError, ProgressError};
 use std::io::ErrorKind;
@@ -48,10 +46,7 @@ impl Core {
     pub(crate) fn http_reason(&self, e: &HttpError) -> String {
         match e {
             HttpError::Offline(_) => self.tr("reason.http.offline", &[]),
-            HttpError::Timeout => {
-                let seconds = HTTP_TIMEOUT.as_secs().to_string();
-                self.tr("reason.http.timeout", &[("seconds", seconds)])
-            }
+            HttpError::Timeout => self.tr("reason.http.timeout", &[]),
             HttpError::Status(status) | HttpError::StatusBody(status, _) => {
                 self.tr("reason.http.status", &[("status", status.to_string())])
             }
@@ -59,13 +54,16 @@ impl Core {
         }
     }
 
-    /// A lesson's error keeps file, line and text: the course's author needs the place.
+    /// An error in the course's content keeps its text, file and line: the author needs the place.
     pub(crate) fn course_reason(&self, e: &CourseError) -> String {
         match e {
             CourseError::Io { source, .. } => self.io_reason(source),
             CourseError::Http(h) => self.http_reason(h),
             CourseError::Ended => self.tr("reason.fetch.ended", &[]),
-            CourseError::Pack(PackError::Archive(_)) => self.tr("reason.pack.damaged", &[]),
+            CourseError::Pack(PackError::Io(kind, text)) => {
+                self.io_reason(&std::io::Error::new(*kind, text.clone()))
+            }
+            CourseError::Pack(PackError::Damaged(_)) => self.tr("reason.pack.damaged", &[]),
             other => other.to_string(),
         }
     }
@@ -134,14 +132,16 @@ impl Core {
 
 #[cfg(test)]
 mod tests {
+    use crate::bundled::EXERCISES_DIR;
     use crate::{Core, QaOptions, UiEvent};
     use kontra_model::{
         DeviceFault, Direction, Fault, HttpError, PluginFault, PluginProblem, SecretError,
     };
+    use kontra_session::exercise::bundled_specs;
     use kontra_session::lesson::{LessonError, PackError};
     use kontra_session::{CourseError, ImportError, PracticeEvent, ProgressError};
     use std::io::{Error, ErrorKind};
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     const RAW: &str = "raw system text";
 
@@ -209,7 +209,8 @@ mod tests {
             io,
             CourseError::Http(HttpError::Timeout),
             CourseError::Ended,
-            CourseError::Pack(PackError::Archive(RAW.into())),
+            CourseError::Pack(PackError::Damaged(RAW.into())),
+            CourseError::Pack(PackError::Io(ErrorKind::NotFound, RAW.into())),
         ] {
             assert_worded("course", |c| c.course_reason(&fault));
         }
@@ -226,6 +227,9 @@ mod tests {
         };
         let reason = core.course_reason(&CourseError::Pack(PackError::Lesson(lesson)));
         assert_eq!(reason, format!("units/a/de.md:3: {RAW}"));
+        let content = PackError::Archive("manifest.json missing".into());
+        let reason = core.course_reason(&CourseError::Pack(content));
+        assert_eq!(reason, "manifest.json missing");
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -310,6 +314,40 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_course_file_says_why_in_german() {
+        let (core, dir) = german("preview");
+        let json = core.course_preview(Path::new("/nonexistent/x.kontrakurs"));
+        assert!(json.contains("Datei oder Ordner fehlt"), "{json}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_lost_backing_says_why_in_german() {
+        let (mut core, dir) = german("backing");
+        let demo = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../testdata/demo/etude-1.mid"
+        );
+        core.open(Path::new(demo)).unwrap();
+        let lost = PathBuf::from("/nonexistent/song.mp3");
+        core.set_backing(Some(lost), 0.0).unwrap();
+        let text = core.backing_analyse().unwrap_err();
+        assert_eq!(text, "song.mp3: die Datei fehlt");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_blocked_exercise_folder_says_why_in_german() {
+        let (mut core, dir) = german("exercise");
+        let _ = std::fs::remove_dir_all(dir.join(EXERCISES_DIR));
+        std::fs::write(dir.join(EXERCISES_DIR), "").unwrap();
+        let (_, spec) = bundled_specs().into_iter().next().unwrap();
+        let text = core.generate_exercise(&spec).unwrap_err();
+        assert_eq!(text, "Speichern ging nicht: eine Datei steht im Weg");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn a_missing_input_file_says_why_in_german() {
         let qa = QaOptions {
             input_file: Some("/nonexistent/take.wav".into()),
@@ -330,7 +368,7 @@ mod tests {
             message: "Device disconnected".into(),
         };
         let event = core.translate(PracticeEvent::Error(Direction::Input, fault));
-        let reason = "das Gerät ist nicht verfügbar".to_string();
+        let reason = "getrennt oder ausgeschaltet".to_string();
         assert_eq!(event, Some(UiEvent::DeviceLost(Direction::Input, reason)));
         let _ = std::fs::remove_dir_all(dir);
     }

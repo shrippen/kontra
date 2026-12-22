@@ -11,7 +11,7 @@ impl Core {
         let (backing, _) = self
             .backing()
             .ok_or_else(|| self.tr("backing.nobacking", &[]))?;
-        let grid = kontra_session::beat_grid(&backing).map_err(|e| e.to_string())?;
+        let grid = kontra_session::beat_grid(&backing).map_err(|e| self.engine_reason(&e))?;
         if grid.beats.len() < 4 {
             return Err(self.tr("backing.nobeats", &[]));
         }

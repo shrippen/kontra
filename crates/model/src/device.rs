@@ -28,7 +28,7 @@ pub enum Fault {
     /// The system refused the device (LH-EIN-15).
     Denied,
     Busy,
-    /// Unplugged, or an id that no device has.
+    /// Unplugged while in use, or switched off.
     Gone,
     /// The device does not take the sample format, rate or channels.
     Format,
