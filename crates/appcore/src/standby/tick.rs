@@ -38,6 +38,7 @@ impl Core {
         if failed {
             self.standby.monitor = None;
             self.standby.retry_at = Some(Instant::now() + RETRY);
+            self.standby.unconfirmed = None;
         }
         if self.standby.monitor.is_some() {
             return self.confirm_held();
