@@ -76,13 +76,22 @@ impl crate::Core {
         self.monitor_hint().or_else(|| self.standby_hint(change))
     }
 
-    /// Monitoring is on, but the running practice has no output or devices at different rates.
+    /// Monitoring is on, but the running practice or tuner cannot pass the bass to its output:
+    /// the devices run at different rates.
     pub(crate) fn monitor_hint(&self) -> Option<String> {
-        let live = self.live.as_ref()?;
-        if !self.settings.monitor || live.can_monitor() || live.output_is_silent {
+        if !self.settings.monitor {
             return None;
         }
-        Some(self.tr("hint.monitor.rate", &[]))
+        let unheard = match (self.live.as_ref(), self.tuner.as_ref()) {
+            (Some(live), _) => !live.can_monitor() && !live.output_is_silent,
+            // The tuner plays only a cable input (`tuner_monitor`).
+            (None, Some(tuner)) => {
+                let asked = self.tuner_monitor().is_some();
+                asked && !tuner.is_monitoring() && !tuner.output_is_silent()
+            }
+            (None, None) => false,
+        };
+        unheard.then(|| self.tr("hint.monitor.rate", &[]))
     }
 
     /// "Neutral": no shaping and no effects, the limiter on (it protects, it does not colour).
@@ -100,5 +109,100 @@ impl crate::Core {
             s.plugins.clear();
             s.monitor_limit = true;
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Core, InputKind, QaOptions, UiEvent};
+    use std::path::PathBuf;
+
+    /// The null output's rate, and one that differs.
+    const OUTPUT_RATE: u32 = 48_000;
+    const OTHER_RATE: u32 = 44_100;
+
+    /// A core with the null output and a silent recording at `rate` as its cable input.
+    fn core(name: &str, rate: u32) -> (Core, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("kontra-mixer-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::create_dir_all(&dir);
+        let settings = serde_json::json!({ "output_device": "kontra:null" });
+        let _ = std::fs::write(dir.join("settings.json"), settings.to_string());
+        let take = dir.join("take.wav");
+        kontra_session::write_mono_wav(&take, &vec![0.0; rate as usize], rate).unwrap();
+        let qa = QaOptions {
+            input_file: Some(take),
+            laptop_jack: false,
+        };
+        (Core::new(&dir, qa), dir)
+    }
+
+    /// The messages of the next tick.
+    fn told(core: &mut Core) -> Vec<String> {
+        let messages = core.tick().into_iter().filter_map(|e| match e {
+            UiEvent::Message(text) => Some(text),
+            _ => None,
+        });
+        messages.collect()
+    }
+
+    /// 22.12.: the tuner stayed silent at different rates and did not say why.
+    #[test]
+    fn a_tuner_start_names_the_rates() {
+        let (mut core, dir) = core("start", OTHER_RATE);
+        core.update_settings(|s| s.monitor = true);
+        core.start_tuner().unwrap();
+        assert_eq!(told(&mut core), [core.tr("hint.monitor.rate", &[])]);
+        assert!(told(&mut core).is_empty(), "once, not every tick");
+
+        // A new choice of strings restarts the tuner: nothing new to say.
+        core.start_tuner().unwrap();
+        assert!(told(&mut core).is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn switching_monitoring_on_names_the_rates() {
+        let (mut core, dir) = core("switch", OTHER_RATE);
+        core.start_tuner().unwrap();
+        assert!(told(&mut core).is_empty(), "monitoring is off");
+        let hint = core.remix(|s| s.monitor = true);
+        assert_eq!(hint, Some(core.tr("hint.monitor.rate", &[])));
+        assert!(told(&mut core).is_empty(), "told once");
+        assert_eq!(core.remix(|s| s.monitor = false), None);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_heard_tuner_says_nothing() {
+        let (mut core, dir) = core("same", OUTPUT_RATE);
+        assert_eq!(core.remix(|s| s.monitor = true), None);
+        core.start_tuner().unwrap();
+        assert!(told(&mut core).is_empty());
+        assert_eq!(core.remix(|s| s.monitor_volume = 0.5), None);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// No rates to blame: a microphone is never played, a missing output is another fault.
+    #[test]
+    fn an_unplayed_tuner_says_nothing() {
+        let (mut core, dir) = core("silent", OTHER_RATE);
+        core.update_settings(|s| {
+            s.monitor = true;
+            s.input_kind = InputKind::Microphone;
+        });
+        core.qa.laptop_jack = false;
+        core.start_tuner().unwrap();
+        assert!(told(&mut core).is_empty(), "microphone");
+        core.stop_tuner();
+
+        core.update_settings(|s| {
+            s.input_kind = InputKind::Line;
+            s.output_device = Some("kontra-test:no-such-output".into());
+        });
+        core.start_tuner().unwrap();
+        assert!(told(&mut core).is_empty(), "no output");
+        assert_eq!(core.remix(|s| s.monitor_volume = 0.5), None);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
