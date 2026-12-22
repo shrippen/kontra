@@ -1045,7 +1045,8 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   `Practice::count_in_beat`, `PracticeEvent::Wrapped`, `LevelAdvisor::wait`; `pub(crate)`: `CountIn` (`new`,
   `end_s`, `schedule`, `beat_at`), `LoopFrom`, `Core::is_past_pass`, `SHUFFLE_OFFBEAT` (vorher privat); Invokable
   `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
-  gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen).
+  gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen). Ein Sprung zurück wertet die Noten
+  dazwischen nicht mehr als ausgelassen.
 - [x] Paket 2, Lesbarkeit mit dem Bass in der Hand: Die Aufgabe in Griffbrett-Quiz und Gehör ist der größte Text
   der Seite, der Stand steht darunter, Einstellungen unter dem Griffbrett (LH-LRN-02, LH-LRN-03); Transponieren,
   Pocket, Notendichte und „Vormachen, nachspielen“ blenden beim Spielen aus und behalten ihren Platz; Noten und Tab

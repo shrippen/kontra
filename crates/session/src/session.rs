@@ -134,6 +134,9 @@ pub struct Session {
     heard: Vec<DetectedNote>,
     results: Vec<NoteResult>,
     events: Vec<SessionEvent>,
+    /// Where the last jump took hold: earlier the clock was at the old place, whose notes do not
+    /// count any more.
+    jumped_s: f64,
     cursor_pass: u32,
     cursor_slot: usize,
     /// Passes in a row above (positive) or below (negative) the workshop band.
@@ -176,6 +179,7 @@ impl Session {
             heard: Vec::new(),
             results: Vec::new(),
             events: Vec::new(),
+            jumped_s: f64::NEG_INFINITY,
             cursor_pass: 0,
             cursor_slot: 0,
             band_streak: 0,
@@ -265,21 +269,24 @@ impl Session {
     /// Sets the loop (Workshop, LH-MOD-04) and restarts counting at its first note.
     pub fn set_loop(&mut self, real_s: f64, range: Option<LoopRange>) {
         self.transport.set_loop(real_s, range);
-        let (position, pass) = self.transport.position_at(real_s);
-        self.cursor_pass = pass;
-        self.cursor_slot = self.first_slot_from(position);
-        self.techniques.rewind(pass, position);
+        self.recount(real_s);
         self.band_streak = 0;
     }
 
     /// Jumps to `position_s`; counting restarts at the first note from there.
     pub fn seek(&mut self, real_s: f64, position_s: f64) {
         self.transport.seek(real_s, position_s);
+        self.recount(real_s);
+        self.holding = false;
+    }
+
+    /// Counts from the first note at the place of `real_s` on.
+    fn recount(&mut self, real_s: f64) {
         let (position, pass) = self.transport.position_at(real_s);
+        self.jumped_s = real_s;
         self.cursor_pass = pass;
         self.cursor_slot = self.first_slot_from(position);
         self.techniques.rewind(pass, position);
-        self.holding = false;
     }
 
     /// Scores a detected note. Its onset is on the same real clock as the transport.
@@ -1002,6 +1009,9 @@ impl Session {
     /// Declares notes missed once the clock (minus the detection grace) has passed their window,
     /// and closes loop passes.
     fn expire(&mut self, real_cutoff: f64) {
+        if real_cutoff < self.jumped_s {
+            return;
+        }
         let (position, pass) = self.transport.position_at(real_cutoff);
         let window = self.settings.strictness.window_ms() / 1000.0 * self.transport.speed();
         let range = self.range();

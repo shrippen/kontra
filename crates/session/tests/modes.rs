@@ -667,3 +667,30 @@ fn workshop_holds_without_notes_to_judge() {
         "{events:?}"
     );
 }
+
+/// Review #394: after a jump back the notes between the new and the old place counted as missed,
+/// before the first of them was due.
+#[test]
+fn a_jump_back_misses_nothing() {
+    let jumps: [fn(&mut Session); 2] = [
+        |s| s.seek(2.5, 0.0),
+        |s| {
+            let start_s = 0.0;
+            let end_s = 1.0;
+            s.set_loop(2.5, Some(LoopRange { start_s, end_s }));
+        },
+    ];
+    for jump in jumps {
+        let mut s = Session::new(riff(), Mode::Song, ScoreSettings::default());
+        s.seek(0.0, 2.0);
+        s.play(1.0);
+        s.update(2.0);
+        s.update(2.49);
+        let before = s.results().len();
+
+        jump(&mut s);
+        s.update(2.51);
+        s.update(2.6);
+        assert_eq!(s.results().len(), before, "{:?}", s.results());
+    }
+}
