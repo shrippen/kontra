@@ -109,6 +109,29 @@ Item {
             generate.close()
         }
 
+        // Review #402: clicked, the segments kept showing the dropped choice after a reopening.
+        function test_reopenedDialogShowsWhatItMakes() {
+            generate.open()
+            tryCompare(generate, "opened", true)
+            var level = findChild(generate, "levelChoice")
+            var length = findChild(generate, "lengthChoice")
+            level.select(2)
+            length.select(2)
+            compare([generate.level, generate.length], [2, 2])
+            generate.reject()
+            tryCompare(generate, "visible", false)
+            generate.open()
+            compare([level.currentIndex, length.currentIndex], [1, 1])
+            compare([generate.level, generate.length], [1, 1])
+            // Clicked again it still follows.
+            level.select(0)
+            generate.level = 2
+            generate.close()
+            generate.open()
+            compare(level.currentIndex, 1)
+            generate.close()
+        }
+
         function test_cancelRemembersNothing() {
             generate.open()
             generate.style = 3

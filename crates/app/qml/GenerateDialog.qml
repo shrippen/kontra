@@ -43,6 +43,9 @@ KanteDialog {
         key = last.key
         length = lengths.indexOf(last.length)
         variant = 0
+        // A click on a segment ends its binding: without this it went on showing that choice.
+        levelChoice.currentIndex = Qt.binding(function() { return dialog.level })
+        lengthChoice.currentIndex = Qt.binding(function() { return dialog.length })
     }
     acceptText: texts.t("library.gen.make")
     onAccepted: {
@@ -91,6 +94,8 @@ KanteDialog {
             Layout.fillWidth: true
             title: dialog.texts.t("exercises.level")
             KanteSegmented {
+                id: levelChoice
+                objectName: "levelChoice"
                 Accessible.name: dialog.texts.t("exercises.level")
                 model: dialog.levels.map(function(l) { return dialog.texts.t("exercises.level." + l) })
                 currentIndex: dialog.level
@@ -112,6 +117,8 @@ KanteDialog {
             Layout.fillWidth: true
             title: dialog.texts.t("library.gen.length")
             KanteSegmented {
+                id: lengthChoice
+                objectName: "lengthChoice"
                 Accessible.name: dialog.texts.t("library.gen.length")
                 model: dialog.lengths.map(function(l) { return dialog.texts.t("library.gen.length." + l) })
                 currentIndex: dialog.length
