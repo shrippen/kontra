@@ -155,3 +155,30 @@ fn a_bundled_exercise_keeps_its_title() {
     assert_eq!(core.library.entry(&path).unwrap().name, None);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The title of a loaded piece whose entry moved on (its file went into a linked folder).
+#[test]
+fn a_loaded_piece_without_an_entry_keeps_its_title() {
+    let (dir, mut core, piece) = renamed("rename-loaded");
+    core.library.recent.retain(|e| e.path != piece);
+    let own = core.arrangement().unwrap().title.clone();
+    assert_eq!(core.loaded_title(), own);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_package_opened_again_says_the_name() {
+    let (dir, mut core, piece) = renamed("rename-package");
+    let package = dir.join("etude.kontra");
+    core.export_package(&piece, &package, PackageAudio::Link)
+        .unwrap();
+    core.open(&package).unwrap();
+    let copy = core.loaded_path().unwrap().to_path_buf();
+    core.rename_piece(&copy, NAME);
+
+    core.take_notice();
+    core.open(&package).unwrap();
+    let said = core.take_notice().unwrap();
+    assert!(said.contains(NAME), "{said}");
+    let _ = std::fs::remove_dir_all(dir);
+}

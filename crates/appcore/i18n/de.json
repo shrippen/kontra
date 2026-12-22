@@ -538,6 +538,7 @@
   "library.tags.add": "Tag hinzufügen, z. B. Band oder Slap",
   "library.tags.remove": "%1 entfernen",
   "library.rename": "Umbenennen",
+  "library.rename.title": "Stück umbenennen",
   "library.rename.name": "{title} umbenennen",
   "library.rename.edit": "Neuer Name für {title}",
   "density.title": "Notendichte",
