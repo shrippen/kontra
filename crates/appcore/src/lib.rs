@@ -1357,7 +1357,7 @@ impl Core {
         if saved == kontra_model::NULL_DEVICE {
             return Some(saved.to_string());
         }
-        chosen_output(Some(saved), &list_devices(Direction::Output))
+        chosen_output(Some(saved), &(self.device_lister())(Direction::Output))
     }
 
     /// Starts audio for the loaded arrangement; true if there is no sound output.
