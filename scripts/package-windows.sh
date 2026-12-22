@@ -38,7 +38,8 @@ rm -rf target/asio-sdk
 mkdir -p target/asio-sdk
 curl -fsSL --retry 3 -o target/asio-sdk/sdk.zip "https://download.steinberg.net/sdk_downloads/$ASIO_SDK"
 echo "$ASIO_SHA256  target/asio-sdk/sdk.zip" | sha256sum --check --quiet
-unzip -q target/asio-sdk/sdk.zip -d target/asio-sdk
+# By Python: the runner's Git Bash has no unzip.
+python -m zipfile -e target/asio-sdk/sdk.zip target/asio-sdk
 CPAL_ASIO_DIR="$(cygpath -m "$PWD/target/asio-sdk/ASIOSDK")"
 export CPAL_ASIO_DIR
 
