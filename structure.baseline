@@ -58,7 +58,7 @@ crates/content/src/lesson.rs	parse	ccn=19
 crates/content/src/lesson/check.rs	problems	ccn=25 length=91 nesting=5
 crates/content/src/lesson/pack.rs	-	lines=902
 crates/content/src/lesson/pack.rs	problems	ccn=16
-crates/content/src/lesson/parse.rs	-	lines=1049
+crates/content/src/lesson/parse.rs	-	lines=1058
 crates/content/src/lesson/parse.rs	body	ccn=22
 crates/content/src/lesson/parse.rs	directive	ccn=31
 crates/content/src/lesson/parse.rs	question	ccn=19

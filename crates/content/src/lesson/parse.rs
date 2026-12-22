@@ -715,8 +715,14 @@ fn practice(attrs: &BTreeMap<String, String>) -> Result<Practice, String> {
     } else {
         let key = note_class(&get("key")).ok_or("key= missing or unknown")?;
         let bpm = get("bpm");
+        // Only grooves take their meter from the rhythm; every other kind is in 4/4.
+        let meter = if get("kind") == "groove" {
+            get("rhythm")
+        } else {
+            String::new()
+        };
         let breath = match attrs.get("rests") {
-            Some(text) => Some(Breath::parse(text, &get("rhythm")).ok_or(format!("rests={text}"))?),
+            Some(text) => Some(Breath::parse(text, &meter).ok_or(format!("rests={text}"))?),
             None => None,
         };
         ExerciseRef::Generated {
@@ -903,6 +909,9 @@ Wie viele Halbtöne hat die kleine Septime?
         // Three beats are the whole bar in 3/4 (review #384).
         assert!(unit("u/de.md", &page("4:3")).is_ok());
         assert!(unit("u/de.md", &page("4:3 rhythm=34")).is_err());
+        // A walking bass stays in 4/4 whatever rhythm= says.
+        let walking = page("1:4 rhythm=54").replace("groove", "walking");
+        assert!(unit("u/de.md", &walking).is_err());
 
         let bundled = "# T\nid: t\n\n## P\n::: practice bundled=1 rests=4:2\n";
         assert_eq!(unit("u/de.md", bundled).unwrap_err().line, 5);
