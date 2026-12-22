@@ -10,6 +10,7 @@ Item {
     id: root
     width: 1000
     height: 800
+    readonly property var noCache: ({ total: "0 MB", bytes: 0, entries: [] })
 
     Component {
         id: windowComponent
@@ -55,7 +56,8 @@ Item {
                 function refreshDevices() {}
                 function licencesJson() { return "[]" }
                 function updateNotice(a) { return "{}" }
-                function cachesJson() { return "[]" }
+                function cachesJson() { return JSON.stringify({ backing: root.noCache, stems: root.noCache }) }
+                property int xruns: 0
             }
             SettingsPage { id: settings }
             function page() { return settings }
@@ -69,7 +71,8 @@ Item {
         function test_hasTheProviderSection() {
             var win = createTemporaryObject(windowComponent, root)
             var page = win.page()
-            verify(findChild(page, "llmSettings"), "provider group on the page")
+            // After the first frame: the page does not wait for what lies below the screen.
+            tryVerify(function() { return findChild(page, "llmSettings") !== null }, 5000, "provider group on the page")
             verify(page.sectionIndex("llm") >= 0, "section tab")
         }
 

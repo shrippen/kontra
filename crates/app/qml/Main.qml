@@ -407,6 +407,19 @@ Kirigami.ApplicationWindow {
         onActivated: ctl.togglePlay()
     }
 
+    // "?" shows the shortcuts over any page, not while a text is typed.
+    Shortcut {
+        sequence: "?"
+        enabled: !(root.activeFocusItem && root.activeFocusItem.hasOwnProperty("cursorPosition"))
+        onActivated: root.showKeys()
+    }
+    // Built when first asked for: a page change must not wait for it.
+    Loader { id: keys; active: false; sourceComponent: KeysDialog { texts: root.texts } }
+    function showKeys() {
+        keys.active = true
+        keys.item.open()
+    }
+
     Component.onCompleted: {
         // No --page: the assistant on first start, else practice for an opened file or the start page.
         var first = ctl.startPage

@@ -59,6 +59,7 @@ Die **Septime** liegt einen *Ganzton* unter der [[oktave|Oktave]].
 | `::: practice kind=groove variant=145 rhythm=quarters key=A bpm=70 judging=time` | eine Übung aus dem Generator; `judging=open`: offen, die Tab ist ein Beispiel, jeder Anschlag zählt als Akkordton, Ton der Tonart oder fremd (LH-BEW-13) |
 | `goal=hits target=80` (in `practice`) | Prüfkriterium der Übung: `hits` (Trefferquote, %), `technique` (Techniken wie notiert, %), `timing` (Streuung höchstens ± ms) oder `none` (reine Anleitung, keine Zahl); ohne Angabe `hits` 80 %, `timing` ohne `target` ±25 ms. Die Auswertung sagt „Ziel 80 %, erreicht 72 %“ |
 | `::: tuner` | das Stimmgerät |
+| `::: parts` | Bild eines E-Basses mit den Namen seiner Teile (in `::: variant for=e-bass`) |
 | `::: hint` … `:::` | Hinweis-Kasten (nur Klartext: keine Begriffe, kein Fett oder Kursiv) |
 | `::: variant for=e-bass` … `:::` | Blöcke nur für diese Stufe |
 | `::: question` … `:::` | Frage: Zeilen Frage, dann `- [x] richtig` und `- [ ] falsch` |

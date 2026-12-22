@@ -4,6 +4,9 @@ for: strings
 terms: leersaite
 
 ## What you are holding
+::: variant for=e-bass
+::: parts
+:::
 A bass usually has four **strings**. From the thickest to the thinnest they are E, A, D and G. Pluck a
 string without pressing it down and you hear the [[leersaite|open string]].
 ::: figure root=E steps="0 5 10 15" labels="E A D G"

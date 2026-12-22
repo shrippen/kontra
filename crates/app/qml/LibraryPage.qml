@@ -20,8 +20,9 @@ Kirigami.Page {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    // What the page shows: a source key, a column and direction, a grouping and the search.
-    property string source: "all"
+    // What the page shows: a source key, a column and direction, a grouping and the search. It
+    // opens with the player's own pieces: among the bundled exercises they were hard to find.
+    property string source: "own"
     property string sort: "lastPlayed:desc"
     property string group: "none"
     property string query: ""
@@ -57,7 +58,12 @@ Kirigami.Page {
             ctl.libraryRescan()
         }
     }
-    Component.onCompleted: ctl.libraryRescan()
+    Component.onCompleted: {
+        if (view.counts.own === 0) {
+            source = "all"
+        }
+        ctl.libraryRescan()
+    }
 
     function open(url) { applicationWindow().openPiece(url) }
 

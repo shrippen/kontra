@@ -217,6 +217,7 @@ fn block_shape(block: &Block, out: &mut Vec<String>) {
         Block::Practice(p) => format!("practice{p:?}"),
         Block::Question(q) => format!("question{}/{}", q.options.len(), q.answer),
         Block::Tuner => "tuner".to_string(),
+        Block::Parts => "parts".to_string(),
         // Subtitles differ by language; the video is the same.
         Block::Video { src, .. } => format!("video:{src}"),
         Block::Variant { scope, blocks } => {

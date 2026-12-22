@@ -63,6 +63,35 @@ Kirigami.ScrollablePage {
     Shortcut { sequence: StandardKey.MoveToNextPage; enabled: !page.last; onActivated: page.go(page.step + 1) }
     Shortcut { sequence: StandardKey.MoveToPreviousPage; enabled: page.step > 0; onActivated: page.go(page.step - 1) }
 
+    // Under the page, not after its text: "Next" stays where it was pressed, however long a step
+    // is (owner 22.12.).
+    footer: Rectangle {
+        visible: page.count > 0
+        color: KanteStyle.backgroundColor
+        implicitHeight: steps.implicitHeight + 2 * KanteStyle.unit(12)
+        RowLayout {
+            id: steps
+            objectName: "lessonSteps"
+            x: page.leftPadding
+            y: KanteStyle.unit(12)
+            width: parent.width - page.leftPadding - page.rightPadding
+            spacing: KanteStyle.unit(8)
+            // Keeps its place on the first step, so "Next" does not move there either.
+            KanteButton {
+                opacity: page.step > 0 ? 1 : 0
+                enabled: page.step > 0
+                text: texts.t("learn.previous")
+                onClicked: page.go(page.step - 1)
+            }
+            Item { Layout.fillWidth: true }
+            KanteButton {
+                text: texts.t(page.last ? "learn.finish" : "learn.next")
+                emphasis: KanteButton.Emphasis.Primary
+                onClicked: page.last ? applicationWindow().show("learn") : page.go(page.step + 1)
+            }
+        }
+    }
+
     ColumnLayout {
         spacing: KanteStyle.unit(16)
 
@@ -124,21 +153,6 @@ Kirigami.ScrollablePage {
                     }
                 }
                 onTuner: applicationWindow().show("tuner")
-            }
-        }
-
-        RowLayout {
-            spacing: KanteStyle.unit(8)
-            KanteButton {
-                visible: page.step > 0
-                text: texts.t("learn.previous")
-                onClicked: page.go(page.step - 1)
-            }
-            KanteButton {
-                visible: page.count > 0
-                text: texts.t(page.last ? "learn.finish" : "learn.next")
-                emphasis: KanteButton.Emphasis.Primary
-                onClicked: page.last ? applicationWindow().show("learn") : page.go(page.step + 1)
             }
         }
     }

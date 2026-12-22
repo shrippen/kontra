@@ -1053,7 +1053,12 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
   Tonnamen, der erreichte Pegelbereich hervorgehoben (LH-TUN-01, LH-EIN-03, Kante). Neue Bauteile
   `BetweenRuns.qml`, `TaskPrompt.qml`.
-- [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
+- [x] Paket 3, Seiten: Die Bibliothek öffnet mit „Meine Stücke“ (LH-BIB-17); „Weiter“ steht in jedem Schritt einer
+  Lektion an derselben Stelle, die erste Lektion zeigt einen E-Bass mit benannten Teilen (LH-LRN-07, LH-LRN-08);
+  Startseite mit Balken je Tag und einem Satz zu heute (LH-ALL-06); „?“ zeigt die Tastenkürzel auf jeder Seite
+  (LH-NF-07); Einstellungen: elf statt zwölf Reiter, alle sichtbar, untere Gruppen entstehen nach dem ersten Bild
+  (rund 120 ms früher). Neu `pub`: `lesson::Block::Parts` (Lektionsblock `::: parts`). Neue Bauteile
+  `BassParts.qml`, `WeekBars.qml`, `KeysList.qml`, `KeysDialog.qml`, `CacheSettings.qml`, `AboutSettings.qml`.
 
 ## QA-Runden
 

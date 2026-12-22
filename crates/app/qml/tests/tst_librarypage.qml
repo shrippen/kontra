@@ -13,8 +13,10 @@ Item {
 
     // A library with one piece; `empty` leaves the chosen source without rows.
     property bool empty: false
+    // Pieces of the player's own.
+    property int own: 0
     readonly property var counts: ({
-        all: 1, recent: 0,
+        own: root.own, all: 1, recent: 0,
         origins: { exercise: 1, generated: 0, download: 0, imported: 0, folder: 0 },
         folders: [{ path: "/m/Gone", name: "Gone", count: 0, missing: true, cutOff: false,
                     children: [] }],
@@ -64,6 +66,14 @@ Item {
 
         function headingOf(page) {
             return findChild(page, "libraryHeading")
+        }
+
+        // Owner 22.12.: the player's pieces were lost among 150 exercises. Without any, all.
+        function test_opensWithTheOwnPieces() {
+            root.own = 3
+            compare(createTemporaryObject(windowComponent, root).pageStack.currentItem.source, "own")
+            root.own = 0
+            compare(createTemporaryObject(windowComponent, root).pageStack.currentItem.source, "all")
         }
 
         // QA 13.11.: without the table nothing in the column took the height, and the layout
