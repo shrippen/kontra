@@ -1,12 +1,15 @@
 //! The checks of every tick never list devices in the thread of the window (N5).
 
 use super::*;
+use crate::standby::Held;
 use crate::unplug::Lost;
-use kontra_model::{Connection, DeviceInfo};
+use kontra_model::{Connection, DeviceInfo, NULL_DEVICE};
 use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-/// No device of this machine: opening it fails at once.
+/// No device of this machine: opening it fails at once. The output is the null one, so no
+/// test opens a real device.
 const INPUT: &str = "kontra-test:interface";
 const PATIENCE: Duration = Duration::from_secs(20);
 
@@ -35,7 +38,7 @@ fn core(name: &str) -> (Core, PathBuf) {
     core.list_devices_with(counted);
     core.update_settings(|s| {
         s.setup_done = true;
-        s.output_device = Some("kontra-test:speakers".into());
+        s.output_device = Some(NULL_DEVICE.into());
     });
     LISTED_HERE.set(0);
     (core, dir)
@@ -96,5 +99,50 @@ fn an_old_list_brings_nothing_back() {
         assert!(!back);
         std::thread::sleep(Duration::from_millis(20));
     }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The first list, asked for at start, is the one the standby waits for: no second one.
+#[test]
+fn the_standby_waits_for_the_list_on_its_way() {
+    static LISTED: AtomicUsize = AtomicUsize::new(0);
+    let (mut core, dir) = core("standby-first");
+    core.list_devices_with(|direction| {
+        LISTED.fetch_add(1, Ordering::Relaxed);
+        std::thread::sleep(Duration::from_millis(50));
+        counted(direction)
+    });
+    core.keep_devices_open();
+    core.list_devices_early();
+    let start = Instant::now();
+    tick_until(&mut core, |core, _| core.standby.waits_past(start));
+    // Inputs and outputs, once.
+    assert_eq!(LISTED.load(Ordering::Relaxed), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The devices of a mode go to the standby by the last list, which may be old: an output
+/// plugged in during the run must not wait for the next one (review #387).
+#[test]
+fn a_new_list_corrects_the_taken_devices() {
+    let (mut core, dir) = core("standby-confirm");
+    core.keep_devices_open();
+    let take = dir.join("take.wav");
+    kontra_session::write_mono_wav(&take, &vec![0.0; 48_000 * 6], 48_000).unwrap();
+    core.qa.input_file = Some(take);
+    core.start_tuner().unwrap();
+    core.stop_tuner();
+    core.qa.input_file = None;
+
+    // Held with the right devices: they stay.
+    core.hold_parked(Held::of(INPUT.into(), Some(NULL_DEVICE.into())));
+    tick_until(&mut core, |core, _| !core.standby.is_unconfirmed());
+    assert!(core.is_standing_by());
+
+    // Held on the system's output while the chosen one is back.
+    core.release_standby();
+    core.hold_parked(Held::of(INPUT.into(), None));
+    tick_until(&mut core, |core, _| !core.standby.is_unconfirmed());
+    assert!(!core.is_standing_by());
     let _ = std::fs::remove_dir_all(dir);
 }

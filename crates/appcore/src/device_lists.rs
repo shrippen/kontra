@@ -20,7 +20,8 @@ pub(crate) type ListDevices = fn(Direction) -> Vec<DeviceInfo>;
 pub(crate) struct DeviceLists {
     list: ListDevices,
     known: Option<Lists>,
-    job: Option<Receiver<Lists>>,
+    /// The running listing and when it began.
+    job: Option<(Instant, Receiver<Lists>)>,
     /// New lists the pages, and the USB watch, have not seen yet.
     new_for_pages: bool,
     new_for_usb: bool,
@@ -65,7 +66,7 @@ impl Core {
                 outputs,
             });
         });
-        self.device_lists.job = Some(lists);
+        self.device_lists.job = Some((asked, lists));
     }
 
     /// The first lists, at start; not in a QA run (input from a file), where listing would
@@ -103,6 +104,11 @@ impl Core {
         fresh
     }
 
+    /// When the running listing began, if one runs.
+    pub(crate) fn listing_since(&self) -> Option<Instant> {
+        self.device_lists.job.as_ref().map(|(asked, _)| *asked)
+    }
+
     /// The last lists, however old.
     pub(crate) fn last_lists(&self) -> Option<Lists> {
         self.device_lists.known.clone()
@@ -110,7 +116,7 @@ impl Core {
 
     /// Keeps the lists of a finished listing.
     fn take_lists(&mut self) {
-        let Some(job) = self.device_lists.job.as_ref() else {
+        let Some((_, job)) = self.device_lists.job.as_ref() else {
             return;
         };
         match job.try_recv() {

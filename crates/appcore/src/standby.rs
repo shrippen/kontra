@@ -20,6 +20,9 @@ use std::time::{Duration, Instant};
 mod tick;
 mod usb_ask;
 
+#[cfg(test)]
+pub(crate) use tick::Held;
+
 /// A monitor that did not open (interface unplugged) is tried again this much later.
 const RETRY: Duration = Duration::from_secs(5);
 
@@ -29,6 +32,8 @@ pub(crate) struct Standby {
     wanted: bool,
     monitor: Option<LiveMonitor>,
     retry_at: Option<Instant>,
+    /// The devices taken over by an old list, until a new one confirms them.
+    unconfirmed: Option<tick::Held>,
     /// The last look found no input to open: none chosen and no interface, or none chosen at
     /// the laptop jack.
     no_input: bool,
@@ -59,6 +64,12 @@ impl Standby {
     #[cfg(test)]
     pub(crate) fn waits_past(&self, start: Instant) -> bool {
         self.retry_at.is_some_and(|at| at >= start + RETRY)
+    }
+
+    /// Test: no new list has confirmed the devices held yet.
+    #[cfg(test)]
+    pub(crate) fn is_unconfirmed(&self) -> bool {
+        self.unconfirmed.is_some()
     }
 }
 
@@ -109,6 +120,7 @@ impl Core {
             self.park(monitor.into_rig());
         }
         self.standby.retry_at = None;
+        self.standby.unconfirmed = None;
         self.standby.no_input = false;
     }
 

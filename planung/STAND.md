@@ -133,7 +133,8 @@ Offen:
 - Am echten System (PipeWire) nicht gemessen: Abspielen und Einstellungen öffnen; die Messungen liefen in der
   qa-session (ALSA ohne PipeWire), wo das Auflisten der Geräte 200–700 ms kostet.
 - `tick_standby` und `watch_lost` listen seit 22.12. im Hintergrund; der Standby öffnet die Geräte dadurch bis zu eine
-  Liste (unter ALSA etwa 1 s) später. Am Gerät prüfen: Start, Lauf beenden, Interface ab- und wieder anstecken.
+  Liste (unter ALSA etwa 1 s) später. Nach einem Lauf übernimmt er dessen Geräte sofort und prüft sie mit einer neuen
+  Liste nach. Am Gerät prüfen: Start, Lauf beenden, Interface ab- und wieder anstecken, auch während eines Laufs.
 - Aufbau der Seiten dauert 150–300 ms (Lernen, Griffbrett, Üben, Einstellungen); ohne QML-Profiler (in der App
   nicht eingeschaltet) nicht weiter zerlegt.
 - `SidebarInset.openWidth` nach Start im schmalen Fenster: das erste Breitwerden legt je Bild neu aus (einmal je
