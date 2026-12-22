@@ -26,6 +26,11 @@ QtObject {
         return all || spans.some(function(span) { return time >= span[0] && time < span[1] })
     }
 
+    /// The note a view has at `place`, among all notes; −1: none.
+    function noteAt(place) {
+        return place < 0 ? -1 : places.indexOf(place)
+    }
+
     /// The shown ones of `list`, one entry per note.
     function uncovered(list) {
         return list.filter(function(note, index) { return places[index] >= 0 })

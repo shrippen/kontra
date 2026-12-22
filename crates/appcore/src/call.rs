@@ -17,8 +17,6 @@ use std::path::PathBuf;
 const REVEAL_AFTER: u32 = 2;
 /// A try with fewer hits among the answer's notes failed.
 const TRY_SITS: f64 = 0.8;
-/// A run without a loop is its only pass.
-const FIRST_PASS: u32 = 0;
 
 /// Whether call and response is on, and the failed tries per call of the piece they were
 /// counted for.
@@ -57,12 +55,6 @@ impl Core {
         self.call.on && self.arrangement().is_some_and(|a| !a.calls.is_empty())
     }
 
-    /// Some call's tab is hidden: call and response on and fewer than `REVEAL_AFTER` failed
-    /// tries at it.
-    pub fn call_hidden(&self) -> bool {
-        !self.hidden_calls().is_empty()
-    }
-
     /// Where the tab is hidden, each call with its answer: `[[from, to], …]` in seconds of the
     /// arrangement, the end exclusive.
     pub fn call_hidden_json(&self) -> String {
@@ -78,6 +70,7 @@ impl Core {
         serde_json::json!(spans).to_string()
     }
 
+    /// The calls with fewer than `REVEAL_AFTER` failed tries, while call and response is on.
     fn hidden_calls(&self) -> Vec<usize> {
         let calls = self.arrangement().map_or(0, |a| a.calls.len());
         if !self.call.on {
@@ -95,12 +88,20 @@ impl Core {
             _ => None,
         });
         let finished = events.iter().any(|e| matches!(e, UiEvent::Finished { .. }));
-        let Some(pass) = pass.or(finished.then_some(FIRST_PASS)) else {
+        if !self.call_on() || (pass.is_none() && !finished) {
+            return;
+        }
+        let Some(live) = self.live.as_ref() else {
             return;
         };
-        let live = self.live.as_ref().filter(|_| self.call_on());
-        let rates = live.map(|l| answer_rates(l.practice().session(), pass));
-        self.count_tries(&rates.unwrap_or_default());
+        let session = live.practice().session();
+        // A run that ended names no pass: its last one, not the first when a loop was released.
+        let last = || session.results().iter().map(|r| r.pass).max();
+        let Some(pass) = pass.or_else(last) else {
+            return;
+        };
+        let rates = answer_rates(session, pass);
+        self.count_tries(&rates);
     }
 
     /// Counts a try per call by the hit rate of its answer: below `TRY_SITS` it failed; `None`

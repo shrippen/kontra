@@ -30,6 +30,10 @@ fn hidden(core: &Core) -> Vec<[f64; 2]> {
 
 fn run_through(core: &mut Core) -> serde_json::Value {
     core.play();
+    finish(core)
+}
+
+fn finish(core: &mut Core) -> serde_json::Value {
     let events = run_until(core, RUN_LIMIT, |e| matches!(e, UiEvent::Finished { .. }));
     core.stop_live();
     let summary = events.iter().find_map(|e| match e {
@@ -69,4 +73,38 @@ fn only_the_missed_call_shows_its_tab() {
 
     run_through(&mut core);
     assert_eq!(hidden(&core), both[..1], "the second call's tab shows");
+}
+
+/// Review #383: with the loop released on the way, the run's end counted its first pass again.
+/// Lea misses the first answer once, then plays it and goes on to the end.
+#[test]
+fn a_released_loop_counts_each_pass_once() {
+    let profile = Profile::new("c12-loop");
+    let score = profile.dir.join("ruf.mid");
+    write_marked(&score, "Ruf", &LINE, &[CHORD]);
+
+    let mut core = profile.core(None);
+    core.open(&score).unwrap();
+    assert!(core.set_call(true));
+    let mut played = first_answer(core.arrangement().unwrap());
+    let second_pass = core.arrangement().unwrap().calls[1].0;
+    for note in &mut played.notes {
+        note.start_ticks += second_pass;
+    }
+    let take = profile.dir.join("lea.wav");
+    render(&take, &played, Default::default());
+
+    let mut core = profile.core(Some(&take));
+    core.open(&score).unwrap();
+    assert!(core.set_call(true));
+    core.set_mode(PracticeMode::Workshop);
+    core.set_loop(0, 3);
+    let both = hidden(&core);
+    core.play();
+    run_until(&mut core, RUN_LIMIT, |e| {
+        matches!(e, UiEvent::PassComplete { .. })
+    });
+    core.clear_loop();
+    finish(&mut core);
+    assert_eq!(hidden(&core), both, "one failed try at each call");
 }

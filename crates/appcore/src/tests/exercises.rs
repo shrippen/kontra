@@ -664,11 +664,10 @@ fn call_and_response_shows_the_tab_after_two_failed_tries() {
     .unwrap();
     let path = core.generate_exercise(&spec).unwrap();
     core.open(&path).unwrap();
-    assert!(!core.call_hidden());
+    assert_eq!(core.call_hidden_json(), "[]");
     assert!(core.set_call(true));
     assert!(core.call_on());
     assert!(!core.arrangement().unwrap().calls.is_empty());
-    assert!(core.call_hidden());
 
     // Four calls in sixteen bars. The first sits, the second fails twice, the third has not
     // been played: only the second's tab shows.
@@ -682,7 +681,6 @@ fn call_and_response_shows_the_tab_after_two_failed_tries() {
     let left = hidden(&core);
     assert_eq!(left.len(), all.len() - 1, "two failed tries");
     assert!(!left.contains(&all[1]), "the second call shows: {left:?}");
-    assert!(core.call_hidden());
 
     // Off: the piece as written again.
     assert!(core.set_call(false));

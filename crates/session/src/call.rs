@@ -81,7 +81,6 @@ pub fn answer_rates(session: &Session, pass: u32) -> Vec<Option<f64>> {
     (0..arrangement.calls.len())
         .map(|call| {
             let (from, to) = answer_ticks(arrangement, call);
-            let notes = arrangement.notes_between(from, to);
             let inside = |r: &&NoteResult| {
                 r.note
                     .and_then(|i| arrangement.notes.get(i))
@@ -89,7 +88,7 @@ pub fn answer_rates(session: &Session, pass: u32) -> Vec<Option<f64>> {
             };
             let count = judged.iter().filter(inside).count();
             let hits = judged.iter().filter(inside).filter(|r| r.is_hit()).count();
-            (count > 0 && count == notes.len()).then(|| hits as f64 / count as f64)
+            (count > 0).then(|| hits as f64 / count as f64)
         })
         .collect()
 }
@@ -103,13 +102,16 @@ fn answer_ticks(arrangement: &Arrangement, call: usize) -> (u64, u64) {
     (calls[call].1, end)
 }
 
-/// The calls as arrangement times (from, to) in seconds.
-pub(crate) fn spans(arrangement: &Arrangement) -> impl Iterator<Item = (f64, f64)> + '_ {
-    let seconds = |tick| arrangement.tempo.seconds_at(tick);
-    arrangement
-        .calls
-        .iter()
-        .map(move |(from, to)| (seconds(*from), seconds(*to)))
+/// The calls as times (from, to) in the backing track at `speed`, which starts `offset_s`
+/// before the piece.
+pub(crate) fn backing_spans(
+    arrangement: &Arrangement,
+    offset_s: f64,
+    speed: f64,
+) -> Vec<(f64, f64)> {
+    let at = |tick| (arrangement.tempo.seconds_at(tick) + offset_s) / speed;
+    let calls = arrangement.calls.iter();
+    calls.map(|(from, to)| (at(*from), at(*to))).collect()
 }
 
 /// Velocity of a drum stroke at `tick`: softer during a call.
@@ -197,4 +199,21 @@ fn chord_at(arrangement: &Arrangement, tick: u64) -> Option<Chord> {
         .filter(|m| m.kind == MarkerKind::Chord && m.tick <= tick)
         .filter_map(|m| Chord::parse(&m.name))
         .next_back()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kontra_model::{Instrument, TempoMap, TICKS_PER_QUARTER};
+
+    /// The track starts 1 s before the piece and plays at half speed: the call from 4 s to 8 s
+    /// lies from 10 s to 18 s.
+    #[test]
+    fn calls_lie_later_in_a_slow_track_with_a_lead_in() {
+        let mut a = Arrangement::new("Calls", Instrument::default_bass());
+        a.tempo = TempoMap::constant(120.0);
+        let bar = 4 * TICKS_PER_QUARTER;
+        a.calls = vec![(2 * bar, 4 * bar)];
+        assert_eq!(backing_spans(&a, 1.0, 0.5), [(10.0, 18.0)]);
+    }
 }

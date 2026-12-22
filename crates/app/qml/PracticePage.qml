@@ -228,21 +228,21 @@ Kirigami.Page {
     // Backing track without bass (LH-BIB-09): {available, state, progress, text, installText}.
     readonly property var stems: ctl.stemsJson !== "" ? JSON.parse(ctl.stemsJson) : ({ state: "none" })
     // From the lane's notes, not its position: a hidden lane stands still.
-    readonly property int nextIndex: ctl.holdingIndex >= 0 ? ctl.holdingIndex : lane.firstAtOrAfter(ctl.position)
-    readonly property var nextNote: nextIndex >= 0 && nextIndex < shown.length ? shown[nextIndex] : null
+    readonly property int nextIndex: ctl.holdingIndex >= 0 ? ctl.holdingIndex : cover.noteAt(lane.firstAtOrAfter(ctl.position))
+    readonly property var nextNote: cover.places[nextIndex] >= 0 ? notes[nextIndex] : null
     // Hand position (LH-ANZ-05) and the next change of it, shown at least one bar ahead.
     readonly property int handPosition: nextNote ? nextNote.position : 0
     readonly property var shift: positionShift(nextIndex, ctl.position)
 
     // The first note from `from` on whose position differs, if it starts within a bar from `now`.
     function positionShift(from, now) {
-        if (from < 0 || from >= notes.length || bars.length === 0) {
+        if (!(cover.places[from] >= 0) || bars.length === 0) {
             return null
         }
         var bar = barAt(now)
         var length = bar + 1 < bars.length ? bars[bar + 1].time - bars[bar].time : bars[bar].time - (bar > 0 ? bars[bar - 1].time : 0)
         var horizon = Math.max(now, notes[from].time) + Math.max(length, 0.5)
-        for (var i = from + 1; i < notes.length && notes[i].time <= horizon; i++) {
+        for (var i = from + 1; cover.places[i] >= 0 && notes[i].time <= horizon; i++) {
             if (notes[i].position !== notes[from].position) {
                 return { position: notes[i].position, bar: bars[barAt(notes[i].time)].number }
             }

@@ -651,9 +651,8 @@ impl<O: Output> Practice<O> {
             return Some(audio.clone());
         }
         let track = self.backing.as_ref()?;
-        let calls = crate::call::spans(self.session.arrangement());
-        let in_audio = |s: f64| (s + self.options.backing_offset_s) / speed;
-        let calls: Vec<_> = calls.map(|(a, b)| (in_audio(a), in_audio(b))).collect();
+        let offset_s = self.options.backing_offset_s;
+        let calls = crate::call::backing_spans(self.session.arrangement(), offset_s, speed);
         let audio = track.interleaved(speed, self.stretch_resolution(), &calls);
         self.stretched.insert(key, audio.clone());
         Some(audio)
