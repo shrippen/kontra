@@ -582,8 +582,8 @@ schon. Bevy: kein Wechsel; Fernsteuerung über AT-SPI, Hot-Reload nur für Kurse
 
 Fehler (zuerst roter Test):
 - [x] F1 Volle Eingangs-Ringe verwerfen Samples stumm, spätere Zeitstempel zu früh (`crates/engine/src/input.rs`, #181).
-- [x] F2 Schwierigste Takte nach Fehlerzahl (LH-BEW-03, #182); „Stelle üben“ aus dem dichtesten Fenster gebaut (22.12.); offen: ein
-  Schlag Vorlauf vor jeder Runde (Schleifen sitzen auf ganzen Takten).
+- [x] F2 Schwierigste Takte nach Fehlerzahl (LH-BEW-03, #182); „Stelle üben“ aus dem dichtesten Fenster gebaut (22.12.).
+- [ ] F2 Ein Schlag Vorlauf vor jeder Runde der schwierigsten Stelle (LH-BEW-03): Schleifen sitzen auf ganzen Takten.
 - [x] F3 Falschnoten im Leerlauf (LH-NF-16, gefunden mit E2, 29.10.): Jeder Knackser, jedes Kratzen und Dämpfen löste
   einen Anschlag aus, die Tonhöhe kam vom Netzbrummen (50 Hz, MIDI 31,35) oder fehlte. `idle-line` 41, `idle-room` 26
   Falschnoten je Minute statt höchstens 1. Behoben: Eine Tonhöhe, die schon 200 ms vor dem Anschlag klar zu hören war
