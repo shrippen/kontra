@@ -188,7 +188,7 @@ impl Core {
                         question
                             .answer
                             .first()
-                            .map(|&p| name(p))
+                            .map(|p| self.note_label(&p.name().to_string())) // any octave
                             .unwrap_or_default(),
                     ),
                     (

@@ -318,7 +318,7 @@ impl Core {
                     path.file_stem()
                         .map_or_else(String::new, |s| s.to_string_lossy().into())
                 },
-                |e| e.title.clone(),
+                |e| self.library_title(e),
             )
         })
     }

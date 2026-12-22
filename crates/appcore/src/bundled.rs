@@ -6,6 +6,8 @@ use kontra_session::MutingTally;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
+mod titles;
+
 /// Generator choices of `Core::exercise_spec`: judged by pitch and time, or by time only.
 const JUDGING_PITCH: &str = "pitch";
 const JUDGING_TIME: &str = "time";
@@ -114,10 +116,11 @@ impl Core {
         list
     }
 
-    /// A library entry's title; bundled exercises in the UI's language.
+    /// A library entry's title; bundled exercises in the UI's language, generated ones with
+    /// their key as the window spells it.
     pub(crate) fn library_title(&self, entry: &RecentEntry) -> String {
         self.plan_title(&entry.path)
-            .unwrap_or_else(|| entry.title.clone())
+            .unwrap_or_else(|| self.printed_title(&entry.path, &entry.title))
     }
 
     /// A file of the bundled plan (exercises dir / level / file).

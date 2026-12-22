@@ -1002,7 +1002,7 @@ impl Core {
     pub fn loaded_title(&self) -> String {
         self.loaded_path()
             .and_then(|p| self.plan_title(p))
-            .or_else(|| self.arrangement().map(|a| a.title.clone()))
+            .or_else(|| self.loaded_printed_title())
             .unwrap_or_default()
     }
 

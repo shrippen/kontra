@@ -17,6 +17,9 @@ use std::path::Path;
 const DOUBLE_STOP_TONES: usize = 2;
 /// How many notes the evaluation lists as hardest.
 const HARDEST_NOTES: usize = 5;
+/// `severity` of a note off in pitch and of one off in time.
+const SEVERITY_OFF_PITCH: u8 = 2;
+const SEVERITY_OFF_TIME: u8 = 1;
 /// A probe this many points below the workshop or closer still counts as holding (I1).
 const PROBE_SAME_POINTS: f64 = 5.0;
 
@@ -672,18 +675,24 @@ impl Core {
 fn severity(state: &str) -> u8 {
     match state {
         "missed" | "wrong" => 3,
-        "offpitch" => 2,
-        "early" | "late" => 1,
+        "offpitch" => SEVERITY_OFF_PITCH,
+        "early" | "late" => SEVERITY_OFF_TIME,
         _ => 0,
     }
 }
 
-/// The hardest notes of `notes_details`: worst state first, then the largest timing offset.
+/// The hardest notes of `notes_details`: worst state first, then the largest deviation of the
+/// kind that made it hard (cents off pitch, ms off time); equal ones keep the piece's order.
 pub(crate) fn hardest_notes(notes: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let key = |n: &serde_json::Value| {
         let severity = n["severity"].as_u64().unwrap_or(0);
-        let offset = n["offsetMs"].as_f64().map_or(0.0, f64::abs);
-        (severity, offset)
+        let measured = match u8::try_from(severity) {
+            Ok(SEVERITY_OFF_PITCH) => "cents",
+            Ok(SEVERITY_OFF_TIME) => "offsetMs",
+            // Missed and wrong notes have no deviation to rank by.
+            _ => return (severity, 0.0),
+        };
+        (severity, n[measured].as_f64().map_or(0.0, f64::abs))
     };
     let mut hard: Vec<&serde_json::Value> = notes.iter().filter(|n| key(n).0 > 0).collect();
     hard.sort_by(|a, b| {
