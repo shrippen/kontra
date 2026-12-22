@@ -840,7 +840,7 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
       über die App; am echten Bass spielen.
 - [ ] L9 Fill schon auf dem ersten freien Schlag (heute der zweite, Entscheidung 100 ms vorher); Latenz und Xruns
       der Schlagzeug-Lautstärke messen; mit echten Aufnahmen und am echten Bass prüfen.
-- [ ] A3 Pausenfenster auch ohne Pausen im Beispiel (eigene Angabe in der Lektion).
+- [x] A3 Pausenfenster auch ohne Pausen im Rhythmus des Beispiels: `rests=4:2` in der Lektion.
 - [x] L1 Ein Lauf, der eine geplante Stelle wieder unter die schwersten bringt, zählt als nicht bestanden (Runde 19):
       der Abstand springt auf 1 Tag zurück; bestanden wird weiter nur durch eine Probe (`spacing`, `due_passages`).
 - [ ] L11 Shuffle-Angaben importierter Dateien lesen (Guitar Pro „Triplet Feel“, MusicXML `<swing>`).

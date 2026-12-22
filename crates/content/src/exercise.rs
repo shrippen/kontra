@@ -11,6 +11,7 @@
 //!                                                          └──▶ drums (grooves) ──write──▶ MIDI
 //! ```
 
+mod breath;
 mod chord;
 mod labels;
 mod ladder;
@@ -20,6 +21,7 @@ mod plan;
 mod song;
 mod variety;
 
+pub use breath::Breath;
 use labels::{progression_label, rhythm_label, scale_label, sequence_label};
 pub use ladder::{lesson_seed, stage_exercise, stage_spec, Stage};
 pub use piece_plan::{
@@ -213,6 +215,8 @@ pub struct ExerciseSpec {
     pub seed: u64,
     /// Pieces: how long the form plays.
     pub length: Length,
+    /// Beats the example leaves free at the end of every phrase (LH-BEW-13).
+    pub breath: Option<Breath>,
 }
 
 /// A written exercise: a title and a standard MIDI file.
@@ -254,6 +258,8 @@ pub struct Description {
     pub seed: u64,
     /// Pieces: "short" or "long", none for the normal length.
     pub length: Option<&'static str>,
+    /// Free beats at the end of every phrase.
+    pub breath: Option<Breath>,
 }
 
 /// One note of the generated line, in file ticks.
@@ -957,6 +963,9 @@ fn build(spec: &ExerciseSpec, passes: &[ExerciseSpec], prefix: &str) -> Exercise
         end += pass.length;
     }
     let last = passes.last().unwrap_or(spec);
+    if let Some(breath) = spec.breath {
+        breath.clear(&mut tones, meter.bar());
+    }
 
     // A blues or minor cadence ends on the dominant: one more bar on the tonic resolves it.
     let closing = last.progression().filter(|p| p.open_end());
@@ -1082,8 +1091,9 @@ fn title(spec: &ExerciseSpec, pass: &Pass, fifths: i8) -> String {
     } else {
         ("", String::new())
     };
+    let breath = spec.breath.map_or(String::new(), Breath::suffix);
     format!(
-        "{} in {key_name} ({bpm} BPM){timing}{length}{variant}",
+        "{} in {key_name} ({bpm} BPM){breath}{timing}{length}{variant}",
         pass.label
     )
 }
@@ -1280,6 +1290,7 @@ pub fn describe(spec: &ExerciseSpec) -> Description {
         judging: spec.judging,
         seed: spec.seed,
         length: (spec.length != Length::Normal).then(|| spec.length.key()),
+        breath: spec.breath,
     }
 }
 
@@ -1847,6 +1858,7 @@ mod tests {
             judging: Judging::PitchAndTime,
             seed: 0,
             length: Length::Normal,
+            breath: None,
         }
     }
 

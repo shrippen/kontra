@@ -24,7 +24,7 @@ Notizen aus den Entscheidungsrunden, die bewusst aufgeschoben sind.
 - MIDI-Keyboard: gleiche Auswahl behält Latenz (#214).
 
 ### Harmonicon-Liste (ROADMAP „Entscheidungen Harmonicon-Analyse“), noch offen
-- A3, A4, L1, L2, L3, L7, L8, L9, L10, E4 (CI-Änderung: Bestätigung), E5, E7, M2, M3, M4 (nach 1.0),
+- A4, L1, L2, L3, L7, L8, L9, L10, E4 (CI-Änderung: Bestätigung), E5, E7, M2, M3, M4 (nach 1.0),
   W1, W3, W4, W6, W8, W9.
 
 ### Kleinigkeiten (Details: `~/.cache/claude/kontra-exp/FOLLOWUPS.md`)
