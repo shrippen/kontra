@@ -66,8 +66,8 @@ pub fn call_and_response(arrangement: &Arrangement) -> Option<Arrangement> {
     Some(out)
 }
 
-/// Hits among the notes of each call's answer in `pass` (0..=1), one per call; `None` until
-/// the whole answer was judged.
+/// Hits among the judged notes of each call's answer in `pass` (0..=1), one per call; `None`
+/// if none was judged. A loop over part of an answer counts that part.
 pub fn answer_rates(session: &Session, pass: u32) -> Vec<Option<f64>> {
     let arrangement = session.arrangement();
     let in_pass: Vec<NoteResult> = session
