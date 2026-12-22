@@ -112,7 +112,8 @@ impl Swing {
             if tick % self.pair != half || divided.contains(&pair) {
                 return written;
             }
-            let sounds = pair * self.pair + self.first - lead;
+            // Short-long, a pickup of one eighth would sound before the piece: from its start.
+            let sounds = (pair * self.pair + self.first).saturating_sub(lead);
             moved.insert(sounds, written);
             sounds
         };
@@ -149,11 +150,11 @@ pub(crate) fn apply(score: &mut Score) {
         }
     }
 
-    // A pickup may count in eighths (3/8 before 4/4).
-    let counts = |bar: &BarHead| bar.signature.denominator == 4;
-    let shuffles = |bar: &BarHead| bar.swing.is_some_and(Swing::shuffles);
-    let full = &score.bars[usize::from(pickup)..];
-    if score.bars.iter().all(shuffles) && full.iter().all(counts) {
+    // Also a pickup: the count-in takes its beat from the first bar, and in eighths (3/8) the
+    // shuffle click would miss every swung note.
+    let shuffles =
+        |bar: &BarHead| bar.signature.denominator == 4 && bar.swing.is_some_and(Swing::shuffles);
+    if score.bars.iter().all(shuffles) {
         score.feel = Feel::Shuffle;
     }
 }

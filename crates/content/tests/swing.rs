@@ -205,11 +205,11 @@ fn a_pickup_swings_off_the_beat() {
         spans(&three)[..4],
         [(163, 480), (480, 1123), (1123, 1440), (1440, 2083)]
     );
-    assert_eq!(three.feel, Feel::Shuffle);
+    // The count-in would count the shuffle in eighths.
+    assert_eq!(three.feel, Feel::Straight);
 
     let one = with_pickup("1/8", 1);
     assert_eq!(spans(&one)[..2], [(163, 480), (480, 1123)]);
-    assert_eq!(one.feel, Feel::Shuffle);
 }
 
 /// The same pickup in MusicXML stayed a full bar with its notes at the front.
@@ -229,6 +229,15 @@ fn a_musicxml_pickup_may_be_eighths() {
         spans(&a)[..4],
         [(160, 480), (480, 1120), (1120, 1440), (1440, 2080)]
     );
+}
+
+/// Review #382: a lone eighth in a short-long feel would sound before the piece; the import
+/// panicked with "attempt to subtract with overflow". It starts with the piece instead.
+#[test]
+fn a_short_long_pickup_stays_in_the_piece() {
+    let text = r#"<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"><part-name>Bass</part-name></score-part></part-list><part id="P1"><measure number="0" implicit="yes"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><sound><swing><first>1</first><second>3</second></swing></sound><note><pitch><step>E</step><octave>1</octave></pitch><duration>1</duration></note></measure><measure number="1"><note><pitch><step>E</step><octave>1</octave></pitch><duration>8</duration></note></measure></part></score-partwise>"#;
+    let a = import(text.as_bytes(), FileKind::MusicXml);
+    assert_eq!(spans(&a), [(0, 480), (480, 4320)]);
 }
 
 /// Review #382: the mark may stand in any part, as in MuseScore files.
