@@ -6,6 +6,7 @@
 
 use crate::error::ImportError;
 use crate::score::{self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Until, WHOLE_TICKS};
+use crate::swing;
 use crate::xml::{self, Element};
 use crate::zip::Zip;
 use kontra_model::{Pitch, Technique, TimeSignature, TICKS_PER_QUARTER};
@@ -81,6 +82,9 @@ pub(crate) fn parse(data: &[u8]) -> Result<Score, ImportError> {
         let mut reader = PartReader::new(role);
         for (index, measure) in element.all("measure").enumerate() {
             reader.measure(&mut score, &mut part, index, measure)?;
+        }
+        if number == 0 {
+            swing::musicxml(element, &mut score.bars);
         }
         part.tuning = reader.tuning;
         score.parts.push(part);

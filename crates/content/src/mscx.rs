@@ -14,6 +14,7 @@
 use crate::error::ImportError;
 use crate::musicxml::ending_mask;
 use crate::score::{self, BarHead, Jump, Part, RawNote, Score, Target, Until, WHOLE_TICKS};
+use crate::swing;
 use crate::xml::{self, Element};
 use crate::zip::Zip;
 use kontra_model::{Pitch, Technique, TimeSignature};
@@ -107,6 +108,7 @@ pub(crate) fn parse(data: &[u8]) -> Result<Score, ImportError> {
         }
     }
 
+    swing::musescore(body, &mut score.bars);
     for (mut part, _) in parts {
         for bar in &mut part.bars {
             merge_linked(bar);

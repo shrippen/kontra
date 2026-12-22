@@ -843,7 +843,8 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [ ] A3 Pausenfenster auch ohne Pausen im Beispiel (eigene Angabe in der Lektion).
 - [x] L1 Ein Lauf, der eine geplante Stelle wieder unter die schwersten bringt, zählt als nicht bestanden (Runde 19):
       der Abstand springt auf 1 Tag zurück; bestanden wird weiter nur durch eine Probe (`spacing`, `due_passages`).
-- [ ] L11 Shuffle-Angaben importierter Dateien lesen (Guitar Pro „Triplet Feel“, MusicXML `<swing>`).
+- [x] L11 Shuffle-Angaben importierter Dateien lesen (22.12., `content/src/swing.rs`): Guitar Pro „Triplet Feel“ (3–8, auch
+      punktiert und schottisch), MusicXML `<swing>`, MuseScore (Stil und Text). Synthetische Dateien geprüft, keine echten.
 - [ ] M2 echte MIDI-Aufnahmen von Akkorden; Audio hört höchstens zwei Töne.
 - [ ] M3 Filter für blinde Akkordkandidaten, sobald es sie gibt.
 - [ ] M4 nach 1.0: Vorlagen je Bass lernen, echte Doppelgriffe, Oktaven.

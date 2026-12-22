@@ -31,7 +31,6 @@ Notizen aus den Entscheidungsrunden, die bewusst aufgeschoben sind.
 - #210: Rücknahme löscht das Technik-Urteil des Tipps nicht (braucht eigenes Session-Ereignis).
 - #215: ♯/♭ im Fließtext hängen an der Systemschrift (Bravura nur mit Notenzeile geladen) → in Kante global laden;
   Glyphen-Test zählt nicht geladene Schriften. Kante selbst nutzt ✓/✕ ohne mitgelieferte Schrift.
-- L11: Shuffle-Angaben importierter Dateien (Guitar Pro, MusicXML `<swing>`) nicht gelesen.
 - E6: Schwelle nirgends angezeigt; Kabel-Messung (Loopback) behält Standard-Schwelle.
 - #202 Bestand: SetupPage zeigt bei 0 ms „noch nicht gemessen“.
 
