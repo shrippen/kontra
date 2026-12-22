@@ -32,7 +32,7 @@ pub use arrangement::{
 };
 pub use beat_grid::BeatGrid;
 pub use chord::{in_key, Chord};
-pub use device::{Connection, DeviceInfo, Direction, MidiPort, Priority, NULL_DEVICE};
+pub use device::{Build, Connection, DeviceInfo, Direction, MidiPort, Priority, NULL_DEVICE};
 pub use event::{
     ChordHearing, DetectedNote, DoubleStopHeard, DoubleStopVerdict, Ending, ExpectedStrike,
     ExpectedTone, InputSource, NoteEnd, NoteRetraction, PitchRevision, StringHeard, StringVerdict,

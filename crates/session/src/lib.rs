@@ -65,7 +65,7 @@ pub use check::{
 pub use choice::{or_default, Choice};
 pub use courses::{CourseError, CourseFetch, CourseStore};
 pub use density::Density;
-pub use devices::{audio_priority, list_devices, list_midi_inputs};
+pub use devices::{audio_priority, list_devices, list_midi_inputs, BUILD};
 
 pub use error::EngineError;
 pub use improv::{fit, Improvisation};

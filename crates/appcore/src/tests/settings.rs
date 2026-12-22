@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::mixer::ear_gains;
-use kontra_model::{Connection, DeviceInfo};
+use kontra_model::{Build, Connection, DeviceInfo};
 use kontra_session::{Limit, Shaping};
 
 #[test]
@@ -468,15 +468,12 @@ fn ear_prompts_have_their_own_volume() {
     assert_eq!(gains(&settings, &Default::default()).tone, 0.2);
 }
 
-/// LH-NF-11: the licence list names Kontra (MIT) and only permissive crate licences.
+/// LH-NF-11: every package's licence list names Kontra (MIT), only permissive crate licences,
+/// and what stands under a licence of another kind.
 #[test]
-fn licence_list_is_complete_and_permissive() {
-    let core = Core::new(&temp_dir("licences"), QaOptions::default());
-    let list: serde_json::Value = serde_json::from_str(&core.licences_json()).unwrap();
-    let list = list.as_array().unwrap();
-    assert_eq!(list[0]["name"], "Kontra");
-    assert_eq!(list[0]["license"], "MIT");
-    assert!(list.iter().any(|c| c["name"] == "cpal"));
+fn licence_lists_are_complete() {
+    let dir = temp_dir("licences");
+    let core = Core::new(&dir, QaOptions::default());
     let permissive = [
         "MIT",
         "Apache-2.0",
@@ -487,11 +484,29 @@ fn licence_list_is_complete_and_permissive() {
         "0BSD",
         "Unicode",
     ];
-    for c in &list[3..] {
-        let licence = c["license"].as_str().unwrap();
-        assert!(permissive.iter().any(|p| licence.contains(p)), "{c}");
-        assert!(!licence.contains("GPL"), "{c}");
+    for build in [Build::Linux, Build::Windows, Build::WindowsAsio] {
+        let list = core.licences_of(build);
+        let main = list["main"].as_array().unwrap();
+        assert_eq!(main[0]["name"], "Kontra");
+        assert_eq!(main[0]["license"], "MIT");
+
+        // The ASIO SDK makes the Windows package GPL as a whole, and the page says so.
+        let gpl = main.iter().any(|c| c["license"] == "GPL-3.0");
+        assert_eq!(gpl, build == Build::WindowsAsio, "{build:?}");
+        let text = list["text"].as_str().unwrap();
+        assert_eq!(text.contains("GPL"), gpl, "{build:?}");
+
+        let crates = list["crates"].as_array().unwrap();
+        let has = |name: &str| crates.iter().any(|c| c["name"] == name);
+        assert!(has("cpal"));
+        assert_eq!(has("alsa"), build == Build::Linux);
+        for c in crates {
+            let licence = c["license"].as_str().unwrap();
+            assert!(permissive.iter().any(|p| licence.contains(p)), "{c}");
+            assert!(!licence.contains("GPL"), "{c}");
+        }
     }
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// Audit 10.11.: "Band reagiert" reached a running run only after it ended; settings act while
