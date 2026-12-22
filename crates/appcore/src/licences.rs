@@ -10,6 +10,9 @@ use serde_json::{json, Value};
 const LINUX: &str = include_str!("../licences.json");
 const WINDOWS: &str = include_str!("../licences-windows.json");
 
+/// The C++ runtime DLLs next to the Windows program.
+const RUNTIME: &str = "Microsoft Visual C++ Runtime";
+
 impl Core {
     /// `{"text": …, "main": […], "crates": […]}`: Kontra and the parts with a licence of their
     /// own kind (Qt, KDE Frameworks, the ASIO SDK), then every crate, each as
@@ -25,9 +28,11 @@ impl Core {
             part("Qt 6", self.tr("about.lgpl", &[])),
             part("KDE Frameworks 6 (Kirigami)", self.tr("about.lgpl", &[])),
         ];
-        // Comes with Qt's own Windows build (packaging/windows/NOTICE.txt).
+        // FFmpeg comes with Qt's own Windows build, the runtime with the package script
+        // (packaging/windows/NOTICE.txt).
         if build != Build::Linux {
             main.push(part("FFmpeg", self.tr("about.lgpl21", &[])));
+            main.push(part(RUNTIME, self.tr("about.microsoft", &[])));
         }
         if build == Build::WindowsAsio {
             main.push(part("Steinberg ASIO SDK", "GPL-3.0".into()));

@@ -490,6 +490,11 @@ fn licence_lists_are_complete() {
         assert_eq!(main[0]["name"], "Kontra");
         assert_eq!(main[0]["license"], "MIT");
 
+        let microsoft = main
+            .iter()
+            .any(|c| c["name"] == "Microsoft Visual C++ Runtime");
+        assert_eq!(microsoft, build != Build::Linux, "{build:?}");
+
         // The ASIO SDK makes the Windows package GPL as a whole, and the page says so.
         let gpl = main.iter().any(|c| c["license"] == "GPL-3.0");
         assert_eq!(gpl, build == Build::WindowsAsio, "{build:?}");
