@@ -3,8 +3,8 @@
 Bass-Trainer für KDE Plasma: hört am echten Bass zu (Klinke, Interface), Tab-Lane, Tabulatur und Noten laufen mit,
 Rückmeldung zu Ton und Timing. Lernen oder einfach Lieder spielen. MIT-Lizenz.
 
-Stand: vor 0.1, noch kein Release. Import, Üben, Lektionen, Gehör, Effekte und das Windows-Paket sind gebaut; offen
-sind Prüfungen an echten Geräten ([Roadmap](planung/ROADMAP.md)). Die Erkennung erfüllt die Lastenheft-Ziele auf
+Stand: vor 0.1, noch kein Release. Import, Üben, Lektionen, Gehör und Effekte sind gebaut; offen sind
+Prüfungen an echten Geräten ([Roadmap](planung/ROADMAP.md)). Die Erkennung erfüllt die Lastenheft-Ziele auf
 synthetischen Aufnahmen, auf echten noch nicht.
 
 ## Bauen
