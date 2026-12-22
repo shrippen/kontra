@@ -14,6 +14,7 @@
 mod check;
 mod pack;
 mod parse;
+mod tones;
 mod vtt;
 
 pub use pack::{
@@ -119,6 +120,21 @@ pub struct Tones {
     pub labels: Vec<String>,
     /// On string instruments: the open string (pitch class) to play them on, if it matters.
     pub string: Option<u8>,
+    /// Listening only: one relative length per step ("2 1": a shuffle), or none (even).
+    pub rhythm: Vec<u8>,
+    /// Listening only: how each step is played, or none (all struck).
+    pub touches: Vec<Touch>,
+}
+
+/// How a listened tone is played.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Touch {
+    #[default]
+    Normal,
+    /// A ghost note: quiet and short.
+    Ghost,
+    /// A hammer-on: sounds without a new attack.
+    Hammer,
 }
 
 /// Something to play on the instrument, checked by ear: the tones in order, or any octave of

@@ -53,7 +53,8 @@ Die **Septime** liegt einen *Ganzton* unter der [[oktave|Oktave]].
 | Block | Bedeutung |
 |---|---|
 | `::: figure root=A steps="0 7" labels="1 5"` | Töne am Instrument zeigen (Griffbrett, Klaviatur: das Profil entscheidet) |
-| `::: listen root=A steps="0 7"` | Töne nacheinander vorspielen |
+| `::: listen root=A steps="0 7"` | Töne zeigen und nacheinander vorspielen, `labels=` wie bei `figure` |
+| `rhythm="2 1"`, `accents="n g"` (in `listen`) | ein Wert je Ton: relative Länge 1 bis 8 (eine Einheit 0,25 s; „2 1 2 1“ ist ein Shuffle) und Anschlag `n` (normal), `g` (Ghost Note: leise, kurz) oder `h` (Hammer-on: schließt an den Ton davor an, weicher) |
 | `::: try root=A steps="0 7"` | nachspielen, Kontra hört zu; `octave=any`: jede Oktave zählt |
 | `::: practice bundled=1 speeds="60 80 100"` | mitgelieferte Übung Nr. 1 (Nummer im Dateinamen von `testdata/exercises`) in drei Tempi (%) |
 | `::: practice kind=groove variant=145 rhythm=quarters key=A bpm=70 judging=time` | eine Übung aus dem Generator; `judging=open`: offen, die Tab ist ein Beispiel, jeder Anschlag zählt als Akkordton, Ton der Tonart oder fremd (LH-BEW-13) |

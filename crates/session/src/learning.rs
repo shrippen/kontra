@@ -183,8 +183,9 @@ pub fn positions(tones: &Tones, instrument: &Instrument) -> Vec<(usize, u8, u8)>
         .collect()
 }
 
-/// Each step's index and pitch, if it lies in the instrument's range.
-fn placed(tones: &Tones, instrument: &Instrument) -> Vec<(usize, Pitch)> {
+/// Each step's index and pitch, if it lies in the instrument's range; the index finds the
+/// step's label, length and accent.
+pub fn placed(tones: &Tones, instrument: &Instrument) -> Vec<(usize, Pitch)> {
     let Some((low, high)) = instrument.range() else {
         return Vec::new();
     };
@@ -410,6 +411,7 @@ mod tests {
             steps: steps.to_vec(),
             labels: Vec::new(),
             string,
+            ..Tones::default()
         }
     }
 

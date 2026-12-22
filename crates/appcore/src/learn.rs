@@ -4,13 +4,12 @@
 //!
 //! ```text
 //! QML ──learn_json / lesson_json / glossary_json──▶ Core ──▶ Learning (session): resolved docs
-//!     ──lesson_ear(id, page, block)──▶ EarQuiz::fixed + LiveEar ──▶ earState (as ear training)
+//!     ──lesson_ear(id, page, block)──▶ EarQuiz::lesson + LiveEar ──▶ earState (as ear training)
 //!     ──lesson_exercise(…)──▶ bundled file or generated one ──▶ openFile, changeSpeed
 //! ```
 
 use crate::bundled::plan_number;
 use crate::{ear, exercise, unix_now, Core, Language, PieceVariety};
-use kontra_model::Pitch;
 use kontra_session::lesson::{Block, Doc, ExerciseRef, Lang, Practice, Span, Tones};
 use kontra_session::{
     place, positions, Answer, LearnState, LearnStore, Learning, LiveSetup, QuestionRef,
@@ -568,9 +567,9 @@ impl Core {
             Some(Block::Try(task)) => (task.tones, ear::Match::Exact, false),
             _ => return Err(String::new()),
         };
-        let pitches = place(&tones, &self.instrument());
+        let quiz = ear::EarQuiz::lesson(&tones, &self.instrument(), matching);
         let before = self.ear.take();
-        let started = self.start_lesson_ear(pitches, matching);
+        let started = self.start_lesson_ear(quiz);
 
         // Without an input "try it" still runs: the learner answers by clicking (LH-LRN-08).
         // "Listen" needs the output, so its error stands, and a round of clicks goes on.
@@ -635,12 +634,8 @@ impl Core {
     }
 
     /// Starts the ear-training audio (if not running) with one fixed question.
-    fn start_lesson_ear(
-        &mut self,
-        pitches: Vec<Pitch>,
-        matching: ear::Match,
-    ) -> Result<(), String> {
-        self.ear = Some(ear::EarQuiz::fixed(pitches, matching));
+    fn start_lesson_ear(&mut self, quiz: ear::EarQuiz) -> Result<(), String> {
+        self.ear = Some(quiz);
         if self.live_ear.is_none() {
             self.stop_live();
             self.end_tuner();

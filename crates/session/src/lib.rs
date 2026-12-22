@@ -38,6 +38,7 @@ pub mod plugin_host;
 mod pocket;
 mod practice;
 mod progress;
+mod prompt;
 mod rig;
 mod service;
 mod session;
@@ -76,11 +77,11 @@ pub use kontra_model::{
 /// Where an LLM key lives (LH-BIB-16): appcore's layer only, never session's own logic.
 pub use kontra_model::{MemoryStore, SecretError, SecretStore};
 pub use learning::{
-    lesson, place, positions, Answer, LearnState, LearnStore, Learning, QuestionRef,
+    lesson, place, placed, positions, Answer, LearnState, LearnStore, Learning, QuestionRef,
 };
 pub use live::{
     is_midi_file, soak, InputChoice, Live, LiveCalibration, LiveEar, LiveError, LiveSetup,
-    LiveTuner, PromptTone, SoakReport, TunerMonitor,
+    LiveTuner, SoakReport, TunerMonitor,
 };
 pub use llm::{
     generate_plan, list_models, provider, provider_message, GenError, KeyNeed, Provider, CUSTOM,
@@ -95,6 +96,7 @@ pub use monitor::LiveMonitor;
 pub use pocket::{Pocket, PocketVerdict};
 pub use practice::{Practice, PracticeEvent, PracticeOptions};
 pub use progress::{run_from, ProgressStore, Run, SongProgress};
+pub use prompt::PromptTone;
 pub use rig::{Rig, RigOutput};
 pub use service::*;
 pub use session::{Mode, Session, SessionEvent, Workshop};

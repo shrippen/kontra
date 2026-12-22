@@ -8,6 +8,7 @@ mod coaching;
 mod exercises;
 mod folder_import;
 mod fx_plugins;
+mod glossary;
 mod library;
 mod library_view;
 mod llm;
