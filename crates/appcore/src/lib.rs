@@ -981,13 +981,6 @@ impl Core {
         self.loaded.as_ref().map(|l| &l.arrangement)
     }
 
-    /// Title of the loaded piece as the library shows it.
-    pub fn loaded_title(&self) -> String {
-        self.loaded_path()
-            .map(|p| self.piece_title(p))
-            .unwrap_or_default()
-    }
-
     /// What the loaded bundled exercise trains, in the UI's language ("" for any other piece).
     pub fn loaded_goal(&self) -> String {
         let Some(path) = self.loaded_path() else {

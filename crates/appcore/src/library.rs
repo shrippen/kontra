@@ -327,6 +327,17 @@ impl Core {
         Some(self.piece_title(path))
     }
 
+    /// Title of the loaded piece as the library shows it.
+    pub fn loaded_title(&self) -> String {
+        let path = self.loaded_path();
+        if let Some(entry) = path.and_then(|p| self.library.entry(p)) {
+            return self.library_title(entry);
+        }
+        path.and_then(|p| self.plan_title(p))
+            .or_else(|| self.arrangement().map(|a| a.title.clone()))
+            .unwrap_or_default()
+    }
+
     /// A piece's title (setlist, loaded piece): as the library shows it; without an entry a
     /// bundled exercise as in the plan, else the file name.
     pub(crate) fn piece_title(&self, path: &Path) -> String {

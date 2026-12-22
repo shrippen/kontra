@@ -540,6 +540,7 @@
   "library.tags.add": "Add a tag, e.g. band or slap",
   "library.tags.remove": "Remove %1",
   "library.rename": "Rename",
+  "library.rename.title": "Rename piece",
   "library.rename.name": "Rename {title}",
   "library.rename.edit": "New name for {title}",
   "density.title": "Note density",
