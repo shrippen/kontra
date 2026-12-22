@@ -343,16 +343,6 @@ impl Core {
             (None, Some(_)) => self.tr("summary.ontime", &[]),
             (None, None) => String::new(),
         };
-        let hardest: Vec<_> = s
-            .hardest_bars
-            .iter()
-            .map(|b| {
-                let number = arrangement
-                    .and_then(|a| a.bars.get(*b))
-                    .map_or(b + 1, |bar| bar.source_index as usize + 1);
-                json!({ "index": b, "number": number })
-            })
-            .collect();
         // A bundled exercise that now sits: the next one is one click away.
         let next = self
             .loaded_path()
@@ -388,7 +378,8 @@ impl Core {
             "counts": s.histogram.counts,
             "firstBinMs": s.histogram.first_bin_ms,
             "binMs": s.histogram.bin_ms,
-            "hardestBars": hardest,
+            "hardestBars": self.hardest_json(s),
+            "hardestWindow": self.window_json(s),
             "notes": notes,
             "hardestNotes": hardest_notes,
             "techniques": technique_list,
@@ -397,6 +388,40 @@ impl Core {
             "mutingText": self.muting_text(s.muting),
         })
         .to_string()
+    }
+
+    /// The number printed in the score of the bar at `index` of the timeline.
+    fn bar_number(&self, index: usize) -> usize {
+        self.arrangement()
+            .and_then(|a| a.bars.get(index))
+            .map_or(index + 1, |bar| bar.source_index as usize + 1)
+    }
+
+    /// The hardest bars: `[{ index: 4, number: 5 }]`.
+    fn hardest_json(&self, s: &Summary) -> serde_json::Value {
+        s.hardest_bars
+            .iter()
+            .map(|b| json!({ "index": b, "number": self.bar_number(*b) }))
+            .collect()
+    }
+
+    /// The stretch to practise, or null without a miss:
+    /// `{ from: 4, to: 5, text: "Schwierigste Stelle üben (Takte 5–6)" }`.
+    fn window_json(&self, s: &Summary) -> serde_json::Value {
+        let Some((from, to)) = s.hardest_window else {
+            return serde_json::Value::Null;
+        };
+        let text = if from == to {
+            self.tr(
+                "summary.practice.spot.bar",
+                &[("bar", self.bar_number(from).to_string())],
+            )
+        } else {
+            let first = ("from", self.bar_number(from).to_string());
+            let last = ("to", self.bar_number(to).to_string());
+            self.tr("summary.practice.spot", &[first, last])
+        };
+        json!({ "from": from, "to": to, "text": text })
     }
 
     /// The one observation of the run (LH-BEW-09), or null below the minimum of notes (or of

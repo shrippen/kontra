@@ -296,6 +296,8 @@
   "import.long": "das Stück ist zu lang (mehr als {bars} Takte mit Wiederholungen)",
   "summary.close": "Schließen",
   "summary.practice.bar": "Takt {bar} in der Werkstatt üben",
+  "summary.practice.spot": "Schwierigste Stelle üben (Takte {from}–{to})",
+  "summary.practice.spot.bar": "Schwierigste Stelle üben (Takt {bar})",
   "backing.filter": "Audiodateien",
   "advice.silent": "Kein Signal. Ist der Bass eingesteckt, der Lautstärkeregler am Bass auf und der richtige Eingang gewählt?",
   "advice.quiet": "Zu leise. Dreh den Lautstärkeregler am Bass ganz auf, dann den Gain.",

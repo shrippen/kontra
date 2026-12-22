@@ -23,7 +23,7 @@ Item {
             pocketText: "", tendencyText: "", spreadText: "", intonationText: "",
             counts: [1, 2, 3], firstBinMs: -10, binMs: 10, meanOffsetMs: 0,
             techniques: [], untoldText: "", hardestNotes: [], notes: [],
-            hardestBars: [{ number: 2 }, { number: 3 }],
+            hardestBars: [{ number: 2 }, { number: 3 }], hardestWindow: null,
             observation: { solid: false, text: "observe.text" }, recalibrateText: ""
         })
         function termJson(topic) { return "" }

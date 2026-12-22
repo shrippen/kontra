@@ -9,6 +9,7 @@ mod device_watch;
 mod exercises;
 mod folder_import;
 mod fx_plugins;
+mod hardest;
 mod library;
 mod library_view;
 mod llm;

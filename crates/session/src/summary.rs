@@ -11,13 +11,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod muting;
 mod observation;
+mod window;
 
 pub use muting::{EndHeard, MutingTally, NoteEndMark};
 pub use observation::Observation;
+use window::{hardest_bars, hardest_window};
 
 const BIN_MS: f64 = 10.0;
 const HISTOGRAM_LIMIT_MS: f64 = 100.0;
-const HARDEST_BARS: usize = 3;
 /// A bar's first note this much later than the player's own mean is a hesitation.
 const HESITATE_MS: f64 = 80.0;
 /// A played note this close (real ms) to a missed one counts as that note outside the window.
@@ -119,6 +120,9 @@ pub struct Summary {
     /// Bars with the most missed notes, worst first; the hit rate breaks ties (index into
     /// `Arrangement::bars`).
     pub hardest_bars: Vec<usize>,
+    /// First and last bar of the stretch to practise; see `hardest_window`.
+    #[serde(default)]
+    pub hardest_window: Option<(usize, usize)>,
     /// Bars the player hesitated at, in order (index into `Arrangement::bars`); see
     /// `hesitant_bars`.
     #[serde(default)]
@@ -433,6 +437,7 @@ impl Summary {
             detuned: detuned(results, arrangement, &[]),
             histogram: TimingHistogram::from_offsets(&offsets),
             hardest_bars: hardest_bars(&final_results, arrangement),
+            hardest_window: hardest_window(&final_results, arrangement),
             hesitant_bars: hesitant_bars(&final_results, mean_offset.unwrap_or(0.0)),
             techniques: Vec::new(),
             untold_techniques: Vec::new(),
@@ -699,31 +704,6 @@ fn bar_tallies(results: &[NoteResult]) -> Vec<BarTally> {
             hits,
             judged,
         })
-        .collect()
-}
-
-fn hardest_bars(results: &[NoteResult], arrangement: &Arrangement) -> Vec<usize> {
-    let mut per_bar: BTreeMap<usize, (u32, u32)> = BTreeMap::new();
-    for r in results {
-        let Some(bar) = r.bar else {
-            continue;
-        };
-        let entry = per_bar.entry(bar).or_default();
-        entry.1 += 1;
-        if r.is_hit() {
-            entry.0 += 1;
-        }
-    }
-    // Most missed notes first: 6 of 8 missed is harder than 1 of 1. The rate breaks ties.
-    let mut bars: Vec<(usize, u32, f64)> = per_bar
-        .into_iter()
-        .filter(|(bar, (hits, total))| hits < total && *bar < arrangement.bars.len())
-        .map(|(bar, (hits, total))| (bar, total - hits, f64::from(hits) / f64::from(total)))
-        .collect();
-    bars.sort_by(|a, b| b.1.cmp(&a.1).then(a.2.total_cmp(&b.2)).then(a.0.cmp(&b.0)));
-    bars.into_iter()
-        .take(HARDEST_BARS)
-        .map(|(bar, _, _)| bar)
         .collect()
 }
 
