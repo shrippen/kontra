@@ -50,8 +50,10 @@ RowLayout {
         // (QA 14.10.). The meter's place keeps a line saying when it shows.
         // A MIDI keyboard has no level (P5): a line instead of "−∞ dB · too quiet".
         readonly property bool midi: ctl.connection === "midi"
+        // Nor during the count-in: nobody plays yet.
+        readonly property bool heard: ctl.playing && ctl.countInBeat === 0
         QQC2.Label {
-            visible: !ctl.playing || parent.midi
+            visible: !parent.heard || parent.midi
             Layout.fillWidth: true
             Layout.preferredHeight: meter.implicitHeight
             verticalAlignment: Text.AlignVCenter
@@ -63,7 +65,7 @@ RowLayout {
         }
         KanteLevelMeter {
             id: meter
-            visible: ctl.playing && !parent.midi
+            visible: parent.heard && !parent.midi
             Layout.fillWidth: true
             peakDb: ctl.peakDb
             rmsDb: ctl.rmsDb

@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import Kante
 
 // Song map (LH-FOR-06): hits per bar over the last runs (`songMapJson` in appcore); dragging
-// over bars chooses them. Between runs only: hidden while playing and before the first run.
+// over bars chooses them. Between runs only: before the first run there is none, and while
+// playing its place stays empty, so the notes below do not jump at the start.
 ColumnLayout {
     id: songMap
 
@@ -19,7 +20,9 @@ ColumnLayout {
         summary = JSON.parse(ctl.songMap())
     }
 
-    visible: shown && !ctl.playing && summary.played
+    visible: shown && summary.played
+    opacity: ctl.playing ? 0 : 1
+    enabled: !ctl.playing
     spacing: KanteStyle.unit(4)
     Component.onCompleted: refresh()
 

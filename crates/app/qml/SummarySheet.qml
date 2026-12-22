@@ -15,6 +15,7 @@ KanteCard {
 
     signal practiceBar(int bar)
     signal practiceBars(int from, int to)
+    signal again()
 
     function open() { visible = true }
     // The keyboard starts in the sheet, on "close" (QA 27.10., P7).
@@ -67,6 +68,7 @@ KanteCard {
             Layout.fillWidth: true
             KanteHeading { text: texts.t("summary.title"); Layout.fillWidth: true }
             KanteButton { id: closeButton; text: texts.t("summary.close"); emphasis: KanteButton.Emphasis.Quiet; onClicked: sheet.close() }
+            KanteButton { objectName: "againButton"; text: texts.t("summary.again"); emphasis: KanteButton.Emphasis.Primary; onClicked: sheet.again() }
         }
 
         // A lesson's goal (LH-LRN-20): pure instruction shows no figure, never "0 %".
