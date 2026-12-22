@@ -37,9 +37,14 @@ Kirigami.Page {
     property var staff: JSON.parse(ctl.staffJson)
     property var states: ({})
     // A blind probe (DIDAKTIK I1) shows bars and cursor only; the marks come back after it. So
-    // does a call and response until two failed tries (LH-LRN-19).
-    readonly property var shown: ctl.probing || ctl.callHidden ? [] : notes
-    readonly property var shownStaff: ctl.probing || ctl.callHidden ? [] : staff.notes
+    // does each call with its answer until two failed tries at it (LH-LRN-19).
+    readonly property TabCover cover: TabCover {
+        hidden: ctl.callHidden
+        all: ctl.probing
+        times: page.notes.map(function(n) { return n.time })
+    }
+    readonly property var shown: cover.uncovered(notes)
+    readonly property var shownStaff: cover.uncovered(staff.notes)
     // Technique results by note (LH-BEW-06), kept like `states` for views that load later.
     property var techniques: ({})
     // Play mode marks quietly or not at all (setting); the other modes mark fully.
@@ -75,7 +80,7 @@ Kirigami.Page {
     // Called through a fresh closure: Qt.callLater merges calls of the same function.
     function catchUp(view) {
         for (var key in states) {
-            view.setNoteState(Number(key), states[key])
+            view.setNoteState(cover.places[key], states[key])
         }
         page.showTechniques(view)
     }
@@ -86,7 +91,7 @@ Kirigami.Page {
             return
         }
         for (var key in techniques) {
-            view.setTechniqueResult(Number(key), techniques[key])
+            view.setTechniqueResult(cover.places[key], techniques[key])
         }
     }
 
@@ -161,7 +166,7 @@ Kirigami.Page {
             // Cents go along in full marks (LH-BEW-05); views that take no third argument ignore it.
             var shownCents = page.marks === KanteTabLane.Marks.Full && (state === "hit" || state === "offpitch") ? cents : undefined
             for (var i = 0; i < page.noteViews.length; i++) {
-                page.noteViews[i].setNoteState(index, state, shownCents)
+                page.noteViews[i].setNoteState(page.cover.places[index], state, shownCents)
             }
         }
         function onNoteTechnique(index, technique, result) {
@@ -169,7 +174,7 @@ Kirigami.Page {
             for (var i = 0; i < page.noteViews.length; i++) {
                 var view = page.noteViews[i]
                 if (typeof view.setTechniqueResult === "function") {
-                    view.setTechniqueResult(index, result)
+                    view.setTechniqueResult(page.cover.places[index], result)
                 }
             }
         }

@@ -670,11 +670,19 @@ fn call_and_response_shows_the_tab_after_two_failed_tries() {
     assert!(!core.arrangement().unwrap().calls.is_empty());
     assert!(core.call_hidden());
 
-    core.call_try(0.9);
-    core.call_try(0.5);
-    assert!(core.call_hidden(), "one failed try");
-    core.call_try(0.6);
-    assert!(!core.call_hidden(), "two failed tries");
+    // Four calls in sixteen bars. The first sits, the second fails twice, the third has not
+    // been played: only the second's tab shows.
+    let hidden =
+        |core: &Core| -> Vec<[f64; 2]> { serde_json::from_str(&core.call_hidden_json()).unwrap() };
+    let all = hidden(&core);
+    assert_eq!(all.len(), core.arrangement().unwrap().calls.len());
+    core.count_tries(&[Some(0.9), Some(0.5), None]);
+    assert_eq!(hidden(&core), all, "one failed try");
+    core.count_tries(&[Some(1.0), Some(0.6), None]);
+    let left = hidden(&core);
+    assert_eq!(left.len(), all.len() - 1, "two failed tries");
+    assert!(!left.contains(&all[1]), "the second call shows: {left:?}");
+    assert!(core.call_hidden());
 
     // Off: the piece as written again.
     assert!(core.set_call(false));

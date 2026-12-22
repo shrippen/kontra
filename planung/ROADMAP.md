@@ -630,9 +630,8 @@ Rückmeldung und Lernen:
   Je vier Takte: Kontra spielt zwei (Motiv aus den Akkordtönen in einer Quinte über dem Grundton, im Rhythmus der
   eigenen Linie; Schlagzeug mit halber Stärke), der Spieler antwortet mit demselben Motiv. Rufe werden nie erwartet,
   Anschläge darin nie gewertet (Mikrofon). Mit Bewertung in Durchlauf und Werkstatt, ohne im Modus „Spielen“. Die Tab
-  bleibt leer bis zwei Durchgänge (Schleife) oder Durchläufe unter 80 % lagen; gezählt wird je Stück, nicht je Ruf.
-  Offen: echte Begleitspuren werden während des Rufs nicht leiser (nur das erzeugte Schlagzeug); kein ⚙-Test der Journey
-  J-C12 über die App (Session-Tests `call_response.rs`, Kern-Test der Tab-Regel).
+  eines Rufs bleibt leer, bis zwei Antworten auf ihn unter 80 % lagen. Echte Begleitspuren laufen während des Rufs mit
+  halber Lautstärke (50 ms Blende). Tests: `call_response.rs`, Kern-Test der Tab-Regel, ⚙ J-C12.
 - [x] L9 Reagierende Band (LH-WIE-05): Einstellung „Band reagiert“ (aus). Im Modus „Spielen“ oder einer offenen
   Übung über erzeugtes Schlagzeug: Kontra plant den letzten Schlag eines Takts erst 100 ms vorher; war der Schlag davor
   frei und davor gespielt, wird er ein Snare-Fill (höchstens alle 8 Takte). Nach einem Takt mit mindestens zwei
@@ -836,8 +835,7 @@ Nach #226 (Eigentümer, 09.11.2026): neue `pub`-Schnittstellen aus #226 freigege
 Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [ ] E7 Aufnahmen des Eigentümers als eigene Gruppe `own/…` einfrieren (Hardware-Sitzung, `AUFNAHME.md`);
       `korpus check --real` in die CI (braucht die IDMT-Daten auf dem Runner oder einen Cache).
-- [ ] L8 Fehlversuche je Ruf statt je Stück; echte Begleitspuren während des Rufs leiser; ⚙-Test der Journey J-C12
-      über die App; am echten Bass spielen.
+- [ ] L8 Ruf und Antwort am echten Bass spielen.
 - [ ] L9 Fill schon auf dem ersten freien Schlag (heute der zweite, Entscheidung 100 ms vorher); Latenz und Xruns
       der Schlagzeug-Lautstärke messen; mit echten Aufnahmen und am echten Bass prüfen.
 - [ ] A3 Pausenfenster auch ohne Pausen im Beispiel (eigene Angabe in der Lektion).

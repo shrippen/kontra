@@ -134,6 +134,7 @@ pub enum UiEvent {
     },
     Released,
     PassComplete {
+        pass: u32,
         clean: bool,
         /// Hits among the pass's notes and extras (0..=1); the workshop keeps it in a band.
         hit_rate: f64,
@@ -1477,10 +1478,7 @@ impl Core {
             UiEvent::PassComplete { hit_rate, .. } => Some(*hit_rate),
             _ => None,
         });
-        // Each pass or run of calls and answers is a try (LH-LRN-19).
-        if let Some(rate) = rate {
-            self.call_try(rate);
-        }
+        self.note_tries(&events);
         if let Some(rate) = passed {
             let steps = self.chain_pass(rate);
             events.extend(steps);
@@ -1619,8 +1617,14 @@ impl Core {
                 cents: 0.0,
             }),
             SessionEvent::PassComplete {
-                clean, hit_rate, ..
-            } => Some(UiEvent::PassComplete { clean, hit_rate }),
+                pass,
+                clean,
+                hit_rate,
+            } => Some(UiEvent::PassComplete {
+                pass,
+                clean,
+                hit_rate,
+            }),
             SessionEvent::SpeedChanged(s) => Some(UiEvent::SpeedChanged(s)),
             SessionEvent::Finished => {
                 let session = self.live.as_ref()?.practice().session();

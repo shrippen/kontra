@@ -139,9 +139,10 @@ pub mod qobject {
         #[qproperty(bool, adaptive)]
         /// Generated drums answer the bass in free play (LH-WIE-05).
         #[qproperty(bool, reacting_band, cxx_name = "reactingBand")]
-        /// Call and response on (LH-LRN-19), and the tab hidden until two failed tries.
+        /// Call and response on (LH-LRN-19), and where the tab hides until two failed tries at a
+        /// call: `[[from, to], …]` in seconds.
         #[qproperty(bool, call)]
-        #[qproperty(bool, call_hidden, cxx_name = "callHidden")]
+        #[qproperty(QString, call_hidden, cxx_name = "callHidden")]
         /// The practice page without its rare controls (LH-ANZ-11).
         #[qproperty(bool, simple_view, cxx_name = "simpleView")]
         #[qproperty(bool, streak)]
@@ -1186,7 +1187,7 @@ pub struct ControllerRust {
     adaptive: bool,
     reacting_band: bool,
     call: bool,
-    call_hidden: bool,
+    call_hidden: QString,
     simple_view: bool,
     streak: bool,
     calibrating: bool,
@@ -1429,7 +1430,9 @@ impl qobject::Controller {
                     self.as_mut().set_holding_text(q(&text));
                 }
                 UiEvent::Released => self.as_mut().set_holding_index(-1),
-                UiEvent::PassComplete { clean, hit_rate } => {
+                UiEvent::PassComplete {
+                    clean, hit_rate, ..
+                } => {
                     let passes = *self.as_ref().passes() + 1;
                     self.as_mut().set_passes(passes);
                     self.as_mut().set_pass_rate(hit_rate);

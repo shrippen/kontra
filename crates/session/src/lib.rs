@@ -56,7 +56,7 @@ pub use backing_cache::{BackingCache, Preparing};
 pub use band::Band;
 pub use cache_files::CacheEntry;
 pub use calibration::CalibrationResult;
-pub use call::call_and_response;
+pub use call::{answer_rates, call_and_response};
 pub use chain::{Blocks, Chain, ChainOrder};
 pub use check::{
     check_takes, loopback_length_s, loopback_plan, round_trip, tone_delays_s, CheckTake, LiveTake,
