@@ -1279,7 +1279,7 @@ P3 Mira mit P4 Thomas, P2 Jens. Entscheidungen dazu: Runde 15 im Entscheidungs-A
   - M20 (mittel, Entscheidung): „Kante Light“ bleibt bei dunklem System dunkel (LH-ALL-02).
   - M21 (mittel, behoben #145): Bei 853 px fehlte der Präsentations-Knopf; nur F5 half.
   - M22 (mittel, behoben #145): Nach Esc aus der Präsentation fehlte die Seitenleiste.
-  - M24 (niedrig, offen): Dieselbe Etüde doppelt in der Bibliothek (zwei Pfade).
+  - M24 (niedrig, behoben 22.12.): Dieselbe Etüde doppelt in der Bibliothek (zwei Pfade).
   - M25 (mittel, behoben #164): `.kontra` ohne Loops und Zieltempo, trägt den Fortschritt der Lehrkraft.
   - M26 (mittel, Entscheidung): Kurs nur per CLI anlegbar, Platzhalter „Mein Kurs“ besteht die Prüfung.
   - M27 (mittel, behoben #137): `kontra --help` startete die App mit echtem Eingang.

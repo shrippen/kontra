@@ -17,6 +17,7 @@ mod note_list;
 mod playback;
 mod save;
 mod settings;
+mod twins;
 mod update;
 
 fn demo() -> PathBuf {

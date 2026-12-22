@@ -10,6 +10,7 @@
 //! file of a large folder costs seconds.
 
 mod meta;
+mod twins;
 
 use crate::Core;
 use kontra_session::FileKind;
@@ -42,6 +43,7 @@ pub(crate) struct Folders {
     job: Option<Receiver<BTreeMap<PathBuf, Walked>>>,
     /// Title, artist and tempo read from the files behind the walk.
     pub(crate) metas: meta::Metas,
+    pub(crate) twins: twins::Job,
     /// Something changed while a walk ran (a link): walk again when it ends.
     again: bool,
     changed: bool,
@@ -53,6 +55,7 @@ impl Default for Folders {
             walk: walk_folder,
             found: BTreeMap::new(),
             metas: meta::Metas::default(),
+            twins: twins::Job::default(),
             job: None,
             again: false,
             changed: false,
@@ -96,6 +99,7 @@ impl Core {
     pub fn library_rescan(&mut self) {
         // Without folders only the library's own entries are read (`read_meta`).
         if self.library.linked_folders.is_empty() {
+            self.find_twins();
             self.read_meta();
             return;
         }
@@ -138,6 +142,7 @@ impl Core {
     /// tick.
     pub(crate) fn take_walk(&mut self) {
         self.take_meta();
+        self.folders.changed |= self.take_twins();
         let Some(job) = self.folders.job.as_ref() else {
             return;
         };
@@ -159,6 +164,7 @@ impl Core {
             self.library_rescan();
             return;
         }
+        self.find_twins();
         // Titles, artists and tempos of what was found, behind the walk (`meta`).
         self.read_meta();
     }
