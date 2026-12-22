@@ -16,7 +16,12 @@ ColumnLayout {
     property bool solved: false
     default property alias actions: actionRow.data
 
-    readonly property real taskSize: KanteStyle.defaultFont.pointSize * 2.8
+    // Kante's heading, but not in capitals: "b" and "B" are different notes.
+    readonly property font taskFont: {
+        const heading = KanteStyle.headingFont(KanteStyle.defaultFont.pointSize * 2.8)
+        heading.capitalization = Font.MixedCase
+        return heading
+    }
     readonly property real statusSize: KanteStyle.defaultFont.pointSize * 1.3
 
     function announce(text) {
@@ -33,7 +38,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         text: prompt.task
         color: KanteStyle.strongTextColor
-        font: Qt.font({ family: KanteStyle.headingFont(12).family, pointSize: prompt.taskSize, bold: true })
+        font: prompt.taskFont
         Accessible.role: Accessible.StaticText
         Accessible.name: text
     }

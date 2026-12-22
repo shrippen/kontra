@@ -8,8 +8,12 @@ import Kante
 // play a note or short line back, the second note of an interval, a chord's root. Every played
 // note gets a mark (check or cross, not only colour); a solved question names what it was and
 // shows where it lies, then the next one plays by itself.
-Kirigami.Page {
+Kirigami.ScrollablePage {
     id: page
+
+    // Scrolls on short windows so the prompt volume stays reachable; Tab never leaves the focus
+    // below the edge.
+    readonly property KanteFocusFollow focusFollow: KanteFocusFollow { flickable: page.flickable }
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
@@ -37,7 +41,6 @@ Kirigami.Page {
     Timer { id: advance; interval: 2500; onTriggered: ctl.earNext() }
 
     ColumnLayout {
-        anchors.fill: parent
         spacing: KanteStyle.unit(16)
 
         KanteHeading { text: texts.t("ear.title"); pageTitle: true }
@@ -119,10 +122,8 @@ Kirigami.Page {
         // on a short screen (beamer) it shrinks, so the score below stays visible.
         KanteFretboard {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: KanteStyle.unit(96)
-            Layout.preferredHeight: Layout.maximumHeight
-            Layout.maximumHeight: Math.max(KanteStyle.unit(160), Math.min(KanteStyle.unit(240), width / 5))
+            Layout.preferredHeight: Math.max(KanteStyle.unit(96),
+                Math.min(KanteStyle.unit(240), width / 5, page.height * 0.3))
             strings: page.stringNames.length
             stringNames: page.stringNames
             frets: 15
@@ -163,7 +164,5 @@ Kirigami.Page {
                 }
             }
         }
-
-        Item { Layout.fillHeight: true }
     }
 }
