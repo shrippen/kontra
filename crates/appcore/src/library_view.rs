@@ -152,6 +152,8 @@ struct Row {
     last_played: Option<u64>,
     best_rate: Option<f64>,
     missing: bool,
+    /// A copy of a file listed elsewhere (`twins`): shown only in its folder.
+    copy: bool,
 }
 
 impl Row {
@@ -272,10 +274,11 @@ impl Core {
 
     fn in_source(&self, row: &Row, source: &Source) -> bool {
         match source {
+            Source::Folder(dir) => row.path.starts_with(dir),
+            _ if row.copy => false,
             Source::All => true,
             Source::Recent => row.last_played.is_some(),
             Source::Origin(origin) => row.origin == *origin,
-            Source::Folder(dir) => row.path.starts_with(dir),
             Source::Setlist(name) => self
                 .library
                 .setlists
@@ -426,12 +429,13 @@ impl Core {
             last_played: None,
             best_rate: None,
             missing: false,
+            copy: self.is_copy(&path),
             path,
         }
     }
 
     /// The bundled exercises (`level/file.mid`), by name only.
-    fn bundled_files(&self) -> Vec<PathBuf> {
+    pub(crate) fn bundled_files(&self) -> Vec<PathBuf> {
         let list = |dir: &Path| -> Vec<PathBuf> {
             let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
                 .map(|d| d.flatten().map(|e| e.path()).collect())
@@ -450,9 +454,10 @@ impl Core {
     /// The numbers for the tree: all pieces, recent ones, each origin, each linked folder with
     /// its subfolders, each setlist.
     fn library_counts(&self, rows: &[Row]) -> Value {
+        let listed = || rows.iter().filter(|r| !r.copy);
         let origins: BTreeMap<&str, usize> = Origin::ALL
             .iter()
-            .map(|o| (o.key(), rows.iter().filter(|r| r.origin == *o).count()))
+            .map(|o| (o.key(), listed().filter(|r| r.origin == *o).count()))
             .collect();
         let folders: Vec<Value> = self
             .library
@@ -486,8 +491,8 @@ impl Core {
             .map(|s| json!({ "name": s.name, "count": s.pieces.len() }))
             .collect();
         json!({
-            "all": rows.len(),
-            "recent": rows.iter().filter(|r| r.last_played.is_some()).count(),
+            "all": listed().count(),
+            "recent": listed().filter(|r| r.last_played.is_some()).count(),
             "origins": origins,
             "folders": folders,
             "setlists": setlists,

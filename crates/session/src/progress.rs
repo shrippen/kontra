@@ -174,7 +174,12 @@ impl ProgressStore {
             runs: Vec::new(),
             ..old.clone()
         });
-        progress.runs.extend(old.runs);
+        // A move that saved but could not remove the old file may run again.
+        for run in old.runs {
+            if !progress.runs.contains(&run) {
+                progress.runs.push(run);
+            }
+        }
         progress.runs.sort_by_key(|r| r.finished_unix);
         self.save(&progress)?;
         let path = self.path(old_id);

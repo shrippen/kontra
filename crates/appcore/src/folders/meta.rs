@@ -200,7 +200,7 @@ impl Core {
     }
 
     /// The files of all linked folders as the last walk found them.
-    fn walked_files(&self) -> Vec<&PathBuf> {
+    pub(super) fn walked_files(&self) -> Vec<&PathBuf> {
         self.library
             .linked_folders
             .iter()

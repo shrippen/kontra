@@ -199,9 +199,10 @@ impl Core {
             let name = path
                 .file_name()
                 .map_or_else(String::new, |n| n.to_string_lossy().into());
-            let arrangement = self
-                .keepable(&path)
-                .and_then(|()| import_file(&path).map_err(|e| self.import_error(&e)))
+            let known = self.known_path(&path);
+            let path = known.clone().unwrap_or(path);
+            let arrangement = known
+                .and_then(|_| import_file(&path).map_err(|e| self.import_error(&e)))
                 .and_then(|i| {
                     i.arrangement(i.suggested().unwrap_or(0))
                         .map_err(|e| self.import_error(&e))
@@ -219,7 +220,10 @@ impl Core {
                         tempo_bpm: Some(a.tempo.bpm_at(0)),
                         ..Default::default()
                     });
-                    added.push(path);
+                    // Two copies in one folder are one piece.
+                    if !added.contains(&path) {
+                        added.push(path);
+                    }
                 }
                 Err(reason) => failed.push((name, reason)),
             }
