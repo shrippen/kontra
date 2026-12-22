@@ -334,6 +334,15 @@ das Stück wie ein erzeugtes (Praxisseite, Fortschritt, Werkstatt); derselbe Wun
 gefundenen Probleme statt eines Absturzes; der Schlüssel steht nach „Speichern“ nie im Klartext im Feld und ist in
 keiner Einstellungsdatei oder Sicherung zu finden; „Löschen“ setzt den Zustand auf „kein Schlüssel“ zurück.
 
+**J-C14 Tagesübung** · Personas: P1 Lea, P3 Aylin · Phase 2 · LH-LRN-22
+1. Lea, erster Start nach der Einrichtung: Startseite, Karte „Tagesübung“, „10 Minuten üben“.
+2. Jede Station spielen oder überspringen: „Weiter“ in der Zeile unter der Seite, auch nur mit Tastatur.
+3. Aylin, nach einigen Tagen mit schweren Takten: dieselbe Karte; am Ende „Beenden“.
+4. Dasselbe bei 1280×720 mit Schrift 150 % und 200 %.
+Erwartet: Die Karte nennt die Schritte („Quiz · 2 Stellen · Lektion: …“); ohne Fortschritt Quiz und erste Lektion; die
+Zeile sagt „Tagesübung 2 von 4 · <Schritt>“, führt auf die jeweilige Seite und bricht nie nach Zeit ab; beim letzten
+Schritt nur „Beenden“; „Beenden“ lässt die Seite stehen. Automatisch geprüft in `daily.rs` und `tst_daily.qml`.
+
 ## D. Inhalte teilen (ab Phase 3)
 
 **J-D1 Original-Song als Backing Track** ⚙ · Persona: P2 Jens, P3, P4 (Schritt 6) · Phase 3 · LH-BIB-06, LH-WIE-01, LH-WIE-02

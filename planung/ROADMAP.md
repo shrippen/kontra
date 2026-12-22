@@ -1686,3 +1686,4 @@ Durchgespielt mit gerenderten Aufnahmen (`kontra-cli render`) und Screenshots al
   die Wahl gilt sofort und beendet eine offene Frage zu dem Gerät. Neue `pub`: `Core::set_usb_role`; `pub(crate)`:
   `Core::usb_role`; Invokable `setUsbRole`, Feld `usbRole` im Geräte-JSON. Neue `pub(crate)`: `Core::inputs`, `Core::input_device`, `Core::watch_usb`; `pub`:
   `Core::answer_usb`, `UiEvent::UsbAsk`, `UsbRole`, `Settings::usb_inputs`.
+- [x] LH-LRN-22 (22.12.): Tagesübung auf der Startseite („10 Minuten üben“: Quiz, fällige Stellen, Lektion; „erst aufwärmen“). J-C14 noch nicht mit Personas gespielt.

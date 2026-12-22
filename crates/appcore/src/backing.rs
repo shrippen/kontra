@@ -1,7 +1,7 @@
 //! Backing track, beat grid and transposition in the app (LH-BIB-06): the `backing_*` and
 //! `transpose` calls on `Core`.
 
-use crate::{quarters_per_bar, store, Core, SURE_ON_BEAT_SHARE};
+use crate::{store, Core, SURE_ON_BEAT_SHARE};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -185,4 +185,41 @@ impl Core {
         }
         reloaded
     }
+}
+
+/// Quarter notes per bar: the beats the tracker follows.
+pub(crate) fn quarters_per_bar(arrangement: &kontra_model::Arrangement) -> Vec<u32> {
+    arrangement
+        .bars
+        .iter()
+        .map(|b| {
+            let quarters = b.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
+            quarters.round().max(1.0) as u32
+        })
+        .collect()
+}
+
+/// A tempo map that puts bar `i` at `times[i] - times[0]` seconds.
+pub(crate) fn tempo_from_bars(
+    arrangement: &kontra_model::Arrangement,
+    times: &[f64],
+) -> kontra_model::TempoMap {
+    let mut changes = Vec::new();
+    for (i, pair) in times.windows(2).enumerate() {
+        let (Some(bar), seconds) = (arrangement.bars.get(i), pair[1] - pair[0]) else {
+            continue;
+        };
+        if seconds <= 0.05 {
+            continue;
+        }
+        let quarters = bar.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
+        changes.push(kontra_model::TempoChange {
+            tick: bar.start_ticks,
+            bpm: (quarters * 60.0 / seconds).clamp(20.0, 400.0),
+        });
+    }
+    if changes.is_empty() {
+        return arrangement.tempo.clone();
+    }
+    kontra_model::TempoMap::from_changes(changes)
 }

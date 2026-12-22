@@ -31,6 +31,23 @@ QtObject {
         return true
     }
 
+    // A spot from the last days: the piece in the workshop, looping that bar.
+    function practise(path, bar) {
+        openPiece(path, function() {
+            ctl.changeMode("workshop")
+            ctl.loopScoreBar(bar)
+        })
+    }
+
+    // A passage due again (LH-LRN-16): that bar once without notes; the probe decides when it
+    // comes back.
+    function repeat(item) {
+        openPiece(item.path, function() {
+            ctl.changeMode("workshop")
+            ctl.loopScoreBar(item.bar)
+        }, function() { ctl.startProbe() })
+    }
+
     // The next piece of the active setlist; like `openPiece`, a bass track to choose leads to the
     // library. The practice page stays when it opens.
     function openNext() {

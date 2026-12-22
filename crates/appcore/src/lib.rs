@@ -14,6 +14,7 @@ mod call;
 mod chain;
 mod choices;
 mod course;
+mod daily;
 mod data;
 mod density;
 mod device_lists;
@@ -60,6 +61,7 @@ mod util;
 
 pub use bundled::PieceVariety;
 pub use choices::*;
+pub use daily::DailyMove;
 pub use data::DataImport;
 pub use i18n::{Catalog, Language};
 pub use input_state::{InputState, QaOptions};
@@ -72,6 +74,7 @@ pub use store::{
     SectionBars, SectionDensity, Setlist, Settings,
 };
 
+use backing::{quarters_per_bar, tempo_from_bars};
 use input_choice::{chosen_input, chosen_output, preferred_input};
 use input_state::{InputUse, Unstarted};
 use kontra_model::Direction;
@@ -286,6 +289,8 @@ pub struct Core {
     fetcher: course::Fetcher,
     /// Fretboard quiz in progress (LH-LRN-02).
     quiz: Option<quiz::Quiz>,
+    /// The daily practice round under way.
+    daily: Option<daily::Round>,
     /// Ear training (LH-LRN-03): the round and its audio.
     ear: Option<ear::EarQuiz>,
     live_ear: Option<LiveEar>,
@@ -358,6 +363,7 @@ impl Core {
             courses: kontra_session::CourseStore::new(data_dir).load(),
             fetcher: course::Fetcher::default(),
             quiz: None,
+            daily: None,
             ear: None,
             live_ear: None,
             ear_prompting: false,
@@ -1779,43 +1785,6 @@ fn technique_result_key(mark: Option<TechniqueOutcome>) -> &'static str {
         Some(TechniqueOutcome::Other(_)) => "other",
         Some(TechniqueOutcome::NotHeard) => "unheard",
     }
-}
-
-/// Quarter notes per bar: the beats the tracker follows.
-fn quarters_per_bar(arrangement: &kontra_model::Arrangement) -> Vec<u32> {
-    arrangement
-        .bars
-        .iter()
-        .map(|b| {
-            let quarters = b.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
-            quarters.round().max(1.0) as u32
-        })
-        .collect()
-}
-
-/// A tempo map that puts bar `i` at `times[i] - times[0]` seconds.
-fn tempo_from_bars(
-    arrangement: &kontra_model::Arrangement,
-    times: &[f64],
-) -> kontra_model::TempoMap {
-    let mut changes = Vec::new();
-    for (i, pair) in times.windows(2).enumerate() {
-        let (Some(bar), seconds) = (arrangement.bars.get(i), pair[1] - pair[0]) else {
-            continue;
-        };
-        if seconds <= 0.05 {
-            continue;
-        }
-        let quarters = bar.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
-        changes.push(kontra_model::TempoChange {
-            tick: bar.start_ticks,
-            bpm: (quarters * 60.0 / seconds).clamp(20.0, 400.0),
-        });
-    }
-    if changes.is_empty() {
-        return arrangement.tempo.clone();
-    }
-    kontra_model::TempoMap::from_changes(changes)
 }
 
 /// The instrument choice of setup and settings (LH-EIN-09). Only a UI choice: `Midi` is the

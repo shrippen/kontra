@@ -67,6 +67,9 @@ const PAGES: &[&str] = &[
     "qml/LlmSettings.qml",
     "qml/KeysGroup.qml",
     "qml/PieceWish.qml",
+    "qml/DailyRound.qml",
+    "qml/DailyBar.qml",
+    "qml/DailyCard.qml",
 ];
 
 fn main() {
