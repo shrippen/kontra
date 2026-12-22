@@ -21,7 +21,7 @@ crates/appcore/src/package.rs	open_package	ccn=16
 crates/appcore/src/stems.rs	stems_json	ccn=18 nesting=5
 crates/appcore/src/store.rs	-	lines=962
 crates/appcore/src/summary.rs	note_details	ccn=24 length=128
-crates/appcore/src/summary.rs	summary_json	length=106
+crates/appcore/src/summary.rs	summary_json	length=97
 crates/appcore/src/tests/coaching.rs	-	lines=1197
 crates/appcore/src/tests/exercises.rs	generator_offers_patterns_fingers_and_meters	length=164
 crates/appcore/src/tests/library.rs	-	lines=1196
@@ -105,7 +105,7 @@ crates/session/src/practice.rs	handle	ccn=16
 crates/session/src/rig.rs	-	lines=811
 crates/session/src/session.rs	-	lines=1153
 crates/session/src/session.rs	on_note	ccn=21 length=89
-crates/session/src/summary.rs	-	lines=1192
+crates/session/src/summary.rs	-	lines=1172
 crates/session/src/summary.rs	observation	length=87
 crates/session/src/summary.rs	one_observation_with_enough_evidence	length=98
 scripts/korpus-import.py	read_midi_notes	ccn=21 nesting=5

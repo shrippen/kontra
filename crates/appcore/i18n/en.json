@@ -296,6 +296,8 @@
   "import.long": "the piece is too long (more than {bars} bars with repeats)",
   "summary.close": "Close",
   "summary.practice.bar": "Practise bar {bar} in the workshop",
+  "summary.practice.spot": "Practise the hardest part (bars {from}–{to})",
+  "summary.practice.spot.bar": "Practise the hardest part (bar {bar})",
   "backing.filter": "Audio files",
   "advice.silent": "No signal. Is the bass plugged in, its volume knob up, and the right input chosen?",
   "advice.quiet": "Too quiet. Turn the bass's volume knob all the way up, then the gain.",
