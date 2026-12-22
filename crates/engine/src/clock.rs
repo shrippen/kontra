@@ -83,7 +83,8 @@ impl Clock {
         }
     }
 
-    /// Moves a stepped clock on; returns when all that was due by then is done. The wall clock
+    /// Moves a stepped clock on; returns when its followers (`follow`: a recording, not a MIDI
+    /// file) have done what was due by then. The wall clock
     /// moves by itself: nothing happens.
     pub fn advance(&self, by_s: f64) {
         let Time::Stepped(stepped) = &self.time else {

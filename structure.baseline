@@ -102,7 +102,6 @@ crates/session/src/live.rs	-	lines=1061
 crates/session/src/matcher.rs	score	ccn=17
 crates/session/src/practice.rs	-	lines=1179
 crates/session/src/practice.rs	handle	ccn=16
-crates/session/src/rig.rs	-	lines=811
 crates/session/src/session.rs	-	lines=1153
 crates/session/src/session.rs	on_note	ccn=21 length=89
 crates/session/src/summary.rs	-	lines=1192
