@@ -88,7 +88,13 @@ impl Transport {
 
     pub fn pause(&mut self, real_s: f64) {
         self.running = false;
-        let (position, pass) = self.position_at(real_s);
+        // Before a planned start (the count-in still runs) the piece stands where it would begin.
+        let last = *self.last();
+        let (position, pass) = if last.real_s > real_s {
+            (last.position_s, last.pass)
+        } else {
+            self.position_at(real_s)
+        };
         self.push(Segment {
             real_s,
             position_s: position,
