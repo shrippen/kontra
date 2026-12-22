@@ -1042,8 +1042,10 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   dem Urteil über die letzte Note; der Vorzähler zählt sichtbar (LH-MOD-05); im Vorzähler kein „Kein Signal“;
   „Nochmal“ in der Auswertung (LH-BEW-03), Abspielen per Taste schließt sie; die Noten springen beim Start nicht mehr
   um die Höhe der Liedkarte. Neue `pub`: `Core::start_workshop_loop`, `Core::count_in_beat`, `UiEvent::Wrapped`,
-  `Practice::count_in_beat`, `PracticeEvent::Wrapped`, `LevelAdvisor::wait`; Invokable `startWorkshopLoop`,
-  Eigenschaft `countInBeat`, Signal `wrapped`.
+  `Practice::count_in_beat`, `PracticeEvent::Wrapped`, `LevelAdvisor::wait`; `pub(crate)`: `CountIn` (`new`,
+  `end_s`, `schedule`, `beat_at`), `LoopFrom`, `Core::is_past_pass`, `SHUFFLE_OFFBEAT` (vorher privat); Invokable
+  `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
+  gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen).
 - [ ] Paket 2, Lesbarkeit: großer Aufgabentext, ruhige Bedienelemente beim Spielen, Noten über Tab bündig.
 - [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
 

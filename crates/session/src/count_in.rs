@@ -13,12 +13,12 @@ use kontra_model::{Arrangement, Feel, TICKS_PER_QUARTER};
 /// The beats before the piece, on the engine's clock. The default is none.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CountIn {
-    pub start_s: f64,
+    start_s: f64,
     /// Length of a beat at the run's speed.
-    pub beat_s: f64,
+    beat_s: f64,
     /// Beats counted in all, e.g. 8 for two bars of 4/4.
-    pub beats: usize,
-    pub beats_per_bar: usize,
+    beats: usize,
+    beats_per_bar: usize,
 }
 
 impl CountIn {
@@ -61,12 +61,13 @@ impl CountIn {
         }
     }
 
-    /// The beat of the bar being counted at `now_s`, from 1; none outside the count-in.
+    /// The beat of the bar being counted at `now_s`, from 1; none once the piece runs. The moment
+    /// before the first click counts as 1: the player waits for it.
     pub fn beat_at(&self, now_s: f64) -> Option<usize> {
-        if self.beats == 0 || now_s < self.start_s || now_s >= self.end_s() {
+        if self.beats == 0 || now_s >= self.end_s() {
             return None;
         }
-        let beat = ((now_s - self.start_s) / self.beat_s) as usize;
+        let beat = ((now_s - self.start_s).max(0.0) / self.beat_s) as usize;
         Some(beat % self.beats_per_bar.max(1) + 1)
     }
 }
@@ -86,7 +87,7 @@ mod tests {
         };
         let at = |s: f64| count.beat_at(s);
 
-        assert_eq!(at(9.9), None);
+        assert_eq!(at(9.9), Some(1));
         assert_eq!(at(10.0), Some(1));
         assert_eq!(at(11.2), Some(3));
         assert_eq!(at(11.6), Some(1));

@@ -268,9 +268,7 @@ impl<O: Output> Practice<O> {
 
     /// The beat of the bar the count-in counts now, from 1; none once the piece runs.
     pub fn count_in_beat(&self) -> Option<usize> {
-        self.count_in
-            .beat_at(self.clock.now_s())
-            .filter(|_| self.is_playing())
+        self.count_in.beat_at(self.clock.now_s())
     }
 
     /// Arrangement position now (seconds at original tempo).
@@ -284,13 +282,14 @@ impl<O: Output> Practice<O> {
 
     /// Jumps to `position_s` and re-plans sounds and backing.
     pub fn seek(&mut self, position_s: f64) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.seek(now, position_s);
         self.reschedule();
     }
 
     pub fn pause(&mut self) {
         let now = self.clock.now_s();
+        self.count_in = CountIn::default();
         self.session.pause(now);
         self.output.clear_from(now);
         self.output.stop_backing(now);
@@ -298,13 +297,13 @@ impl<O: Output> Practice<O> {
     }
 
     pub fn set_speed(&mut self, speed: f64) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.set_speed(now, speed);
         self.reschedule();
     }
 
     pub fn set_loop(&mut self, range: Option<LoopRange>) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.set_loop(now, range);
         self.reschedule();
     }
@@ -418,13 +417,18 @@ impl<O: Output> Practice<O> {
     /// count-in still running stays: the speed set before `play` is reported on the first tick
     /// after it and cleared all but the first click (owner 24.10.).
     fn reschedule(&mut self) {
-        let now = self.clock.now_s();
-        self.output
-            .clear_from((now + START_LEAD_S).max(self.count_in.end_s()));
+        let from = self.next_change_s();
+        self.output.clear_from(from);
         self.unplan();
         if self.session.transport().is_running() {
-            self.restart_backing(now + START_LEAD_S);
+            self.restart_backing(from);
         }
+    }
+
+    /// When a new speed, place or loop can take hold: shortly from now, during the count-in at
+    /// its end. Sooner, the piece would begin under the counted beats.
+    fn next_change_s(&self) -> f64 {
+        (self.clock.now_s() + START_LEAD_S).max(self.count_in.end_s())
     }
 
     fn prune(&mut self, pass: u32) {
