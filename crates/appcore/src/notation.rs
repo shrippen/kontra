@@ -27,7 +27,7 @@ impl Core {
                     "string": n.string.unwrap_or(0),
                     "fret": n.fret.unwrap_or(0),
                     "midi": n.pitch.0,
-                    "beats": written_beats(n.duration_ticks),
+                    "beats": written_beats(written_length(a, n)),
                     "tied": n.tied,
                     "state": "pending",
                     // Hand position (LH-ANZ-05) and the finger it suggests (0 = open string).
@@ -131,6 +131,12 @@ fn best_position(frets: &[u8], from: u8, fits: impl Fn(u8, u8) -> bool) -> u8 {
         .map_or(first, |(_, _, p)| p)
 }
 
+/// Length of `note` as the score has it: a swung eighth is an eighth (LH-WIE-04).
+fn written_length(a: &Arrangement, note: &kontra_model::Note) -> u64 {
+    let end = a.written_tick(note.end_ticks());
+    end.saturating_sub(a.written_tick(note.start_ticks))
+}
+
 /// Written length in quarter notes, rounded to the nearest sixteenth: played (MIDI) notes are
 /// often a little shorter than written (staccato), and notation must not turn eighths into
 /// sixteenths.
@@ -165,7 +171,7 @@ pub(crate) fn staff(a: &Arrangement) -> serde_json::Value {
         .map(|(i, (n, tied))| {
             json!({
                 "time": a.tempo.seconds_at(n.start_ticks),
-                "beats": written_beats(n.duration_ticks),
+                "beats": written_beats(written_length(a, n)),
                 "midi": n.pitch.0.saturating_add(WRITTEN_OCTAVE_UP),
                 "tied": tied,
                 "state": "pending",
@@ -230,11 +236,12 @@ fn rests(a: &Arrangement) -> Vec<(u64, u64)> {
         let mut gaps = Vec::new();
         while let Some(note) = notes.next_if(|n| n.start_ticks < end) {
             let from = covered.max(start);
-            if note.start_ticks > from {
-                gaps.push((from, note.start_ticks));
+            let begins = a.written_tick(note.start_ticks);
+            if begins > from {
+                gaps.push((from, begins));
             }
-            let written = note.start_ticks + written_ticks(note.duration_ticks);
-            covered = covered.max(note.end_ticks()).max(written);
+            let written = begins + written_ticks(written_length(a, note));
+            covered = covered.max(a.written_tick(note.end_ticks())).max(written);
         }
         if covered < end {
             gaps.push((covered.max(start), end));

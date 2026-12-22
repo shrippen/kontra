@@ -181,3 +181,86 @@ fn musescore_swing_from_text_or_style() {
     assert_eq!(spans(&musescore(style, straight)), STRAIGHT_BAR);
     assert_eq!(spans(&musescore("", "")), STRAIGHT_BAR);
 }
+
+/// A MuseScore piece in swing: a pickup of `len` with `count` eighths, then a bar of eighths.
+fn with_pickup(len: &str, count: usize) -> Arrangement {
+    let eighths = |count: usize| {
+        "<Chord><durationType>eighth</durationType><Note><pitch>28</pitch></Note></Chord>"
+            .repeat(count)
+    };
+    let text = format!(
+        r#"<museScore version="4.70"><Score><Style><swingUnit>eighth</swingUnit><swingRatio>67</swingRatio></Style><Part id="1"><Staff/><trackName>Bass</trackName></Part><Staff id="1"><Measure len="{len}"><voice><TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>{}</voice></Measure><Measure><voice>{}</voice></Measure></Staff></Score></museScore>"#,
+        eighths(count),
+        eighths(8),
+    );
+    import(text.as_bytes(), FileKind::MuseScore)
+}
+
+/// Review #382: a pickup ends on a beat, it does not start on one. Three eighths moved the one
+/// on the beat (0, 643, 960), a single one overlapped the next bar.
+#[test]
+fn a_pickup_swings_off_the_beat() {
+    let three = with_pickup("3/8", 3);
+    assert_eq!(
+        spans(&three)[..4],
+        [(163, 480), (480, 1123), (1123, 1440), (1440, 2083)]
+    );
+    assert_eq!(three.feel, Feel::Shuffle);
+
+    let one = with_pickup("1/8", 1);
+    assert_eq!(spans(&one)[..2], [(163, 480), (480, 1123)]);
+    assert_eq!(one.feel, Feel::Shuffle);
+}
+
+/// The same pickup in MusicXML stayed a full bar with its notes at the front.
+#[test]
+fn a_musicxml_pickup_may_be_eighths() {
+    let eighths = |count: usize| {
+        "<note><pitch><step>E</step><octave>1</octave></pitch><duration>1</duration></note>"
+            .repeat(count)
+    };
+    let text = format!(
+        r#"<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"><part-name>Bass</part-name></score-part></part-list><part id="P1"><measure number="0" implicit="yes"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><sound><swing><first>2</first><second>1</second></swing></sound>{}</measure><measure number="1">{}</measure></part></score-partwise>"#,
+        eighths(3),
+        eighths(8),
+    );
+    let a = import(text.as_bytes(), FileKind::MusicXml);
+    assert_eq!(
+        spans(&a)[..4],
+        [(160, 480), (480, 1120), (1120, 1440), (1440, 2080)]
+    );
+}
+
+/// Review #382: the mark may stand in any part, as in MuseScore files.
+#[test]
+fn musicxml_takes_the_swing_of_another_part() {
+    let bar = |extra: &str| {
+        format!(
+            r#"<measure number="1"><attributes><divisions>2</divisions></attributes>{extra}{}</measure>"#,
+            "<note><pitch><step>E</step><octave>1</octave></pitch><duration>1</duration></note>"
+                .repeat(8)
+        )
+    };
+    let swing = "<sound><swing><first>2</first><second>1</second></swing></sound>";
+    let text = format!(
+        r#"<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"><part-name>Bass</part-name></score-part><score-part id="P2"><part-name>Sax</part-name></score-part></part-list><part id="P1">{}</part><part id="P2">{}</part></score-partwise>"#,
+        bar(""),
+        bar(swing),
+    );
+    let a = import(text.as_bytes(), FileKind::MusicXml);
+    assert_eq!(spans(&a)[1], (640, 960));
+    assert_eq!(a.feel, Feel::Shuffle);
+}
+
+/// The score shows eighths as written, whatever they sound like.
+#[test]
+fn swung_notes_keep_their_written_place() {
+    let bar: &[i8] = &[EIGHTH, EIGHTH, QUARTER, -1];
+    let a = gp(&[(1, bar), (1, bar)]);
+    let written: Vec<u64> = a
+        .notes
+        .iter()
+        .map(|n| a.written_tick(n.start_ticks))
+        .collect();
+    assert_eq!(written, [0, 480, 960, 1920, 3840, 4320, 4800, 5760]);
+}

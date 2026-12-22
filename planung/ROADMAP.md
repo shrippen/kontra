@@ -643,8 +643,8 @@ Rückmeldung und Lernen:
   und Erreichtes, `none` zeigt „Ausprobiert“ statt einer Prozentzahl. Die Lektionen mit Grooves „nur Timing“ haben
   `goal=timing` (±25 ms wie I4).
 - [x] L11 Shuffle-Klick (LH-WIE-04): Shuffle-Grooves und „Stück Shuffle“ klicken auf 1. und 3. Triole (3. leiser),
-  auch im Einzähler. Offen: Shuffle-Angaben importierter Dateien (Guitar Pro „Triplet Feel“, MusicXML `<swing>`)
-  werden nicht gelesen; dort stehen die Noten gerade, die Bewertung erwartete sie dann ebenfalls gerade.
+  auch im Einzähler. Swing-Angaben importierter Dateien gelten (siehe LH-WIE-04): Die Noten klingen und zählen
+  geswingt, das Notenbild zeigt sie wie geschrieben.
 
 Erkennung und Messung:
 - [x] A5 `korpus confusion`: Verwechslung nach Intervall und Register. IDMT (29.10., ±80 ms): C1–B1 90,8 % richtig

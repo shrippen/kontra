@@ -9,7 +9,7 @@
 use crate::score::{BarHead, RawNote, Score};
 use crate::xml::Element;
 use kontra_model::{Feel, TICKS_PER_QUARTER};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
 /// Two eighths and two sixteenths in ticks: the pairs that swing.
 const EIGHTH_PAIR: u64 = TICKS_PER_QUARTER;
@@ -87,22 +87,34 @@ impl Swing {
         self.pair == EIGHTH_PAIR && SHUFFLE_PERCENT.contains(&(self.first * 100 / self.pair))
     }
 
-    /// Moves the middle of every plain pair. A pair with any other subdivision (sixteenths,
-    /// triplets) stays as written: only two even notes swing.
-    fn play(self, notes: &mut [RawNote]) {
+    /// Ticks missing from the first pair of a pickup of `length`: it ends on a beat, e.g. three
+    /// eighths start in the middle of a pair.
+    fn pickup_lead(self, length: u64) -> u64 {
+        (self.pair - length % self.pair) % self.pair
+    }
+
+    /// Moves the middle of every plain pair, counted from `lead` ticks before the bar. A pair
+    /// with any other subdivision (sixteenths, triplets) stays as written: only two even notes
+    /// swing. Returns the moved ticks as (sounds, written).
+    fn play(self, notes: &mut [RawNote], lead: u64) -> Vec<(u64, u64)> {
         let half = self.pair / 2;
         let divided: HashSet<u64> = notes
             .iter()
             .flat_map(|n| [n.offset, n.offset.saturating_add(n.duration)])
+            .map(|tick| tick.saturating_add(lead))
             .filter(|tick| tick % half != 0)
             .map(|tick| tick / self.pair)
             .collect();
-        let place = |tick: u64| {
+        let mut moved = BTreeMap::new();
+        let mut place = |written: u64| {
+            let tick = written.saturating_add(lead);
             let pair = tick / self.pair;
             if tick % self.pair != half || divided.contains(&pair) {
-                return tick;
+                return written;
             }
-            pair * self.pair + self.first
+            let sounds = pair * self.pair + self.first - lead;
+            moved.insert(sounds, written);
+            sounds
         };
 
         for note in notes {
@@ -110,6 +122,7 @@ impl Swing {
             note.offset = place(note.offset);
             note.duration = end.saturating_sub(note.offset);
         }
+        moved.into_iter().collect()
     }
 }
 
@@ -120,22 +133,42 @@ pub(crate) fn apply(score: &mut Score) {
         return;
     }
 
+    let pickup = has_pickup(&score.bars);
     for part in &mut score.parts {
-        for (head, notes) in score.bars.iter().zip(&mut part.bars) {
-            if let Some(swing) = head.swing {
-                swing.play(notes);
-            }
+        for (index, (head, notes)) in score.bars.iter().zip(&mut part.bars).enumerate() {
+            let Some(swing) = head.swing else {
+                part.swung.push(Vec::new());
+                continue;
+            };
+            let lead = if pickup && index == 0 {
+                swing.pickup_lead(head.signature.bar_ticks())
+            } else {
+                0
+            };
+            part.swung.push(swing.play(notes, lead));
         }
     }
-    let shuffles =
-        |bar: &BarHead| bar.signature.denominator == 4 && bar.swing.is_some_and(Swing::shuffles);
-    if score.bars.iter().all(shuffles) {
+
+    // A pickup may count in eighths (3/8 before 4/4).
+    let counts = |bar: &BarHead| bar.signature.denominator == 4;
+    let shuffles = |bar: &BarHead| bar.swing.is_some_and(Swing::shuffles);
+    let full = &score.bars[usize::from(pickup)..];
+    if score.bars.iter().all(shuffles) && full.iter().all(counts) {
         score.feel = Feel::Shuffle;
     }
 }
 
-/// Swing marks of a MusicXML part; each holds until the next one.
+/// The first bar is shorter than the second.
+fn has_pickup(bars: &[BarHead]) -> bool {
+    let ticks = |index: usize| bars.get(index).map(|b| b.signature.bar_ticks());
+    ticks(0) < ticks(1)
+}
+
+/// Swing marks of the first MusicXML part that has any; each holds until the next one.
 pub(crate) fn musicxml(part: &Element, bars: &mut [BarHead]) {
+    if bars.iter().any(|b| b.swing.is_some()) {
+        return;
+    }
     let mut current = None;
     for (bar, measure) in bars.iter_mut().zip(part.all("measure")) {
         if let Some(mark) = measure.find("swing") {

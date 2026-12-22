@@ -83,9 +83,7 @@ pub(crate) fn parse(data: &[u8]) -> Result<Score, ImportError> {
         for (index, measure) in element.all("measure").enumerate() {
             reader.measure(&mut score, &mut part, index, measure)?;
         }
-        if number == 0 {
-            swing::musicxml(element, &mut score.bars);
-        }
+        swing::musicxml(element, &mut score.bars);
         part.tuning = reader.tuning;
         score.parts.push(part);
     }
@@ -764,15 +762,23 @@ fn sound(sound: &Element, position: u64, head: &mut BarHead) {
     head.add_tempo(position, bpm);
 }
 
-/// Signature matching a shorter first bar, e.g. a one-beat pickup in 4/4 → 1/4.
+/// Finer denominators of a pickup that is no whole number of beats.
+const EIGHTHS: u8 = 8;
+const SIXTEENTHS: u8 = 16;
+
+/// Signature matching a shorter first bar, e.g. a one-beat pickup in 4/4 → 1/4, three eighths
+/// → 3/8.
 fn pickup(signature: TimeSignature, length: u64) -> Option<TimeSignature> {
-    let beat = WHOLE_TICKS / u64::from(signature.denominator.max(1));
-    if length == 0 || length >= signature.bar_ticks() || !length.is_multiple_of(beat) {
+    if length == 0 || length >= signature.bar_ticks() {
         return None;
     }
+    let beat = |denominator: u8| WHOLE_TICKS / u64::from(denominator.max(1));
+    let denominator = [signature.denominator, EIGHTHS, SIXTEENTHS]
+        .into_iter()
+        .find(|d| length.is_multiple_of(beat(*d)))?;
     Some(TimeSignature {
-        numerator: u8::try_from(length / beat).ok()?,
-        denominator: signature.denominator,
+        numerator: u8::try_from(length / beat(denominator)).ok()?,
+        denominator,
     })
 }
 

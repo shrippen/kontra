@@ -172,6 +172,8 @@ pub(crate) struct Part {
     pub(crate) bass_hint: bool,
     /// Notes per bar, indexed like `Score::bars`; may be shorter.
     pub(crate) bars: Vec<Vec<RawNote>>,
+    /// Per bar the ticks that swing moved, as (sounds, written); empty without swing.
+    pub(crate) swung: Vec<Vec<(u64, u64)>>,
 }
 
 impl Part {
@@ -184,6 +186,7 @@ impl Part {
             percussion: false,
             bass_hint: false,
             bars: Vec::new(),
+            swung: Vec::new(),
         }
     }
 
