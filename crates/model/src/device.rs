@@ -97,3 +97,12 @@ pub struct MidiPort {
     pub id: String,
     pub name: String,
 }
+
+/// What Kontra was built as: it decides which licences apply (LH-NF-11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Build {
+    Linux,
+    Windows,
+    /// With Steinberg's ASIO SDK (GPLv3): the Windows package.
+    WindowsAsio,
+}

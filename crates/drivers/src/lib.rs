@@ -23,3 +23,14 @@ pub use midi::{list_midi_inputs, open_midi, read_midi_notes, MidiConnection, Mid
 pub use secrets::{Keychain, MemoryStore, SecretError, SecretStore};
 pub use separator::{find_separator, in_sandbox, SeparationJob, Separator, SeparatorError};
 pub use urls::{file_url, local_path};
+
+use kontra_model::Build;
+
+/// What this program was built as; only a Windows build knows the feature `asio`.
+pub const BUILD: Build = if cfg!(all(windows, feature = "asio")) {
+    Build::WindowsAsio
+} else if cfg!(windows) {
+    Build::Windows
+} else {
+    Build::Linux
+};

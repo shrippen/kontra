@@ -26,8 +26,6 @@ Kirigami.Page {
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
     readonly property var licences: JSON.parse(ctl.licencesJson())
-    // Kontra, Qt and KDE Frameworks: the first entries of the licence list.
-    readonly property int mainLicences: 3
     readonly property var inputs: JSON.parse(ctl.inputDevicesJson)
     readonly property var outputs: JSON.parse(ctl.outputDevicesJson)
     readonly property var choices: JSON.parse(ctl.choicesJson())
@@ -696,7 +694,7 @@ Kirigami.Page {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: KanteStyle.textColor
-                    text: texts.t("about.text")
+                    text: page.licences.text
                 }
                 QQC2.Label {
                     Layout.fillWidth: true
@@ -711,9 +709,9 @@ Kirigami.Page {
                     rowSpacing: KanteStyle.unit(2)
                     Accessible.name: texts.t("about.title")
                     Repeater {
-                        // Kontra, Qt and KDE Frameworks first; the libraries on request (about 70 lines
+                        // Kontra, Qt and the like first; the libraries on request (about 70 lines
                         // pushed the shortcuts out of reach, QA 13.10.).
-                        model: allLicences.checked ? page.licences : page.licences.slice(0, page.mainLicences)
+                        model: allLicences.checked ? page.licences.main.concat(page.licences.crates) : page.licences.main
                         delegate: RowLayout {
                             required property var modelData
                             Layout.columnSpan: 2
@@ -738,7 +736,7 @@ Kirigami.Page {
                     id: allLicences
                     checkable: true
                     emphasis: KanteButton.Emphasis.Quiet
-                    text: texts.t("about.all", { n: page.licences.length - page.mainLicences })
+                    text: texts.t("about.all", { n: page.licences.crates.length })
                 }
             }
 

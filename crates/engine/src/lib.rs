@@ -30,7 +30,7 @@ pub use kontra_drivers::{
     audio_priority, cache_dir_of, data_dir_of, download_dir, file_url, find_separator, in_sandbox,
     list_devices, list_midi_inputs, local_path, monitor_rate, read_audio, recent_files, write_wav,
     AudioBuffer, FileHttp, Http, HttpError, Keychain, MemoryStore, RecentFile, SecretError,
-    SecretStore, SeparationJob, Separator, SeparatorError, StreamConfig, Web,
+    SecretStore, SeparationJob, Separator, SeparatorError, StreamConfig, Web, BUILD,
 };
 pub use kontra_dsp::{
     track_beats, Limit, Pick, Shaping, StringModel, LOG_B_PER_FRET, SHAPING_RANGE_DB,

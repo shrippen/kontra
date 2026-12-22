@@ -53,7 +53,7 @@ Item {
                 }
                 function llmCheckKey(provider) {}
                 function refreshDevices() {}
-                function licencesJson() { return "[]" }
+                function licencesJson() { return '{ "text": "", "main": [], "crates": [] }' }
                 function updateNotice(a) { return "{}" }
                 function cachesJson() { return "[]" }
             }

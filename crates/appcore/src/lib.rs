@@ -31,6 +31,7 @@ mod learn;
 pub mod level;
 mod library;
 mod library_view;
+mod licences;
 mod live_course;
 mod llm;
 mod loops;
@@ -88,9 +89,6 @@ use serde_json::json;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 pub(crate) use util::{file_name, piece_name, quantum_too_long_ms, time_seed, unix_now};
-
-/// Crates linked into the app and their licences, from `scripts/licences.py` (LH-NF-11).
-const LICENCES: &str = include_str!("../licences.json");
 
 /// Seconds from the input's start to the first measured calibration click; the count-in
 /// (four clicks, 2.4 s) starts 0.6 s after the input.
@@ -665,18 +663,6 @@ impl Core {
             ],
         );
         Ok(self.with_notices(report))
-    }
-
-    /// The About section's licence list (LH-NF-11): Kontra, the dynamically linked Qt and KDE
-    /// Frameworks, then every crate: `[{"name", "version", "license"}, …]`.
-    pub fn licences_json(&self) -> String {
-        let crates: Vec<serde_json::Value> = serde_json::from_str(LICENCES).unwrap_or_default();
-        let own = [
-            json!({ "name": "Kontra", "version": env!("CARGO_PKG_VERSION"), "license": env!("CARGO_PKG_LICENSE") }),
-            json!({ "name": "Qt 6", "version": "", "license": self.tr("about.lgpl", &[]) }),
-            json!({ "name": "KDE Frameworks 6 (Kirigami)", "version": "", "license": self.tr("about.lgpl", &[]) }),
-        ];
-        serde_json::Value::Array(own.into_iter().chain(crates).collect()).to_string()
     }
 
     /// Tracks of the loaded file and the one played: `{"names": [...], "current": i}`.

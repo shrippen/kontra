@@ -158,6 +158,8 @@ Win1 Rust-Kern ─► Win2 Audio/MIDI ─► Win3 Qt-App ─► Win4 Pfade/Diens
   - **Aussetzer** (`kontra-cli soak`, 2 min, in der VM): ASIO (Focusrite) 4, WASAPI mit Focusrite-Treiber 16, WASAPI
     mit Windows-Treiber 3. Die VM reicht USB-Audio über einen emulierten Controller durch: die Zahlen zeigen, dass
     es läuft, nicht wie gut. Messung auf echtem Windows steht aus.
+  - Lizenzliste erledigt (22.12., erster Punkt der nächsten Zeile): Das Windows-Paket hat eine eigene Liste
+    (`licences-windows.json`), die GPLv3, ASIO-SDK und FFmpeg nennt; `ASIO.txt` nennt SDK 2.3.4 (Version aus #392).
   - **Offen aus dem Review von #247:** Die Lizenzliste im Programm (LH-NF-11) nennt im Windows-Paket weder GPLv3
     noch das ASIO-SDK (sie entsteht für Linux ohne Feature). Die CI prüft den ASIO-Code nur im Release-Build des
     Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). `asio-sys` lädt beim Bauen die
