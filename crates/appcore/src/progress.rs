@@ -18,6 +18,13 @@ fn local_day(unix: u64, utc_offset_s: i32) -> i64 {
         .div_euclid(SECONDS_PER_DAY as i64)
 }
 
+/// A run of the last `WEEK_DAYS` local days, today included: the week starts at midnight, so its
+/// sum is that of its days.
+fn in_week(finished_unix: u64, now: u64, utc_offset_s: i32) -> bool {
+    let age = local_day(now, utc_offset_s) - local_day(finished_unix, utc_offset_s);
+    age < WEEK_DAYS as i64
+}
+
 /// Practice minutes of the last `WEEK_DAYS` local days, today last. Example: ten minutes
 /// yesterday → [0, 0, 0, 0, 0, 10, 0].
 fn minutes_per_day(runs: &[Run], now: u64, utc_offset_s: i32) -> Vec<f64> {
@@ -91,13 +98,12 @@ impl Core {
 
         let next = self.next_exercise(None);
 
-        let since = now.saturating_sub(WEEK_DAYS * SECONDS_PER_DAY);
         let all = store.all();
         let total_runs: usize = all.iter().map(|p| p.runs.len()).sum();
         let week: Vec<_> = all
             .into_iter()
             .flat_map(|p| p.runs)
-            .filter(|r| r.finished_unix > since)
+            .filter(|r| in_week(r.finished_unix, now, utc_offset_s))
             .collect();
         let minutes = week.iter().map(|r| r.practice_s).sum::<f64>() / 60.0;
         let repeat = self.due_passages(&store, now);
@@ -604,6 +610,16 @@ const SPEED_EPS: f64 = 1e-6;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A run seven days ago, later in the day than now, is within 168 hours but on no bar: the
+    /// sum above the bars must not count it (review #401).
+    #[test]
+    fn the_week_is_seven_local_days() {
+        let now = 100 * SECONDS_PER_DAY + 12 * 3_600;
+
+        assert!(in_week(now - 6 * SECONDS_PER_DAY, now, 0));
+        assert!(!in_week(now - 7 * SECONDS_PER_DAY + 6 * 3_600, now, 0));
+    }
 
     /// Two runs yesterday, one today by local time (the clock says yesterday in UTC).
     #[test]

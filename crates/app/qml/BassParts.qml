@@ -28,6 +28,15 @@ Item {
     readonly property int neckTop: 134
     readonly property int neckBottom: 172
     readonly property int fretCount: 20
+    // Sizes of the drawn parts, on the plane.
+    readonly property int stroke: 2
+    readonly property int nutWidth: 6
+    readonly property int metalWidth: 20
+    readonly property int metalHeight: 58
+    readonly property int pegWidth: 16
+    readonly property int pegHeight: 12
+    readonly property int postSize: 8
+    readonly property int jackSize: 16
 
     // Where each name stands (label) and what it points at (at), on the plane.
     readonly property var parts: [
@@ -90,9 +99,9 @@ Item {
                 id: tuner
                 required property int index
                 x: 120 - index * 80 / Math.max(1, figure.strings - 1)
-                Rectangle { x: -2; y: 188; width: 4; height: 12; color: figure.line }
-                Rectangle { x: -8; y: 198; width: 16; height: 12; radius: 4; color: figure.line }
-                Rectangle { x: -4; y: 170; width: 8; height: 8; radius: 4; color: KanteStyle.strongTextColor }
+                Rectangle { x: -2; y: 188; width: 2 * figure.stroke; height: figure.pegHeight; color: figure.line }
+                Rectangle { x: -8; y: 198; width: figure.pegWidth; height: figure.pegHeight; radius: width / 4; color: figure.line }
+                Rectangle { x: -4; y: 170; width: figure.postSize; height: width; radius: width / 2; color: KanteStyle.strongTextColor }
             }
         }
 
@@ -103,7 +112,7 @@ Item {
             width: figure.neckEndX - x
             height: figure.neckBottom - y
             color: KanteStyle.backgroundColor
-            border { color: figure.line; width: 2 }
+            border { color: figure.line; width: figure.stroke }
         }
         Repeater {
             model: figure.fretless ? 0 : figure.fretCount
@@ -111,7 +120,7 @@ Item {
                 required property int index
                 x: figure.fretX(index + 1)
                 y: figure.neckTop
-                width: 2
+                width: figure.stroke
                 height: figure.neckBottom - y
                 color: figure.line
             }
@@ -119,7 +128,7 @@ Item {
         Rectangle {
             x: figure.nutX - 3
             y: figure.neckTop
-            width: 6
+            width: figure.nutWidth
             height: figure.neckBottom - y
             color: KanteStyle.strongTextColor
         }
@@ -131,21 +140,21 @@ Item {
                 required property int modelData
                 x: modelData - 10
                 y: 124
-                width: 20
-                height: 58
-                radius: 3
+                width: figure.metalWidth
+                height: figure.metalHeight
+                radius: figure.stroke
                 color: KanteStyle.strongTextColor
             }
         }
-        Rectangle { x: figure.bridgeX - 6; y: 124; width: 20; height: 58; color: figure.line }
+        Rectangle { x: figure.bridgeX - 6; y: 124; width: figure.metalWidth; height: figure.metalHeight; color: figure.line }
         Rectangle {
             x: 938
             y: 80
-            width: 16
-            height: 16
-            radius: 8
+            width: figure.jackSize
+            height: width
+            radius: width / 2
             color: KanteStyle.backgroundColor
-            border { color: KanteStyle.strongTextColor; width: 3 }
+            border { color: KanteStyle.strongTextColor; width: 1.5 * figure.stroke }
         }
 
         Repeater {

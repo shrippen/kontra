@@ -76,6 +76,23 @@ Item {
             compare(createTemporaryObject(windowComponent, root).pageStack.currentItem.source, "all")
         }
 
+        // Review #401: a linked folder is read after the page shows; its pieces open the page, too,
+        // unless the player has chosen meanwhile.
+        function test_ownPiecesFoundLater() {
+            root.own = 0
+            const page = createTemporaryObject(windowComponent, root).pageStack.currentItem
+            compare(page.source, "all")
+            root.own = 2
+            compare(page.source, "own")
+
+            root.own = 0
+            const chosen = createTemporaryObject(windowComponent, root).pageStack.currentItem
+            chosen.pick("all")
+            root.own = 2
+            compare(chosen.source, "all")
+            root.own = 0
+        }
+
         // QA 13.11.: without the table nothing in the column took the height, and the layout
         // centred the head (title, search, buttons) in the middle of the page.
         function test_headStaysAtTheTopOfAnEmptySource() {
