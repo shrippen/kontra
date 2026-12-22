@@ -463,9 +463,12 @@ Kirigami.Page {
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
             }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
-            // again. Beside modes and views, so the notes keep the height (QA 13.10.).
-            BetweenRuns {
+            // again. Beside modes and views, so the notes keep the height (QA 13.10.). Stays while
+            // playing: a singer asks for it in the middle of the song (J-D1).
+            Row {
             visible: !page.simple && !page.lean
+            height: KanteStyle.heightMedium
+            spacing: KanteStyle.unit(8)
             KanteHud {
                 anchors.verticalCenter: parent.verticalCenter
                 fullText: texts.t("transpose.title")
@@ -516,7 +519,6 @@ Kirigami.Page {
             }
             KanteButton {
                 visible: page.compact
-                enabled: !ctl.playing
                 checkable: true
                 checked: page.unfolded
                 emphasis: KanteButton.Emphasis.Quiet

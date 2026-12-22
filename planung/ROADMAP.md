@@ -1048,9 +1048,9 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen). Ein Sprung zurück wertet die Noten
   dazwischen nicht mehr als ausgelassen.
 - [x] Paket 2, Lesbarkeit mit dem Bass in der Hand: Die Aufgabe in Griffbrett-Quiz und Gehör ist der größte Text
-  der Seite, der Stand steht darunter, Einstellungen unter dem Griffbrett (LH-LRN-02, LH-LRN-03); Transponieren,
-  Pocket, Notendichte und „Vormachen, nachspielen“ blenden beim Spielen aus und behalten ihren Platz; Noten und Tab
-  stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
+  der Seite, der Stand steht darunter, Einstellungen unter dem Griffbrett (LH-LRN-02, LH-LRN-03);
+  Pocket, Notendichte und „Vormachen, nachspielen“ blenden beim Spielen aus und behalten ihren Platz,
+  Transponieren bleibt bedienbar (J-D1); Noten und Tab stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
   Tonnamen, der erreichte Pegelbereich hervorgehoben (LH-TUN-01, LH-EIN-03, Kante). Neue Bauteile
   `BetweenRuns.qml`, `TaskPrompt.qml`.
 - [x] Paket 3, Seiten: Die Bibliothek öffnet mit „Meine Stücke“ (LH-BIB-17); „Weiter“ steht in jedem Schritt einer

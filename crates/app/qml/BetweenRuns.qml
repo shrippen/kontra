@@ -1,7 +1,7 @@
 import QtQuick
 import Kante
 
-// Controls for between runs (transpose, timing aim, density, call and response): while playing
+// Controls for between runs (timing aim, density, call and response): while playing
 // they fade, so the notes stand alone; their place stays, so the notes do not move.
 Row {
     readonly property bool resting: applicationWindow().ctl.playing
