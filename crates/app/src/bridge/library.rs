@@ -195,6 +195,21 @@ impl qobject::Controller {
         self.as_mut().set_recent_json(q(&recent));
     }
 
+    // The loaded piece and the setlists show the name too.
+    pub(super) fn rename_piece(mut self: Pin<&mut Self>, path: &QString, name: &QString) {
+        self.as_mut()
+            .core()
+            .rename_piece(&local_path(&path.to_string()), &name.to_string());
+        let (recent, title) = {
+            let this = self.as_ref();
+            let core = &this.rust().core;
+            (core.recent_json(), core.loaded_title())
+        };
+        self.as_mut().set_recent_json(q(&recent));
+        self.as_mut().set_title(q(&title));
+        self.as_mut().refresh_setlists();
+    }
+
     pub(super) fn tags_json(&self) -> QString {
         q(&self.rust().core.tags_json())
     }

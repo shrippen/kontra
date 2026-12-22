@@ -152,6 +152,10 @@ struct Row {
     last_played: Option<u64>,
     best_rate: Option<f64>,
     missing: bool,
+    /// The title without the player's own name: the rename field's placeholder.
+    file_title: String,
+    /// It has an entry to keep a name in, and is no bundled exercise (`rename_piece`).
+    renamable: bool,
 }
 
 impl Row {
@@ -232,6 +236,8 @@ impl Core {
             "id": path,
             "path": path,
             "title": row.title,
+            "fileTitle": row.file_title,
+            "renamable": row.renamable,
             "artist": row.artist,
             "format": format,
             "origin": row.origin.key(),
@@ -362,6 +368,8 @@ impl Core {
         Row {
             title_key: meta.title.to_lowercase(),
             title: meta.title.clone(),
+            file_title: meta.title.clone(),
+            renamable: false,
             artist: meta.artist.clone(),
             bpm: meta.bpm,
             best_rate,
@@ -381,6 +389,8 @@ impl Core {
         Row {
             title_key: title.to_lowercase(),
             title,
+            file_title: entry.title.clone(),
+            renamable: !self.is_bundled(&entry.path),
             artist: entry.artist.clone(),
             tags: entry.tags.clone(),
             bpm: entry
@@ -416,6 +426,8 @@ impl Core {
             .unwrap_or(stem);
         Row {
             title_key: title.to_lowercase(),
+            file_title: title.clone(),
+            renamable: false,
             title,
             artist: String::new(),
             tags: Vec::new(),

@@ -455,6 +455,9 @@ pub struct RecentEntry {
     /// Tempo at the start of the score, for the library's tempo column; `None`: not read yet.
     #[serde(default)]
     pub tempo_bpm: Option<f64>,
+    /// The player's name for the piece; `title` stays the file's, as progress hangs on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 /// Bars `from..=to` of a piece, indices into its bars with repeats unrolled.
@@ -594,6 +597,7 @@ impl Library {
             }
             entry.target_speed = entry.target_speed.or(old.target_speed);
             entry.tempo_bpm = entry.tempo_bpm.or(old.tempo_bpm);
+            entry.name = entry.name.or_else(|| old.name.clone());
         }
         self.recent.retain(|e| e.path != entry.path);
         self.recent.insert(0, entry);
@@ -931,21 +935,7 @@ mod tests {
         let entry = |p: &str| RecentEntry {
             path: p.into(),
             title: p.into(),
-            artist: String::new(),
-            track: 0,
-            last_unix: 0,
-            song_id: String::new(),
-            backing: None,
-            backing_offset_s: 0.0,
-            view: None,
-            tags: Vec::new(),
-            sections: Vec::new(),
-            densities: Vec::new(),
-            transpose_semitones: 0,
-            backing_without_bass: false,
-            loops: Vec::new(),
-            target_speed: None,
-            tempo_bpm: None,
+            ..Default::default()
         };
         library.touch(entry("a"));
         library.touch(entry("b"));

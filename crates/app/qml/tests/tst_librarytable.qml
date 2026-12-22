@@ -19,11 +19,17 @@ Item {
         readonly property string recentJson: "[]"
         function tagsJson() { return "[]" }
         function setTags(path, json) {}
+        property var renamed: []
+        // The renamed row sorts elsewhere, as the page's view does.
+        function renamePiece(path, name) {
+            renamed.push([path, name])
+            root.view = { rows: root.view.rows.slice(1).concat(root.view.rows[0]), groups: [] }
+        }
     }
     property string sort: "title:asc"
     property var view: ({
         rows: [
-            { id: "/a.mid", path: "/a.mid", title: "Alpha", artist: "Amy", format: "MID", origin: "imported",
+            { id: "/a.mid", path: "/a.mid", title: "Alpha", fileTitle: "Alpha", artist: "Amy", format: "MID", origin: "imported",
               bpm: 100, lastPlayed: null, bestPercent: 80, missing: false, tags: [], group: "amy" },
             { id: "/b.mid", path: "/b.mid", title: "Beta", artist: "Amy", format: "GP", origin: "download",
               bpm: null, lastPlayed: null, bestPercent: null, missing: true, tags: ["slap"], group: "amy" },
@@ -151,6 +157,41 @@ Item {
             keyClick(Qt.Key_Backtab)
             wait(50)
             verify(!list.activeFocus, "Backtab leaves the list")
+        }
+
+        // LH-BIB-17: the menu opens a field in the row; Enter renames, Esc does not.
+        function test_renameFromTheMenu() {
+            var list = findChild(table, "rows")
+            waitForRendering(list)
+            var open = function() {
+                mouseClick(findChild(list.itemAtIndex(0), "more"))
+                var item = findChild(table, "renameItem")
+                tryVerify(function() { return item.visible })
+                mouseClick(item)
+                tryVerify(function() {
+                    var field = findChild(list.itemAtIndex(0), "rename")
+                    return field !== null && field.activeFocus
+                }, 1000, "the field has the focus")
+                return findChild(list.itemAtIndex(0), "rename")
+            }
+            root.ctl.renamed = []
+            var old = root.view
+            var field = open()
+            compare(field.text, "Alpha")
+            keyClick(Qt.Key_X)
+            keyClick(Qt.Key_Escape)
+            compare(root.ctl.renamed.length, 0)
+            compare(table.renamePath, "")
+            verify(findChild(list.itemAtIndex(0), "row").activeFocus, "the focus is back")
+
+            field = open()
+            compare(field.text, "Alpha")
+            keyClick(Qt.Key_X)
+            keyClick(Qt.Key_Return)
+            compare(root.ctl.renamed, [["/a.mid", "x"]])
+            compare(table.renamePath, "")
+            verify(findChild(list.itemAtIndex(2), "row").activeFocus, "the focus follows the piece")
+            root.view = old
         }
 
         // Review #334: keys the tag field does not take (arrows, page keys) reached the list,

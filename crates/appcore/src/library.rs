@@ -141,6 +141,20 @@ impl Core {
         self.save_library();
     }
 
+    /// Gives the piece at `path` the player's own name (LH-BIB-17); empty or the file's title
+    /// takes it back. Bundled exercises keep their translated title.
+    pub fn rename_piece(&mut self, path: &Path, name: &str) {
+        if self.is_bundled(path) {
+            return;
+        }
+        let name = name.trim();
+        let Some(entry) = self.library.entry_mut(path) else {
+            return;
+        };
+        entry.name = (!name.is_empty() && name != entry.title).then(|| name.to_string());
+        self.save_library();
+    }
+
     /// Every tag in the library, sorted, for suggestions.
     pub fn tags_json(&self) -> String {
         let mut tags: Vec<&String> = self.library.recent.iter().flat_map(|e| &e.tags).collect();
@@ -309,17 +323,15 @@ impl Core {
         Some(self.piece_title(path))
     }
 
-    /// A setlist piece's title: a bundled exercise as in the plan, else the library's title or
-    /// the file name.
-    fn piece_title(&self, path: &Path) -> String {
+    /// A piece's title (setlist, loaded piece): as the library shows it; without an entry a
+    /// bundled exercise as in the plan, else the file name.
+    pub(crate) fn piece_title(&self, path: &Path) -> String {
+        if let Some(entry) = self.library.entry(path) {
+            return self.library_title(entry);
+        }
         self.plan_title(path).unwrap_or_else(|| {
-            self.library.entry(path).map_or_else(
-                || {
-                    path.file_stem()
-                        .map_or_else(String::new, |s| s.to_string_lossy().into())
-                },
-                |e| e.title.clone(),
-            )
+            path.file_stem()
+                .map_or_else(String::new, |s| s.to_string_lossy().into())
         })
     }
 

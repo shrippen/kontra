@@ -148,6 +148,7 @@ mod tests {
             loops: Vec::new(),
             target_speed: None,
             tempo_bpm: None,
+            name: None,
         }
     }
 
