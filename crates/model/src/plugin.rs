@@ -14,6 +14,51 @@ use std::ffi::OsString;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+/// Why a plugin does not load; the user interfaces word it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PluginFault {
+    NotFound,
+    /// A slot names a plugin the settings do not list.
+    Unlisted,
+    NotAnEffect,
+    TooManyChannels,
+    /// The file does not load.
+    Load,
+    /// Unknown: only the host's own words say it.
+    Other,
+}
+
+/// A plugin that does not load, with the host's message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginProblem {
+    pub fault: PluginFault,
+    pub message: String,
+}
+
+impl PluginProblem {
+    pub fn unlisted() -> PluginProblem {
+        PluginProblem {
+            fault: PluginFault::Unlisted,
+            message: "not in the plugin list".to_string(),
+        }
+    }
+}
+
+impl From<String> for PluginProblem {
+    fn from(message: String) -> PluginProblem {
+        PluginProblem {
+            fault: PluginFault::Other,
+            message,
+        }
+    }
+}
+
+impl From<&str> for PluginProblem {
+    fn from(message: &str) -> PluginProblem {
+        message.to_string().into()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PluginFormat {

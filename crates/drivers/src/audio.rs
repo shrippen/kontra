@@ -4,6 +4,7 @@
 
 mod connection;
 mod downmix;
+mod error;
 mod kept;
 mod samples;
 mod shared;
@@ -14,13 +15,14 @@ use crate::pipewire::Graph;
 use connection::guess_connection;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use downmix::Downmix;
-use kontra_model::{Connection, DeviceInfo, Direction, Priority, NULL_DEVICE};
+pub use error::AudioError;
+use error::{device_error, stream_fault};
+use kontra_model::{Connection, DeviceFault, DeviceInfo, Direction, Priority, NULL_DEVICE};
 use stamps::lead_s;
 use std::fmt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
-use thiserror::Error;
 
 pub use shared::monitor_rate;
 
@@ -53,12 +55,12 @@ impl XrunCounter {
 
     /// Wraps the error callback: xruns are counted (the backend recovers by itself), route
     /// changes and refused real-time priority are not errors; everything else is reported.
-    fn errors<E: FnMut(String)>(&self, mut on_error: E) -> impl FnMut(cpal::Error) {
+    fn errors<E: FnMut(DeviceFault)>(&self, mut on_error: E) -> impl FnMut(cpal::Error) {
         let counter = self.clone();
         move |e: cpal::Error| match e.kind() {
             cpal::ErrorKind::Xrun => counter.add(),
             cpal::ErrorKind::DeviceChanged | cpal::ErrorKind::RealtimeDenied => {}
-            _ => on_error(e.to_string()),
+            _ => on_error(stream_fault(&e)),
         }
     }
 }
@@ -186,27 +188,6 @@ fn promote_thread() -> bool {
 #[cfg(not(target_os = "linux"))]
 fn promote_thread() -> bool {
     false
-}
-
-#[derive(Debug, Error)]
-pub enum AudioError {
-    #[error("no audio device found for {0:?}")]
-    NoDevice(Direction),
-    #[error("audio device {name}: {message}")]
-    Device { name: String, message: String },
-}
-
-/// What the system says when it refuses a device (ALSA's EACCES or EPERM, the OS text).
-const REFUSALS: [&str; 3] = ["EACCES", "EPERM", "Permission denied"];
-
-impl AudioError {
-    /// True if the system refused the device (LH-EIN-15: "permission missing").
-    pub fn is_denied(&self) -> bool {
-        let AudioError::Device { message, .. } = self else {
-            return false;
-        };
-        REFUSALS.iter().any(|r| message.contains(r))
-    }
 }
 
 /// What to open; `None` fields use the device defaults.
@@ -544,17 +525,6 @@ fn host_of(id: &str) -> Option<cpal::HostId> {
         .map(|parsed| parsed.host())
 }
 
-fn device_error(device: &cpal::Device, error: impl fmt::Display) -> AudioError {
-    let name = device
-        .description()
-        .map(|d| d.name().to_string())
-        .unwrap_or_else(|_| "?".to_string());
-    AudioError::Device {
-        name,
-        message: error.to_string(),
-    }
-}
-
 fn stream_config(
     device: &cpal::Device,
     direction: Direction,
@@ -663,7 +633,7 @@ impl InputStream {
     ) -> Result<InputStream, AudioError>
     where
         F: FnMut(&[f32], f64, f64) + Send + 'static,
-        E: FnMut(String) + Send + 'static,
+        E: FnMut(DeviceFault) + Send + 'static,
     {
         let _turn = devices_turn();
         let device = find_device(Direction::Input, config.device_id.as_deref())?;
@@ -772,7 +742,7 @@ impl OutputStream {
     ) -> Result<OutputStream, AudioError>
     where
         F: FnMut(&mut [f32], usize, f64) + Send + 'static,
-        E: FnMut(String) + Send + 'static,
+        E: FnMut(DeviceFault) + Send + 'static,
     {
         if config.device_id.as_deref() == Some(NULL_DEVICE) {
             return Ok(Self::open_null(fill));
@@ -848,6 +818,7 @@ impl OutputStream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kontra_model::Fault;
 
     // LH-EIN-15: the system refused the device (ALSA EACCES, PipeWire "Permission denied");
     // a busy or missing device is another fault.
@@ -856,6 +827,7 @@ mod tests {
         let refused = |message: &str| AudioError::Device {
             name: "Scarlett Solo".into(),
             message: message.into(),
+            fault: Fault::Other,
         };
         let alsa = "ALSA function 'snd_pcm_open' failed with error 'EACCES: Permission denied'";
         assert!(refused(alsa).is_denied());

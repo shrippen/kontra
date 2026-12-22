@@ -1,5 +1,6 @@
 //! Audio files: decode WAV, FLAC, Ogg Vorbis and MP3 to f32; write WAV.
 
+use kontra_model::Fault;
 use std::fs::File;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
@@ -18,6 +19,28 @@ pub enum FileError {
     Decode { path: PathBuf, message: String },
     #[error("{path}: no audio in file")]
     Empty { path: PathBuf },
+}
+
+impl FileError {
+    /// The file's name.
+    pub fn subject(&self) -> Option<String> {
+        let (FileError::Open { path, .. }
+        | FileError::Unsupported { path }
+        | FileError::Decode { path, .. }
+        | FileError::Empty { path }) = self;
+        path.file_name().map(|n| n.to_string_lossy().into_owned())
+    }
+
+    pub fn fault(&self) -> Fault {
+        match self {
+            FileError::Open { source, .. } if source.kind() == std::io::ErrorKind::NotFound => {
+                Fault::FileMissing
+            }
+            FileError::Open { .. } => Fault::FileUnreadable,
+            FileError::Unsupported { .. } | FileError::Decode { .. } => Fault::FileFormat,
+            FileError::Empty { .. } => Fault::FileEmpty,
+        }
+    }
 }
 
 /// Decoded audio, one vector per channel.
@@ -205,6 +228,37 @@ pub fn write_wav(path: &Path, buffer: &AudioBuffer) -> Result<(), FileError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_file_error_has_its_fault() {
+        let path = PathBuf::from("a.wav");
+        let open = |kind: std::io::ErrorKind| FileError::Open {
+            path: path.clone(),
+            source: kind.into(),
+        };
+        let cases = [
+            (open(std::io::ErrorKind::NotFound), Fault::FileMissing),
+            (
+                open(std::io::ErrorKind::PermissionDenied),
+                Fault::FileUnreadable,
+            ),
+            (
+                FileError::Unsupported { path: path.clone() },
+                Fault::FileFormat,
+            ),
+            (
+                FileError::Decode {
+                    path: path.clone(),
+                    message: "bad".into(),
+                },
+                Fault::FileFormat,
+            ),
+            (FileError::Empty { path: path.clone() }, Fault::FileEmpty),
+        ];
+        for (error, fault) in cases {
+            assert_eq!(error.fault(), fault, "{error}");
+        }
+    }
 
     #[test]
     fn wav_roundtrip() {

@@ -430,7 +430,7 @@ impl Core {
         match e {
             SecretError::Unavailable => self.tr("llm.key.error.unavailable", &[]),
             SecretError::NotFound | SecretError::Failed(_) => {
-                self.tr("llm.key.error.failed", &[("reason", e.to_string())])
+                self.tr("llm.key.error.failed", &[("reason", self.secret_reason(e))])
             }
         }
     }

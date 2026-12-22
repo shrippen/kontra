@@ -1295,7 +1295,9 @@ P3 Mira mit P4 Thomas, P2 Jens. Entscheidungen dazu: Runde 15 im Entscheidungs-A
   - J10 (mittel, teils behoben #158, #169): Erzeugtes Stück ohne Teilnamen; „Rock in E“ mit maj7-Akkorden. Akkorde behoben
     (Rock Powerchords #158; Pop, Ballade und Pop-Grooves Dreiklänge #169, Runde 16); Teilnamen brauchen Probenzeichen in Kante.
   - J11 (mittel, Inhalt): Glossar ohne Abbildungen und Hörbeispiele.
-  - Offen (niedrig): J1b englischer Rohfehler im Kurs-Satz; J5 Mithör-Hinweis ohne ms; J6 Lane 45 px bei Mixer,
+  - J1b (niedrig, behoben 22.12.): englischer Rohfehler im Kurs-Satz. Fehler in der Kursdatei selbst nennen Datei und
+    Zeile weiter auf Englisch, für den Autor des Kurses.
+  - Offen (niedrig): J5 Mithör-Hinweis ohne ms; J6 Lane 45 px bei Mixer,
     Mithören und Callout; J12 „bestes Ergebnis“ aus Frei spielen; J13 Sammelbefund (Schlagzeug-Regler
     ohne Schlagzeug, Start zeigt 0:00 trotz Loop; behoben 10.11.: „1 Stücke“, alter Beat-Map nach Entfernen des
     Backings).

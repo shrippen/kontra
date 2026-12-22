@@ -56,7 +56,7 @@ impl Core {
                 LiveCalibration::on(rig, &setup, &instrument, gains, CALIBRATION_LEAD_S)
             }
             None => LiveCalibration::start(&setup, &instrument, CALIBRATION_LEAD_S)
-                .map_err(|e| self.tr("error.audio", &[("reason", e.to_string())]))?,
+                .map_err(|e| self.tr("error.audio", &[("reason", self.engine_reason(&e))]))?,
         };
         self.calibration = Some(calibration);
         Ok(())
@@ -70,7 +70,7 @@ impl Core {
         // The loopback records on devices of its own (aligned to their first sample).
         self.drop_rig();
         let loopback = LiveLoopback::start(&setup, &instrument)
-            .map_err(|e| self.tr("error.audio", &[("reason", e.to_string())]))?;
+            .map_err(|e| self.tr("error.audio", &[("reason", self.engine_reason(&e))]))?;
         self.loopback = Some(loopback);
         Ok(())
     }

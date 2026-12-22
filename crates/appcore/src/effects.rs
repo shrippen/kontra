@@ -279,8 +279,11 @@ impl Core {
             self.tr("fx.plugin.gone", &[])
         } else if self.plugins.crashed.contains(&spec.id) {
             self.tr("fx.plugin.crashed", &[])
-        } else if let Some(reason) = self.plugins.problems.get(spec.id) {
-            self.tr("fx.plugin.failed", &[("reason", reason)])
+        } else if let Some(problem) = self.plugins.problems.get(spec.id) {
+            self.tr(
+                "fx.plugin.failed",
+                &[("reason", self.plugin_reason(&problem))],
+            )
         } else {
             String::new()
         };
@@ -420,7 +423,7 @@ impl Core {
         let spec = match result {
             Ok(spec) => spec,
             Err(e) => {
-                let args = [("name", name), ("reason", e.to_string())];
+                let args = [("name", name), ("reason", self.plugin_reason(&e.problem()))];
                 return Some(Some(self.tr("fx.plugin.cannot", &args)));
             }
         };
