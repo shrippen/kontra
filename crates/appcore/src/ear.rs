@@ -14,7 +14,8 @@
 use crate::quiz::INTERVALS;
 use crate::quiz_stats::{Outcome, QuizStats};
 use kontra_model::{Instrument, Pitch};
-use kontra_session::PromptTone;
+use kontra_session::lesson::{Tones, Touch};
+use kontra_session::{placed, PromptTone};
 
 /// What the exercise asks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,6 +51,14 @@ const SPAN: i32 = 12;
 const NOTE_S: f64 = 0.6;
 const NOTE_GAP_S: f64 = 0.75;
 const CHORD_S: f64 = 1.6;
+/// One unit of a `rhythm=` length: a shuffle's "2 1" is a beat of 0.75 s (80 BPM).
+const UNIT_S: f64 = 0.25;
+/// A ghost note is short and quiet.
+const GHOST_S: f64 = 0.08;
+const GHOST_VELOCITY: f32 = 0.3;
+/// The synthesis has no legato: a hammered note is a softer onset right where the struck one ends.
+const HAMMER_VELOCITY: f32 = 0.6;
+const FULL_VELOCITY: f32 = 1.0;
 /// Steps between neighbouring notes of an echo line, in semitones (up or down).
 const MAX_STEP: u64 = 5;
 const MAX_LINE: usize = 4;
@@ -140,6 +149,16 @@ impl EarQuiz {
     /// What to store: the answers per interval.
     pub fn stats(&self) -> &QuizStats {
         &self.stats
+    }
+
+    /// The fixed question of a lesson's or glossary's tones: their prompt follows the
+    /// block's rhythm and accents.
+    pub fn lesson(tones: &Tones, instrument: &Instrument, matching: Match) -> EarQuiz {
+        let steps = placed(tones, instrument);
+        let answer = steps.iter().map(|&(_, pitch)| pitch).collect();
+        let mut quiz = EarQuiz::fixed(answer, matching);
+        quiz.question.tones = phrase(tones, &steps);
+        quiz
     }
 
     /// One fixed question, as a lesson asks it (LH-LRN-08): play `answer` in order; the prompt
@@ -257,11 +276,13 @@ impl EarQuiz {
                     pitch: root,
                     at_s: 0.0,
                     duration_s: NOTE_S,
+                    velocity: FULL_VELOCITY,
                 },
                 PromptTone {
                     pitch: upper,
                     at_s: NOTE_GAP_S,
                     duration_s: NOTE_S,
+                    velocity: FULL_VELOCITY,
                 },
             ],
             answer: vec![upper],
@@ -287,6 +308,7 @@ impl EarQuiz {
                     pitch: pitch_of(root + 12 + step + lifted),
                     at_s: 0.0,
                     duration_s: CHORD_S,
+                    velocity: FULL_VELOCITY,
                 }
             })
             .collect();
@@ -376,6 +398,47 @@ fn line(pitches: &[Pitch]) -> Vec<PromptTone> {
             pitch,
             at_s: i as f64 * NOTE_GAP_S,
             duration_s: NOTE_S,
+            velocity: FULL_VELOCITY,
+        })
+        .collect()
+}
+
+/// `steps` as written: lengths from `rhythm=` (else as an echo line), a ghost note short and
+/// quiet, and before a hammer-on the struck note held until it.
+fn phrase(tones: &Tones, steps: &[(usize, Pitch)]) -> Vec<PromptTone> {
+    let touch = |step: usize| tones.touches.get(step).copied().unwrap_or_default();
+    let mut at_s = 0.0;
+
+    steps
+        .iter()
+        .enumerate()
+        .map(|(i, &(step, pitch))| {
+            let (slot_s, sounding_s) = match tones.rhythm.get(step) {
+                Some(&units) => {
+                    let slot_s = f64::from(units) * UNIT_S;
+                    (slot_s, slot_s * NOTE_S / NOTE_GAP_S)
+                }
+                None => (NOTE_GAP_S, NOTE_S),
+            };
+            let (mut duration_s, velocity) = match touch(step) {
+                Touch::Normal => (sounding_s, FULL_VELOCITY),
+                Touch::Ghost => (GHOST_S, GHOST_VELOCITY),
+                Touch::Hammer => (sounding_s, HAMMER_VELOCITY),
+            };
+            if steps
+                .get(i + 1)
+                .is_some_and(|&(next, _)| touch(next) == Touch::Hammer)
+            {
+                duration_s = slot_s;
+            }
+            let tone = PromptTone {
+                pitch,
+                at_s,
+                duration_s,
+                velocity,
+            };
+            at_s += slot_s;
+            tone
         })
         .collect()
 }

@@ -6,12 +6,12 @@ use crate::practice::{Practice, PracticeEvent, PracticeOptions, Told};
 use crate::rig::{InputTap, OnOutputError, Rig, RigOutput};
 use crate::session::Mode;
 use crate::settings::ScoreSettings;
-use crate::{BackingTrack, EngineError, Gains};
+use crate::{BackingTrack, EngineError, Gains, PromptTone};
 use kontra_engine::{
     monitor_rate, plugins::PluginError as HostError, Clock, Event, Input, InputKind, NullOutput,
     Output, Pace, Player, Sound, StreamConfig,
 };
-use kontra_model::{Arrangement, InputSource, Instrument, Pitch};
+use kontra_model::{Arrangement, InputSource, Instrument};
 use std::path::PathBuf;
 use std::sync::mpsc::channel;
 
@@ -542,14 +542,6 @@ impl LiveTuner {
     }
 }
 
-/// One tone of an ear-training prompt: pitch, start after the prompt begins, length.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct PromptTone {
-    pub pitch: Pitch,
-    pub at_s: f64,
-    pub duration_s: f64,
-}
-
 /// Time between asking to play a prompt and its first tone (the output needs a block or two).
 const PROMPT_LEAD_S: f64 = 0.15;
 /// After the prompt the bass may still ring through the room or the pickup: notes starting
@@ -636,7 +628,7 @@ impl LiveEar {
                 Sound::Tone {
                     hz: tone.pitch.hz(self.a4_hz) as f32,
                     duration_s: tone.duration_s as f32,
-                    velocity: 1.0,
+                    velocity: tone.velocity,
                 },
             );
             end_s = end_s.max(at_s + tone.duration_s);
