@@ -41,7 +41,9 @@ RowLayout {
         }
     }
     GridLayout {
-        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : 1; columnSpacing: KanteStyle.unit(16)
+        // A low window has the height for one row only (B6): level and advice side by side.
+        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : practice.compact && !practice.slim ? 2 : 1
+        columnSpacing: KanteStyle.unit(16)
         Layout.preferredWidth: meter.implicitWidth
         // Beside the fretboard a column; alone in the row (keys view, slim or low window) the
         // whole width; with the fretboard hidden one row of the whole width (owner 12.11.).

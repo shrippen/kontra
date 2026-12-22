@@ -1207,10 +1207,12 @@ Orca nicht genutzt, statt dessen der AT-SPI-Baum.
   nicht erreichbar (Bild ab, Strg+Ende, Pfeile).
 - [x] B5 (mittel, #176 mit Kante 1.51): Glossar aus der Übungsliste („?“), dann „Zurück“: Fokus weg, die erste Übung per Tab nicht mehr
   erreichbar.
-- [ ] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
+- [x] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
+  Vor dem Abspielen (22.12.): Klappe „Einstellungen ▾“ vor den gefalteten Reglern, Pegelzeile und Hinweis im niedrigen
+  Fenster nebeneinander; bei 1280×720, 150 % haben die Noten mindestens `unit(120)` statt 106 (`tst_workshoproom`).
 - [ ] Extreme Vergrößerung und kleine Auflösungen (Eigentümer, 28.10.): getrennt anschauen, jede Seite und jeder Modus
   bei 200 % und mehr sowie bei kleinen Auflösungen als Screenshot, dazu Ideen je Seite; mit dem Eigentümer
-  entscheiden. Dazu gehört B6 vor dem Abspielen (Vorschlag: Klappe „Einstellungen“).
+  entscheiden. Stand 22.12.: Screenshots bei 200 % und 1280×720/150 % ausgewertet, B6 erledigt, Vorschläge offen.
 - [x] B7 (mittel, Kante 1.51, übernommen #176): Saitenfarben der Tabulatur in Kante Light auf hellem Grund 1,7–2,6:1, am Beamer kaum lesbar.
 - [ ] B8 (niedrig): Nach Seitenwechsel Fokus auf der ScrollView (behoben Runde 22: sie trägt den Seitentitel als Namen, `PageFocusName`, `tst_pagefocusname`; im Fenster über AT-SPI geprüft); Trenner der Seitenleiste als unbenannte
   Listeneinträge (gehört nach Kante: `KanteScope.popup`); Tempo-Regler mit zwei Tab-Halten (behoben 13.11. mit Kante #164); nach „Klinke direkt“ zeigte der Eingang weiter „Automatisch:

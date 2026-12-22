@@ -1,0 +1,180 @@
+import QtQuick
+import QtTest
+import Kante
+import ".."
+
+// The workshop keeps the notes readable before playing (B6, P4 at 1280×720, 150 %: they had
+// about 50 px). P7 (1920×1080, 200 %) has more room. Readable is one tablature system with its
+// rhythm, about 8.6 line spacings of unit(14) = unit(120); B1 measured 100 px cutting the low
+// string. The settings behind "Einstellungen" fold and unfold by keyboard.
+// German texts, the longest. Run by scripts/check-video.sh.
+Item {
+    id: root
+    width: 812
+    height: 540
+
+    readonly property QtObject texts: Texts {
+        source: {
+            const request = new XMLHttpRequest()
+            request.open("GET", Qt.resolvedUrl("../../../appcore/i18n/de.json"), false)
+            request.send()
+            return request.responseText
+        }
+    }
+    property bool presenting: false
+    property bool resizing: false
+    property int staffSettleMs: 0
+    property QtObject ctl: QtObject {
+        property string mode: "workshop"
+        property string view: "tab"
+        property string title: "Etude 1"
+        property string artist: ""
+        property string nextTitle: ""
+        property string backingName: ""
+        property string pocket: "free"
+        property string stemsJson: ""
+        property string chainJson: "null"
+        property string savedLoopsJson: "[]"
+        property string tracksJson: JSON.stringify({ names: ["Bass"], current: 0 })
+        property string stringNamesJson: JSON.stringify(["G", "D", "A", "E"])
+        property string keyRangeJson: JSON.stringify({ low: 28, high: 60, names: [] })
+        property string notesJson: JSON.stringify([
+            { time: 0, duration: 0.5, string: 3, fret: 0, midi: 28, position: 1, finger: 0 },
+            { time: 1, duration: 0.5, string: 3, fret: 3, midi: 31, position: 1, finger: 3 }])
+        property string barsJson: JSON.stringify([
+            { time: 0, number: 1 }, { time: 2, number: 2 }, { time: 4, number: 3 }, { time: 6, number: 4 }])
+        property string staffJson: JSON.stringify({ notes: [], rests: [], keyFifths: 0, chords: [] })
+        property bool loaded: true
+        property bool playing: false
+        property bool call: false
+        property bool callHidden: false
+        property bool probing: false
+        property bool simpleView: false
+        property bool showMixer: false
+        property bool startPresenting: false
+        property bool showAlign: false
+        property bool fretboardShown: true
+        property bool backingLoading: false
+        property bool runKept: false
+        property bool metronome: true
+        property bool countIn: true
+        property bool lowStringOnTop: false
+        property bool leftHanded: false
+        property bool densityFixed: false
+        property bool clipped: false
+        property bool suggestLaptop: false
+        property bool qaRun: true
+        property string connection: "jack"
+        property string midiPortName: ""
+        property string levelState: ""
+        property string inputState: "idle"
+        property string inputDetail: ""
+        property string playMarks: "full"
+        property string holdingText: ""
+        property string densityText: ""
+        property int holdingIndex: -1
+        property int transpose: 0
+        property int transposeMax: 12
+        property int density: 100
+        property int densitySuggestion: 0
+        property int passes: 0
+        property real loopStart: 0
+        property real loopEnd: 4
+        property real position: 0
+        property real duration: 8
+        property real speed: 1
+        property real targetSpeed: 1
+        property real passRate: -1
+        property real bandLow: 0.8
+        property real bandHigh: 0.9
+        property real peakDb: -60
+        property real rmsDb: -60
+        function choicesJson() {
+            return JSON.stringify({
+                mode: ["play", "song", "wait", "workshop"],
+                view: ["lane", "tab", "notation", "combined", "keys"],
+                pocket: ["free", "onbeat", "laidback", "pushed"]
+            })
+        }
+        function songMap() { return JSON.stringify({ values: [], labels: [], tips: [], loop: null, played: false }) }
+        function loadedGoal() { return "" }
+        function loopBars(from, to) {}
+    }
+    function applicationWindow() { return root }
+
+    Component {
+        id: pageComponent
+        PracticePage {}
+    }
+
+    TestCase {
+        name: "WorkshopRoom"
+        when: windowShown
+
+        // The page beside the sidebar: the window minus about 150 px.
+        function pageAt(width, height, view) {
+            root.ctl.view = view
+            var page = createTemporaryObject(pageComponent, root, { width: width, height: height })
+            verify(page, "page created")
+            waitForRendering(page)
+            return page
+        }
+
+        function test_notesReadable_data() {
+            var rows = []
+            var screens = [{ name: "p4", w: 705, h: 480 }, { name: "p7", w: 812, h: 540 }]
+            var views = ["lane", "tab", "combined"]
+            screens.forEach(function(s) {
+                views.forEach(function(v) { rows.push({ tag: s.name + " " + v, w: s.w, h: s.h, view: v }) })
+            })
+            return rows
+        }
+
+        function test_notesReadable(data) {
+            var page = pageAt(data.w, data.h, data.view)
+            var notes = findChild(page, "notes")
+            verify(notes, "notes")
+            tryVerify(function() { return notes.height >= KanteStyle.unit(120) }, 1000,
+                      "notes " + notes.height + " of " + page.height)
+        }
+
+        // Play, level and advice do not move the notes (owner 12.11.), side by side too.
+        function test_notesSteadyWhilePlaying() {
+            var page = pageAt(705, 480, "tab")
+            var notes = findChild(page, "notes")
+            var before = notes.height
+            root.ctl.playing = true
+            root.ctl.levelState = "quiet"
+            waitForRendering(page)
+            compare(notes.height, before)
+            root.ctl.playing = false
+            root.ctl.levelState = ""
+        }
+
+        function button(item, text) {
+            if (item.text === text && item.checkable === true && item.visible) {
+                return item
+            }
+            for (var i = 0; i < item.children.length; i++) {
+                var found = button(item.children[i], text)
+                if (found) {
+                    return found
+                }
+            }
+            return null
+        }
+
+        function test_settingsFoldByKeyboard() {
+            var page = pageAt(705, 480, "tab")
+            var fold = button(page, root.texts.t("practice.unfold"))
+            verify(fold, "button")
+            verify(page.lean, "folded at first")
+            fold.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            verify(!page.lean, "unfolded")
+            compare(fold.text, root.texts.t("practice.fold"))
+            keyClick(Qt.Key_Space)
+            verify(page.lean, "folded again")
+        }
+    }
+}
