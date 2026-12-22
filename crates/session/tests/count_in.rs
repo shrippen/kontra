@@ -98,3 +98,28 @@ fn a_new_loop_waits() {
     };
     check(range, 1.0);
 }
+
+/// Paused while still counting, the chosen loop is where the piece goes on; before, the pause
+/// took the old place (review #394, round 3).
+#[test]
+fn a_pause_keeps_the_new_loop() {
+    let clock = Clock::new();
+    let mut practice = Practice::new(
+        quarters(),
+        Mode::Play,
+        ScoreSettings::default(),
+        PracticeOptions::default(),
+        Silent,
+        clock.clone(),
+    );
+    practice.play();
+    run(&mut practice, &clock, 0.6);
+    practice.set_loop(Some(LoopRange {
+        start_s: 4.0,
+        end_s: 6.0,
+    }));
+    run(&mut practice, &clock, 0.3);
+    practice.pause();
+
+    assert_eq!(practice.position_s(), 4.0);
+}
