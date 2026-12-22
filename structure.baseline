@@ -32,7 +32,7 @@ crates/cli/src/korpus.rs	run	ccn=21 length=87
 crates/cli/src/live.rs	practice	ccn=17 length=93
 crates/cli/src/main.rs	main	ccn=16
 crates/content/src/build.rs	arrangement	length=87
-crates/content/src/exercise.rs	-	lines=2459
+crates/content/src/exercise.rs	-	lines=2463
 crates/content/src/exercise.rs	hits	ccn=16 length=81
 crates/content/src/exercise.rs	key	ccn=20
 crates/content/src/exercise.rs	one_pass	length=87
@@ -58,7 +58,7 @@ crates/content/src/lesson.rs	parse	ccn=19
 crates/content/src/lesson/check.rs	problems	ccn=25 length=91 nesting=5
 crates/content/src/lesson/pack.rs	-	lines=902
 crates/content/src/lesson/pack.rs	problems	ccn=16
-crates/content/src/lesson/parse.rs	-	lines=1040
+crates/content/src/lesson/parse.rs	-	lines=1049
 crates/content/src/lesson/parse.rs	body	ccn=22
 crates/content/src/lesson/parse.rs	directive	ccn=31
 crates/content/src/lesson/parse.rs	question	ccn=19

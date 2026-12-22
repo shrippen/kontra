@@ -1074,8 +1074,13 @@ fn title(spec: &ExerciseSpec, pass: &Pass, fifths: i8) -> String {
         Judging::Open => OPEN_TITLE,
         Judging::PitchAndTime => "",
     };
+    let breath = spec.breath.map_or(String::new(), Breath::suffix);
     if let ExerciseKind::Chromatic(_) = spec.kind {
-        return format!("{} ab Bund {} ({bpm} BPM){timing}", pass.label, spec.fret());
+        return format!(
+            "{} ab Bund {} ({bpm} BPM){breath}{timing}",
+            pass.label,
+            spec.fret()
+        );
     }
     let key_name = format!(
         "{}{}",
@@ -1091,7 +1096,6 @@ fn title(spec: &ExerciseSpec, pass: &Pass, fifths: i8) -> String {
     } else {
         ("", String::new())
     };
-    let breath = spec.breath.map_or(String::new(), Breath::suffix);
     format!(
         "{} in {key_name} ({bpm} BPM){breath}{timing}{length}{variant}",
         pass.label

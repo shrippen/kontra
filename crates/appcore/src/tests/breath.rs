@@ -31,6 +31,6 @@ fn a_lesson_sets_rest_windows_of_its_own() {
         (open.rests, open.rests_kept)
     };
     assert_eq!(rests(None), (0, 0));
-    assert_eq!(rests(exercise::Breath::parse("2:2")), (3, 3));
+    assert_eq!(rests(exercise::Breath::parse("2:2", "")), (3, 3));
     let _ = std::fs::remove_dir_all(&dir);
 }

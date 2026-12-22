@@ -708,12 +708,15 @@ fn tones(attrs: &BTreeMap<String, String>) -> Result<Tones, String> {
 fn practice(attrs: &BTreeMap<String, String>) -> Result<Practice, String> {
     let get = |key: &str| attrs.get(key).cloned().unwrap_or_default();
     let exercise = if let Some(number) = attrs.get("bundled") {
+        if attrs.contains_key("rests") {
+            return Err("rests= needs kind=, not bundled=".to_string());
+        }
         ExerciseRef::Bundled(number.parse().map_err(|_| format!("bundled={number}"))?)
     } else {
         let key = note_class(&get("key")).ok_or("key= missing or unknown")?;
         let bpm = get("bpm");
         let breath = match attrs.get("rests") {
-            Some(text) => Some(Breath::parse(text).ok_or(format!("rests={text}"))?),
+            Some(text) => Some(Breath::parse(text, &get("rhythm")).ok_or(format!("rests={text}"))?),
             None => None,
         };
         ExerciseRef::Generated {
@@ -891,12 +894,18 @@ Wie viele Halbtöne hat die kleine Septime?
         let ExerciseRef::Generated { breath, .. } = &practice.exercise else {
             panic!("{:?}", practice.exercise);
         };
-        assert_eq!(*breath, Breath::parse("4:2"));
+        assert_eq!(*breath, Breath::parse("4:2", ""));
 
         for wrong in ["4:5", "0:2", "4:0", "4"] {
             let e = unit("u/de.md", &page(wrong)).unwrap_err();
             assert_eq!((e.line, e.reason), (5, format!("rests={wrong}")));
         }
+        // Three beats are the whole bar in 3/4 (review #384).
+        assert!(unit("u/de.md", &page("4:3")).is_ok());
+        assert!(unit("u/de.md", &page("4:3 rhythm=34")).is_err());
+
+        let bundled = "# T\nid: t\n\n## P\n::: practice bundled=1 rests=4:2\n";
+        assert_eq!(unit("u/de.md", bundled).unwrap_err().line, 5);
     }
 
     #[test]

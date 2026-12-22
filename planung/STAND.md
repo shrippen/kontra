@@ -1,7 +1,20 @@
 # Arbeitsstand
 
-Übergabe zwischen Sitzungen. Stand: 2026-11-26. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
+Übergabe zwischen Sitzungen. Stand: 2026-12-22. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
 nur, was offen ist und wo es liegt.
+
+## Übergabe (22.12.2026, aus der Cloud: Reste des Lastenhefts)
+
+Eigentümer: „setze möglichst alles vom lastenheft um“. Offen auf Gitea, warten auf Merge durch den Eigentümer:
+#382 (L11, Swing importierter Partituren), #383 (L8, Fehlversuche je Ruf), #384 (A3, `rests=4:2`). #378 ist auf den
+Stand von `main` gebracht, die Messung am Scarlett fehlt weiter.
+
+- Neue `pub` zur Freigabe: `Arrangement::{swung, written_tick}` (#382); `kontra_session::answer_rates`,
+  `BackingTrack::interleaved_softer`, `Core::call_hidden_json`, `UiEvent::PassComplete.pass`, QML `TabCover`,
+  `callHidden` als JSON (#383); `exercise::Breath` und die Felder `breath` (#384).
+- Am Bass und mit echten Dateien prüfen: Swing aus fremden GP3/GP4-Dateien (keine Testdatei), Ruf und Antwort mit
+  echter Begleitspur.
+- Eine Stildatei (`.mss`) im `.mscz` wird für Swing nicht gelesen.
 
 ## Übergabe (26.11.2026: Runde 23 umgesetzt)
 

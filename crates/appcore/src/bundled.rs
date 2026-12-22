@@ -306,11 +306,7 @@ impl Core {
         let title = match d.breath {
             Some(breath) => self.tr(
                 "exercise.title.breath",
-                &[
-                    ("title", title),
-                    ("bars", breath.bars().to_string()),
-                    ("beats", breath.beats().to_string()),
-                ],
+                &[("title", title), ("breath", breath.to_string())],
             ),
             None => title,
         };
