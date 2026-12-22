@@ -245,7 +245,7 @@ einen kleinen Teil nötig, bauen wir die Funktion selbst. `cargo-deny` setzt die
 | Notensatz | **eigene Kante-Komponente** mit der Musikschrift **Bravura** (SMuFL) | SIL OFL | Verovio (LGPL) und MuseScore (GPL) fallen weg. |
 | Stem-Trennung (optional) | **ort** + ONNX Runtime + Demucs-Modell | MIT/Apache-2.0, MIT | Separater Download, nach Phase 3. |
 | Build | Cargo-Workspace, `make check` (cargo fmt, clippy, Tests, cargo-deny, Token-Prüfung) | | |
-| Pakete | **Flatpak** mit KDE-Runtime und Rust-SDK-Erweiterung | | Linux zuerst; Windows und macOS erst nach 1.0. |
+| Pakete | **Flatpak** mit KDE-Runtime und Rust-SDK-Erweiterung | | Linux zuerst; Windows-Paket seit 10.11.2026 (LH-NF-17), macOS erst nach 1.0. |
 
 **Rust und Echtzeit-Audio.** Der Audio-Callback allokiert nicht, sperrt nicht und wartet auf nichts; Ergebnisse gehen über
 vorab angelegte Ringpuffer (rtrb) an die Session. In Debug-Builds prüft ein Allokations-Wächter den Callback.
@@ -302,7 +302,7 @@ Die Landing Page (`docs/index.html`) folgt wie bei allen Projekten der zentralen
 | **2 Lernen** | Groove-Modul, Griffbrett-Modul, adaptive Schwierigkeit, MusicXML-Import | 0.2 bis 0.4 |
 | **3 Inhalte** | Eigene Audiodatei koppeln (Beat-Erkennung), `.kontra`-Pakete, mitgelieferte Etüden, Gehör-Modul | 0.5 bis 0.7 |
 | **4 Bass komplett** | Mikrofon-Eingang (Kontrabass), Bass über MIDI, Techniken (Slap/Pop, Slides, Hammer-ons), optionale Stem-Trennung | 0.8 bis 1.0 |
-| **nach 1.0** | Weitere Instrumente (Keyboard, Gitarre, Ukulele, Gesang, Bläser, Drums), 3D-Highway, Windows und macOS, Android | 1.x |
+| **nach 1.0** | Weitere Instrumente (Keyboard, Gitarre, Ukulele, Gesang, Bläser, Drums), 3D-Highway, macOS, Android | 1.x |
 
 Nicht im Umfang: Online-Konten, Song-Shop, Multiplayer übers Netz.
 

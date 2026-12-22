@@ -1,7 +1,7 @@
 # Echte Aufnahmen für den Testkorpus
 
-Die Erkennung ist bisher nur mit synthetischen Bässen geprüft (`kontra-cli korpus check`). Für LH-NF-02/03 braucht es
-echte Aufnahmen. Sie liegen in `testdata/korpus/local/` (nicht in Git) und werden mit derselben Prüfung ausgewertet.
+Geprüft wird mit synthetischen Bässen (`kontra-cli korpus check`) und öffentlichen Sätzen. Für LH-NF-02/03 braucht es
+eigene Aufnahmen. Sie liegen in `testdata/korpus/local/` (nicht in Git) und werden mit derselben Prüfung ausgewertet.
 
 ## Prüfmodus (Runde 10)
 
@@ -66,7 +66,8 @@ kontra-cli korpus freeze --real testdata/korpus/local/own own/check-<datum>/take
 kontra-cli korpus check --real testdata/korpus/local/conv --real testdata/korpus/local/own
 ```
 
-Stand 09.11.2026: noch keine eigenen Aufnahmen; eingefroren sind die öffentlichen Sätze unter `conv/`.
+Stand 22.12.2026: erste eigene Takes vom 13.10. (8 Takes, 64 Noten, Zahlen in [`QUELLEN.md`](QUELLEN.md)), der Plan
+oben ist sonst offen; eingefroren sind die öffentlichen Sätze unter `conv/`.
 
 Ergebnis und Abweichungen gehören in `planung/ROADMAP.md` (QA-Runde). Unterschreitet ein Satz die Ziele, zuerst einen Test
 mit der Aufnahme anlegen (nur lokal), dann die Erkennung verbessern.
