@@ -812,6 +812,7 @@ fn start_file(
     let (swaps, mut swapped) = swap_ring();
     let mut tap = tap.filter(|t| t.rate == sample_rate);
     let clock = clock.clone();
+    let follower = clock.follow();
     let started_flag = Arc::new(AtomicU64::new(f64::NAN.to_bits()));
     let started_worker = Arc::clone(&started_flag);
     let stop_worker = Arc::clone(&stop);
@@ -831,10 +832,7 @@ fn start_file(
                 }
                 if pace == Pace::RealTime {
                     let due = started + (i * BLOCK) as f64 / sr;
-                    let wait = due - clock.now_s();
-                    if wait > 0.0 {
-                        std::thread::sleep(Duration::from_secs_f64(wait));
-                    }
+                    follower.wait_until(due, &stop_worker);
                 }
                 take_swaps(&mut swapped, &mut analysis, &events);
                 if let Some(tap) = tap.as_mut() {
