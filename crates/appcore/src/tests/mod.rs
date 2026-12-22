@@ -14,6 +14,7 @@ mod llm;
 mod muting;
 mod notation;
 mod note_list;
+mod piece_choice;
 mod playback;
 mod save;
 mod settings;

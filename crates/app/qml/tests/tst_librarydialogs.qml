@@ -15,8 +15,12 @@ Item {
     readonly property QtObject texts: QtObject {
         function t(key, args) { return key }
     }
+    // The choice the core remembers, as `choicesJson` hands it out.
+    readonly property var plainPiece: ({ style: "pop", level: "medium", key: 4, length: "normal" })
+    property var piece: plainPiece
     readonly property QtObject ctl: QtObject {
         property var calls: []
+        function choicesJson() { return JSON.stringify({ piece: root.piece }) }
         function generatePiece(style, level, key, bpm, seed, length) {
             calls.push(["piece", style, level, key, seed, length])
             return true
@@ -35,17 +39,17 @@ Item {
 
         function init() {
             root.ctl.calls = []
+            root.piece = root.plainPiece
             made.clear()
         }
 
         function test_generateTakesTheChoicesAndAVariant() {
+            generate.open()
+            tryCompare(generate, "visible", true)
             generate.style = 3
             generate.level = 2
             generate.key = 9
             generate.length = 2
-            generate.variant = 0
-            generate.open()
-            tryCompare(generate, "visible", true)
             generate.variant += 1
             generate.variant += 1
             generate.accept()
@@ -89,14 +93,32 @@ Item {
         }
 
         function test_aFirstPieceIsThePlainOne() {
-            generate.style = 0
-            generate.level = 1
-            generate.key = 4
-            generate.length = 1
-            generate.variant = 0
             generate.open()
+            generate.style = 0
             generate.accept()
             compare(root.ctl.calls[0], ["piece", "ballad", "medium", 4, 0, "normal"])
+        }
+
+        // QA M13: the dialog started with the same choices every time.
+        function test_dialogShowsTheRememberedChoice() {
+            root.piece = { style: "funk", level: "hard", key: 9, length: "long" }
+            generate.variant = 3
+            generate.open()
+            compare([generate.style, generate.level, generate.key, generate.length, generate.variant],
+                    [3, 2, 9, 2, 0])
+            generate.close()
+        }
+
+        function test_cancelRemembersNothing() {
+            generate.open()
+            generate.style = 3
+            generate.key = 9
+            generate.reject()
+            tryCompare(generate, "visible", false)
+            compare(root.ctl.calls, [])
+            generate.open()
+            compare([generate.style, generate.key], [1, 4])
+            generate.close()
         }
 
         function test_folderIsLinkedByDefault() {

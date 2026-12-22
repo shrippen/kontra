@@ -1273,7 +1273,7 @@ P3 Mira mit P4 Thomas, P2 Jens. Entscheidungen dazu: Runde 15 im Entscheidungs-A
   - M10 (mittel, behoben #140): Generator: Schlusston über sieben Achtel, Takt las sich als 3/4.
   - M15 (mittel, behoben #143): Alt+5 (Klaviatur) fehlte, Tastenliste nannte alte Modi.
   - Offen (niedrig): M7 Liste „zweiter Blick“ unsortiert; M8 Live-Etikett überdeckt Marken; M11 Fähnchen, Hälse;
-    M12 „in BB“, ♭ im Dateinamen verloren; M13 Generator vergisst Einstellungen; M14 Akkordantworten mit
+    M12 „in BB“, ♭ im Dateinamen verloren; M13 Generator vergisst Einstellungen (behoben 22.12.); M14 Akkordantworten mit
     Oktavzahl; M16 Gehör-Versuchsliste unbegrenzt (behoben 10.11.: die letzten 12); M18 Laid-back-Hilfe ohne ms.
 - **P4 Thomas (J-B5, J-D2, J-G4, J-G6): bestanden nach Befunden; J-D2 nicht prüfbar (Portal-Dialog).**
   - M20 (mittel, Entscheidung): „Kante Light“ bleibt bei dunklem System dunkel (LH-ALL-02).
