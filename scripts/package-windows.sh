@@ -34,17 +34,20 @@ SHARE="$OUT/share/kontra"
 # (10.12.2026) moved its includes, so the build broke on every branch from one day to the next.
 ASIO_SDK=ASIO-SDK_2.3.4_2025-10-15.zip
 ASIO_SHA256=d5ebf0c20dd2c5f43771fd0c1418f4b361bf52434ee670097cfa6b3a335e2eca
+rm -rf target/asio-sdk
 mkdir -p target/asio-sdk
 curl -fsSL --retry 3 -o target/asio-sdk/sdk.zip "https://download.steinberg.net/sdk_downloads/$ASIO_SDK"
 echo "$ASIO_SHA256  target/asio-sdk/sdk.zip" | sha256sum --check --quiet
-unzip -qo target/asio-sdk/sdk.zip -d target/asio-sdk
+unzip -q target/asio-sdk/sdk.zip -d target/asio-sdk
 CPAL_ASIO_DIR="$(cygpath -m "$PWD/target/asio-sdk/ASIOSDK")"
 export CPAL_ASIO_DIR
 
 # The app anew, never from a cached target: the QML compiled ahead of time (qmlcachegen) calls
 # the bridge's methods by index, and a stale copy crashed the packed program at start
 # (agent.md, "Gelernte Fehler"; CI run 42920055788).
+# asio-sys too: it keeps what it built from an earlier SDK in a cached target.
 cargo clean --release -p kontra-app
+cargo clean --release -p asio-sys
 cargo build --release -p kontra-app -p kontra-drivers --features kontra-drivers/asio
 
 rm -rf "$OUT"
