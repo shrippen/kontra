@@ -32,7 +32,9 @@ pub use arrangement::{
 };
 pub use beat_grid::BeatGrid;
 pub use chord::{in_key, Chord};
-pub use device::{Connection, DeviceInfo, Direction, MidiPort, Priority, NULL_DEVICE};
+pub use device::{
+    Connection, DeviceFault, DeviceInfo, Direction, Fault, MidiPort, Priority, NULL_DEVICE,
+};
 pub use event::{
     ChordHearing, DetectedNote, DoubleStopHeard, DoubleStopVerdict, Ending, ExpectedStrike,
     ExpectedTone, InputSource, NoteEnd, NoteRetraction, PitchRevision, StringHeard, StringVerdict,
@@ -45,8 +47,8 @@ pub use outside::{
 };
 pub use pitch::{cents_between, hz_to_midi, midi_to_hz, NoteName, Pitch, A4_HZ};
 pub use plugin::{
-    BrokenFile, ParamInfo, ParamSpec, PluginFormat, PluginInfo, PluginSpec, PortLayout,
-    ProbeCommand, ScanReport,
+    BrokenFile, ParamInfo, ParamSpec, PluginFault, PluginFormat, PluginInfo, PluginProblem,
+    PluginSpec, PortLayout, ProbeCommand, ScanReport,
 };
 pub use plugin_group::{group_of_effect, group_of_plugin, PluginGroup};
 pub use shaping::{Limit, Shaping, SHAPING_RANGE_DB};

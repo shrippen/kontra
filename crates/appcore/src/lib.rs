@@ -43,6 +43,7 @@ mod progress;
 pub mod quiz;
 pub mod quiz_stats;
 mod quizzing;
+mod reasons;
 mod report;
 mod rig;
 mod save;
@@ -577,8 +578,7 @@ impl Core {
             progress: self.progress_store().all(),
             quiz: save::load(&self.data_dir.join(quiz_stats::FILE)),
         };
-        save::save(path, &bundle)
-            .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+        save::save(path, &bundle).map_err(|e| self.write_error(&e))?;
         let runs = bundle.progress.iter().map(|p| p.runs.len()).sum::<usize>();
         Ok(self.tr(
             "data.exported",
@@ -633,9 +633,7 @@ impl Core {
                 ..incoming.clone()
             });
             merged.runs += data::merge_runs(&mut song, incoming);
-            store
-                .save(&song)
-                .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+            store.save(&song).map_err(|e| self.progress_error(&e))?;
         }
         let quiz_file = self.data_dir.join(quiz_stats::FILE);
         let quiz = match how {
@@ -644,8 +642,7 @@ impl Core {
                 save::load::<quiz_stats::QuizStats>(&quiz_file).merged(bundle.quiz)
             }
         };
-        save::save(&quiz_file, &quiz)
-            .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+        save::save(&quiz_file, &quiz).map_err(|e| self.write_error(&e))?;
         self.quiz = None;
         self.save_library();
         if how == DataImport::Replace {
@@ -1376,11 +1373,11 @@ impl Core {
         let mut live = match self.open_live(arrangement, settings, options, &setup) {
             Ok(live) => live,
             Err(LiveError::Input(e)) => {
-                self.input.failed(InputUse::Practice, &e);
+                self.input_failed(InputUse::Practice, &e);
                 return Err(Unstarted::Input);
             }
             Err(e @ LiveError::Setup(_)) => {
-                let reason = e.to_string();
+                let reason = self.live_reason(&e);
                 return Err(Unstarted::Other(
                     self.tr("error.audio", &[("reason", reason)]),
                 ));
@@ -1562,7 +1559,7 @@ impl Core {
             }),
             // A device error usually means the interface was unplugged (LH-ALL-04): the run ends
             // and the next play opens the device again.
-            PracticeEvent::Error(side, m) => Some(UiEvent::DeviceLost(side, m)),
+            PracticeEvent::Error(side, m) => Some(UiEvent::DeviceLost(side, self.fault_reason(&m))),
             // The device stopped delivering (LH-EIN-15): judging pauses, the player hears why.
             // Practice and tuner show it as the input's state; ear training only here.
             PracticeEvent::InputStalled | PracticeEvent::InputResumed

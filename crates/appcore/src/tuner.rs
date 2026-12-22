@@ -35,8 +35,8 @@ impl Core {
         let tuner = match started {
             Ok(tuner) => tuner,
             Err(e) => {
-                self.input.failed(InputUse::Tuner, &e);
-                return Err(self.tr("error.audio", &[("reason", e.to_string())]));
+                self.input_failed(InputUse::Tuner, &e);
+                return Err(self.tr("error.audio", &[("reason", self.engine_reason(&e))]));
             }
         };
         self.tuner = Some(tuner);

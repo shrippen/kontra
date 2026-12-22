@@ -5,6 +5,7 @@
 //! The data types (`PluginInfo`, `PluginFormat`, …) are plain values in `kontra_model`.
 
 use kontra_engine::plugins as host;
+use kontra_model::{PluginFault, PluginProblem};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use thiserror::Error;
@@ -24,8 +25,34 @@ pub enum PluginError {
     NotLoaded,
     #[error("the plugin thread is busy")]
     Busy,
+    /// These keep the host's message.
+    #[error("{0}")]
+    NotFound(String),
+    #[error("{0}")]
+    NotAnEffect(String),
+    #[error("{0}")]
+    TooManyChannels(String),
+    #[error("{0}")]
+    Load(String),
     #[error("{0}")]
     Other(String),
+}
+
+impl PluginError {
+    /// The failure with its kind, for the user interfaces to word.
+    pub fn problem(&self) -> PluginProblem {
+        let fault = match self {
+            PluginError::NotFound(_) => PluginFault::NotFound,
+            PluginError::NotAnEffect(_) => PluginFault::NotAnEffect,
+            PluginError::TooManyChannels(_) => PluginFault::TooManyChannels,
+            PluginError::Load(_) => PluginFault::Load,
+            _ => PluginFault::Other,
+        };
+        PluginProblem {
+            fault,
+            message: self.to_string(),
+        }
+    }
 }
 
 impl From<host::PluginError> for PluginError {
@@ -35,6 +62,12 @@ impl From<host::PluginError> for PluginError {
             host::PluginError::NoEditor => PluginError::NoEditor,
             host::PluginError::NotLoaded => PluginError::NotLoaded,
             host::PluginError::Busy => PluginError::Busy,
+            e @ host::PluginError::NotFound { .. } => PluginError::NotFound(e.to_string()),
+            e @ host::PluginError::NotAnEffect { .. } => PluginError::NotAnEffect(e.to_string()),
+            e @ host::PluginError::TooManyChannels { .. } => {
+                PluginError::TooManyChannels(e.to_string())
+            }
+            e @ host::PluginError::Load { .. } => PluginError::Load(e.to_string()),
             other => PluginError::Other(other.to_string()),
         }
     }
@@ -115,4 +148,49 @@ pub fn crashed(marker: &Path) -> Option<(PathBuf, String)> {
 /// Forgets the crash at `marker`.
 pub fn clear_crash(marker: &Path) {
     host::clear_crash_marker(marker)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_load_failure_keeps_its_kind() {
+        let name = || "Gain".to_string();
+        let path = || PathBuf::from("gain.clap");
+        let cases = [
+            (
+                host::PluginError::NotFound {
+                    path: path(),
+                    id: name(),
+                },
+                PluginFault::NotFound,
+            ),
+            (
+                host::PluginError::NotAnEffect { name: name() },
+                PluginFault::NotAnEffect,
+            ),
+            (
+                host::PluginError::TooManyChannels { name: name() },
+                PluginFault::TooManyChannels,
+            ),
+            (
+                host::PluginError::Load {
+                    path: path(),
+                    message: name(),
+                },
+                PluginFault::Load,
+            ),
+            (host::PluginError::NoState, PluginFault::Other),
+        ];
+        for (error, fault) in cases {
+            let message = error.to_string();
+            assert_eq!(
+                PluginProblem::from(&error),
+                PluginProblem { fault, message }
+            );
+            let problem = PluginError::from(error).problem();
+            assert_eq!(problem.fault, fault, "{}", problem.message);
+        }
+    }
 }

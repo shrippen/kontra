@@ -6,6 +6,7 @@
 //! take.mid ─► midly ─► [(seconds, MidiNote)]
 //! ```
 
+use kontra_model::Fault;
 use kontra_model::MidiPort;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
@@ -28,6 +29,24 @@ pub enum MidiError {
     NoPort,
     #[error("cannot read {path}: {message}")]
     File { path: PathBuf, message: String },
+}
+
+impl MidiError {
+    /// The file's name, for a file.
+    pub fn subject(&self) -> Option<String> {
+        let MidiError::File { path, .. } = self else {
+            return None;
+        };
+        path.file_name().map(|n| n.to_string_lossy().into_owned())
+    }
+
+    pub fn fault(&self) -> Fault {
+        match self {
+            MidiError::System(_) => Fault::Other,
+            MidiError::NoPort => Fault::NoMidi,
+            MidiError::File { .. } => Fault::FileUnreadable,
+        }
+    }
 }
 
 /// One key going down (velocity 1..=127) or up (velocity 0).
@@ -187,6 +206,17 @@ pub fn read_midi_notes(path: &Path) -> Result<Vec<(f64, MidiNote)>, MidiError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_midi_error_has_its_fault() {
+        assert_eq!(MidiError::System("x".into()).fault(), Fault::Other);
+        assert_eq!(MidiError::NoPort.fault(), Fault::NoMidi);
+        let file = MidiError::File {
+            path: "a.mid".into(),
+            message: "x".into(),
+        };
+        assert_eq!(file.fault(), Fault::FileUnreadable);
+    }
 
     #[test]
     fn port_names_are_device_names() {

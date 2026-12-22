@@ -28,6 +28,7 @@ mod win32_frame;
 #[cfg(target_os = "linux")]
 mod x11_frame;
 
+use kontra_model::{PluginFault, PluginProblem};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
@@ -100,6 +101,22 @@ pub enum PluginError {
     Busy,
     #[error(transparent)]
     File(#[from] crate::FileError),
+}
+
+impl From<&PluginError> for PluginProblem {
+    fn from(error: &PluginError) -> PluginProblem {
+        let fault = match error {
+            PluginError::NotFound { .. } => PluginFault::NotFound,
+            PluginError::NotAnEffect { .. } => PluginFault::NotAnEffect,
+            PluginError::TooManyChannels { .. } => PluginFault::TooManyChannels,
+            PluginError::Load { .. } => PluginFault::Load,
+            _ => PluginFault::Other,
+        };
+        PluginProblem {
+            fault,
+            message: error.to_string(),
+        }
+    }
 }
 
 /// Why `PluginProcessor::process` failed. The output then holds the input (dry).

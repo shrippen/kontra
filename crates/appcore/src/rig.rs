@@ -81,7 +81,7 @@ impl Core {
         let mut ear = match self.take_rig(setup) {
             Some(rig) => LiveEar::on(rig, setup, instrument, gains.clone()),
             None => LiveEar::start(setup, instrument)
-                .map_err(|e| self.tr("error.audio", &[("reason", e.to_string())]))?,
+                .map_err(|e| self.tr("error.audio", &[("reason", self.engine_reason(&e))]))?,
         };
         ear.set_gains(gains);
         Ok(ear)

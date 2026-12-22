@@ -98,8 +98,7 @@ impl Core {
             backing: audio_bytes,
             alignment,
         };
-        write_package(out, &package)
-            .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+        write_package(out, &package).map_err(|e| self.package_error(&e))?;
         let key = match package.backing {
             Some(_) => "package.saved.audio",
             None => "package.saved",
@@ -116,8 +115,7 @@ impl Core {
             .file_stem()
             .map_or_else(|| "package".into(), |s| s.to_string_lossy().to_string());
         let dir = self.data_dir.join(UNPACK_DIR).join(stem);
-        let write_error =
-            |e: std::io::Error| self.tr("data.error.write", &[("reason", e.to_string())]);
+        let write_error = |e: std::io::Error| self.write_error(&e);
         std::fs::create_dir_all(&dir).map_err(write_error)?;
         let score = dir.join(&m.score);
         std::fs::write(&score, &package.score).map_err(write_error)?;

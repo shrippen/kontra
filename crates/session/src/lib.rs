@@ -94,7 +94,7 @@ pub use mixer::{
 pub use monitor::LiveMonitor;
 pub use pocket::{Pocket, PocketVerdict};
 pub use practice::{Practice, PracticeEvent, PracticeOptions};
-pub use progress::{run_from, ProgressStore, Run, SongProgress};
+pub use progress::{run_from, ProgressError, ProgressStore, Run, SongProgress};
 pub use rig::{Rig, RigOutput, StepClock};
 pub use service::*;
 pub use session::{Mode, Session, SessionEvent, Workshop};

@@ -392,7 +392,7 @@ fn a_missing_plugin_bypasses_its_slot() {
 
     assert!(problems
         .get(PLUGIN_ID)
-        .is_some_and(|r| r.contains("gone.clap")));
+        .is_some_and(|r| r.message.contains("gone.clap")));
     assert_eq!(chain.latency_frames(), 0);
     let (l, r) = chain.process(0.5);
     assert!(l.is_finite() && r.is_finite());

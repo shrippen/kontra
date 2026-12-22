@@ -20,6 +20,49 @@ pub enum Direction {
     Output,
 }
 
+/// Why audio, a device or a file behind it failed; the user interfaces word it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fault {
+    NoInput,
+    NoOutput,
+    /// The system refused the device (LH-EIN-15).
+    Denied,
+    Busy,
+    /// Unplugged while in use, or switched off.
+    Gone,
+    /// The device does not take the sample format, rate or channels.
+    Format,
+    FileMissing,
+    FileUnreadable,
+    FileFormat,
+    FileEmpty,
+    NoMidi,
+    /// Unknown: only the system's own words say it.
+    Other,
+}
+
+/// A device that failed while running, with the system's message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeviceFault {
+    pub fault: Fault,
+    pub message: String,
+}
+
+impl From<&str> for DeviceFault {
+    fn from(message: &str) -> DeviceFault {
+        DeviceFault {
+            fault: Fault::Other,
+            message: message.to_string(),
+        }
+    }
+}
+
+impl std::fmt::Display for DeviceFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
 /// How a device is connected; used for hints (Bluetooth adds latency, USB is likely an interface).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Connection {
