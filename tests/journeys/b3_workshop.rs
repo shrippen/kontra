@@ -326,3 +326,29 @@ fn song_map_shows_the_run_and_sets_the_loop() {
     assert_eq!(map["loop"], serde_json::json!([4, 7]));
     assert_eq!(core.loop_seconds(), (8.0, 16.0));
 }
+
+/// Step 2 (LH-BEW-03): wrong notes in bars 5 and 6; the summary offers just these two and its
+/// button loops them.
+#[test]
+fn the_hardest_part_of_a_run_is_looped() {
+    let profile = Profile::new("b3-hardest");
+    let score = profile.dir.join("strophe.mid");
+    let riff: Vec<u8> = RIFF.iter().copied().cycle().take(32).collect();
+    write_midi(&score, "Strophe", &riff);
+
+    let mut wrong = riff.clone();
+    for pitch in &mut wrong[16..24] {
+        *pitch += 3;
+    }
+    let take = profile.dir.join("strophe.wav");
+    let clean = kontra_session::Mistakes::default();
+    render(&take, &piece("Strophe", &wrong), clean);
+    let mut core = profile.core(Some(&take));
+
+    let window = song_summary(&mut core, &score)["hardestWindow"].clone();
+    assert_eq!(window["from"], 4, "{window}");
+    assert_eq!(window["to"], 5, "{window}");
+
+    core.set_loop(4, 5);
+    assert_eq!(core.loop_seconds(), (8.0, 12.0));
+}

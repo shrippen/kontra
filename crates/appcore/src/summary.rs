@@ -406,7 +406,7 @@ impl Core {
     }
 
     /// The stretch to practise, or null without a miss:
-    /// `{ from: 4, to: 7, text: "Schwerste Stelle üben (Takte 5–8)" }`.
+    /// `{ from: 4, to: 5, text: "Schwierigste Stelle üben (Takte 5–6)" }`.
     fn window_json(&self, s: &Summary) -> serde_json::Value {
         let Some((from, to)) = s.hardest_window else {
             return serde_json::Value::Null;

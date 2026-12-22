@@ -5,8 +5,8 @@ use crate::matcher::NoteResult;
 use kontra_model::Arrangement;
 
 const HARDEST_BARS: usize = 3;
-/// Longest stretch offered for practice: a phrase, short enough to loop.
-const HARD_WINDOW_BARS: usize = 4;
+/// Longest stretch offered for practice (LH-BEW-03).
+const HARD_WINDOW_BARS: usize = 2;
 
 #[derive(Clone, Copy)]
 struct MissedBar {
@@ -42,7 +42,7 @@ pub(super) fn hardest_bars(results: &[NoteResult], arrangement: &Arrangement) ->
 }
 
 /// First and last bar of at most `HARD_WINDOW_BARS` bars in a row with the most misses, cut to
-/// bars with misses; the earlier one wins a tie. E.g. misses per bar `4 0 0 0 0 2 2 2` → bars 5 to 7.
+/// bars with misses; the earlier one wins a tie. E.g. misses per bar `3 0 0 0 0 2 2 2` → bars 5 and 6.
 /// It never runs over a repeat's jump: "bars 8 to 1" names no place in the score.
 pub(super) fn hardest_window(
     results: &[NoteResult],
@@ -124,15 +124,13 @@ mod tests {
 
     #[test]
     fn densest_stretch_beats_worst_bar() {
-        // Bar 0 alone has 4 misses, bars 6 to 8 have 6.
-        assert_eq!(window(12, &[4, 0, 0, 0, 0, 0, 2, 2, 2]), Some((6, 8)));
-        // At most four bars.
-        assert_eq!(window(8, &[1, 1, 1, 1, 1, 1]), Some((0, 3)));
+        // Bar 0 alone has 3 misses, bars 6 and 7 have 4; never more than two bars.
+        assert_eq!(window(12, &[3, 0, 0, 0, 0, 0, 2, 2, 2]), Some((6, 7)));
     }
 
     #[test]
     fn clean_edges_are_cut() {
-        assert_eq!(window(8, &[0, 0, 1, 0, 1]), Some((2, 4)));
+        assert_eq!(window(8, &[0, 0, 2, 0, 1]), Some((2, 2)));
     }
 
     #[test]
@@ -148,7 +146,7 @@ mod tests {
     #[test]
     fn a_repeat_ends_the_stretch() {
         // Bars 0 to 3 twice; the misses are around the jump.
-        assert_eq!(window_of(8, &[0, 0, 1, 1, 1, 0], 4), Some((2, 3)));
+        assert_eq!(window_of(8, &[0, 0, 0, 1, 2], 4), Some((4, 4)));
     }
 
     #[test]

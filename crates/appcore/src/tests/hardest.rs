@@ -41,11 +41,11 @@ fn hardest_window_names_printed_bars() {
 
     assert_eq!(
         window_json(&core, &missing(&core, &[5, 6])),
-        serde_json::json!({ "from": 5, "to": 6, "text": "Schwerste Stelle üben (Takte 2–3)" })
+        serde_json::json!({ "from": 5, "to": 6, "text": "Schwierigste Stelle üben (Takte 2–3)" })
     );
     assert_eq!(
         window_json(&core, &missing(&core, &[5]))["text"],
-        "Schwerste Stelle üben (Takt 2)"
+        "Schwierigste Stelle üben (Takt 2)"
     );
     core.update_settings(|s| s.language = Some("en".into()));
     assert_eq!(
@@ -62,7 +62,7 @@ fn hardest_window_loops_its_bars() {
     let dir = temp_dir("hardest-loop");
     let mut core = Core::new(&dir, QaOptions::default());
     core.open(&demo()).unwrap();
-    let window = window_json(&core, &missing(&core, &[1, 2, 3]));
+    let window = window_json(&core, &missing(&core, &[1, 2]));
     let bar = |key: &str| window[key].as_u64().unwrap() as usize;
 
     core.set_loop(bar("from"), bar("to"));
@@ -70,6 +70,6 @@ fn hardest_window_loops_its_bars() {
     let a = core.arrangement().unwrap();
     let range = core.loop_range().unwrap();
     assert_eq!(range.start_s, a.tempo.seconds_at(a.bars[1].start_ticks));
-    assert_eq!(range.end_s, a.tempo.seconds_at(a.bars[3].end_ticks()));
+    assert_eq!(range.end_s, a.tempo.seconds_at(a.bars[2].end_ticks()));
     let _ = std::fs::remove_dir_all(dir);
 }

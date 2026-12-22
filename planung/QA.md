@@ -110,7 +110,7 @@ Erwartet: Lied wartet ohne Zeitdruck; falscher Ton wird freundlich angezeigt (we
 
 **J-B3 Refrain sitzt bis Freitag** ⚙ · Persona: P2 Jens · Phase 1 · LH-MOD-04, -05, -06, -07, LH-WIE-01, LH-BEW-03, LH-BEW-16, LH-TUN-05, LH-FOR-06
 1. Modus „Durchlauf“, Lied 3 durchspielen, einige Noten auf einer anderen Saite als in der Tab, die A-Saite etwa 15 Cent zu hoch gestimmt; Auswertung zeigt schwierigste Takte.
-2. Auf den schwierigsten Takt klicken → Riff-Werkstatt mit diesem Bereich; „Schwerste Stelle üben“ setzt ebenso die Schleife auf die genannten Takte.
+2. Auf den schwierigsten Takt klicken → Riff-Werkstatt mit diesem Bereich; „Schwierigste Stelle üben“ setzt ebenso die Schleife auf die genannten Takte.
 3. Tempo 60 %, automatische Anpassung an das Zielband 80–90 % Treffer, Vorzähler an.
 4. Fehlerfreie Durchläufe einspeisen bis 100 %.
 5. Notendichte „50 %“ wählen (jeder Takt behält seine Schläge); nach einem sauberen Durchlauf (über 90 %) den Vorschlag „mehr Noten“ annehmen: 75 %.
