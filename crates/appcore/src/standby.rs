@@ -662,7 +662,7 @@ mod which_input {
 }
 
 #[cfg(test)]
-mod tuner {
+pub(crate) mod tuner {
     use crate::{Core, InputKind, QaOptions};
 
     /// A core that tunes on a recording, with the null output (no device is opened).
@@ -671,7 +671,7 @@ mod tuner {
     }
 
     /// The same with a recording at `rate` (the null output runs at 48 kHz).
-    fn take_core(name: &str, rate: u32) -> (Core, std::path::PathBuf) {
+    pub(crate) fn take_core(name: &str, rate: u32) -> (Core, std::path::PathBuf) {
         let dir = std::env::temp_dir().join(format!("kontra-tuner-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);

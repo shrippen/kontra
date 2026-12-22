@@ -114,28 +114,12 @@ impl crate::Core {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Core, InputKind, QaOptions, UiEvent};
-    use std::path::PathBuf;
+    use crate::standby::tuner::take_core;
+    use crate::{Core, InputKind, UiEvent};
 
     /// The null output's rate, and one that differs.
     const OUTPUT_RATE: u32 = 48_000;
     const OTHER_RATE: u32 = 44_100;
-
-    /// A core with the null output and a silent recording at `rate` as its cable input.
-    fn core(name: &str, rate: u32) -> (Core, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("kontra-mixer-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let _ = std::fs::create_dir_all(&dir);
-        let settings = serde_json::json!({ "output_device": "kontra:null" });
-        let _ = std::fs::write(dir.join("settings.json"), settings.to_string());
-        let take = dir.join("take.wav");
-        kontra_session::write_mono_wav(&take, &vec![0.0; rate as usize], rate).unwrap();
-        let qa = QaOptions {
-            input_file: Some(take),
-            laptop_jack: false,
-        };
-        (Core::new(&dir, qa), dir)
-    }
 
     /// The messages of the next tick.
     fn told(core: &mut Core) -> Vec<String> {
@@ -149,7 +133,7 @@ mod tests {
     /// 22.12.: the tuner stayed silent at different rates and did not say why.
     #[test]
     fn a_tuner_start_names_the_rates() {
-        let (mut core, dir) = core("start", OTHER_RATE);
+        let (mut core, dir) = take_core("rates-start", OTHER_RATE);
         core.update_settings(|s| s.monitor = true);
         core.start_tuner().unwrap();
         assert_eq!(told(&mut core), [core.tr("hint.monitor.rate", &[])]);
@@ -163,7 +147,7 @@ mod tests {
 
     #[test]
     fn switching_monitoring_on_names_the_rates() {
-        let (mut core, dir) = core("switch", OTHER_RATE);
+        let (mut core, dir) = take_core("rates-switch", OTHER_RATE);
         core.start_tuner().unwrap();
         assert!(told(&mut core).is_empty(), "monitoring is off");
         let hint = core.remix(|s| s.monitor = true);
@@ -175,7 +159,7 @@ mod tests {
 
     #[test]
     fn a_heard_tuner_says_nothing() {
-        let (mut core, dir) = core("same", OUTPUT_RATE);
+        let (mut core, dir) = take_core("rates-same", OUTPUT_RATE);
         assert_eq!(core.remix(|s| s.monitor = true), None);
         core.start_tuner().unwrap();
         assert!(told(&mut core).is_empty());
@@ -186,12 +170,11 @@ mod tests {
     /// No rates to blame: a microphone is never played, a missing output is another fault.
     #[test]
     fn an_unplayed_tuner_says_nothing() {
-        let (mut core, dir) = core("silent", OTHER_RATE);
+        let (mut core, dir) = take_core("rates-silent", OTHER_RATE);
         core.update_settings(|s| {
             s.monitor = true;
             s.input_kind = InputKind::Microphone;
         });
-        core.qa.laptop_jack = false;
         core.start_tuner().unwrap();
         assert!(told(&mut core).is_empty(), "microphone");
         core.stop_tuner();
