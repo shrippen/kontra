@@ -3,8 +3,9 @@
 Bass-Trainer für KDE Plasma: hört am echten Bass zu (Klinke, Interface), Tab-Lane, Tabulatur und Noten laufen mit,
 Rückmeldung zu Ton und Timing. Lernen oder einfach Lieder spielen. MIT-Lizenz.
 
-Stand: Phase 0/1 in Arbeit. Die Erkennung erfüllt die Lastenheft-Ziele auf synthetischen Aufnahmen; Tests mit echten
-Bässen stehen aus.
+Stand: vor 0.1, noch kein Release. Import, Üben, Lektionen, Gehör, Effekte und das Windows-Paket sind gebaut; offen
+sind Prüfungen an echten Geräten ([Roadmap](planung/ROADMAP.md)). Die Erkennung erfüllt die Lastenheft-Ziele auf
+synthetischen Aufnahmen, auf echten noch nicht.
 
 ## Bauen
 
@@ -54,7 +55,7 @@ crates/app       Qt-App (QML, Kirigami, Kante über cxx-qt)      crates/cli   Ko
 crates/appcore   Qt-freier App-Kern (Einstellungen, Texte, Bibliothek)
 crates/session   Transport, Modi, Bewertung, Fortschritt, Live-Üben
 crates/engine    Audio-Ein-/Ausgabe, Analyse-Thread, Player, Testkorpus
-crates/content   Import Guitar Pro 3–8, MIDI, MusicXML; Tab-Generator
+crates/content   Import Guitar Pro 3–8, MIDI, MusicXML, MuseScore; Lektionen, Generator
 crates/dsp       Tonhöhe (YIN + Phasenverfeinerung), Anschläge, Stimmgerät, Resampler, Synth
 crates/stretch   Time-Stretch (Phasen-Vocoder)     crates/drivers  cpal, Audiodateien
 crates/model     gemeinsame Typen
