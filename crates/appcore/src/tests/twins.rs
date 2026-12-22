@@ -119,12 +119,13 @@ fn double_entries_join_with_both_progresses() {
         name: "Freitag".into(),
         pieces: vec![copy.clone(), first.clone()],
     });
+    core.loaded = None;
 
     join_twins(&mut core);
 
     assert_eq!(core.library.recent.len(), 1);
     let joined = &core.library.recent[0];
-    assert_eq!(joined.path, first, "the loaded one stays");
+    assert_eq!(joined.path, first);
     assert_eq!(joined.song_id, known.song_id);
     assert_eq!(joined.tags, ["Band"]);
     assert_eq!(joined.backing.as_deref(), Some(Path::new("/band.wav")));
@@ -153,6 +154,7 @@ fn two_tracks_of_one_file_stay_two_pieces() {
         ..core.library.recent[0].clone()
     };
     core.library.recent.push(other);
+    core.loaded = None;
 
     join_twins(&mut core);
 
@@ -173,5 +175,136 @@ fn linked_copies_show_once_and_in_their_folder() {
     assert_eq!(paths(&core, "all"), [first.to_string_lossy()]);
     let folder = format!("folder:{}", dir.join("tabs/b").display());
     assert_eq!(paths(&core, &folder), [copy.to_string_lossy()]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A plan exercise keeps its entry (its goal and its tick hang on its path), also when the
+/// player has a file with the same content (review #386).
+#[test]
+fn a_copy_does_not_stand_in_for_a_plan_exercise() {
+    let dir = temp_dir("twin-plan");
+    let mut core = Core::new(&dir, QaOptions::default());
+    let exercise = core.bundled_files().remove(0);
+    let copy = dir.join("mine/groove.mid");
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::copy(&exercise, &copy).unwrap();
+
+    core.open(&copy).unwrap();
+    core.open(&exercise).unwrap();
+    assert_eq!(core.loaded_path(), Some(exercise.as_path()));
+    assert!(core.library.entry(&exercise).is_some());
+
+    // Both known: they join into the exercise once it is no longer loaded.
+    core.open(&demo()).unwrap();
+    join_twins(&mut core);
+    assert!(core.library.entry(&copy).is_none());
+    assert!(core.library.entry(&exercise).is_some());
+    assert!(!core.is_copy(&exercise));
+
+    // Known by the exercise from now on.
+    core.open(&copy).unwrap();
+    assert_eq!(core.loaded_path(), Some(exercise.as_path()));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// An import of old wrote track 0 whatever the bass was; such an entry, never opened, is the
+/// same piece as the opened one.
+#[test]
+fn an_unopened_import_joins_whatever_its_track() {
+    let dir = temp_dir("twin-track-zero");
+    let first = copy_of_demo(&dir, "a/etude.mid");
+    let copy = copy_of_demo(&dir, "b/kopie.mid");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.open(&first).unwrap();
+    core.library.recent[0].track = 1;
+    let imported = RecentEntry {
+        path: copy,
+        track: 0,
+        last_unix: 0,
+        ..core.library.recent[0].clone()
+    };
+    core.library.recent.insert(0, imported);
+    core.loaded = None;
+
+    join_twins(&mut core);
+
+    assert_eq!(core.library.recent.len(), 1);
+    assert_eq!(core.library.recent[0].path, first);
+    assert_eq!(core.library.recent[0].track, 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// One entry holds one recording: with two, each keeps its own, laid on by hand maybe.
+#[test]
+fn entries_with_two_recordings_stay() {
+    let dir = temp_dir("twin-two-songs");
+    let first = copy_of_demo(&dir, "a/etude.mid");
+    let copy = copy_of_demo(&dir, "b/kopie.mid");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.open(&first).unwrap();
+    core.library.recent[0].backing = Some("/a.wav".into());
+    let other = RecentEntry {
+        path: copy.clone(),
+        backing: Some("/b.wav".into()),
+        ..core.library.recent[0].clone()
+    };
+    core.library.recent.push(other);
+    core.library
+        .beat_maps
+        .insert(copy.clone(), BeatMap::default());
+    core.loaded = None;
+
+    join_twins(&mut core);
+
+    assert_eq!(core.library.recent.len(), 2);
+    assert!(core.library.beat_maps.contains_key(&copy));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The loaded piece does not change under the player: its entries join after it.
+#[test]
+fn a_loaded_piece_joins_later() {
+    let dir = temp_dir("twin-loaded");
+    let first = copy_of_demo(&dir, "a/etude.mid");
+    let copy = copy_of_demo(&dir, "b/kopie.mid");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.open(&first).unwrap();
+    let doubled = RecentEntry {
+        path: copy,
+        transpose_semitones: 2,
+        ..core.library.recent[0].clone()
+    };
+    core.library.recent.push(doubled);
+
+    join_twins(&mut core);
+    assert_eq!(core.library.recent.len(), 2);
+    assert_eq!(core.transpose(), 0);
+
+    core.loaded = None;
+    join_twins(&mut core);
+    assert_eq!(core.library.recent.len(), 1);
+    assert_eq!(core.library.recent[0].transpose_semitones, 2);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A folder unlinked takes its files along: the copy elsewhere is no copy any more.
+#[test]
+fn a_copy_shows_once_its_twin_is_gone() {
+    let dir = temp_dir("twin-unlink");
+    copy_of_demo(&dir, "x/etude.mid");
+    let copy = copy_of_demo(&dir, "y/etude.mid");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.link_folder(&dir.join("x")).unwrap();
+    core.link_folder(&dir.join("y")).unwrap();
+    join_twins(&mut core);
+    assert!(core.is_copy(&copy));
+
+    core.unlink_folder(&dir.join("x"));
+    let until = Instant::now() + Duration::from_secs(20);
+    while core.twins_busy() {
+        assert!(Instant::now() < until, "no compare ended");
+        core.library_changed();
+    }
+    assert_eq!(paths(&core, "all"), [copy.to_string_lossy()]);
     let _ = std::fs::remove_dir_all(dir);
 }

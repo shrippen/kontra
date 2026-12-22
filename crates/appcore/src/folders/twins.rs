@@ -23,6 +23,8 @@ type Twins = Vec<PathBuf>;
 #[derive(Debug, Default)]
 pub(crate) struct Job {
     running: Option<Receiver<Vec<Twins>>>,
+    /// Asked during a compare: it compares once more after that.
+    again: bool,
     /// Files of linked folders whose content the library lists already: shown only in their
     /// folder.
     copies: HashSet<PathBuf>,
@@ -30,28 +32,31 @@ pub(crate) struct Job {
 
 impl Core {
     /// The path the library knows this file by: `path` itself, or that of an entry with the
-    /// same content. An error for a name it cannot keep (`keepable`).
+    /// same content, a bundled exercise before others. An exercise is always itself: its goal
+    /// and its tick hang on its path. An error for a name it cannot keep (`keepable`).
     pub(crate) fn known_path(&self, path: &Path) -> Result<PathBuf, String> {
         self.keepable(path)?;
-        if self.library.entry(path).is_some() {
+        if self.library.entry(path).is_some() || self.is_bundled(path) {
             return Ok(path.to_path_buf());
         }
         let twin = self
             .library
             .recent
             .iter()
-            .find(|e| same_content(&e.path, path));
+            .filter(|e| same_content(&e.path, path))
+            .min_by_key(|e| !self.is_bundled(&e.path));
         Ok(twin.map_or_else(|| path.to_path_buf(), |e| e.path.clone()))
     }
 
-    /// A copy of a file the library lists elsewhere.
+    /// A copy of a file the library lists elsewhere; never an entry itself.
     pub(crate) fn is_copy(&self, path: &Path) -> bool {
-        self.folders.twins.copies.contains(path)
+        self.folders.twins.copies.contains(path) && self.library.entry(path).is_none()
     }
 
     /// Looks in the background for equal files among the entries and the linked folders.
     pub(crate) fn find_twins(&mut self) {
         if self.folders.twins.running.is_some() {
+            self.folders.twins.again = true;
             return;
         }
         let entries = self.library.recent.iter().map(|e| e.path.clone());
@@ -88,6 +93,9 @@ impl Core {
             Err(TryRecvError::Disconnected) => Vec::new(),
         };
         self.folders.twins.running = None;
+        if std::mem::take(&mut self.folders.twins.again) {
+            self.find_twins();
+        }
 
         let mut joined = false;
         let mut copies = HashSet::new();
@@ -104,30 +112,31 @@ impl Core {
     }
 
     /// The files among `twins` that would list a piece a second time: all without an entry
-    /// when one has it, else all but the first (the bundled one before others).
+    /// when an entry or a bundled exercise has it, else all but the first.
     fn surplus(&self, mut twins: Twins) -> Vec<PathBuf> {
-        twins.sort_by_key(|p| !self.is_bundled(p));
-        let listed = twins.iter().any(|p| self.library.entry(p).is_some());
-        twins.retain(|p| self.library.entry(p).is_none());
+        let lists = |p: &PathBuf| self.is_bundled(p) || self.library.entry(p).is_some();
+        let listed = twins.iter().any(lists);
+        twins.retain(|p| !lists(p));
         twins.into_iter().skip(usize::from(!listed)).collect()
     }
 
-    /// One entry for the entries among `twins`. Kept: the loaded piece, else a bundled exercise
-    /// (its title and goal come from its path), else the last played. Another track of the same
-    /// file is another piece and stays.
+    /// One entry for the entries among `twins`. Kept: a bundled exercise (its title and goal
+    /// come from its path), else the last played. Two stay two where `same_piece` says so, and
+    /// while one of them is loaded: its notes and recording must not change under the player.
     fn join_entries(&mut self, twins: &Twins) -> bool {
         let mut entries: Vec<RecentEntry> = twins
             .iter()
             .filter_map(|p| self.library.entry(p).cloned())
             .collect();
-        entries.sort_by_key(|e| {
-            let loaded = self.loaded_path() == Some(e.path.as_path());
-            (!loaded, !self.is_bundled(&e.path))
-        });
+        let loaded = |e: &RecentEntry| self.loaded_path() == Some(e.path.as_path());
+        if entries.iter().any(loaded) {
+            return false;
+        }
+        entries.sort_by_key(|e| (!self.is_bundled(&e.path), !was_opened(e)));
         let mut joined = false;
         let mut kept: Vec<RecentEntry> = Vec::new();
         for entry in entries {
-            let Some(keep) = kept.iter_mut().find(|k| k.track == entry.track) else {
+            let Some(keep) = kept.iter_mut().find(|k| self.library.same_piece(k, &entry)) else {
                 kept.push(entry);
                 continue;
             };
@@ -163,9 +172,24 @@ impl Core {
 }
 
 impl Library {
+    /// Whether two entries of equal files are one piece. Not when they play different tracks
+    /// (an entry never opened has none yet: an import writes 0), and not when each has a
+    /// recording of its own, or beats set by hand: one entry holds one of them.
+    fn same_piece(&self, keep: &RecentEntry, gone: &RecentEntry) -> bool {
+        let one_track = keep.track == gone.track || !was_opened(keep) || !was_opened(gone);
+        let one_recording = match (&keep.backing, &gone.backing) {
+            (Some(a), Some(b)) => a == b && !self.beat_maps.contains_key(&gone.path),
+            _ => true,
+        };
+        one_track && one_recording
+    }
+
     /// `gone` becomes part of `keep`: what `keep` has not set comes from `gone`, and setlists
     /// name `keep`.
     fn join(&mut self, keep: &mut RecentEntry, gone: &RecentEntry) {
+        if !was_opened(keep) {
+            keep.track = gone.track;
+        }
         keep.last_unix = keep.last_unix.max(gone.last_unix);
         keep.view = keep.view.or(gone.view);
         keep.target_speed = keep.target_speed.or(gone.target_speed);
@@ -206,6 +230,10 @@ impl Library {
             .retain(|e| e.path != keep.path && e.path != gone.path);
         self.recent.insert(at.unwrap_or(0), keep.clone());
     }
+}
+
+fn was_opened(entry: &RecentEntry) -> bool {
+    entry.last_unix > 0
 }
 
 /// Adds what `from` has and `into` lacks.

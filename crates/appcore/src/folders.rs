@@ -92,6 +92,8 @@ impl Core {
         self.folders.found.remove(dir);
         self.folders.changed = true;
         self.save_library();
+        // A copy elsewhere may be the only one now.
+        self.find_twins();
     }
 
     /// Reads the linked folders again in the background. One walk at a time: asked during a
