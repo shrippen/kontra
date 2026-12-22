@@ -3,13 +3,15 @@
 //! stood 1.2 s before its first frame (FPS analysis, 12.11.). A thread lists them at start and
 //! after each look; the pages show the last lists at once and the new ones when they come.
 //!
-//!   start, refresh, USB watch ──► thread: inputs, outputs ──► take_lists ──► pages, USB watch
+//!   start, refresh, USB watch, ──► thread: inputs, outputs ──► take_lists ──► pages, USB watch,
+//!   standby, lost input                                                      standby, lost input
 //!   nothing listed yet ──► listed on the spot, as before
 
 use crate::Core;
 use kontra_model::{DeviceInfo, Direction};
 use kontra_session::list_devices;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
+use std::time::Instant;
 
 /// Lists the devices of one direction; tests put in a slow or fixed list.
 pub(crate) type ListDevices = fn(Direction) -> Vec<DeviceInfo>;
@@ -18,7 +20,8 @@ pub(crate) type ListDevices = fn(Direction) -> Vec<DeviceInfo>;
 pub(crate) struct DeviceLists {
     list: ListDevices,
     known: Option<Lists>,
-    job: Option<Receiver<Lists>>,
+    /// The running listing and when it began.
+    job: Option<(Instant, Receiver<Lists>)>,
     /// New lists the pages, and the USB watch, have not seen yet.
     new_for_pages: bool,
     new_for_usb: bool,
@@ -37,9 +40,11 @@ impl Default for DeviceLists {
 }
 
 #[derive(Debug, Clone)]
-struct Lists {
-    inputs: Vec<DeviceInfo>,
-    outputs: Vec<DeviceInfo>,
+pub(crate) struct Lists {
+    /// When the listing began: a device gone or plugged in later may be missed.
+    asked: Instant,
+    pub(crate) inputs: Vec<DeviceInfo>,
+    pub(crate) outputs: Vec<DeviceInfo>,
 }
 
 impl Core {
@@ -50,13 +55,18 @@ impl Core {
         }
         let (tell, lists) = channel();
         let list = self.device_lister();
+        let asked = Instant::now();
         std::thread::spawn(move || {
             let inputs = list(Direction::Input);
             let outputs = list(Direction::Output);
             // The core may be gone by now; nobody waits for the lists then.
-            let _ = tell.send(Lists { inputs, outputs });
+            let _ = tell.send(Lists {
+                asked,
+                inputs,
+                outputs,
+            });
         });
-        self.device_lists.job = Some(lists);
+        self.device_lists.job = Some((asked, lists));
     }
 
     /// The first lists, at start; not in a QA run (input from a file), where listing would
@@ -83,9 +93,30 @@ impl Core {
         self.device_lists.known.as_ref().map(|k| k.inputs.clone())
     }
 
+    /// Lists asked for at `since` or later; `None` while they are on their way (asked for here
+    /// if nobody did). For the checks of a tick, which must not wait.
+    pub(crate) fn lists_since(&mut self, since: Instant) -> Option<Lists> {
+        self.take_lists();
+        let fresh = self.last_lists().filter(|lists| lists.asked >= since);
+        if fresh.is_none() {
+            self.relist_devices();
+        }
+        fresh
+    }
+
+    /// When the running listing began, if one runs.
+    pub(crate) fn listing_since(&self) -> Option<Instant> {
+        self.device_lists.job.as_ref().map(|(asked, _)| *asked)
+    }
+
+    /// The last lists, however old.
+    pub(crate) fn last_lists(&self) -> Option<Lists> {
+        self.device_lists.known.clone()
+    }
+
     /// Keeps the lists of a finished listing.
     fn take_lists(&mut self) {
-        let Some(job) = self.device_lists.job.as_ref() else {
+        let Some((_, job)) = self.device_lists.job.as_ref() else {
             return;
         };
         match job.try_recv() {

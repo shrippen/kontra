@@ -1169,7 +1169,8 @@ im GUI-Thread: Neuauslegungen je Bild und das Auflisten der Audiogeräte.
 - [x] N3 (mittel, #309): Abspielen listete alle Ausgabegeräte für den Bluetooth-Hinweis (580 ms im GUI-Thread).
 - [x] N4 (mittel, #310): Einstellungen listeten Ein- und Ausgänge vor dem ersten Bild (900 ms); die USB-Wache der
   App listete alle 5 s im GUI-Thread.
-- [ ] N5 (mittel): `tick_standby` und `watch_lost` listen weiter im GUI-Thread (siehe STAND).
+- [x] N5 (mittel, 22.12.): `tick_standby` und `watch_lost` listeten im GUI-Thread; jetzt im Hintergrund
+  (`lists_since`). Am Gerät offen: Wechsel vom Lauf in den Standby und Wiederanstecken unter PipeWire.
 - [ ] N6 (niedrig): Aufbau der Seiten 150–300 ms (Lernen, Griffbrett, Üben, Einstellungen); Messwerte schwanken
   stark mit der Last des Rechners (Load 10–16 bei den Wiederholungen).
   14.11. (Runde 22, release, qa-session, Load 6–9, Klick bis erstes Bild): Bibliothek 340–420 → 220–250 ms (#344:

@@ -14,7 +14,6 @@
 use crate::store::UsbRole;
 use crate::{Core, UiEvent};
 use kontra_model::{Connection, DeviceInfo, Direction};
-use kontra_session::list_devices;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
@@ -89,7 +88,10 @@ impl UsbAsk {
 impl Core {
     /// The input devices, with the player's answers applied (LH-EIN-02).
     pub(crate) fn inputs(&self) -> Vec<DeviceInfo> {
-        as_answered(list_devices(Direction::Input), &self.settings.usb_inputs)
+        as_answered(
+            (self.device_lister())(Direction::Input),
+            &self.settings.usb_inputs,
+        )
     }
 
     /// `devices` as the player answered the USB question.

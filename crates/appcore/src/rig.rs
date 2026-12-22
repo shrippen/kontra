@@ -32,14 +32,20 @@ impl Core {
     /// The parked devices if they are the ones `setup` asks for; others close first (a direct
     /// device opens only once).
     pub(crate) fn take_rig(&mut self, setup: &LiveSetup) -> Option<Rig> {
+        let fits = self.parked_fits(setup);
         let rig = self.standby.rig.take()?;
-        let output = RigOutput::Device(setup.output_device.clone());
-        let fits = rig.fits(&setup.input, &output, setup.source);
         #[cfg(test)]
         {
             self.standby.taken += u32::from(fits);
         }
         fits.then_some(rig)
+    }
+
+    /// Whether the parked devices are the ones `setup` asks for.
+    pub(crate) fn parked_fits(&self, setup: &LiveSetup) -> bool {
+        let output = RigOutput::Device(setup.output_device.clone());
+        let rig = self.standby.rig.as_ref();
+        rig.is_some_and(|rig| rig.fits(&setup.input, &output, setup.source))
     }
 
     /// Closes the parked devices (another device chosen, one lost, the loopback).

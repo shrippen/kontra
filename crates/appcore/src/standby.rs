@@ -14,10 +14,14 @@ use crate::mixer::gains;
 use crate::{chosen_input, Core, InputKind, Settings};
 use kontra_model::DeviceInfo;
 use kontra_model::InputSource;
-use kontra_session::{InputChoice, LiveMonitor, LiveSetup, TunerMonitor};
+use kontra_session::{LiveMonitor, TunerMonitor};
 use std::time::{Duration, Instant};
 
+mod tick;
 mod usb_ask;
+
+#[cfg(test)]
+pub(crate) use tick::Held;
 
 /// A monitor that did not open (interface unplugged) is tried again this much later.
 const RETRY: Duration = Duration::from_secs(5);
@@ -28,6 +32,8 @@ pub(crate) struct Standby {
     wanted: bool,
     monitor: Option<LiveMonitor>,
     retry_at: Option<Instant>,
+    /// The devices taken over by an old list, until a new one confirms them.
+    unconfirmed: Option<tick::Held>,
     /// The last look found no input to open: none chosen and no interface, or none chosen at
     /// the laptop jack.
     no_input: bool,
@@ -52,6 +58,18 @@ impl Standby {
     /// The app asked to hold devices open: modes hand theirs on (`rig.rs`).
     pub(crate) fn keeps_devices(&self) -> bool {
         self.wanted
+    }
+
+    /// Test: the next try is due well after `start`, so one was made.
+    #[cfg(test)]
+    pub(crate) fn waits_past(&self, start: Instant) -> bool {
+        self.retry_at.is_some_and(|at| at >= start + RETRY)
+    }
+
+    /// Test: no new list has confirmed the devices held yet.
+    #[cfg(test)]
+    pub(crate) fn is_unconfirmed(&self) -> bool {
+        self.unconfirmed.is_some()
     }
 }
 
@@ -102,6 +120,7 @@ impl Core {
             self.park(monitor.into_rig());
         }
         self.standby.retry_at = None;
+        self.standby.unconfirmed = None;
         self.standby.no_input = false;
     }
 
@@ -245,78 +264,6 @@ impl Core {
             return None;
         }
         Some(self.tr("hint.monitor.rate", &[]))
-    }
-
-    /// Once per tick: drops a monitor whose device failed, opens one when the devices are idle.
-    pub(crate) fn tick_standby(&mut self) {
-        let failed = self
-            .standby
-            .monitor
-            .as_mut()
-            .is_some_and(|m| !m.poll().is_empty());
-        if failed {
-            self.standby.monitor = None;
-            self.standby.retry_at = Some(Instant::now() + RETRY);
-        }
-        if self.standby.monitor.is_some() {
-            return;
-        }
-        // Devices a mode left go to the standby or close: none stay open where the standby
-        // holds nothing (before the setup, a recording, the laptop jack without a choice;
-        // review #290).
-        if !self.may_stand_by() {
-            if self.idle() {
-                self.drop_rig();
-            }
-            return;
-        }
-        let parked = self.standby.rig.is_some();
-        if !parked && self.standby.retry_at.is_some_and(|at| Instant::now() < at) {
-            return;
-        }
-
-        let devices = self.inputs();
-        let saved = self.settings.input_device.as_deref();
-        let stand_in = self.fallback_input.as_deref();
-        let lost = self.lost.is_some();
-        let kind = self.settings.input_kind;
-        let Some(input) = standby_input(stand_in, lost, saved, &devices, kind) else {
-            // A lost input waits for the player's answer: the offer says so, not this.
-            self.drop_rig();
-            self.standby.no_input = !lost;
-            self.standby.retry_at = Some(Instant::now() + RETRY);
-            return;
-        };
-        self.standby.no_input = false;
-        let setup = self.monitor_setup(input);
-        let gains = gains(&self.settings, &self.plugins);
-        let opened = match self.take_rig(&setup) {
-            Some(rig) => Some(Ok(LiveMonitor::on(rig, &self.instrument(), gains))),
-            None => LiveMonitor::start(&setup, &self.instrument(), gains),
-        };
-        match opened {
-            Some(Ok(monitor)) => {
-                self.standby.monitor = Some(monitor);
-                self.standby.retry_at = None;
-            }
-            Some(Err(_)) | None => self.standby.retry_at = Some(Instant::now() + RETRY),
-        }
-    }
-
-    /// The run's devices with `input`, without backing track.
-    fn monitor_setup(&self, input: String) -> LiveSetup {
-        LiveSetup {
-            input: InputChoice::Device {
-                id: Some(input),
-                channel: None,
-            },
-            output_device: self.output_device(),
-            source: self.source(),
-            backing: None,
-            original: None,
-            backing_cache: None,
-            onset_gate_db: self.settings.onset_gate_db,
-        }
     }
 
     /// Asked for, set up, a cable input (a microphone is not held open: privacy, feedback) and
