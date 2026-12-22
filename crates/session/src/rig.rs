@@ -11,14 +11,16 @@
 //!          clears A's sounds, settles in and out again, waits for Rebased{epoch}
 //! ```
 
-use crate::live::{input_kind, monitor_config, InputChoice, LiveOutput};
+use crate::live::{input_kind, InputChoice, LiveOutput};
 use crate::{EngineError, Gains};
 use kontra_engine::{Clock, Event, Input, NullOutput, Output, Player};
 use kontra_model::{InputSource, Instrument};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use open::{live_output, start_player};
+use std::sync::mpsc::{Receiver, Sender};
 
-/// The rate of an output that plays nothing.
-const SILENT_RATE: u32 = 48_000;
+mod open;
+
+pub use open::StepClock;
 
 /// Where a rig plays.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,40 +101,12 @@ impl Rig {
         instrument: &Instrument,
         gains: Gains,
     ) -> Result<Rig, EngineError> {
-        let clock = Clock::new();
-        let (sender, events) = channel();
-        let (mut player, output) = match start_player(input, &output, &clock, &sender) {
-            Ok(player) => (player, output),
-            Err(e) if on_error == OnOutputError::Fail => return Err(e),
-            Err(_) => (None, RigOutput::Silent),
-        };
-        if let Some(player) = player.as_mut() {
-            player.set_gains(gains.into());
-        }
-        let input_device = Input::start(
-            &input_kind(input),
-            instrument,
+        let devices = Devices {
+            input: input.clone(),
+            output,
             source,
-            &clock,
-            sender.clone(),
-            player.as_mut().filter(|_| tap == InputTap::Player),
-        )?;
-        Ok(Rig {
-            devices: Devices {
-                input: input.clone(),
-                output,
-                source,
-            },
-            tap,
-            clock,
-            output: live_output(player),
-            input: Some(input_device),
-            events,
-            sender,
-            waiting: None,
-            state: InputState::Running,
-            retell: None,
-        })
+        };
+        Rig::open_on(Clock::new(), devices, on_error, tap, instrument, gains)
     }
 
     /// Opens input and output again on the same clock and channel (LH-EIN-15, "Erneut
@@ -300,29 +274,6 @@ impl Rig {
             return false;
         };
         matches!(&self.output, LiveOutput::Device(p) if p.sample_rate() == input.sample_rate)
-    }
-}
-
-/// The player for `output`; `None` for silence.
-fn start_player(
-    input: &InputChoice,
-    output: &RigOutput,
-    clock: &Clock,
-    sender: &Sender<Event>,
-) -> Result<Option<Player>, EngineError> {
-    let RigOutput::Device(device) = output else {
-        return Ok(None);
-    };
-    let config = monitor_config(input, device.as_deref());
-    Ok(Player::start(&config, clock, sender.clone()).map(Some)?)
-}
-
-fn live_output(player: Option<Player>) -> LiveOutput {
-    match player {
-        Some(player) => LiveOutput::Device(Box::new(player)),
-        None => LiveOutput::Silent(NullOutput {
-            sample_rate: SILENT_RATE,
-        }),
     }
 }
 

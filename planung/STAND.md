@@ -22,8 +22,6 @@ Offen:
 - Fund 10, Rest: 29 Korpus-Werkzeuge der CLI (`ENGINE_NAMES_PASSED_ON`) kapseln; Engine-Typen in Signaturen
   (`Rig::player/clock/poll`, `Practice<O: Output>`, `recent_scores` mit `RecentFile` aus drivers), die der
   Schichtentest nicht sieht.
-- Flackernde Tests unter Last (Wanduhr): `c4_ear::notes_during_the_prompt_do_not_count`,
-  `learn::tests::the_course_is_read_once_for_the_page`.
 - Der Lauf durch verknüpfte Ordner prüft jedes `.xml` bei jedem Lauf neu (bis 4 KB, kein mtime-Zwischenspeicher).
 - LH-NF-15: `hum-line` hat nur 2 ms Reserve (Raster 10,7 ms im Korpus); Nachkorrekturen der Tonhöhe synthetisch
   +33 % (echte Aufnahmen unverändert). Am Bass nicht gespielt.

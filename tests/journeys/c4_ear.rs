@@ -1,15 +1,17 @@
 //! J-C4 Hören und nachspielen (P1 Lea, P3 Mira): Kontra plays a prompt, the bass answers. A note
 //! struck while the prompt still sounds is no answer; the next one is judged.
 
-use crate::common::{run_until, Profile, BPM, RATE};
+use crate::common::{Profile, BPM, RATE};
 use kontra_appcore::UiEvent;
 use kontra_model::{Arrangement, Instrument, Note, Pitch, TempoMap, TICKS_PER_QUARTER};
-use std::time::Duration;
 
 const A1: u8 = 33;
 const D2: u8 = 38;
 /// The first note falls into the prompt (0.15–0.85 s), the second (2.3 s) after it.
 const LEAD_IN_S: f64 = 0.3;
+/// The UI polls about this often; 4 s hold both notes.
+const TICK_S: f64 = 0.01;
+const TICKS: usize = 400;
 
 #[test]
 fn notes_during_the_prompt_do_not_count() {
@@ -30,11 +32,16 @@ fn notes_during_the_prompt_do_not_count() {
     kontra_session::write_mono_wav(&take, &samples, RATE).unwrap();
 
     let mut core = profile.core(Some(&take));
+    let clock = core.step_ear().unwrap();
     let first: serde_json::Value = serde_json::from_str(&core.ear_start("echo").unwrap()).unwrap();
     assert_eq!(first["total"], 1, "starts with one note");
     assert_eq!(first["prompting"], true);
 
-    let events = run_until(&mut core, Duration::from_secs(4), |_| false);
+    let mut events = Vec::new();
+    for _ in 0..TICKS {
+        clock.advance(TICK_S);
+        events.extend(core.tick());
+    }
     let states: Vec<serde_json::Value> = events
         .iter()
         .filter_map(|e| match e {
