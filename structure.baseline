@@ -66,8 +66,6 @@ crates/content/src/lesson/parse.rs	question	ccn=19
 crates/content/src/lib.rs	import_bytes	ccn=16
 crates/content/src/midi.rs	parse	ccn=24 length=123 nesting=5
 crates/content/src/mscx.rs	voice	ccn=23 length=81
-crates/content/src/musicxml.rs	-	lines=832
-crates/content/src/musicxml.rs	chord_suffix	ccn=25
 crates/content/src/musicxml.rs	measure	ccn=28 length=104
 crates/content/src/tab.rs	solve	nesting=5
 crates/content/src/xml.rs	parse	ccn=21
