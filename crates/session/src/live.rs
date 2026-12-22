@@ -466,16 +466,14 @@ impl LiveTuner {
         self.rig
     }
 
-    /// Test: the output reports an error, as a device that went away would.
-    #[cfg(test)]
-    fn fail_output_for_test(&self) {
-        self.rig
-            .tell_for_test(Event::Error(kontra_model::Direction::Output, "gone".into()));
-    }
-
     /// True while the bass passes through the output.
     pub fn is_monitoring(&self) -> bool {
         self.rig.is_monitoring()
+    }
+
+    /// True without a device output: asked for none, or it did not open or failed.
+    pub fn output_is_silent(&self) -> bool {
+        self.rig.player().is_none()
     }
 
     /// As `Live::take_param_changes`; nothing while silent.
@@ -1050,7 +1048,8 @@ mod tests {
             Some(monitor),
         );
         let mut tuner = started.unwrap();
-        tuner.fail_output_for_test();
+        let gone = Event::Error(kontra_model::Direction::Output, "gone".into());
+        tuner.rig.tell_for_test(gone);
         let events = tuner.poll();
         assert!(
             !events.iter().any(|e| matches!(e, PracticeEvent::Error(..))),
