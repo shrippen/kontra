@@ -15,12 +15,13 @@ const MAJOR_SCALE: [u8; 7] = [0, 2, 4, 5, 7, 9, 11];
 const FIFTH: i32 = 7;
 
 /// Chord suffixes and their intervals above the root; the longest match wins ("maj7" over "m").
-/// Covers every suffix the MusicXML import writes (`chord_suffix` in kontra-content).
-const QUALITIES: [(&str, &[u8]); 33] = [
+/// Covers every suffix the MusicXML import writes (`kind_suffix` in kontra-content).
+const QUALITIES: [(&str, &[u8]); 34] = [
     ("m(maj7)", &[0, 3, 7, 11]),
     ("maj11", &[0, 4, 7, 11, 2, 5]),
     ("maj13", &[0, 4, 7, 11, 2, 9]),
     ("aug7", &[0, 4, 8, 10]),
+    ("7sus4", &[0, 5, 7, 10]),
     ("min7", &[0, 3, 7, 10]),
     ("m11", &[0, 3, 7, 10, 2, 5]),
     ("m13", &[0, 3, 7, 10, 2, 9]),
