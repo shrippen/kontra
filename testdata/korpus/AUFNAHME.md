@@ -1,7 +1,7 @@
 # Echte Aufnahmen für den Testkorpus
 
-Die Erkennung ist bisher nur mit synthetischen Bässen geprüft (`kontra-cli korpus check`). Für LH-NF-02/03 braucht es
-echte Aufnahmen. Sie liegen in `testdata/korpus/local/` (nicht in Git) und werden mit derselben Prüfung ausgewertet.
+Geprüft wird mit synthetischen Bässen (`kontra-cli korpus check`) und öffentlichen Sätzen. Für LH-NF-02/03 braucht es
+eigene Aufnahmen. Sie liegen in `testdata/korpus/local/` (nicht in Git) und werden mit derselben Prüfung ausgewertet.
 
 ## Prüfmodus (Runde 10)
 
