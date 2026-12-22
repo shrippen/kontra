@@ -190,6 +190,9 @@ impl Library {
         if !was_opened(keep) {
             keep.track = gone.track;
         }
+        if keep.name.is_none() {
+            keep.name.clone_from(&gone.name);
+        }
         keep.last_unix = keep.last_unix.max(gone.last_unix);
         keep.view = keep.view.or(gone.view);
         keep.target_speed = keep.target_speed.or(gone.target_speed);

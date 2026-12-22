@@ -105,6 +105,7 @@ fn double_entries_join_with_both_progresses() {
         path: copy.clone(),
         song_id: ProgressStore::song_id(&a),
         tags: vec!["Band".into()],
+        name: Some("Zugabe".into()),
         backing: Some("/band.wav".into()),
         backing_offset_s: 1.5,
         target_speed: Some(0.8),
@@ -128,6 +129,7 @@ fn double_entries_join_with_both_progresses() {
     assert_eq!(joined.path, first);
     assert_eq!(joined.song_id, known.song_id);
     assert_eq!(joined.tags, ["Band"]);
+    assert_eq!(joined.name.as_deref(), Some("Zugabe"));
     assert_eq!(joined.backing.as_deref(), Some(Path::new("/band.wav")));
     assert_eq!(joined.backing_offset_s, 1.5);
     assert_eq!(joined.target_speed, Some(0.8));

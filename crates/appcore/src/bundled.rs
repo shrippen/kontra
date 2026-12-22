@@ -114,9 +114,11 @@ impl Core {
         list
     }
 
-    /// A library entry's title; bundled exercises in the UI's language.
+    /// A library entry's title; bundled exercises in the UI's language, else the player's name
+    /// before the file's title.
     pub(crate) fn library_title(&self, entry: &RecentEntry) -> String {
         self.plan_title(&entry.path)
+            .or_else(|| entry.name.clone())
             .unwrap_or_else(|| entry.title.clone())
     }
 

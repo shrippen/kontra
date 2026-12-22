@@ -6,7 +6,7 @@ import Kante
 
 // The library's table (LH-BIB-19): title with artist and format, origin, tempo, last played and
 // result; every column sorts (a second click reverses it), groups have a heading and a count.
-// A row opens the piece; "…" holds tags and sharing.
+// A row opens the piece; "…" holds tags, renaming and sharing.
 //
 //   TITEL ▲            HERKUNFT      TEMPO   ZULETZT            ERGEBNIS
 //   QUEEN · 3                                                    (group heading)
@@ -62,9 +62,14 @@ ColumnLayout {
     // rebuilds the rows) keeps the editor open with the keys in it (QA 14.10.).
     property string tagsPath: ""
     property string sharePath: ""
+    // The piece being renamed and the typed text; on the table, so both outlast a rebuild.
+    property string renamePath: ""
+    property string renameText: ""
 
     // The tag editor of the piece just chosen takes the keys, once the menu has closed.
     signal focusTagsRequested()
+    // The same for the rename field.
+    signal focusRenameRequested()
     signal sortChosen(string sort)
     signal openPiece(string path)
     signal shareRequested(string path, string title, bool withAudio)
@@ -156,6 +161,18 @@ ColumnLayout {
         if (wrapsRows(list.Window.activeFocusItem)) {
             focusRow(stopIndex)
         }
+    }
+
+    // Closes the rename field and gives the row its focus back; the new name may have moved it.
+    function endRename() {
+        var path = renamePath
+        renamePath = ""
+        var at = view.rows.findIndex(function(r) { return String(r.path) === path })
+        focusRow(at < 0 ? stopIndex : at)
+    }
+    function commitRename() {
+        ctl.renamePiece(renamePath, renameText)
+        endRename()
     }
 
     function directionText(direction) {
@@ -308,6 +325,7 @@ ColumnLayout {
             readonly property bool grouped: table.view.groups.length > 0
             readonly property bool firstOfGroup: grouped && (index === 0 || table.view.rows[index - 1].group !== modelData.group)
             readonly property bool editing: table.tagsPath === String(modelData.path)
+            readonly property bool renaming: table.renamePath === String(modelData.path)
             readonly property bool sharing: table.sharePath === String(modelData.path)
             readonly property bool hasBacking: table.backed[String(modelData.path)] === true
             readonly property bool played: modelData.bestPercent !== null && modelData.bestPercent !== undefined
@@ -476,6 +494,40 @@ ColumnLayout {
                 }
             }
 
+            // Enter takes the name, Esc leaves it; empty: the file's title again.
+            Loader {
+                Layout.fillWidth: true
+                Layout.leftMargin: KanteStyle.unit(16)
+                Layout.rightMargin: KanteStyle.unit(16)
+                active: line.renaming
+                visible: active
+                sourceComponent: KanteTextField {
+                    id: nameField
+                    objectName: "rename"
+                    function take() {
+                        forceActiveFocus()
+                        selectAll()
+                    }
+                    Component.onCompleted: {
+                        text = table.renameText
+                        take()
+                    }
+                    Connections {
+                        target: table
+                        function onFocusRenameRequested() {
+                            if (line.renaming) {
+                                nameField.take()
+                            }
+                        }
+                    }
+                    placeholderText: line.modelData.fileTitle
+                    Accessible.name: table.texts.t("library.rename.edit", { title: line.modelData.title })
+                    onTextEdited: table.renameText = text
+                    onAccepted: table.commitRename()
+                    Keys.onEscapePressed: table.endRename()
+                }
+            }
+
             // Audio goes along only when chosen here (J-D2).
             Loader {
                 Layout.fillWidth: true
@@ -505,7 +557,12 @@ ColumnLayout {
         property var piece: ({ path: "", title: "" })
         readonly property string path: String(piece.path)
         property bool tagsChosen: false
+        property bool renameChosen: false
         onClosed: {
+            if (renameChosen) {
+                renameChosen = false
+                table.focusRenameRequested()
+            }
             if (tagsChosen) {
                 tagsChosen = false
                 table.focusTagsRequested()
@@ -518,6 +575,19 @@ ColumnLayout {
             onTriggered: {
                 table.tagsPath = table.tagsPath === moreMenu.path ? "" : moreMenu.path
                 moreMenu.tagsChosen = table.tagsPath !== ""
+            }
+        }
+        KanteMenuItem {
+            objectName: "renameItem"
+            text: table.texts.t("library.rename")
+            enabled: moreMenu.piece.renamable !== false
+            Accessible.name: table.texts.t("library.rename.name", { title: moreMenu.piece.title })
+            onTriggered: {
+                table.renameText = moreMenu.piece.title
+                table.renamePath = moreMenu.path
+                // The tag editor would take the keys back when the rows are rebuilt.
+                table.tagsPath = ""
+                moreMenu.renameChosen = true
             }
         }
         // LH-BIB-07: share the piece as a .kontra package.

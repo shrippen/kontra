@@ -16,6 +16,7 @@ mod muting;
 mod notation;
 mod note_list;
 mod playback;
+mod rename;
 mod save;
 mod settings;
 mod twins;
