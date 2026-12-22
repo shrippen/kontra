@@ -15,7 +15,8 @@ QQC2.Label {
     visible: ctl.countInBeat > 0
     text: ctl.countInBeat
     color: KanteStyle.accentColor
-    font: Qt.font({ family: KanteStyle.headingFont(12).family, pixelSize: size, bold: true })
+    // Pixels to points at 96 dpi, as KanteStyle.fontPixels counts.
+    font: KanteStyle.headingFont(size * 3 / 4)
     // On the page's ground, not on the staff lines.
     padding: KanteStyle.unit(12)
     background: Rectangle {
