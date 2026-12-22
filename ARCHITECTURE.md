@@ -92,7 +92,8 @@ A change that needs more places than listed is a finding for the audit.
   `appcore/src/bundled.rs` (generated exercise MIDI), `crates/cli/src/main.rs` (`exercises`,
   `piece`), `cli/src/course.rs` (course pack) and `crates/session/src/courses.rs` (course media).
 - Some error reasons still reach the window in the system's English (`appcore/src/reasons.rs`
-  words the known ones): a lesson's parse error (file and line for the author), what a
+  words the known ones): what is wrong inside a course (for the author: a parse error
+  with file and line, a missing manifest, a live course folder that does not read), what a
   plugin's editor or Demucs says, a plugin scan's reason and faults without a kind.
 - `app` decides things that need no Qt: command line parsing (`crates/app/src/args.rs`), theme
   and style choice from the environment (`crates/app/src/main.rs`), value limits and bus names
