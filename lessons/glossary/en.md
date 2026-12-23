@@ -3,6 +3,7 @@ id: leersaite
 for: strings
 lesson: bass-teile
 A string you pluck without pressing it down. Tabs write it as 0.
+::: listen root=A steps="0" labels="0" string=A
 
 ## Fret
 id: bund
@@ -15,6 +16,7 @@ You press right behind it.
 ::: variant for=fretless
 Your bass has none; the markers show where they would be, and that is where you press.
 :::
+::: listen root=A steps="0 1 2" labels="0 1 2" string=A
 
 ## Tuning
 id: stimmen
@@ -89,6 +91,7 @@ Notation for string instruments: lines are strings (the lowest at the bottom), n
 id: halbton
 lesson: halbton
 The smallest step between two notes. Twelve semitones make an octave.
+::: listen root=E steps="0 1" labels="E F"
 
 ## Whole tone
 id: ganzton
@@ -109,11 +112,13 @@ The note a chord or scale is named after: A in A major. Bass lines usually start
 id: oktave
 lesson: oktave
 Twelve semitones above a note: the same note, higher. Both sound almost like one.
+::: listen root=A steps="0 12" labels="1 8"
 
 ## Fifth
 id: quinte
 lesson: grundton-quinte
 Seven semitones above the root. Sounds strong and open with it; root and fifth are the base of many bass lines.
+::: listen root=A steps="0 7" labels="1 5"
 
 ## String change
 id: saitenwechsel
@@ -142,6 +147,10 @@ The distance between two notes, counted in semitones: third, fourth, fifth, seve
 id: terz
 lesson: terzen
 Three (minor third) or four semitones (major third) above the root. It decides whether a chord sounds minor or major.
+
+You hear the minor third first, then the major third.
+::: listen root=A steps="0 3" labels="1 b3"
+::: listen root=A steps="0 4" labels="1 3"
 
 ## Fourth
 id: quarte
@@ -188,6 +197,10 @@ Several notes sounding together. The bass mostly plays its root or its notes one
 id: dreiklang
 lesson: dreiklang
 Chord of root, third and fifth. With a major third it is major, with a minor third minor.
+
+You hear major first, then minor.
+::: listen root=A steps="0 4 7" labels="1 3 5"
+::: listen root=A steps="0 3 7" labels="1 b3 5"
 
 ## Arpeggio
 id: arpeggio
@@ -239,6 +252,8 @@ id: ghost-note
 for: strings
 lesson: ghost-notes
 A very quiet, short note between accented notes, felt more than heard.
+Tabs write it in parentheses.
+::: listen root=A steps="2 0 2 0" labels="2 (0) 2 (0)" string=A rhythm="2 2 2 2" accents="n g n g"
 
 ## Dead note
 id: dead-note
@@ -285,6 +300,7 @@ Three equal notes in the time of two. Counted "1 trip let".
 id: shuffle
 lesson: shuffle
 Eighths long, short instead of equal; sounds like a triplet without its middle.
+::: listen root=E steps="0 0 0 0 0 0 0 0" rhythm="2 1 2 1 2 1 2 1"
 
 ## Slide
 id: slide
@@ -297,6 +313,7 @@ id: hammer-on
 for: strings
 lesson: hammer-pull
 A finger of the fretting hand strikes a higher spot on the same string; the note sounds without plucking.
+::: listen root=A steps="0 2" labels="1 h" rhythm="2 4" accents="n h"
 
 ## Pull-off
 id: pull-off

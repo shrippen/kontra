@@ -34,8 +34,6 @@ Offen:
 - Fund 10, Rest: 29 Korpus-Werkzeuge der CLI (`ENGINE_NAMES_PASSED_ON`) kapseln; Engine-Typen in Signaturen
   (`Rig::player/clock/poll`, `Practice<O: Output>`, `recent_scores` mit `RecentFile` aus drivers), die der
   Schichtentest nicht sieht.
-- Flackernde Tests unter Last (Wanduhr): `c4_ear::notes_during_the_prompt_do_not_count`,
-  `learn::tests::the_course_is_read_once_for_the_page`.
 - Der Lauf durch verknüpfte Ordner prüft jedes `.xml` bei jedem Lauf neu (bis 4 KB, kein mtime-Zwischenspeicher).
 - LH-NF-15: `hum-line` hat nur 2 ms Reserve (Raster 10,7 ms im Korpus); Nachkorrekturen der Tonhöhe synthetisch
   +33 % (echte Aufnahmen unverändert). Am Bass nicht gespielt.
@@ -144,9 +142,9 @@ Breite; Tab-Beschriftung wächst in der Präsentation, Kante #163; QA-Läufe lis
 Offen:
 - Am echten System (PipeWire) nicht gemessen: Abspielen und Einstellungen öffnen; die Messungen liefen in der
   qa-session (ALSA ohne PipeWire), wo das Auflisten der Geräte 200–700 ms kostet.
-- `tick_standby` (alle 5 s ohne Gerät am Kabeleingang) und `watch_lost` (alle 2 s bei verlorenem Eingang) listen
-  die Geräte weiter im GUI-Thread (Bestand aus #310). Umstellen auf die Hintergrundliste ändert, wann der Standby
-  echte Geräte öffnet: erst mit Hardware prüfen.
+- `tick_standby` und `watch_lost` listen seit 22.12. im Hintergrund; der Standby öffnet die Geräte dadurch bis zu eine
+  Liste (unter ALSA etwa 1 s) später. Nach einem Lauf übernimmt er dessen Geräte sofort und prüft sie mit einer neuen
+  Liste nach. Am Gerät prüfen: Start, Lauf beenden, Interface ab- und wieder anstecken, auch während eines Laufs.
 - Aufbau der Seiten dauert 150–300 ms (Lernen, Griffbrett, Üben, Einstellungen); ohne QML-Profiler (in der App
   nicht eingeschaltet) nicht weiter zerlegt.
 - `SidebarInset.openWidth` nach Start im schmalen Fenster: das erste Breitwerden legt je Bild neu aus (einmal je

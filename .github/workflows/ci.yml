@@ -189,7 +189,7 @@ jobs:
       - name: Qt and Kirigami
         run: scripts/setup-qt-windows.sh
       - name: Rust
-        run: rustup toolchain install stable --profile minimal && rustup default stable
+        run: rustup toolchain install stable --profile minimal -c clippy && rustup default stable
       - name: Build and test
         # Clean first: the cached target keeps qmlcachegen's compiled QML, which calls the bridge
         # by method index; after a bridge change with unchanged QML it crashes (agent.md, #323).
@@ -248,7 +248,18 @@ jobs:
             echo "start $try failed"
           done
           [ "$started" = yes ]
-      # Win5: the two downloads of a release, built on every push so they can be tried before a
+      # The driver code behind the feature `asio` (owner, 22.12.2026): only the package builds it.
+      # With the SDK the step above fetched; asio-sys anew, a cached one keeps an older SDK.
+      - name: ASIO driver
+        run: |
+          CPAL_ASIO_DIR="$(cygpath -m "$PWD/target/asio-sdk/ASIOSDK")"
+          export CPAL_ASIO_DIR
+          test -d "$CPAL_ASIO_DIR"
+          cargo clean -p asio-sys
+          cargo clippy -p kontra-drivers --features asio --all-targets -- -D warnings
+          # The two gain crates build the plugins its tests load.
+          cargo test -p kontra-drivers -p kontra-clap-gain -p kontra-vst3-gain --features kontra-drivers/asio
+      # Win5: the downloads of a release, built on every push so they can be tried before a
       # tag: the Inno Setup installer and the portable ZIP. Released only by release.yml.
       - name: Installer and ZIP
         run: scripts/installer-windows.sh dist/Kontra dist/release

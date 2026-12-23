@@ -314,6 +314,115 @@ fn german_note_names() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// QA M7: off-pitch notes are told in cents but were ordered by their timing, so the list read
+/// unsorted. Missed and wrong notes keep the piece's order.
+#[test]
+fn hardest_notes_rank_by_the_deviation_that_counts() {
+    let note = |index: usize, severity: u8, offset: Option<f64>, cents: f64| json!({ "index": index, "severity": severity, "offsetMs": offset, "cents": cents });
+    let notes = [
+        note(0, 2, Some(30.0), 55.0),
+        note(1, 2, Some(2.0), -90.0),
+        note(2, 3, None, 0.0),
+        note(3, 3, Some(80.0), 0.0),
+        note(4, 1, Some(-70.0), 0.0),
+        note(5, 1, Some(70.0), 0.0),
+    ];
+    let order: Vec<u64> = hardest_notes(&notes)
+        .iter()
+        .map(|n| n["index"].as_u64().unwrap())
+        .collect();
+    assert_eq!(order, [2, 3, 1, 0, 4]);
+}
+
+/// QA M12: a generated exercise's title came as written in the file ("in Bb"), which the
+/// uppercase heading showed as "IN BB".
+#[test]
+fn generated_titles_spell_the_key_for_the_window() {
+    let dir = temp_dir("printed-title");
+    let mut core = Core::new(&dir, QaOptions::default());
+    for (language, key, shown) in [("en", 10, "B♭"), ("de", 10, "B"), ("de", 11, "H")] {
+        core.update_settings(|s| s.language = Some(language.into()));
+        let spec = Core::exercise_spec("scale", "major", "", key, 60.0, "", Default::default());
+        let path = core.generate_exercise(&spec.unwrap()).unwrap();
+        core.open(&path).unwrap();
+
+        let title = format!("Dur-Tonleiter in {shown} (60 BPM)");
+        assert_eq!(core.loaded_title(), title);
+        let recent: serde_json::Value = serde_json::from_str(&core.recent_json()).unwrap();
+        assert_eq!(recent[0]["title"], title.as_str());
+        // The file keeps the name it had, or its entry and results would be lost.
+        let name = path.file_name().unwrap().to_string_lossy();
+        assert!(!name.contains('♭'), "{name}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #403: nobody types "♭", so the search takes the key as a keyboard writes it.
+#[test]
+fn search_finds_a_key_typed_with_ascii_signs() {
+    let dir = temp_dir("search-key");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("en".into()));
+    for (key, typed) in [(10, "Bb"), (6, "F#")] {
+        let spec = Core::exercise_spec("scale", "major", "", key, 60.0, "", Default::default());
+        let path = core.generate_exercise(&spec.unwrap()).unwrap();
+        core.open(&path).unwrap();
+        for query in [typed.to_string(), typed.replace('b', "♭").replace('#', "♯")] {
+            let found: serde_json::Value =
+                serde_json::from_str(&core.library_json("all", "title:asc", "none", &query))
+                    .unwrap();
+            let made = |row: &serde_json::Value| {
+                row["title"].as_str().unwrap().starts_with("Dur-Tonleiter")
+            };
+            let rows = found["rows"].as_array().unwrap();
+            assert!(rows.iter().any(made), "{query}: {found}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A generated exercise shared as a package lies elsewhere; the player's own titles stay.
+#[test]
+fn shared_exercise_spells_its_key_too() {
+    let dir = temp_dir("printed-shared");
+    let core = Core::new(&dir, QaOptions::default());
+    let shared = dir.join("packages").join("Scale").join("scale.mid");
+    let shown = |path: &Path, title: &str| core.printed_title(path, title);
+
+    let generated = "Dur-Tonleiter in Bbm (60 BPM)";
+    assert!(!shown(&shared, generated).contains("Bb"));
+    assert_eq!(shown(&shared, "Walk in Bb (Live)"), "Walk in Bb (Live)");
+    assert_eq!(shown(Path::new("/music/a.mid"), generated), generated);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// QA M14: a chord's root counts in any octave, so its answer names none ("E1 Moll").
+#[test]
+fn chord_answer_names_no_octave() {
+    let dir = temp_dir("chord-octave");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("de".into()));
+    let instrument = crate::instrument_from(&core.settings);
+    let reveal = |core: &mut Core, kind| {
+        let quiz = crate::ear::EarQuiz::new(kind, &instrument, Default::default(), 1, 0);
+        let root = quiz.question.answer[0];
+        core.ear = Some(quiz);
+        let state: serde_json::Value =
+            serde_json::from_str(&core.ear_answer(f64::from(root.0))).unwrap();
+        (state["reveal"].as_str().unwrap().to_string(), root)
+    };
+
+    let (chord, root) = reveal(&mut core, crate::ear::EarKind::ChordRoot);
+    let name = core.note_label(&root.name().to_string());
+    assert!(chord.contains(&name), "{chord}");
+    assert!(!chord.chars().any(|c| c.is_ascii_digit()), "{chord}");
+
+    // An echo counts the octave, so it names it.
+    let (echo, _) = reveal(&mut core, crate::ear::EarKind::Echo);
+    assert!(echo.chars().any(|c| c.is_ascii_digit()), "{echo}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// Review #382: a swung pair of an imported score was drawn as a dotted eighth and a
 /// sixteenth, and the eighth rest in one as a sixteenth rest.
 #[test]

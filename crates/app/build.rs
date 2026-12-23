@@ -14,6 +14,7 @@ const PAGES: &[&str] = &[
     "qml/AddFolderDialog.qml",
     "qml/DownloadDialog.qml",
     "qml/GenerateDialog.qml",
+    "qml/RenameDialog.qml",
     "qml/PracticePage.qml",
     "qml/TunerPage.qml",
     "qml/SettingsPage.qml",
@@ -78,6 +79,9 @@ const PAGES: &[&str] = &[
     "qml/BassParts.qml",
     "qml/WeekBars.qml",
     "qml/PieceWish.qml",
+    "qml/DailyRound.qml",
+    "qml/DailyBar.qml",
+    "qml/DailyCard.qml",
 ];
 
 fn main() {

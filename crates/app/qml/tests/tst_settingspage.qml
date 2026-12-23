@@ -54,7 +54,7 @@ Item {
                 }
                 function llmCheckKey(provider) {}
                 function refreshDevices() {}
-                function licencesJson() { return "[]" }
+                function licencesJson() { return '{ "text": "", "main": [], "crates": [] }' }
                 function updateNotice(a) { return "{}" }
                 function cachesJson() { return JSON.stringify({ backing: root.noCache, stems: root.noCache }) }
                 property int xruns: 0

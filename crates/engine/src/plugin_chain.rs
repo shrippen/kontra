@@ -56,7 +56,7 @@ use kontra_drivers::plugins::{
     PluginHost, PluginInfo, PluginLoaded, PluginProcessor, PluginSetup, CHANNELS,
 };
 use kontra_dsp::{Chain, Insert};
-use kontra_model::{ChainSpec, EffectKind, ParamSpec, PluginSpec};
+use kontra_model::{ChainSpec, EffectKind, ParamSpec, PluginProblem, PluginSpec};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -68,7 +68,7 @@ const MS_PER_S: f64 = 1000.0;
 /// Why plugin slots are bypassed, by `PluginSpec::id`, and how often that changed.
 #[derive(Debug, Default)]
 struct ProblemList {
-    reasons: BTreeMap<u32, String>,
+    reasons: BTreeMap<u32, PluginProblem>,
     revision: u64,
 }
 
@@ -78,12 +78,12 @@ struct ProblemList {
 pub struct PluginProblems(Arc<Mutex<ProblemList>>);
 
 impl PluginProblems {
-    pub fn get(&self, id: u32) -> Option<String> {
+    pub fn get(&self, id: u32) -> Option<PluginProblem> {
         self.0.lock().ok()?.reasons.get(&id).cloned()
     }
 
     /// Notes why the plugin `id` could not be loaded; the engine does, a test may.
-    pub fn note(&self, id: u32, reason: String) {
+    pub fn note(&self, id: u32, reason: PluginProblem) {
         let Ok(mut all) = self.0.lock() else {
             return;
         };
@@ -586,7 +586,7 @@ impl ChainBuilder {
     fn load(&self, id: u32, bank: &PluginBank) -> Wait {
         let setup = bank
             .find(id)
-            .ok_or_else(|| "not in the plugin list".to_string())
+            .ok_or_else(PluginProblem::unlisted)
             .and_then(|spec| setup_of(spec, self.rate, bank.crash_marker.clone()));
         match setup {
             Ok(setup) => Wait::Loading(id, PluginHost::global().load(setup)),
@@ -614,7 +614,7 @@ impl ChainBuilder {
                     }
                     Some(_) => continue,
                     None => {
-                        problems.note(id, "not in the plugin list".to_string());
+                        problems.note(id, PluginProblem::unlisted());
                         Wait::Bypass
                     }
                 };
@@ -633,7 +633,7 @@ impl ChainBuilder {
                     Wait::Ready(id, Box::new(loaded))
                 }
                 Err(e) => {
-                    problems.note(id, e.to_string());
+                    problems.note(id, (&e).into());
                     Wait::Bypass
                 }
             };
@@ -816,9 +816,9 @@ fn setup_of(
     spec: &PluginSpec,
     rate: f64,
     crash_marker: Option<PathBuf>,
-) -> Result<PluginSetup, String> {
+) -> Result<PluginSetup, PluginProblem> {
     let Some(format) = PluginFormat::from_key(&spec.format) else {
-        return Err(format!("unknown format {}", spec.format));
+        return Err(format!("unknown format {}", spec.format).into());
     };
     Ok(PluginSetup {
         format,

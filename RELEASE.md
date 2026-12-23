@@ -9,7 +9,7 @@
 `.github/workflows/release.yml` läuft beim Tag `v*` auf GitHub (nie auf Gitea): es prüft, dass Tag und Version in
 `Cargo.toml` stimmen und `CHANGELOG.md` den Abschnitt hat, baut mit `scripts/package-windows.sh` und
 `scripts/installer-windows.sh` den Installer (`Kontra-<Version>-windows-setup.exe`, Inno Setup) und das portable ZIP
-(`Kontra-<Version>-windows-portable.zip`) und hängt beide an das GitHub-Release (legt es mit den Notes an, falls es
-fehlt). Vorher am gebauten ZIP nachsehen, dass keine Regeldateien darin liegen (das Skript prüft es). Der Eintrag
+(`Kontra-<Version>-windows-portable.zip`) und hängt beide und das benutzte ASIO-SDK (`ASIO-SDK_….zip`, Quelltext nach
+GPLv3) an das GitHub-Release (legt es mit den Notes an, falls es fehlt). Vorher am gebauten ZIP nachsehen, dass keine Regeldateien darin liegen (das Skript prüft es). Der Eintrag
 `kontra` in `shrippen.github.io/docs/versions.json` kommt mit der Landing-Page-Aktualisierung, sonst zeigt kein Kontra
 den Update-Hinweis.

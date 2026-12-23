@@ -4,6 +4,8 @@
 //! Harmonics sound at their partial (`<harmonic>` or a diamond head): a chord of base,
 //! touched and sounding pitch becomes one note at the sounding pitch.
 
+mod chord;
+
 use crate::error::ImportError;
 use crate::score::{self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Until, WHOLE_TICKS};
 use crate::swing;
@@ -195,6 +197,7 @@ impl PartReader {
         let mut head = BarHead::new(self.signature);
         let mut parsed: Vec<Parsed> = Vec::new();
         let mut chords = 0usize;
+        let mut symbols = Vec::new();
         let mut position = 0u64;
         let mut furthest = 0u64;
         let mut last_start = 0u64;
@@ -232,12 +235,7 @@ impl PartReader {
                 "forward" => position = position.saturating_add(self.ticks(child)),
                 "direction" => direction(child, position, &mut head),
                 "harmony" => {
-                    if let Some(name) = chord_symbol(child) {
-                        let offset = child.number::<u64>("offset").unwrap_or(0);
-                        let offset =
-                            offset.saturating_mul(TICKS_PER_QUARTER) / self.divisions.max(1);
-                        head.chords.push((position.saturating_add(offset), name));
-                    }
+                    symbols.extend(chord::read(child, position, self.divisions));
                 }
                 "sound" => sound(child, position, &mut head),
                 "barline" => self.barline(child, &mut head),
@@ -261,6 +259,7 @@ impl PartReader {
         notes.sort_by_key(|n| (n.offset, n.pitch));
         part.bar_mut(index).extend(notes);
 
+        chord::place(&mut score.bars, index, symbols);
         let Some(target) = score.bars.get_mut(index) else {
             return Ok(());
         };
@@ -270,10 +269,6 @@ impl PartReader {
         // Every part writes the same concert key; the first part that has one wins.
         if target.key.is_none() {
             target.key = head.key;
-        }
-        // Chord symbols often sit on the melody's part: the first part that has some wins.
-        if target.chords.is_empty() {
-            target.chords = head.chords;
         }
         if self.role == Role::Leading {
             target.signature = head.signature;
@@ -654,77 +649,6 @@ fn staff_tuning(details: &Element) -> Vec<Pitch> {
     lines.into_iter().map(|l| l.1).collect()
 }
 
-/// Chord symbol of a `<harmony>` as the generator writes them: "C", "Bbm7", "F#/A#";
-/// `None` for "N.C." (kind `none`) or without a root.
-fn chord_symbol(harmony: &Element) -> Option<String> {
-    let root = harmony.child("root")?;
-    let mut name = spelled(root.value("root-step")?, root.number("root-alter"))?;
-
-    let kind = harmony.child("kind");
-    let suffix = match kind.map_or("major", Element::text) {
-        "none" => return None,
-        // A kind MusicXML has no name for: as the file writes it.
-        "other" => kind.and_then(|k| k.attr("text")).unwrap_or(""),
-        value => chord_suffix(value),
-    };
-    name.push_str(suffix);
-
-    if let Some(bass) = harmony.child("bass") {
-        let step = bass.value("bass-step").unwrap_or("");
-        if let Some(bass) = spelled(step, bass.number("bass-alter")) {
-            name = format!("{name}/{bass}");
-        }
-    }
-    Some(name)
-}
-
-/// A step with its alteration: ("B", -1) → "Bb".
-fn spelled(step: &str, alter: Option<f64>) -> Option<String> {
-    let step = step.trim();
-    if !matches!(step, "A" | "B" | "C" | "D" | "E" | "F" | "G") {
-        return None;
-    }
-    let sign = match alter.map_or(0, |a| a.round() as i32) {
-        1 => "#",
-        2 => "##",
-        -1 => "b",
-        -2 => "bb",
-        _ => "",
-    };
-    Some(format!("{step}{sign}"))
-}
-
-/// Symbol suffix of a MusicXML chord kind, e.g. "minor-seventh" → "m7".
-fn chord_suffix(kind: &str) -> &'static str {
-    match kind.trim() {
-        "minor" => "m",
-        "augmented" => "aug",
-        "diminished" => "dim",
-        "dominant" => "7",
-        "major-seventh" => "maj7",
-        "minor-seventh" => "m7",
-        "diminished-seventh" => "dim7",
-        "augmented-seventh" => "aug7",
-        "half-diminished" => "m7b5",
-        "major-minor" => "m(maj7)",
-        "major-sixth" => "6",
-        "minor-sixth" => "m6",
-        "dominant-ninth" => "9",
-        "major-ninth" => "maj9",
-        "minor-ninth" => "m9",
-        "dominant-11th" => "11",
-        "major-11th" => "maj11",
-        "minor-11th" => "m11",
-        "dominant-13th" => "13",
-        "major-13th" => "maj13",
-        "minor-13th" => "m13",
-        "suspended-second" => "sus2",
-        "suspended-fourth" => "sus4",
-        "power" => "5",
-        _ => "",
-    }
-}
-
 /// Tempo from `<sound tempo>` or, failing that, a quarter-based `<metronome>`.
 fn direction(direction: &Element, position: u64, head: &mut BarHead) {
     if let Some(sound) = direction.child("sound") {
@@ -785,46 +709,6 @@ fn pickup(signature: TimeSignature, length: u64) -> Option<TimeSignature> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Review #226: every suffix the import writes reads back as its chord ("Cmaj13" is no
-    /// C minor, "C13" no unknown name). Thirds and sevenths above C as MIDI pitch classes.
-    #[test]
-    fn imported_chord_suffixes_parse() {
-        const MINOR_THIRD: u8 = 3;
-        const MAJOR_THIRD: u8 = 4;
-        const MINOR_SEVENTH: u8 = 10;
-        const MAJOR_SEVENTH: u8 = 11;
-        let kinds = [
-            ("major-seventh", MAJOR_THIRD, Some(MAJOR_SEVENTH)),
-            ("minor-seventh", MINOR_THIRD, Some(MINOR_SEVENTH)),
-            ("augmented-seventh", MAJOR_THIRD, Some(MINOR_SEVENTH)),
-            ("major-minor", MINOR_THIRD, Some(MAJOR_SEVENTH)),
-            ("dominant-11th", MAJOR_THIRD, Some(MINOR_SEVENTH)),
-            ("major-11th", MAJOR_THIRD, Some(MAJOR_SEVENTH)),
-            ("minor-11th", MINOR_THIRD, Some(MINOR_SEVENTH)),
-            ("dominant-13th", MAJOR_THIRD, Some(MINOR_SEVENTH)),
-            ("major-13th", MAJOR_THIRD, Some(MAJOR_SEVENTH)),
-            ("minor-13th", MINOR_THIRD, Some(MINOR_SEVENTH)),
-            ("major-ninth", MAJOR_THIRD, Some(MAJOR_SEVENTH)),
-            ("minor-ninth", MINOR_THIRD, Some(MINOR_SEVENTH)),
-        ];
-        for (kind, third, seventh) in kinds {
-            let symbol = format!("C{}", chord_suffix(kind));
-            let chord = kontra_model::Chord::parse(&symbol);
-            let Some(chord) = chord else {
-                panic!("{symbol} did not parse");
-            };
-            let other_third = MINOR_THIRD + MAJOR_THIRD - third;
-            assert!(
-                chord.has(third) && !chord.has(other_third),
-                "{symbol}: third"
-            );
-            if let Some(seventh) = seventh {
-                let other = MINOR_SEVENTH + MAJOR_SEVENTH - seventh;
-                assert!(chord.has(seventh) && !chord.has(other), "{symbol}: seventh");
-            }
-        }
-    }
 
     #[test]
     fn ending_numbers() {

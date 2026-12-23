@@ -10,7 +10,7 @@ ColumnLayout {
 
     /// Only shown while sound is expected (playing, or the setup's level step).
     property bool listening: true
-    /// Only the advice, without what gain is: a low window keeps its room for the notes (S12).
+    /// Only the advice, in short and without what gain is: a low window keeps its room for the notes (S12).
     property bool brief: false
 
     enum Fit {
@@ -78,7 +78,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             maximumLineCount: advice.steady ? 2 : advice.allLines
             elide: Text.ElideRight
-            text: advice.texts.t("advice.laptop")
+            text: advice.texts.t(advice.brief ? "advice.laptop.brief" : "advice.laptop")
             color: KanteStyle.textColor
             HoverHandler { id: laptopHover }
             QQC2.ToolTip.visible: advice.steady && laptopHover.hovered && truncated

@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 
 fn touch(path: &Path) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(path, b"x").unwrap();
+    // Its own content: equal files would be one piece (`twins`).
+    std::fs::write(path, path.as_os_str().as_encoded_bytes()).unwrap();
 }
 
 /// Waits for the walk in the background and the reading of files behind it; a hang fails the
@@ -527,14 +528,14 @@ fn the_query_looks_in_title_artist_tag_and_folder() {
     let tabs = dir.join("tabs");
     touch(&tabs.join("Funk/riff.mid"));
     let mut entries = values();
-    entries[1].tags = vec!["Slap".into()];
+    entries[1].tags = vec!["Slap B♭".into()];
     let mut core = core_with(&dir, entries);
     core.link_folder(&tabs).unwrap();
     wait_walked(&mut core);
     let find = |q: &str| titles(&page(&core, "all", "title", "none", q));
     assert_eq!(find("alp"), ["Alpha"]);
     assert_eq!(find("AMY"), ["beta", "Delta"]);
-    assert_eq!(find("slap"), ["beta"]);
+    assert_eq!(find("slap B♭"), ["beta"]);
     assert_eq!(find("funk"), ["riff"]);
     // Every word must match, each somewhere.
     assert_eq!(find("amy slap"), ["beta"]);
@@ -1010,17 +1011,16 @@ fn two_entries_never_follow_one_file() {
     let dir = temp_dir("meta-twice");
     let mut core = Core::new(&dir, QaOptions::default());
     core.set_download_dir(&dir.join("Downloads"));
-    let (first, second) = (
-        dir.join("Downloads").join("etude.mid"),
-        dir.join("Downloads").join("etude (1).mid"),
-    );
+    let loads = dir.join("Downloads");
+    let (first, second) = (loads.join("etude.mid"), loads.join("etude (1).mid"));
     known_piece(&mut core, &first);
-    known_piece(&mut core, &second);
+    // As an older library holds it: opened now, the copy would join the first.
+    core.library.recent.push(core.library.recent[0].clone());
+    core.library.recent[1].path = second;
 
     let after = dir.join("tabs").join("etude.mid");
     std::fs::create_dir_all(after.parent().unwrap()).unwrap();
     std::fs::rename(&first, &after).unwrap();
-    std::fs::remove_file(&second).unwrap();
     core.link_folder(&dir.join("tabs")).unwrap();
     wait_walked(&mut core);
 

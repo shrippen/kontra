@@ -122,14 +122,14 @@ impl InputStatus {
     }
 
     /// The input of `using` did not open: refused by the system, or any other fault.
-    pub(crate) fn failed(&mut self, using: InputUse, error: &EngineError) {
+    pub(crate) fn failed(&mut self, using: InputUse, error: &EngineError, reason: String) {
         self.state = if error.is_denied() {
             InputState::Denied
         } else {
             InputState::Failed
         };
         self.using = using;
-        self.detail = error.to_string();
+        self.detail = reason;
     }
 
     pub(crate) fn state(&self) -> InputState {
@@ -205,10 +205,16 @@ impl Core {
             Err(e) => {
                 // Without an input the run waits instead of counting the notes as missed.
                 live.practice_mut().pause();
-                self.input.failed(InputUse::Practice, &e);
+                self.input_failed(InputUse::Practice, &e);
             }
         }
         Vec::new()
+    }
+
+    /// The input of `using` did not open: the state with the reason in the user's language.
+    pub(crate) fn input_failed(&mut self, using: InputUse, error: &EngineError) {
+        let reason = self.engine_reason(error);
+        self.input.failed(using, error, reason);
     }
 
     /// A device failed while running: everything stops. A lost input shows as the input's

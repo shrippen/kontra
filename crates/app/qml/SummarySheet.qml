@@ -283,6 +283,14 @@ KanteCard {
             text: texts.t("summary.hardest")
             visible: sheet.summary && sheet.summary.hardestBars.length > 0
         }
+        // The densest stretch of misses in one click (ROADMAP F2); "Again" leads.
+        KanteButton {
+            id: hardestWindow
+            readonly property var bars: sheet.summary ? sheet.summary.hardestWindow : null
+            visible: !!bars
+            text: bars ? bars.text : ""
+            onClicked: sheet.practiceBars(bars.from, bars.to)
+        }
         Flow {
             Layout.fillWidth: true
             spacing: KanteStyle.unit(8)

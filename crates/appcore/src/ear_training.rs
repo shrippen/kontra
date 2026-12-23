@@ -3,7 +3,7 @@
 use crate::input_state::InputUse;
 use crate::{ear, quiz_stats, save, time_seed, unix_now, Core, UiEvent};
 use kontra_model::InputSource;
-use kontra_session::{LiveEar, LiveSetup, PracticeEvent};
+use kontra_session::{LiveEar, LiveSetup, PracticeEvent, Rig, StepClock};
 use serde_json::json;
 
 impl Core {
@@ -19,15 +19,7 @@ impl Core {
         self.end_tuner_and_ear();
         self.level.reset();
         let instrument = self.instrument();
-        let setup = LiveSetup {
-            input: self.input_choice(),
-            output_device: self.output_device(),
-            source: self.source(),
-            backing: None,
-            original: None,
-            backing_cache: None,
-            onset_gate_db: self.settings.onset_gate_db,
-        };
+        let setup = self.ear_setup();
         self.release_standby();
         self.live_ear = Some(self.open_ear(&setup, &instrument)?);
         self.input.remember(InputUse::Ear, setup.input);
@@ -41,6 +33,27 @@ impl Core {
         ));
         self.ear_play();
         Ok(self.ear_json())
+    }
+
+    /// The devices of ear training: no backing.
+    fn ear_setup(&self) -> LiveSetup {
+        LiveSetup {
+            input: self.input_choice(),
+            output_device: self.output_device(),
+            source: self.source(),
+            backing: None,
+            original: None,
+            backing_cache: None,
+            onset_gate_db: self.settings.onset_gate_db,
+        }
+    }
+
+    /// Tests: the next ear training runs on this clock, not on the machine's.
+    pub fn step_ear(&mut self) -> Result<StepClock, String> {
+        let (rig, clock) = Rig::open_stepped(&self.ear_setup(), &self.instrument())
+            .map_err(|e| self.tr("error.audio", &[("reason", e.to_string())]))?;
+        self.standby.rig = Some(rig);
+        Ok(clock)
     }
 
     pub fn ear_stop(&mut self) {
@@ -191,7 +204,7 @@ impl Core {
                         question
                             .answer
                             .first()
-                            .map(|&p| name(p))
+                            .map(|p| self.note_label(&p.name().to_string())) // any octave
                             .unwrap_or_default(),
                     ),
                     (

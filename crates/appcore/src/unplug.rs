@@ -8,8 +8,8 @@
 //! ```
 
 use crate::{Core, UiEvent};
-use kontra_model::{DeviceInfo, Direction};
-use kontra_session::{list_devices, InputChoice};
+use kontra_model::DeviceInfo;
+use kontra_session::InputChoice;
 use std::time::{Duration, Instant};
 
 const POLL: Duration = Duration::from_secs(2);
@@ -101,13 +101,15 @@ impl Core {
         if let Some(ask) = self.watch_usb() {
             return Some(ask);
         }
-        let lost = self.lost.as_mut()?;
-        if lost.polled.elapsed() < POLL {
+        let due = self.lost.as_ref()?.polled + POLL;
+        if Instant::now() < due {
             return None;
         }
+        // Listed in the background: a later tick sees the answer.
+        let lists = self.lists_since(due)?;
+        let lost = self.lost.as_mut()?;
         lost.polled = Instant::now();
-        let id = lost.id.clone();
-        if !is_back(&list_devices(Direction::Input), id.as_deref()) {
+        if !is_back(&lists.inputs, lost.id.as_deref()) {
             return None;
         }
         self.lost = None;
@@ -124,7 +126,7 @@ impl Core {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kontra_model::Connection;
+    use kontra_model::{Connection, Direction};
 
     fn device(id: &str, is_default: bool) -> DeviceInfo {
         DeviceInfo {

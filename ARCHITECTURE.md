@@ -91,9 +91,10 @@ A change that needs more places than listed is a finding for the audit.
   where content should, for example `crates/appcore/src/package.rs` (export, open, unpack),
   `appcore/src/bundled.rs` (generated exercise MIDI), `crates/cli/src/main.rs` (`exercises`,
   `piece`), `cli/src/course.rs` (course pack) and `crates/session/src/courses.rs` (course media).
-- Error reasons from the layers below reach the window in English: an `#[error(...)]` text
-  goes into a translated message as `{reason}`, e.g. `crates/drivers/src/audio.rs` ("no audio
-  device found") via `crates/appcore/src/calibrate.rs` into `error.audio`.
+- Some error reasons still reach the window in the system's English (`appcore/src/reasons.rs`
+  words the known ones): what is wrong inside a course (for the author: a parse error
+  with file and line, a missing manifest, a live course folder that does not read), what a
+  plugin's editor or Demucs says, a plugin scan's reason and faults without a kind.
 - `app` decides things that need no Qt: command line parsing (`crates/app/src/args.rs`), theme
   and style choice from the environment (`crates/app/src/main.rs`), value limits and bus names
   in the bridge (`crates/app/src/bridge/settings.rs`), the loop edge names `"start"`/`"end"`

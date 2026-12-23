@@ -81,7 +81,7 @@ impl Core {
         };
         let seed = lesson_seed(id);
         let path = self.stage_path(&spec, *stage, seed);
-        let path = Self::write_exercise(&stage_exercise(&spec, *stage, seed), path)?;
+        let path = self.write_exercise(&stage_exercise(&spec, *stage, seed), path)?;
         self.set_lesson_goal(&path, practice.goal);
         Ok(path)
     }

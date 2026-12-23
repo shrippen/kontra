@@ -47,6 +47,7 @@ Item {
         when: windowShown
 
         function init() {
+            bar.width = root.width
             bar.slim = false
             bar.isSetlist = false
             root.query = ""
@@ -76,6 +77,17 @@ Item {
             bar.slim = true
             compare(findChild(bar, "searchWide").active, false)
             verify(findChild(bar, "searchNarrow").active)
+        }
+
+        // P4 at 150 %: beside grouping and button the field showed "Title, a…" only.
+        function test_tightGivesTheSearchItsOwnLine() {
+            bar.width = KanteStyle.unit(640)
+            compare(findChild(bar, "searchWide").active, false)
+            var search = findChild(bar, "searchNarrow")
+            verify(search.active)
+            tryCompare(search, "width", bar.width)
+            // The grouping stays beside the button.
+            verify(findChild(bar, "groupWide").active)
         }
 
         // A field built anew (the width changed, a setlist was shown and left) shows the words the

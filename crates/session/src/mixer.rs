@@ -2,7 +2,7 @@
 //! shaping and the plugins of the effect chain. Each type owns its engine counterpart.
 
 use kontra_engine as engine;
-use kontra_model::{PluginInfo, PluginSpec, Shaping};
+use kontra_model::{PluginInfo, PluginProblem, PluginSpec, Shaping};
 use std::path::{Path, PathBuf};
 
 /// Why plugin slots are bypassed, by `PluginSpec::id`. Shared between the audio side that
@@ -11,12 +11,12 @@ use std::path::{Path, PathBuf};
 pub struct PluginProblems(engine::PluginProblems);
 
 impl PluginProblems {
-    pub fn get(&self, id: u32) -> Option<String> {
+    pub fn get(&self, id: u32) -> Option<PluginProblem> {
         self.0.get(id)
     }
 
     /// Notes why the plugin `id` could not be loaded; the audio side does, a test may.
-    pub fn note(&self, id: u32, reason: String) {
+    pub fn note(&self, id: u32, reason: PluginProblem) {
         self.0.note(id, reason);
     }
 

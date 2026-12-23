@@ -2,7 +2,8 @@ name: release
 
 # Release artifacts are built and attached here, on GitHub, and only on a tag (the Gitea mirror
 # pushes tags like branches). Gitea releases carry no files (CLAUDE.md, skill ci-regeln).
-# Windows: the Inno Setup installer and the portable ZIP of scripts/installer-windows.sh.
+# Windows: the Inno Setup installer and the portable ZIP of scripts/installer-windows.sh,
+# and beside them the ASIO SDK they were built with (GPLv3).
 # The release notes come from CHANGELOG.md (scripts/release-notes.sh); the run stops without
 # the section of this version, so the changelog is written before the tag.
 on:

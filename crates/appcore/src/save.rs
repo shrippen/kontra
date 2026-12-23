@@ -116,7 +116,10 @@ impl Core {
         let Err(error) = saved else {
             return;
         };
-        let args = [("file", file.to_string()), ("reason", error.to_string())];
+        let args = [
+            ("file", file.to_string()),
+            ("reason", self.io_reason(&error)),
+        ];
         let text = self.tr("save.failed", &args);
         self.notice.push_back(text);
     }

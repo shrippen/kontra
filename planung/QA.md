@@ -78,7 +78,7 @@ Erwartet: Das Interface steht oben mit seinem Namen („Scarlett Solo USB Analog
 vorgewählt und bleibt nach dem Neustart gewählt; keine Monitore („Monitor of …“), keine Streams anderer Programme in der
 Eingangsliste; Block 128 Frames (`kontra-cli check --steps loopback`). Mit ALSA gilt die alte Liste weiter. In
 Schritt 4 bleibt das Interface wählbar und vorgewählt (über ALSA, in `devices` markiert); beim Start des Eingangs
-nennt Kontra die Abhilfe (ab- und anstecken oder `systemctl --user restart wireplumber`). In Schritt 5 ist der Bass auf beiden Seiten zu hören, auch nach dem Leerlauf (das Interface bleibt wach), im Stimmgerät und nach dem Stimmgerät wieder, ohne Lücke beim Wechsel (Runde 20). In Schritt 6 sagt Kontra beim Einschalten, dass es keinen Eingang hört, und nennt die Einstellungen; der Regler holt die Meldung nicht zurück, und das Laptop-Mikrofon wird nicht geöffnet. In Schritt 7 fragt Kontra einmal, ob ein Instrument oder ein Mikrofon am Gerät hängt (beide Knöpfe per Tab erreichbar); „Instrument“ macht es zur Vorwahl bei „Automatisch“, aber nur, wenn kein anderes Interface steckt (ein Scarlett steht davor), „Mikrofon“ nicht; das Gerät fragt danach nie wieder, auch nicht nach dem Neustart. Die Einstellungen zeigen für das Gerät eine Zeile mit der Wahl (ohne Antwort keine Seite gewählt); die Wahl wirkt sofort (bei „Automatisch“ springt der Eingang auf das Gerät, wenn es „Instrument“ ist und kein anderes Interface steckt), eine offene Frage zu dem Gerät verschwindet, und die Wahl bleibt nach dem Neustart.
+nennt Kontra die Abhilfe (ab- und anstecken oder `systemctl --user restart wireplumber`). In Schritt 5 ist der Bass auf beiden Seiten zu hören, auch nach dem Leerlauf (das Interface bleibt wach), im Stimmgerät und nach dem Stimmgerät wieder, ohne Lücke beim Wechsel (Runde 20). Laufen Ein- und Ausgang mit verschiedenen Abtastraten, bleibt der Bass stumm und Kontra nennt den Grund, beim Öffnen des Stimmgeräts und beim Einschalten von „Bass hören“ darin je einmal. In Schritt 6 sagt Kontra beim Einschalten, dass es keinen Eingang hört, und nennt die Einstellungen; der Regler holt die Meldung nicht zurück, und das Laptop-Mikrofon wird nicht geöffnet. In Schritt 7 fragt Kontra einmal, ob ein Instrument oder ein Mikrofon am Gerät hängt (beide Knöpfe per Tab erreichbar); „Instrument“ macht es zur Vorwahl bei „Automatisch“, aber nur, wenn kein anderes Interface steckt (ein Scarlett steht davor), „Mikrofon“ nicht; das Gerät fragt danach nie wieder, auch nicht nach dem Neustart. Die Einstellungen zeigen für das Gerät eine Zeile mit der Wahl (ohne Antwort keine Seite gewählt); die Wahl wirkt sofort (bei „Automatisch“ springt der Eingang auf das Gerät, wenn es „Instrument“ ist und kein anderes Interface steckt), eine offene Frage zu dem Gerät verschwindet, und die Wahl bleibt nach dem Neustart.
 
 **J-A6 Windows: installieren und erster Ton** · Persona: P8 Noah · nach Phase 1 (Win5, Win6) · LH-NF-17
 1. Windows 11 ohne Adminkonto, Benutzerordner mit Leerzeichen und Umlaut, Skalierung 150 %; Interface mit ASIO-Treiber am USB.
@@ -110,7 +110,7 @@ Erwartet: Lied wartet ohne Zeitdruck; falscher Ton wird freundlich angezeigt (we
 
 **J-B3 Refrain sitzt bis Freitag** ⚙ · Persona: P2 Jens · Phase 1 · LH-MOD-04, -05, -06, -07, LH-WIE-01, LH-BEW-03, LH-BEW-16, LH-TUN-05, LH-FOR-06
 1. Modus „Durchlauf“, Lied 3 durchspielen, einige Noten auf einer anderen Saite als in der Tab, die A-Saite etwa 15 Cent zu hoch gestimmt; Auswertung zeigt schwierigste Takte.
-2. Auf den schwierigsten Takt klicken → Riff-Werkstatt mit diesem Bereich.
+2. Auf den schwierigsten Takt klicken → Riff-Werkstatt mit diesem Bereich; „Schwierigste Stelle üben“ setzt ebenso die Schleife auf die genannten Takte.
 3. Tempo 60 %, automatische Anpassung an das Zielband 80–90 % Treffer, Vorzähler an.
 4. Fehlerfreie Durchläufe einspeisen bis 100 %.
 5. Notendichte „50 %“ wählen (jeder Takt behält seine Schläge); nach einem sauberen Durchlauf (über 90 %) den Vorschlag „mehr Noten“ annehmen: 75 %.
@@ -179,10 +179,11 @@ an der Trefferquote.
 3. Thomas: einen Ordner auf einem langsamen oder nicht eingehängten Laufwerk verknüpfen, dann abziehen.
 4. Lea: nur „Übungen“ und „Alle Stücke“; Suche nach einem Wort aus dem Titel.
 5. Sam (P7): Baum, Spaltenköpfe, Gruppenüberschriften, „Stücke hinzufügen ▾“ (Pfeile, Enter, Esc) und die Zeilenmenüs „…“ nur mit Tastatur und Screenreader, 200 %; in schmalem Fenster steht die Quelle als Auswahlfeld statt des Baums.
-6. Jens: „Stücke hinzufügen ▾“ → „Neues Stück generieren …“: Stil, Schwierigkeit, Tonart, Länge „Lang“, „Andere Variante“ zweimal (Variante 2), „Generieren“; das Stück öffnet, steht danach unter „Generiert“. Dieselben Einstellungen erzeugen dasselbe Stück.
+6. Jens: „Stücke hinzufügen ▾“ → „Neues Stück generieren …“: Stil, Schwierigkeit, Tonart, Länge „Lang“, „Andere Variante“ zweimal (Variante 2), „Generieren“; das Stück öffnet, steht danach unter „Generiert“. Dieselben Einstellungen erzeugen dasselbe Stück. Beim nächsten Öffnen, auch nach einem Neustart, stehen Stil bis Länge wie beim letzten „Generieren“, die Variante wieder auf 0.
 7. Jens: eine Datei und einen Ordner aus dem Dateimanager auf die Bibliothek ziehen: die Fläche „Loslassen zum Hinzufügen“ erscheint, die Datei öffnet (mehrere gehen in die Bibliothek), der Ordner steht im Baum. „Download …“ öffnet die Suche im Netz als Dialog (J-B6), „Datei öffnen …“ den Dateidialog.
 8. Lea: eine Setliste im Baum wählen: Stücke in Reihenfolge, verschieben, entfernen, hinzufügen, löschen (zweistufig); „+ Neue Setliste“ legt eine an und zeigt sie.
-Erwartet: die Bibliothek öffnet mit „Meine Stücke“ (auch wenn sie nur in einem verknüpften Ordner liegen), bei Lea ohne eigenes Stück mit „Alle Stücke“; eine gewählte Quelle bleibt; die Zahl am Baum stimmt mit der Zeilenzahl überein (Ordner zählt Unterordner mit); Sortierung hat Richtungsanzeige als Text oder Symbol, Stücke ohne Tempo oder Ergebnis stehen in beiden Richtungen am Ende; Gruppen haben Überschrift und Anzahl, „Ohne Interpret“ steht zuletzt; das verschobene Stück steht danach unter „Band/Rock“ und behält sein Ergebnis; ein langsames Laufwerk lässt das Fenster bedienbar, der Ordner füllt sich, wenn er gelesen ist; ein abgezogener Ordner steht als „fehlt“ im Baum, ohne Fehlerdialog, seine Stücke mit „fehlt“ in der Zeile; gewählt sagt er „Ordner nicht gefunden“ mit Pfad und wird neu gesucht; das „×“ am Ordner entfernt nur die Verknüpfung, keine Datei und kein Ergebnis; Herkunft steht als Zeichen und Wort (◆ Übung, ◇ Generiert, ↓ Download, ● Importiert, □ Ordner); Tabelle, Baum, Spaltenköpfe, Menü und Überschriften per Tab erreichbar (Baum und Tabelle je ein Tab-Halt, darin Pfeiltasten, in der Tabelle auch Bild auf/ab, Pos1, Ende; Tab führt vom Stück zu seinem „…“ und dann aus der Tabelle), der Screenreader liest Sortierrichtung, Gruppe und je Zeile Herkunft, Tempo, Zuletzt und Ergebnis; ein Stück mit „Datei fehlt“ lässt sich weiter wählen und meldet den Grund; das Ziehen zeigt die Fläche, Dateien öffnen oder werden importiert, Ordner verknüpft.
+9. Jens: an einem Stück „…“ → „Umbenennen“, Namen tippen, Enter; das Stück suchen, die Datei erneut importieren, Kontra neu starten; dann erneut umbenennen, mit Esc abbrechen; zuletzt das Feld leeren, Enter.
+Erwartet: die Bibliothek öffnet mit „Meine Stücke“ (auch wenn sie nur in einem verknüpften Ordner liegen), bei Lea ohne eigenes Stück mit „Alle Stücke“; eine gewählte Quelle bleibt; die Zahl am Baum stimmt mit der Zeilenzahl überein (Ordner zählt Unterordner mit); Sortierung hat Richtungsanzeige als Text oder Symbol, Stücke ohne Tempo oder Ergebnis stehen in beiden Richtungen am Ende; Gruppen haben Überschrift und Anzahl, „Ohne Interpret“ steht zuletzt; das verschobene Stück steht danach unter „Band/Rock“ und behält sein Ergebnis; ein langsames Laufwerk lässt das Fenster bedienbar, der Ordner füllt sich, wenn er gelesen ist; ein abgezogener Ordner steht als „fehlt“ im Baum, ohne Fehlerdialog, seine Stücke mit „fehlt“ in der Zeile; gewählt sagt er „Ordner nicht gefunden“ mit Pfad und wird neu gesucht; das „×“ am Ordner entfernt nur die Verknüpfung, keine Datei und kein Ergebnis; Herkunft steht als Zeichen und Wort (◆ Übung, ◇ Generiert, ↓ Download, ● Importiert, □ Ordner); Tabelle, Baum, Spaltenköpfe, Menü und Überschriften per Tab erreichbar (Baum und Tabelle je ein Tab-Halt, darin Pfeiltasten, in der Tabelle auch Bild auf/ab, Pos1, Ende; Tab führt vom Stück zu seinem „…“ und dann aus der Tabelle), der Screenreader liest Sortierrichtung, Gruppe und je Zeile Herkunft, Tempo, Zuletzt und Ergebnis; ein Stück mit „Datei fehlt“ lässt sich weiter wählen und meldet den Grund; das Ziehen zeigt die Fläche, Dateien öffnen oder werden importiert, Ordner verknüpft; der neue Name steht in Tabelle, Suche, Setliste und Übeseite und bleibt, Ergebnis und Datei sind unverändert; Esc ändert nichts, ein leerer Name bringt den Titel der Datei zurück.
 
 ## C. Lernen und Fortschritt
 
@@ -335,6 +336,16 @@ das Stück wie ein erzeugtes (Praxisseite, Fortschritt, Werkstatt); derselbe Wun
 gefundenen Probleme statt eines Absturzes; der Schlüssel steht nach „Speichern“ nie im Klartext im Feld und ist in
 keiner Einstellungsdatei oder Sicherung zu finden; „Löschen“ setzt den Zustand auf „kein Schlüssel“ zurück.
 
+**J-C14 Tagesübung** · Personas: P1 Lea, P3 Aylin · Phase 2 · LH-LRN-22
+1. Lea, erster Start nach der Einrichtung: Startseite, Karte „Tagesübung“, „10 Minuten üben“.
+2. Jede Station spielen oder überspringen: „Weiter“ in der Zeile unter der Seite, auch nur mit Tastatur.
+3. Aylin, nach einigen Tagen mit schweren Takten: dieselbe Karte; am Ende „Beenden“.
+4. Dasselbe bei 1280×720 mit Schrift 150 % und 200 %.
+Erwartet: Die Karte nennt die Schritte („Quiz · 2 Stellen · Lektion: …“); ohne Fortschritt Quiz und erste Lektion; die
+Zeile sagt „Tagesübung 2 von 4 · <Schritt> · etwa 2 min“, führt auf die jeweilige Seite und bricht nie nach Zeit ab; beim letzten
+Schritt nur „Beenden“; „Beenden“ lässt die Seite stehen. „Weiter“ hält an, was noch spielt, und schließt eine offene
+Auswertung; mit der Tastatur schließt Esc sie zuerst. Automatisch geprüft in `daily.rs` und `tst_daily.qml`.
+
 ## D. Inhalte teilen (ab Phase 3)
 
 **J-D1 Original-Song als Backing Track** ⚙ · Persona: P2 Jens, P3, P4 (Schritt 6) · Phase 3 · LH-BIB-06, LH-WIE-01, LH-WIE-02
@@ -458,7 +469,7 @@ Erwartet: kein Absturz, klare Meldung, Interface wird wieder genutzt; Xrun-Zähl
 2. Interface anstecken, „Erneut versuchen“, Abspielen.
 3. Mitten im Lauf liefert das Gerät nichts mehr (am Solo: USB kurz trennen); „Erneut versuchen“.
 4. Lauf beenden; Stimmgerät mit abgezogenem Interface öffnen und wieder verlassen.
-Erwartet: „Eingang gestört“ mit Zeichen, Text, Meldung des Systems und „Erneut versuchen“ (keine zweite Fehlerleiste) bleibt in der Leiste unter der Seite, bis der
+Erwartet: „Eingang gestört“ mit Zeichen, Text, Grund und „Erneut versuchen“ (keine zweite Fehlerleiste) bleibt in der Leiste unter der Seite, bis der
 Eingang geht, auch nach anderen Meldungen; danach „Eingang verbunden: <Name>“ unter dem Pegel. Im Lauf „Kein
 Signal vom Gerät“, keine Note als verpasst; „Erneut versuchen“ lässt den Lauf an seiner Stelle weiterlaufen, er wird einmal gespeichert.
 Verweigert das System das Gerät: „Kein Zugriff auf den Eingang“ mit dem Weg zur Freigabe. Orca sagt jeden Wechsel.

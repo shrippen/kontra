@@ -6,6 +6,8 @@ use kontra_session::MutingTally;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
+mod titles;
+
 /// Generator choices of `Core::exercise_spec`: judged by pitch and time, or by time only.
 const JUDGING_PITCH: &str = "pitch";
 const JUDGING_TIME: &str = "time";
@@ -114,10 +116,12 @@ impl Core {
         list
     }
 
-    /// A library entry's title; bundled exercises in the UI's language.
+    /// A library entry's title; bundled exercises in the UI's language, else the player's name
+    /// before the file's title, generated pieces with their key as the window spells it.
     pub(crate) fn library_title(&self, entry: &RecentEntry) -> String {
         self.plan_title(&entry.path)
-            .unwrap_or_else(|| entry.title.clone())
+            .or_else(|| entry.name.clone())
+            .unwrap_or_else(|| self.printed_title(&entry.path, &entry.title))
     }
 
     /// A file of the bundled plan (exercises dir / level / file).
@@ -420,7 +424,7 @@ impl Core {
             let exercise = render(number)?;
             let path = self.named_path(PIECES_DIR, &exercise.title);
             if !path.exists() {
-                return Self::write_exercise(&exercise, path);
+                return self.write_exercise(&exercise, path);
             }
             number += 1;
         }
@@ -429,18 +433,19 @@ impl Core {
     /// Writes a generated exercise (LH-LRN-04) into the data folder and returns its path.
     pub fn generate_exercise(&mut self, spec: &exercise::ExerciseSpec) -> Result<PathBuf, String> {
         let path = self.generated_path(spec);
-        Self::write_exercise(&exercise::generate(spec), path)
+        self.write_exercise(&exercise::generate(spec), path)
     }
 
     /// Writes `generated` to `path`.
     pub(crate) fn write_exercise(
+        &self,
         generated: &exercise::Exercise,
         path: PathBuf,
     ) -> Result<PathBuf, String> {
         if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            std::fs::create_dir_all(dir).map_err(|e| self.write_error(&e))?;
         }
-        std::fs::write(&path, &generated.midi).map_err(|e| e.to_string())?;
+        std::fs::write(&path, &generated.midi).map_err(|e| self.write_error(&e))?;
         Ok(path)
     }
 

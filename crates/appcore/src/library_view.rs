@@ -155,6 +155,12 @@ struct Row {
     last_played: Option<u64>,
     best_rate: Option<f64>,
     missing: bool,
+    /// A copy of a file listed elsewhere (`twins`): shown only in its folder.
+    copy: bool,
+    /// The title without the player's own name: the rename field's placeholder.
+    file_title: String,
+    /// It has an entry to keep a name in, and is no bundled exercise (`rename_piece`).
+    renamable: bool,
 }
 
 impl Row {
@@ -171,14 +177,19 @@ impl Row {
     }
 
     fn matches(&self, words: &[String]) -> bool {
-        let folder = self.folder_label().to_lowercase();
+        let folder = typed(&self.folder_label());
         words.iter().all(|w| {
             self.title_key.contains(w)
-                || self.artist.to_lowercase().contains(w)
-                || self.tags.iter().any(|t| t.to_lowercase().contains(w))
+                || typed(&self.artist).contains(w)
+                || self.tags.iter().any(|t| typed(t).contains(w))
                 || folder.contains(w)
         })
     }
+}
+
+/// `text` as a keyboard writes it, in small letters: "In B♭" → "in bb", "F♯" → "f#".
+fn typed(text: &str) -> String {
+    text.to_lowercase().replace('♭', "b").replace('♯', "#")
 }
 
 impl Core {
@@ -193,7 +204,7 @@ impl Core {
         let all = self.library_rows();
         let counts = self.library_counts(&all);
 
-        let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+        let words: Vec<String> = query.split_whitespace().map(typed).collect();
         let mut rows: Vec<Row> = all
             .into_iter()
             .filter(|r| self.in_source(r, &source) && r.matches(&words))
@@ -235,6 +246,8 @@ impl Core {
             "id": path,
             "path": path,
             "title": row.title,
+            "fileTitle": row.file_title,
+            "renamable": row.renamable,
             "artist": row.artist,
             "format": format,
             "origin": row.origin.key(),
@@ -275,11 +288,12 @@ impl Core {
 
     fn in_source(&self, row: &Row, source: &Source) -> bool {
         match source {
+            Source::Folder(dir) => row.path.starts_with(dir),
+            _ if row.copy => false,
             Source::All => true,
             Source::Own => row.origin != Origin::Exercise,
             Source::Recent => row.last_played.is_some(),
             Source::Origin(origin) => row.origin == *origin,
-            Source::Folder(dir) => row.path.starts_with(dir),
             Source::Setlist(name) => self
                 .library
                 .setlists
@@ -364,8 +378,10 @@ impl Core {
             .copied()
             .unwrap_or_default();
         Row {
-            title_key: meta.title.to_lowercase(),
+            title_key: typed(&meta.title),
             title: meta.title.clone(),
+            file_title: meta.title.clone(),
+            renamable: false,
             artist: meta.artist.clone(),
             bpm: meta.bpm,
             best_rate,
@@ -383,8 +399,10 @@ impl Core {
     ) -> Row {
         let title = self.library_title(entry);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
             title,
+            file_title: self.printed_title(&entry.path, &entry.title),
+            renamable: !self.is_bundled(&entry.path),
             artist: entry.artist.clone(),
             tags: entry.tags.clone(),
             bpm: entry
@@ -419,7 +437,9 @@ impl Core {
             .flatten()
             .unwrap_or(stem);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
+            file_title: title.clone(),
+            renamable: false,
             title,
             artist: String::new(),
             tags: Vec::new(),
@@ -430,12 +450,13 @@ impl Core {
             last_played: None,
             best_rate: None,
             missing: false,
+            copy: self.is_copy(&path),
             path,
         }
     }
 
     /// The bundled exercises (`level/file.mid`), by name only.
-    fn bundled_files(&self) -> Vec<PathBuf> {
+    pub(crate) fn bundled_files(&self) -> Vec<PathBuf> {
         let list = |dir: &Path| -> Vec<PathBuf> {
             let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
                 .map(|d| d.flatten().map(|e| e.path()).collect())
@@ -454,9 +475,10 @@ impl Core {
     /// The numbers for the tree: all pieces, recent ones, each origin, each linked folder with
     /// its subfolders, each setlist.
     fn library_counts(&self, rows: &[Row]) -> Value {
+        let listed = || rows.iter().filter(|r| !r.copy);
         let origins: BTreeMap<&str, usize> = Origin::ALL
             .iter()
-            .map(|o| (o.key(), rows.iter().filter(|r| r.origin == *o).count()))
+            .map(|o| (o.key(), listed().filter(|r| r.origin == *o).count()))
             .collect();
         let folders: Vec<Value> = self
             .library
@@ -490,9 +512,9 @@ impl Core {
             .map(|s| json!({ "name": s.name, "count": s.pieces.len() }))
             .collect();
         json!({
-            "all": rows.len(),
-            "own": rows.iter().filter(|r| r.origin != Origin::Exercise).count(),
-            "recent": rows.iter().filter(|r| r.last_played.is_some()).count(),
+            "all": listed().count(),
+            "own": listed().filter(|r| r.origin != Origin::Exercise).count(),
+            "recent": listed().filter(|r| r.last_played.is_some()).count(),
             "origins": origins,
             "folders": folders,
             "setlists": setlists,

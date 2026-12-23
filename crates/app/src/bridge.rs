@@ -524,6 +524,11 @@ pub mod qobject {
         #[cxx_name = "setTags"]
         fn set_tags(self: Pin<&mut Self>, path: &QString, tags_json: &QString);
 
+        /// Names a library piece; empty: the file's title again (LH-BIB-17).
+        #[qinvokable]
+        #[cxx_name = "renamePiece"]
+        fn rename_piece(self: Pin<&mut Self>, path: &QString, name: &QString);
+
         /// Every tag in the library as a JSON list, for suggestions.
         #[qinvokable]
         #[cxx_name = "tagsJson"]
@@ -538,6 +543,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "homeJson"]
         fn home_json(self: &Self) -> QString;
+
+        /// The daily practice round: "start", "next" or "stop"; see `Core::daily`.
+        #[qinvokable]
+        fn daily(self: Pin<&mut Self>, action: &QString) -> QString;
 
         /// Timing window ("auto", "loose", "normal", "strict") and pitch limit (0 = auto).
         #[qinvokable]
@@ -1563,14 +1572,5 @@ impl qobject::Controller {
         };
         self.as_mut().refresh_setlists();
         ready
-    }
-
-    fn finish_setup(mut self: Pin<&mut Self>) {
-        self.as_mut().core().stop_tuner();
-        self.as_mut()
-            .core()
-            .update_settings(|s| s.setup_done = true);
-        self.as_mut().set_tuner_active(false);
-        self.as_mut().set_setup_done(true);
     }
 }

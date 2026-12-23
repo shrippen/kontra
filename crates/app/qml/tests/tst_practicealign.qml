@@ -66,7 +66,7 @@ Item {
         // A low window (P4: 1280x720 at 150 %, review #401): the staff stopped shrinking and lay on
         // the tablature. Where both do not fit, the tablature stays and a line says why.
         function test_staffNeverLiesOnTheTab_data() {
-            return [{ tag: "P4", mode: "song", width: 853, height: 480, staff: false },
+            return [{ tag: "P4", mode: "song", width: 853, height: 480, staff: false, cramped: true },
                     { tag: "P4 workshop", mode: "workshop", width: 853, height: 600, staff: false },
                     { tag: "folded", mode: "song", width: 853, height: 760, staff: true },
                     { tag: "narrow, unfolded", mode: "song", width: 853, height: 880, staff: true },
@@ -94,9 +94,9 @@ Item {
             compare(page.staffLeftOut, !row.staff)
             verify(tab.visible)
             // All its strings within the room for the notes. At P4's 480 px the page here, with rows the
-            // app hides, leaves none: that case tells only that the staff is gone.
+            // app hides, leaves next to none: that case tells only that the staff is gone.
             const room = tab.parent.height - tab.y
-            verify(room === 0 || tab.systemHeight <= room + 0.5, "the tab needs " + tab.systemHeight + " of " + room)
+            verify(row.cramped || tab.systemHeight <= room + 0.5, "the tab needs " + tab.systemHeight + " of " + room)
             if (bass.visible) {
                 verify(bass.y + bass.implicitHeight <= tab.y, "staff ends at " + (bass.y + bass.implicitHeight))
             }

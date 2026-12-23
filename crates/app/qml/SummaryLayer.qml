@@ -32,6 +32,12 @@ Item {
         }
     }
 
+    // A piece loaded anew has no summary yet, wherever it was opened from.
+    Connections {
+        target: applicationWindow().ctl
+        function onArrangementLoaded() { summaryLayer.close() }
+    }
+
     z: 5
 
     Rectangle {

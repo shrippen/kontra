@@ -15,7 +15,7 @@ Kirigami.ScrollablePage {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    property var summary: ({ last: null, next: null, lesson: null, review: 0, spots: null, probe: null, repeat: [], streak: 0, week: { minutes: 0, runs: 0, days: [] }, totalRuns: 1 })
+    property var summary: ({ last: null, next: null, lesson: null, review: 0, spots: null, probe: null, repeat: [], streak: 0, week: { minutes: 0, runs: 0, days: [] }, totalRuns: 1, daily: null })
     // Before the first run ever (D5): older runs count.
     readonly property bool firstRun: summary.totalRuns === 0
     readonly property bool sameAsLast: summary.next !== null && summary.last !== null
@@ -23,13 +23,6 @@ Kirigami.ScrollablePage {
 
     function reload() { summary = JSON.parse(ctl.homeJson()) }
     function open(path) { applicationWindow().openPiece(path) }
-    // A spot from the last days: the piece in the workshop, looping that bar.
-    function practise(path, bar) {
-        applicationWindow().openPiece(path, function() {
-            ctl.changeMode("workshop")
-            ctl.loopScoreBar(bar)
-        })
-    }
     // A section practised before, once without notes (DIDAKTIK I1); the count-in gives a bar to
     // get ready.
     function probe(offer) {
@@ -39,14 +32,6 @@ Kirigami.ScrollablePage {
             if (!ctl.loopAt(offer.startS, offer.endS)) {
                 ctl.clearLoop()
             }
-        }, function() { ctl.startProbe() })
-    }
-    // A passage due again (LH-LRN-16): that bar once without notes; the probe decides when it
-    // comes back.
-    function repeat(item) {
-        applicationWindow().openPiece(item.path, function() {
-            ctl.changeMode("workshop")
-            ctl.loopScoreBar(item.bar)
         }, function() { ctl.startProbe() })
     }
     function bestText(best) {
@@ -83,6 +68,13 @@ Kirigami.ScrollablePage {
                 emphasis: KanteButton.Emphasis.Primary
                 onClicked: applicationWindow().show("setup")
             }
+        }
+
+        DailyCard {
+            Layout.fillWidth: true
+            plan: page.summary.daily
+            texts: page.texts
+            onStarted: applicationWindow().daily.start()
         }
 
         // Two cards side by side on wide windows, one above the other on narrow ones.
@@ -198,7 +190,7 @@ Kirigami.ScrollablePage {
                     required property int index
                     text: texts.t("home.spots.bar", { bar: modelData })
                     emphasis: index === 0 ? KanteButton.Emphasis.Normal : KanteButton.Emphasis.Quiet
-                    onClicked: page.practise(page.summary.spots.path, modelData)
+                    onClicked: applicationWindow().opener.practise(page.summary.spots.path, modelData)
                 }
             }
         }
@@ -219,7 +211,7 @@ Kirigami.ScrollablePage {
                     required property int index
                     text: texts.t("home.repeat.bar", { title: modelData.title, bar: modelData.bar })
                     emphasis: index === 0 ? KanteButton.Emphasis.Normal : KanteButton.Emphasis.Quiet
-                    onClicked: page.repeat(modelData)
+                    onClicked: applicationWindow().opener.repeat(modelData)
                 }
             }
         }

@@ -14,6 +14,7 @@ mod call;
 mod chain;
 mod choices;
 mod course;
+mod daily;
 mod data;
 mod density;
 mod device_lists;
@@ -31,6 +32,7 @@ mod learn;
 pub mod level;
 mod library;
 mod library_view;
+mod licences;
 mod live_course;
 mod llm;
 mod loops;
@@ -43,6 +45,7 @@ mod progress;
 pub mod quiz;
 pub mod quiz_stats;
 mod quizzing;
+mod reasons;
 mod report;
 mod rig;
 mod save;
@@ -60,6 +63,7 @@ mod util;
 
 pub use bundled::PieceVariety;
 pub use choices::*;
+pub use daily::DailyMove;
 pub use data::DataImport;
 pub use i18n::{Catalog, Language};
 pub use input_state::{InputState, QaOptions};
@@ -72,6 +76,7 @@ pub use store::{
     SectionBars, SectionDensity, Setlist, Settings,
 };
 
+use backing::{quarters_per_bar, tempo_from_bars};
 use input_choice::{chosen_input, chosen_output, preferred_input};
 use input_state::{InputUse, Unstarted};
 use kontra_model::Direction;
@@ -88,9 +93,6 @@ use serde_json::json;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 pub(crate) use util::{file_name, piece_name, quantum_too_long_ms, time_seed, unix_now};
-
-/// Crates linked into the app and their licences, from `scripts/licences.py` (LH-NF-11).
-const LICENCES: &str = include_str!("../licences.json");
 
 /// Seconds from the input's start to the first measured calibration click; the count-in
 /// (four clicks, 2.4 s) starts 0.6 s after the input.
@@ -292,6 +294,8 @@ pub struct Core {
     fetcher: course::Fetcher,
     /// Fretboard quiz in progress (LH-LRN-02).
     quiz: Option<quiz::Quiz>,
+    /// The daily practice round under way.
+    daily: Option<daily::Round>,
     /// Ear training (LH-LRN-03): the round and its audio.
     ear: Option<ear::EarQuiz>,
     live_ear: Option<LiveEar>,
@@ -364,6 +368,7 @@ impl Core {
             courses: kontra_session::CourseStore::new(data_dir).load(),
             fetcher: course::Fetcher::default(),
             quiz: None,
+            daily: None,
             ear: None,
             live_ear: None,
             ear_prompting: false,
@@ -584,8 +589,7 @@ impl Core {
             progress: self.progress_store().all(),
             quiz: save::load(&self.data_dir.join(quiz_stats::FILE)),
         };
-        save::save(path, &bundle)
-            .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+        save::save(path, &bundle).map_err(|e| self.write_error(&e))?;
         let runs = bundle.progress.iter().map(|p| p.runs.len()).sum::<usize>();
         Ok(self.tr(
             "data.exported",
@@ -640,9 +644,7 @@ impl Core {
                 ..incoming.clone()
             });
             merged.runs += data::merge_runs(&mut song, incoming);
-            store
-                .save(&song)
-                .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+            store.save(&song).map_err(|e| self.progress_error(&e))?;
         }
         let quiz_file = self.data_dir.join(quiz_stats::FILE);
         let quiz = match how {
@@ -651,8 +653,7 @@ impl Core {
                 save::load::<quiz_stats::QuizStats>(&quiz_file).merged(bundle.quiz)
             }
         };
-        save::save(&quiz_file, &quiz)
-            .map_err(|e| self.tr("data.error.write", &[("reason", e.to_string())]))?;
+        save::save(&quiz_file, &quiz).map_err(|e| self.write_error(&e))?;
         self.quiz = None;
         self.save_library();
         if how == DataImport::Replace {
@@ -675,18 +676,6 @@ impl Core {
             ],
         );
         Ok(self.with_notices(report))
-    }
-
-    /// The About section's licence list (LH-NF-11): Kontra, the dynamically linked Qt and KDE
-    /// Frameworks, then every crate: `[{"name", "version", "license"}, …]`.
-    pub fn licences_json(&self) -> String {
-        let crates: Vec<serde_json::Value> = serde_json::from_str(LICENCES).unwrap_or_default();
-        let own = [
-            json!({ "name": "Kontra", "version": env!("CARGO_PKG_VERSION"), "license": env!("CARGO_PKG_LICENSE") }),
-            json!({ "name": "Qt 6", "version": "", "license": self.tr("about.lgpl", &[]) }),
-            json!({ "name": "KDE Frameworks 6 (Kirigami)", "version": "", "license": self.tr("about.lgpl", &[]) }),
-        ];
-        serde_json::Value::Array(own.into_iter().chain(crates).collect()).to_string()
     }
 
     /// Tracks of the loaded file and the one played: `{"names": [...], "current": i}`.
@@ -869,7 +858,7 @@ impl Core {
         if package::is_package(path) {
             return self.open_package(path).map(|()| Opened::Ready);
         }
-        self.keepable(path)?;
+        let path = &self.known_path(path)?;
         let imported = import_file(path).map_err(|e| self.import_error(&e))?;
         // Round 12: plan exercises in a run-through, own pieces in the mode last chosen for them.
         let mode = if self.is_bundled(path) {
@@ -1003,14 +992,6 @@ impl Core {
 
     pub fn arrangement(&self) -> Option<&Arrangement> {
         self.loaded.as_ref().map(|l| &l.arrangement)
-    }
-
-    /// Title of the loaded piece: a bundled exercise in the UI's language, else as in the file.
-    pub fn loaded_title(&self) -> String {
-        self.loaded_path()
-            .and_then(|p| self.plan_title(p))
-            .or_else(|| self.arrangement().map(|a| a.title.clone()))
-            .unwrap_or_default()
     }
 
     /// What the loaded bundled exercise trains, in the UI's language ("" for any other piece).
@@ -1349,7 +1330,7 @@ impl Core {
         if saved == kontra_model::NULL_DEVICE {
             return Some(saved.to_string());
         }
-        chosen_output(Some(saved), &list_devices(Direction::Output))
+        chosen_output(Some(saved), &(self.device_lister())(Direction::Output))
     }
 
     /// Starts audio for the loaded arrangement; true if there is no sound output.
@@ -1368,11 +1349,11 @@ impl Core {
         let mut live = match self.open_live(arrangement, settings, options, &setup) {
             Ok(live) => live,
             Err(LiveError::Input(e)) => {
-                self.input.failed(InputUse::Practice, &e);
+                self.input_failed(InputUse::Practice, &e);
                 return Err(Unstarted::Input);
             }
             Err(e @ LiveError::Setup(_)) => {
-                let reason = e.to_string();
+                let reason = self.live_reason(&e);
                 return Err(Unstarted::Other(
                     self.tr("error.audio", &[("reason", reason)]),
                 ));
@@ -1551,7 +1532,7 @@ impl Core {
             }),
             // A device error usually means the interface was unplugged (LH-ALL-04): the run ends
             // and the next play opens the device again.
-            PracticeEvent::Error(side, m) => Some(UiEvent::DeviceLost(side, m)),
+            PracticeEvent::Error(side, m) => Some(UiEvent::DeviceLost(side, self.fault_reason(&m))),
             // The device stopped delivering (LH-EIN-15): judging pauses, the player hears why.
             // Practice and tuner show it as the input's state; ear training only here.
             PracticeEvent::InputStalled | PracticeEvent::InputResumed
@@ -1776,43 +1757,6 @@ fn technique_result_key(mark: Option<TechniqueOutcome>) -> &'static str {
         Some(TechniqueOutcome::Other(_)) => "other",
         Some(TechniqueOutcome::NotHeard) => "unheard",
     }
-}
-
-/// Quarter notes per bar: the beats the tracker follows.
-fn quarters_per_bar(arrangement: &kontra_model::Arrangement) -> Vec<u32> {
-    arrangement
-        .bars
-        .iter()
-        .map(|b| {
-            let quarters = b.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
-            quarters.round().max(1.0) as u32
-        })
-        .collect()
-}
-
-/// A tempo map that puts bar `i` at `times[i] - times[0]` seconds.
-fn tempo_from_bars(
-    arrangement: &kontra_model::Arrangement,
-    times: &[f64],
-) -> kontra_model::TempoMap {
-    let mut changes = Vec::new();
-    for (i, pair) in times.windows(2).enumerate() {
-        let (Some(bar), seconds) = (arrangement.bars.get(i), pair[1] - pair[0]) else {
-            continue;
-        };
-        if seconds <= 0.05 {
-            continue;
-        }
-        let quarters = bar.signature.bar_ticks() as f64 / kontra_model::TICKS_PER_QUARTER as f64;
-        changes.push(kontra_model::TempoChange {
-            tick: bar.start_ticks,
-            bpm: (quarters * 60.0 / seconds).clamp(20.0, 400.0),
-        });
-    }
-    if changes.is_empty() {
-        return arrangement.tempo.clone();
-    }
-    kontra_model::TempoMap::from_changes(changes)
 }
 
 /// The instrument choice of setup and settings (LH-EIN-09). Only a UI choice: `Midi` is the

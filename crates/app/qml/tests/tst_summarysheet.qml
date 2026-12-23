@@ -23,7 +23,7 @@ Item {
             pocketText: "", tendencyText: "", spreadText: "", intonationText: "",
             counts: [1, 2, 3], firstBinMs: -10, binMs: 10, meanOffsetMs: 0,
             techniques: [], untoldText: "", hardestNotes: [], notes: [],
-            hardestBars: [{ number: 2 }, { number: 3 }],
+            hardestBars: [{ number: 2 }, { number: 3 }], hardestWindow: null,
             observation: { solid: false, text: "observe.text" }, recalibrateText: ""
         })
         function termJson(topic) { return "" }
@@ -214,6 +214,28 @@ Item {
             verify(showing(sheet, "summary.goal.none") !== null)
             verify(showing(sheet, "80 %") === null)
             sheet.close()
+        }
+
+        // The hardest stretch is one button away (ROADMAP F2); none after a clean run. It leads
+        // unless the next exercise does.
+        function test_hardest_window() {
+            sheet.open()
+            verify(showing(sheet, "window.text") === null)
+
+            var summary = JSON.parse(root.ctl.summaryJson)
+            summary.hardestWindow = { from: 4, to: 7, text: "window.text" }
+            root.ctl.summaryJson = JSON.stringify(summary)
+            var button = showing(sheet, "window.text")
+            verify(button !== null)
+            // One leading button: "Again".
+            compare(button.emphasis, KanteButton.Emphasis.Normal)
+
+            var practised = []
+            var take = function(from, to) { practised = [from, to] }
+            sheet.practiceBars.connect(take)
+            button.clicked()
+            sheet.practiceBars.disconnect(take)
+            compare(practised, [4, 7])
         }
 
         // J-B3: dragging over bars 5–8 of the song map practises them (LH-FOR-06).

@@ -10,8 +10,6 @@ KanteSettingGroup {
     required property var ctl
     required property var texts
     readonly property var licences: JSON.parse(ctl.licencesJson())
-    // Kontra, Qt and KDE Frameworks: the first entries of the licence list.
-    readonly property int mainLicences: 3
 
     title: texts.t("about.title")
     countText: ""
@@ -20,7 +18,7 @@ KanteSettingGroup {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         color: KanteStyle.textColor
-        text: texts.t("about.text")
+        text: about.licences.text
     }
     QQC2.Label {
         Layout.fillWidth: true
@@ -35,9 +33,9 @@ KanteSettingGroup {
         rowSpacing: KanteStyle.unit(2)
         Accessible.name: texts.t("about.title")
         Repeater {
-            // Kontra, Qt and KDE Frameworks first; the libraries on request (about 70 lines
+            // Kontra, Qt and the like first; the libraries on request (about 70 lines
             // pushed the shortcuts out of reach, QA 13.10.).
-            model: allLicences.checked ? about.licences : about.licences.slice(0, about.mainLicences)
+            model: allLicences.checked ? about.licences.main.concat(about.licences.crates) : about.licences.main
             delegate: RowLayout {
                 required property var modelData
                 Layout.columnSpan: 2
@@ -62,6 +60,6 @@ KanteSettingGroup {
         id: allLicences
         checkable: true
         emphasis: KanteButton.Emphasis.Quiet
-        text: texts.t("about.all", { n: about.licences.length - about.mainLicences })
+        text: texts.t("about.all", { n: about.licences.crates.length })
     }
 }

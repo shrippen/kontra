@@ -252,8 +252,13 @@ impl Core {
             CourseError::Pack(PackError::Newer(version)) => {
                 self.tr("courses.newer", &[("version", version.to_string())])
             }
-            CourseError::Http(h) => self.tr("courses.offline", &[("reason", h.to_string())]),
-            other => self.tr("courses.unreadable", &[("reason", other.to_string())]),
+            CourseError::Http(_) | CourseError::Ended => {
+                self.tr("courses.offline", &[("reason", self.course_reason(e))])
+            }
+            other => self.tr(
+                "courses.unreadable",
+                &[("reason", self.course_reason(other))],
+            ),
         }
     }
 }

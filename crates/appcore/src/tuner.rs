@@ -8,6 +8,8 @@ impl Core {
     /// Starts the tuner; a failed input shows as the input's state (the text is for callers
     /// without one).
     pub fn start_tuner(&mut self) -> Result<(), String> {
+        // New strings or "Bass hören" restart a running tuner; `remix` gives its own hint.
+        let restart = self.tuner.is_some();
         self.stop_live();
         self.end_ear();
         self.level.reset();
@@ -33,13 +35,17 @@ impl Core {
         let tuner = match started {
             Ok(tuner) => tuner,
             Err(e) => {
-                self.input.failed(InputUse::Tuner, &e);
-                return Err(self.tr("error.audio", &[("reason", e.to_string())]));
+                self.input_failed(InputUse::Tuner, &e);
+                return Err(self.tr("error.audio", &[("reason", self.engine_reason(&e))]));
             }
         };
         self.tuner = Some(tuner);
         self.input_opened(InputUse::Tuner);
         self.input_since = Some(std::time::Instant::now());
+        // Told at the next tick, once per start.
+        if let Some(hint) = self.monitor_hint().filter(|_| !restart) {
+            self.notice.push_back(hint);
+        }
         Ok(())
     }
 

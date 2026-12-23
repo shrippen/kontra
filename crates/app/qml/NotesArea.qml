@@ -15,6 +15,8 @@ Item {
 
     default property alias content: inner.data
 
+    objectName: "notes"
+
     readonly property bool glides: KanteStyle.animate && !applicationWindow().resizing
     property real lastY: 0
     // The first place comes from the layout as the page opens: the notes stand there at once.

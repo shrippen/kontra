@@ -197,6 +197,10 @@ Kirigami.ApplicationWindow {
     // Names the area a page switch leaves the focus on (QA 28.10., B8).
     Component { id: nameFocus; PageFocusName {} }
 
+    // For the start page and the daily practice.
+    property alias opener: opener
+    property alias daily: daily
+
     PieceOpener {
         id: opener
         ctl: root.ctl
@@ -205,6 +209,18 @@ Kirigami.ApplicationWindow {
     }
     function openPiece(path, prepare, after) { return opener.openPiece(path, prepare, after) }
     function openNext() { opener.openNext() }
+
+    DailyRound {
+        id: daily
+        ctl: root.ctl
+        opener: opener
+        onShowRequested: name => root.show(name)
+        onLessonRequested: id => {
+            root.lessonId = id
+            root.lessonPage = 0
+            root.show("lesson")
+        }
+    }
 
     // `section`: a settings section to scroll to (SettingsPage.showSection).
     function show(name, section) {
@@ -343,12 +359,26 @@ Kirigami.ApplicationWindow {
         onTriggered: ctl.tick()
     }
 
-    // Notes for the user sit in a bar under the page, not over it: the page gets shorter, nothing
-    // is hidden or clickable behind a note (QA 14.10.: the latency note covered the transport bar
-    // and was see-through).
+    // The daily practice's line and notes for the user sit in bars under the page, not over it:
+    // the page gets shorter, nothing is hidden or clickable behind a note (QA 14.10.: the latency
+    // note covered the transport bar and was see-through).
     // In the content area beside the sidebar (a window footer started under the sidebar); the
     // page stack ends above it.
-    Binding { target: root.pageStack; property: "anchors.bottomMargin"; value: noteBar.visible ? noteBar.height : 0 }
+    Binding {
+        target: root.pageStack
+        property: "anchors.bottomMargin"
+        value: (noteBar.visible ? noteBar.height : 0) + (dailyBar.visible ? dailyBar.height : 0)
+    }
+    // Above the notes; the presentation shows the piece only.
+    DailyBar {
+        id: dailyBar
+        parent: root.pageStack.parent
+        anchors { left: root.pageStack.left; right: root.pageStack.right; bottom: parent.bottom }
+        anchors.bottomMargin: noteBar.visible ? noteBar.height : 0
+        z: 10
+        daily: root.presenting ? null : daily
+        texts: texts
+    }
     NoteBar {
         id: noteBar
         parent: root.pageStack.parent

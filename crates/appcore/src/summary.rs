@@ -17,6 +17,9 @@ use std::path::Path;
 const DOUBLE_STOP_TONES: usize = 2;
 /// How many notes the evaluation lists as hardest.
 const HARDEST_NOTES: usize = 5;
+/// `severity` of a note off in pitch and of one off in time.
+const SEVERITY_OFF_PITCH: u8 = 2;
+const SEVERITY_OFF_TIME: u8 = 1;
 /// A probe this many points below the workshop or closer still counts as holding (I1).
 const PROBE_SAME_POINTS: f64 = 5.0;
 
@@ -343,16 +346,6 @@ impl Core {
             (None, Some(_)) => self.tr("summary.ontime", &[]),
             (None, None) => String::new(),
         };
-        let hardest: Vec<_> = s
-            .hardest_bars
-            .iter()
-            .map(|b| {
-                let number = arrangement
-                    .and_then(|a| a.bars.get(*b))
-                    .map_or(b + 1, |bar| bar.source_index as usize + 1);
-                json!({ "index": b, "number": number })
-            })
-            .collect();
         // A bundled exercise that now sits: the next one is one click away.
         let next = self
             .loaded_path()
@@ -388,7 +381,8 @@ impl Core {
             "counts": s.histogram.counts,
             "firstBinMs": s.histogram.first_bin_ms,
             "binMs": s.histogram.bin_ms,
-            "hardestBars": hardest,
+            "hardestBars": self.hardest_json(s),
+            "hardestWindow": self.window_json(s),
             "notes": notes,
             "hardestNotes": hardest_notes,
             "techniques": technique_list,
@@ -397,6 +391,40 @@ impl Core {
             "mutingText": self.muting_text(s.muting),
         })
         .to_string()
+    }
+
+    /// The number printed in the score of the bar at `index` of the timeline.
+    fn bar_number(&self, index: usize) -> usize {
+        self.arrangement()
+            .and_then(|a| a.bars.get(index))
+            .map_or(index + 1, |bar| bar.source_index as usize + 1)
+    }
+
+    /// The hardest bars: `[{ index: 4, number: 5 }]`.
+    fn hardest_json(&self, s: &Summary) -> serde_json::Value {
+        s.hardest_bars
+            .iter()
+            .map(|b| json!({ "index": b, "number": self.bar_number(*b) }))
+            .collect()
+    }
+
+    /// The stretch to practise, or null without a miss:
+    /// `{ from: 4, to: 5, text: "Schwierigste Stelle üben (Takte 5–6)" }`.
+    fn window_json(&self, s: &Summary) -> serde_json::Value {
+        let Some((from, to)) = s.hardest_window else {
+            return serde_json::Value::Null;
+        };
+        let text = if from == to {
+            self.tr(
+                "summary.practice.spot.bar",
+                &[("bar", self.bar_number(from).to_string())],
+            )
+        } else {
+            let first = ("from", self.bar_number(from).to_string());
+            let last = ("to", self.bar_number(to).to_string());
+            self.tr("summary.practice.spot", &[first, last])
+        };
+        json!({ "from": from, "to": to, "text": text })
     }
 
     /// The one observation of the run (LH-BEW-09), or null below the minimum of notes (or of
@@ -672,18 +700,24 @@ impl Core {
 fn severity(state: &str) -> u8 {
     match state {
         "missed" | "wrong" => 3,
-        "offpitch" => 2,
-        "early" | "late" => 1,
+        "offpitch" => SEVERITY_OFF_PITCH,
+        "early" | "late" => SEVERITY_OFF_TIME,
         _ => 0,
     }
 }
 
-/// The hardest notes of `notes_details`: worst state first, then the largest timing offset.
+/// The hardest notes of `notes_details`: worst state first, then the largest deviation of the
+/// kind that made it hard (cents off pitch, ms off time); equal ones keep the piece's order.
 pub(crate) fn hardest_notes(notes: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let key = |n: &serde_json::Value| {
         let severity = n["severity"].as_u64().unwrap_or(0);
-        let offset = n["offsetMs"].as_f64().map_or(0.0, f64::abs);
-        (severity, offset)
+        let measured = match u8::try_from(severity) {
+            Ok(SEVERITY_OFF_PITCH) => "cents",
+            Ok(SEVERITY_OFF_TIME) => "offsetMs",
+            // Missed or wrong: how early or late does not matter any more.
+            _ => return (severity, 0.0),
+        };
+        (severity, n[measured].as_f64().map_or(0.0, f64::abs))
     };
     let mut hard: Vec<&serde_json::Value> = notes.iter().filter(|n| key(n).0 > 0).collect();
     hard.sort_by(|a, b| {

@@ -66,7 +66,8 @@ impl Core {
     /// the next lesson (LH-LRN-07) and the practice of the last seven days.
     /// `{"last": {path, title, artist, best, practiceMin} | null,
     ///   "next": {title, path, best, level} | null, "lesson": {id, title} | null, "review": due,
-    ///   "repeat": [{path, title, bar}], "streak": days, "week": {minutes, runs, days}, "totalRuns": n}`;
+    ///   "repeat": [{path, title, bar}], "streak": days, "week": {minutes, runs, days}, "totalRuns": n,
+    ///   "daily": {summary}}`.
     /// `week.days`: minutes per local day, oldest first, today last.
     /// `utc_offset_s`: the local time zone, for the days of the streak and the week.
     pub fn home_json(&self, utc_offset_s: i32) -> String {
@@ -107,7 +108,7 @@ impl Core {
             .collect();
         let minutes = week.iter().map(|r| r.practice_s).sum::<f64>() / 60.0;
         let repeat = self.due_passages(&store, now);
-        json!({
+        let mut home = json!({
             "last": last,
             "next": next,
             "spots": self.hard_spots(&store, now, &repeat),
@@ -122,8 +123,9 @@ impl Core {
                 "days": minutes_per_day(&week, now, utc_offset_s),
             },
             "totalRuns": total_runs,
-        })
-        .to_string()
+        });
+        home["daily"] = self.daily_preview(&home);
+        home.to_string()
     }
 
     /// "Spots from yesterday" (round 11, DIDAKTIK: places come back over days): from the piece
@@ -340,7 +342,7 @@ impl Core {
     }
 
     /// A piece's title for progress and report: a bundled exercise in the UI's language (the
-    /// stored `title` is the German progress key), else as stored.
+    /// stored `title` is the German progress key), else as the library shows it.
     pub(crate) fn song_title(&self, song_id: &str, title: &str) -> String {
         self.library
             .recent

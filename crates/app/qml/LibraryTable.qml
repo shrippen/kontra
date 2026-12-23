@@ -6,7 +6,7 @@ import Kante
 
 // The library's table (LH-BIB-19): title with artist and format, origin, tempo, last played and
 // result; every column sorts (a second click reverses it), groups have a heading and a count.
-// A row opens the piece; "…" holds tags and sharing.
+// A row opens the piece; "…" holds tags, renaming and sharing.
 //
 //   TITEL ▲            HERKUNFT      TEMPO   ZULETZT            ERGEBNIS
 //   QUEEN · 3                                                    (group heading)
@@ -500,6 +500,18 @@ ColumnLayout {
         }
     }
 
+    RenameDialog {
+        id: renameDialog
+        objectName: "renameDialog"
+        texts: table.texts
+        onRenamed: function(path, name) { table.ctl.renamePiece(path, name) }
+        // Back to the piece; its new name may have moved it.
+        onClosed: {
+            var at = table.view.rows.findIndex(function(r) { return String(r.path) === String(piece.path) })
+            table.focusRow(at < 0 ? table.stopIndex : at)
+        }
+    }
+
     QQC2.Menu {
         id: moreMenu
         property var piece: ({ path: "", title: "" })
@@ -518,6 +530,17 @@ ColumnLayout {
             onTriggered: {
                 table.tagsPath = table.tagsPath === moreMenu.path ? "" : moreMenu.path
                 moreMenu.tagsChosen = table.tagsPath !== ""
+            }
+        }
+        KanteMenuItem {
+            objectName: "renameItem"
+            text: table.texts.t("library.rename")
+            enabled: moreMenu.piece.renamable !== false
+            Accessible.name: table.texts.t("library.rename.name", { title: moreMenu.piece.title })
+            onTriggered: {
+                // The tag editor would take the keys back when the rows are rebuilt.
+                table.tagsPath = ""
+                renameDialog.ask(moreMenu.piece)
             }
         }
         // LH-BIB-07: share the piece as a .kontra package.

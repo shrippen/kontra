@@ -14,9 +14,10 @@
 //! :::
 //! ```
 
+use super::tones::tones;
 use super::{
     Block, Chapter, Course, Doc, ExerciseRef, Goal, Lang, LessonError, Page, Practice, Question,
-    Span, Task, Tones,
+    Span, Task,
 };
 use crate::exercise::Breath;
 use kontra_model::read_note;
@@ -39,7 +40,7 @@ const TIMING_MS: u16 = 25;
 
 /// Attributes each block takes; anything else is a typo (`step=` for `steps=`).
 const FIGURE_KEYS: &[&str] = &["root", "steps", "labels", "string"];
-const LISTEN_KEYS: &[&str] = &["root", "steps", "labels"];
+const LISTEN_KEYS: &[&str] = &["root", "steps", "labels", "string", "rhythm", "accents"];
 const TRY_KEYS: &[&str] = &["root", "steps", "labels", "string", "octave"];
 const PRACTICE_KEYS: &[&str] = &[
     "bundled", "speeds", "kind", "variant", "rhythm", "key", "bpm", "judging", "rests", "goal",
@@ -663,7 +664,7 @@ fn only(
     }
 }
 
-fn words(text: &str) -> Vec<String> {
+pub(super) fn words(text: &str) -> Vec<String> {
     text.split_whitespace().map(str::to_string).collect()
 }
 
@@ -672,36 +673,6 @@ pub fn note_class(name: &str) -> Option<u8> {
     read_note(name)
         .filter(|n| n.rest.is_empty())
         .map(|n| n.class)
-}
-
-/// `root=A steps="0 7" labels="1 5"`.
-fn tones(attrs: &BTreeMap<String, String>) -> Result<Tones, String> {
-    let root = attrs.get("root").ok_or("root= missing")?;
-    let root = note_class(root).ok_or(format!("unknown note {root}"))?;
-    let steps = match attrs.get("steps") {
-        Some(steps) => steps
-            .split_whitespace()
-            .map(|s| {
-                s.parse::<i32>()
-                    .map_err(|_| format!("step {s} is no number"))
-            })
-            .collect::<Result<Vec<_>, _>>()?,
-        None => vec![0],
-    };
-    let labels = attrs.get("labels").map(|l| words(l)).unwrap_or_default();
-    if !labels.is_empty() && labels.len() != steps.len() {
-        return Err("labels= needs one label per step".to_string());
-    }
-    let string = match attrs.get("string") {
-        Some(name) => Some(note_class(name).ok_or(format!("unknown string {name}"))?),
-        None => None,
-    };
-    Ok(Tones {
-        root,
-        steps,
-        labels,
-        string,
-    })
 }
 
 /// `bundled=5 speeds="60 80 100"` or `kind=groove variant=145 rhythm=quarters key=E bpm=70
@@ -789,6 +760,7 @@ fn goal(attrs: &BTreeMap<String, String>) -> Result<Goal, String> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::Tones;
     use super::*;
 
     const UNIT: &str = "\
@@ -855,6 +827,7 @@ Wie viele Halbtöne hat die kleine Septime?
                 steps: vec![0, 10],
                 labels: vec!["1".into(), "b7".into()],
                 string: None,
+                ..Tones::default()
             })
         );
         let Block::Variant { scope, blocks } = &first[2] else {
@@ -976,16 +949,17 @@ Wie viele Halbtöne hat die kleine Septime?
         );
     }
 
-    /// Review #119: `octave=Any` was taken as "this octave"; `string=` on listen did nothing.
+    /// Review #119: `octave=Any` was taken as "this octave"; `octave=` on listen would do
+    /// nothing.
     #[test]
     fn checks_attribute_values() {
         let octave = "# T\nid: t\n\n## P\n::: try root=E octave=Any\n";
         let e = unit("u/de.md", octave).unwrap_err();
         assert_eq!((e.line, e.reason.as_str()), (5, "octave= takes only any"));
 
-        let listen = "# T\nid: t\n\n## P\n::: listen root=A string=A\n";
+        let listen = "# T\nid: t\n\n## P\n::: listen root=A octave=any\n";
         let e = unit("u/de.md", listen).unwrap_err();
-        assert_eq!(e.reason, "unknown attribute string=");
+        assert_eq!(e.reason, "unknown attribute octave=");
     }
 
     /// Review #119: `step=` instead of `steps=` was ignored and asked for the root alone.

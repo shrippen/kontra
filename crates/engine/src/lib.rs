@@ -30,7 +30,7 @@ pub use kontra_drivers::{
     audio_priority, cache_dir_of, data_dir_of, download_dir, file_url, find_separator, in_sandbox,
     list_devices, list_midi_inputs, local_path, monitor_rate, read_audio, recent_files, write_wav,
     AudioBuffer, FileHttp, Http, HttpError, Keychain, MemoryStore, RecentFile, SecretError,
-    SecretStore, SeparationJob, Separator, SeparatorError, StreamConfig, Web,
+    SecretStore, SeparationJob, Separator, SeparatorError, StreamConfig, Web, BUILD,
 };
 pub use kontra_dsp::{
     track_beats, Limit, Pick, Shaping, StringModel, LOG_B_PER_FRET, SHAPING_RANGE_DB,
@@ -54,8 +54,8 @@ pub use strings_korpus::{tell_strings, StringTold};
 
 use kontra_dsp::TunerReading;
 use kontra_model::{
-    DetectedNote, Direction, DoubleStopVerdict, NoteEnd, NoteRetraction, PitchRevision,
-    StringVerdict, TechniqueRevision,
+    DetectedNote, DeviceFault, Direction, DoubleStopVerdict, Fault, NoteEnd, NoteRetraction,
+    PitchRevision, StringVerdict, TechniqueRevision,
 };
 
 /// What the engine reports to the layer above.
@@ -84,7 +84,7 @@ pub enum Event {
     Tuner(TunerReading),
     /// Device problem, e.g. the interface was unplugged: which side (input or output) and the
     /// system's message.
-    Error(Direction, String),
+    Error(Direction, DeviceFault),
     /// The analysis has heard the input up to `at_s`; under load it runs behind the clock,
     /// and a note may still come for any time after it.
     Heard {
@@ -127,6 +127,25 @@ pub enum EngineError {
 }
 
 impl EngineError {
+    pub fn fault(&self) -> Fault {
+        match self {
+            EngineError::Audio(e) => e.fault(),
+            EngineError::File(e) => e.fault(),
+            EngineError::Midi(e) => e.fault(),
+            EngineError::Thread(_) => Fault::Other,
+        }
+    }
+
+    /// The device or file that failed, by name.
+    pub fn subject(&self) -> Option<String> {
+        match self {
+            EngineError::Audio(e) => e.subject(),
+            EngineError::File(e) => e.subject(),
+            EngineError::Midi(e) => e.subject(),
+            EngineError::Thread(_) => None,
+        }
+    }
+
     /// True if the system refused the audio device (LH-EIN-15).
     pub fn is_denied(&self) -> bool {
         matches!(self, EngineError::Audio(e) if e.is_denied())

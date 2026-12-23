@@ -141,6 +141,25 @@ impl Core {
         self.save_library();
     }
 
+    /// Gives the piece at `path` the player's own name (LH-BIB-17); empty or the file's title
+    /// takes it back. Bundled exercises keep their translated title.
+    pub fn rename_piece(&mut self, path: &Path, name: &str) {
+        if self.is_bundled(path) {
+            return;
+        }
+        let name = name.trim();
+        let Some(entry) = self.library.entry(path) else {
+            return;
+        };
+        // The dialog offers the title as shown, its key in the player's notation.
+        let shown = self.printed_title(path, &entry.title);
+        let own = !name.is_empty() && name != entry.title && name != shown;
+        if let Some(entry) = self.library.entry_mut(path) {
+            entry.name = own.then(|| name.to_string());
+        }
+        self.save_library();
+    }
+
     /// Every tag in the library, sorted, for suggestions.
     pub fn tags_json(&self) -> String {
         let mut tags: Vec<&String> = self.library.recent.iter().flat_map(|e| &e.tags).collect();
@@ -199,9 +218,10 @@ impl Core {
             let name = path
                 .file_name()
                 .map_or_else(String::new, |n| n.to_string_lossy().into());
-            let arrangement = self
-                .keepable(&path)
-                .and_then(|()| import_file(&path).map_err(|e| self.import_error(&e)))
+            let known = self.known_path(&path);
+            let path = known.clone().unwrap_or(path);
+            let arrangement = known
+                .and_then(|_| import_file(&path).map_err(|e| self.import_error(&e)))
                 .and_then(|i| {
                     i.arrangement(i.suggested().unwrap_or(0))
                         .map_err(|e| self.import_error(&e))
@@ -219,7 +239,10 @@ impl Core {
                         tempo_bpm: Some(a.tempo.bpm_at(0)),
                         ..Default::default()
                     });
-                    added.push(path);
+                    // Two copies in one folder are one piece.
+                    if !added.contains(&path) {
+                        added.push(path);
+                    }
                 }
                 Err(reason) => failed.push((name, reason)),
             }
@@ -309,17 +332,26 @@ impl Core {
         Some(self.piece_title(path))
     }
 
-    /// A setlist piece's title: a bundled exercise as in the plan, else the library's title or
-    /// the file name.
+    /// Title of the loaded piece as the library shows it.
+    pub fn loaded_title(&self) -> String {
+        let path = self.loaded_path();
+        if let Some(entry) = path.and_then(|p| self.library.entry(p)) {
+            return self.library_title(entry);
+        }
+        path.and_then(|p| self.plan_title(p))
+            .or_else(|| self.loaded_printed_title())
+            .unwrap_or_default()
+    }
+
+    /// A setlist piece's title: as the library shows it; without an entry a
+    /// bundled exercise as in the plan, else the file name.
     fn piece_title(&self, path: &Path) -> String {
+        if let Some(entry) = self.library.entry(path) {
+            return self.library_title(entry);
+        }
         self.plan_title(path).unwrap_or_else(|| {
-            self.library.entry(path).map_or_else(
-                || {
-                    path.file_stem()
-                        .map_or_else(String::new, |s| s.to_string_lossy().into())
-                },
-                |e| e.title.clone(),
-            )
+            path.file_stem()
+                .map_or_else(String::new, |s| s.to_string_lossy().into())
         })
     }
 

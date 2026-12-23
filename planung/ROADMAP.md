@@ -4,8 +4,8 @@ Phasen und Inhalte: [`KONZEPT.md`](KONZEPT.md), Abschnitt 7. Anforderungen je Ph
 
 | Phase | Ziel | Stand |
 |---|---|---|
-| 0 Machbarkeit | Qt-Brücke, Audio-Engine, Erkennung gegen Testkorpus, eigener Time-Stretch, Latenz, Xruns | weitgehend erledigt (synthetisch); echte Aufnahmen und Latenzmessung am Gerät fehlen |
-| 1 MVP (0.1) | E-Bass, Import GP/MIDI, Tab-Lane, Tab, Noten, Spielen/Song/Warten/Werkstatt | große Teile umgesetzt, siehe unten |
+| 0 Machbarkeit | Qt-Brücke, Audio-Engine, Erkennung gegen Testkorpus, eigener Time-Stretch, Latenz, Xruns | weitgehend erledigt; erste eigene Aufnahmen vom 13.10. gemessen, weitere und die Latenzmessung am Gerät fehlen |
+| 1 MVP (0.1) | E-Bass, Import GP/MIDI, Tab-Lane, Tab, Noten, Spielen/Song/Warten/Werkstatt | umgesetzt; offen: Prüfungen an echten Geräten, Pakete (siehe unten) |
 | 2 Lernen (0.2–0.4) | Groove, Griffbrett, adaptive Schwierigkeit, MusicXML | vorgezogen und umgesetzt: Groove-Übungen, Griffbrett-Quiz, Generator, Notendichte, Werkstatt-Zielband, MusicXML |
 | 3 Inhalte (0.5–0.7) | eigene Audiodatei, `.kontra`-Pakete, Etüden, Gehör | vorgezogen und umgesetzt: Backing-Abgleich (Abnahme LH-BIB-06 synthetisch bestanden, #101), `.kontra`, 150 Übungen in neun Stufen mit Stück-Generator (#100), Gehör; offen: Gegenprobe LH-BIB-06 mit echter Aufnahme |
 | 4 Bass komplett (0.8–1.0) | Kontrabass am Mikrofon, Bass über MIDI, Techniken, Stem-Trennung | MIDI-Eingang mit Klaviatur-Ansicht, Mikrofon mit Echo-Kompensation, Techniken erkannt; Rest offen |
@@ -158,11 +158,10 @@ Win1 Rust-Kern ─► Win2 Audio/MIDI ─► Win3 Qt-App ─► Win4 Pfade/Diens
   - **Aussetzer** (`kontra-cli soak`, 2 min, in der VM): ASIO (Focusrite) 4, WASAPI mit Focusrite-Treiber 16, WASAPI
     mit Windows-Treiber 3. Die VM reicht USB-Audio über einen emulierten Controller durch: die Zahlen zeigen, dass
     es läuft, nicht wie gut. Messung auf echtem Windows steht aus.
-  - **Offen aus dem Review von #247:** Die Lizenzliste im Programm (LH-NF-11) nennt im Windows-Paket weder GPLv3
-    noch das ASIO-SDK (sie entsteht für Linux ohne Feature). Die CI prüft den ASIO-Code nur im Release-Build des
-    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). Das SDK steht seit
-    22.12. fest auf 2.3.4 (`scripts/package-windows.sh`); offen: die Version in `ASIO.txt` nennen. Unter
-    Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
+  - Lizenzliste erledigt (22.12., erster Punkt der nächsten Zeile): Das Windows-Paket hat eine eigene Liste
+    (`licences-windows.json`), die GPLv3, ASIO-SDK und FFmpeg nennt; `ASIO.txt` nennt SDK 2.3.4 (Version aus #392).
+    Die SDK-Datei liegt jeder Veröffentlichung bei, die CI prüft den ASIO-Teil mit Clippy und Tests (Eigentümer, 22.12.).
+  - **Offen aus dem Review von #247:** Unter Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
     und Xruns dort messen.
   - **Offen:** Latenz „mit Kabel messen“ (braucht ein Kabel vom Ausgang in den Eingang); MIDI über WinMM mit einem
     Gerät; Ein- und Ausgang auf verschiedenen ASIO-Treibern oder ASIO mit WASAPI gemischt (ein ASIO-Treiber zur
@@ -580,7 +579,8 @@ schon. Bevy: kein Wechsel; Fernsteuerung über AT-SPI, Hot-Reload nur für Kurse
 
 Fehler (zuerst roter Test):
 - [x] F1 Volle Eingangs-Ringe verwerfen Samples stumm, spätere Zeitstempel zu früh (`crates/engine/src/input.rs`, #181).
-- [x] F2 Schwierigste Takte nach Fehlerzahl (LH-BEW-03, #182); offen: „Stelle üben“ aus dem dichtesten Fenster.
+- [x] F2 Schwierigste Takte nach Fehlerzahl (LH-BEW-03, #182); „Stelle üben“ aus dem dichtesten Fenster gebaut (22.12.).
+- [ ] F2 Ein Schlag Vorlauf vor jeder Runde der schwierigsten Stelle (LH-BEW-03): Schleifen sitzen auf ganzen Takten.
 - [x] F3 Falschnoten im Leerlauf (LH-NF-16, gefunden mit E2, 29.10.): Jeder Knackser, jedes Kratzen und Dämpfen löste
   einen Anschlag aus, die Tonhöhe kam vom Netzbrummen (50 Hz, MIDI 31,35) oder fehlte. `idle-line` 41, `idle-room` 26
   Falschnoten je Minute statt höchstens 1. Behoben: Eine Tonhöhe, die schon 200 ms vor dem Anschlag klar zu hören war
@@ -710,7 +710,7 @@ Erkennung und Messung:
   Klick und Ton konnte die Summe über Vollaussteuerung bringen, dort schnitt der Mixer hart. Jetzt liegt auf der
   Summe ein Begrenzer (−1 dBFS, gekoppelt, 80 ms), die Echo-Referenz folgt ihm. Xruns am Scarlett (11.11., `soak`,
   5 min, 80 %): 0. Hörprobe offen.
-- [x] Stimmgerät hört mit (11.11.): Bei „Bass hören“ an und Kabel-Eingang öffnet es auch den Ausgang; der Bass läuft mit Lautstärke und Effekten des Mixers durch (`TunerMonitor`). Offen: Hörprobe, Latenz und Xruns am Scarlett; bei verschiedenen Abtastraten bleibt das Stimmgerät stumm ohne Hinweis.
+- [x] Stimmgerät hört mit (11.11.): Bei „Bass hören“ an und Kabel-Eingang öffnet es auch den Ausgang; der Bass läuft mit Lautstärke und Effekten des Mixers durch (`TunerMonitor`). Offen: Hörprobe, Latenz und Xruns am Scarlett; bei verschiedenen Abtastraten bleibt das Stimmgerät stumm und sagt es (22.12.).
 - [x] E5 Notenende (LH-BEW-10, `h-detect`): Der Tracker folgt jeder Note bis zu ihrem Ende und meldet `NoteEnd`
   (Engine `Event::End`): `Muted` (Pegel ≥ 10 dB binnen 60 ms und 100 ms lang unten, oder bis zum nächsten Anschlag),
   `Decayed` (30 dB unter dem Start), `Replaced` (nächster Anschlag oder Legato-Ton). `korpus ends` (09.11.):
@@ -1213,7 +1213,8 @@ im GUI-Thread: Neuauslegungen je Bild und das Auflisten der Audiogeräte.
 - [x] N3 (mittel, #309): Abspielen listete alle Ausgabegeräte für den Bluetooth-Hinweis (580 ms im GUI-Thread).
 - [x] N4 (mittel, #310): Einstellungen listeten Ein- und Ausgänge vor dem ersten Bild (900 ms); die USB-Wache der
   App listete alle 5 s im GUI-Thread.
-- [ ] N5 (mittel): `tick_standby` und `watch_lost` listen weiter im GUI-Thread (siehe STAND).
+- [x] N5 (mittel, 22.12.): `tick_standby` und `watch_lost` listeten im GUI-Thread; jetzt im Hintergrund
+  (`lists_since`). Am Gerät offen: Wechsel vom Lauf in den Standby und Wiederanstecken unter PipeWire.
 - [ ] N6 (niedrig): Aufbau der Seiten 150–300 ms (Lernen, Griffbrett, Üben, Einstellungen); Messwerte schwanken
   stark mit der Last des Rechners (Load 10–16 bei den Wiederholungen).
   14.11. (Runde 22, release, qa-session, Load 6–9, Klick bis erstes Bild): Bibliothek 340–420 → 220–250 ms (#344:
@@ -1250,10 +1251,13 @@ Orca nicht genutzt, statt dessen der AT-SPI-Baum.
   nicht erreichbar (Bild ab, Strg+Ende, Pfeile).
 - [x] B5 (mittel, #176 mit Kante 1.51): Glossar aus der Übungsliste („?“), dann „Zurück“: Fokus weg, die erste Übung per Tab nicht mehr
   erreichbar.
-- [ ] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
+- [x] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
+  Vor dem Abspielen (22.12.): „Mehr Einstellungen“ neben der Ansicht (#408), Pegelzeile und Hinweis im niedrigen
+  Fenster nebeneinander; bei 1280×720, 150 % haben die Noten mindestens `unit(120)` statt 106 (`tst_workshoproom`).
 - [ ] Extreme Vergrößerung und kleine Auflösungen (Eigentümer, 28.10.): getrennt anschauen, jede Seite und jeder Modus
   bei 200 % und mehr sowie bei kleinen Auflösungen als Screenshot, dazu Ideen je Seite; mit dem Eigentümer
-  entscheiden. Dazu gehört B6 vor dem Abspielen (Vorschlag: Klappe „Einstellungen“).
+  entscheiden. Stand 22.12.: Screenshots bei 200 % und 1280×720/150 % ausgewertet; B6, Suchfeld der
+  Bibliothek und „Noten + Tab“ erledigt, das Quiz mit #400 (Eigentümer: „alle drei“).
 - [x] B7 (mittel, Kante 1.51, übernommen #176): Saitenfarben der Tabulatur in Kante Light auf hellem Grund 1,7–2,6:1, am Beamer kaum lesbar.
 - [ ] B8 (niedrig): Nach Seitenwechsel Fokus auf der ScrollView (behoben Runde 22: sie trägt den Seitentitel als Namen, `PageFocusName`, `tst_pagefocusname`; im Fenster über AT-SPI geprüft); Trenner der Seitenleiste als unbenannte
   Listeneinträge (gehört nach Kante: `KanteScope.popup`); Tempo-Regler mit zwei Tab-Halten (behoben 13.11. mit Kante #164); nach „Klinke direkt“ zeigte der Eingang weiter „Automatisch:
@@ -1313,20 +1317,21 @@ P3 Mira mit P4 Thomas, P2 Jens. Entscheidungen dazu: Runde 15 im Entscheidungs-A
   - M2 (mittel, behoben #147): Strenges Fenster, alle Noten 40 ms früh: „0 % getroffen, 128 ausgelassen“ ohne „zu früh“.
   - M3 (mittel, behoben #149): Pocket-Satz widersprüchlich („2 ms zu früh · meist 8 ms zu spät“).
   - M4 (mittel, behoben #152): Enharmonik in B♭: Liste A♯1, Noten D♭ aus C♯.
-  - M5 (mittel, behoben #156): MusicXML-Akkordsymbole (`<harmony>`) werden nicht gelesen (LH-BIB-03). Offen
-    (niedrig): `<degree>` (z. B. C7♯9, C7sus4) und negativer `<offset>` werden noch nicht gelesen.
+  - M5 (mittel, behoben #156): MusicXML-Akkordsymbole (`<harmony>`) werden nicht gelesen (LH-BIB-03).
+    `<degree>` (z. B. C7♯9, C7sus4) und negativer `<offset>` behoben (22.12.).
   - M6 (mittel, behoben #160): „Alle Noten“ ohne Timing je Note (LH-BEW-01).
   - M9 (mittel, behoben #157): Sechzehntel unlesbar, acht Takte in einer Zeile.
   - M10 (mittel, behoben #140): Generator: Schlusston über sieben Achtel, Takt las sich als 3/4.
   - M15 (mittel, behoben #143): Alt+5 (Klaviatur) fehlte, Tastenliste nannte alte Modi.
-  - Offen (niedrig): M7 Liste „zweiter Blick“ unsortiert; M8 Live-Etikett überdeckt Marken; M11 Fähnchen, Hälse;
-    M12 „in BB“, ♭ im Dateinamen verloren; M13 Generator vergisst Einstellungen; M14 Akkordantworten mit
-    Oktavzahl; M16 Gehör-Versuchsliste unbegrenzt (behoben 10.11.: die letzten 12); M18 Laid-back-Hilfe ohne ms.
+  - Offen (niedrig): M7 Liste „zweiter Blick“ unsortiert (behoben 22.12.:
+    Schwere, dann Cent bzw. ms, sonst Stückreihenfolge); M8 Live-Etikett überdeckt Marken (offen, Kante: Cent-Etikett deckt Nachbarnoten); M11 Fähnchen, Hälse;
+    M12 „in BB“, ♭ im Dateinamen verloren (behoben 22.12.: Titel zeigen B♭, Dateinamen bleiben); M13 Generator vergisst Einstellungen (behoben 22.12.); M14 Akkordantworten mit
+    Oktavzahl (behoben 22.12.); M16 Gehör-Versuchsliste unbegrenzt (behoben 10.11.: die letzten 12); M18 Laid-back-Hilfe ohne ms.
 - **P4 Thomas (J-B5, J-D2, J-G4, J-G6): bestanden nach Befunden; J-D2 nicht prüfbar (Portal-Dialog).**
   - M20 (mittel, Entscheidung): „Kante Light“ bleibt bei dunklem System dunkel (LH-ALL-02).
   - M21 (mittel, behoben #145): Bei 853 px fehlte der Präsentations-Knopf; nur F5 half.
   - M22 (mittel, behoben #145): Nach Esc aus der Präsentation fehlte die Seitenleiste.
-  - M24 (niedrig, offen): Dieselbe Etüde doppelt in der Bibliothek (zwei Pfade).
+  - M24 (niedrig, behoben 22.12.): Dieselbe Etüde doppelt in der Bibliothek (zwei Pfade).
   - M25 (mittel, behoben #164): `.kontra` ohne Loops und Zieltempo, trägt den Fortschritt der Lehrkraft.
   - M26 (mittel, Entscheidung): Kurs nur per CLI anlegbar, Platzhalter „Mein Kurs“ besteht die Prüfung.
   - M27 (mittel, behoben #137): `kontra --help` startete die App mit echtem Eingang.
@@ -1335,14 +1340,16 @@ P3 Mira mit P4 Thomas, P2 Jens. Entscheidungen dazu: Runde 15 im Entscheidungs-A
   - J2 (mittel, behoben #162): MP3-Backing wurde bei jedem Start dekodiert; Debug-Build 20 s eingefroren, Release ~1 s.
     Jetzt Cache, Vorbereitung im Hintergrund, Ladeanzeige.
   - J3 (mittel, behoben #155): Takterkennung rastete auf dem Offbeat ein (+310 ms) und meldete trotzdem „8 von 8 Takten“.
-  - J4 (niedrig, behoben #150): Bibliothek zeigte den internen GP-Titel („001“) statt des Dateinamens; Umbenennen fehlt weiter.
+  - J4 (niedrig, behoben #150): Bibliothek zeigte den internen GP-Titel („001“) statt des Dateinamens; Umbenennen fehlt weiter (behoben 22.12.).
   - J7 (mittel, behoben #142): Nach Eingabe in „Takte“ blieben K und Fußschalter tot; Return/Esc geben frei.
   - J8 (mittel, behoben #148): „Ohne Hilfe prüfen“ floss in Werkstatt-Durchläufe und Dichte-Vorschlag ein.
   - J9 (mittel, behoben #146): Erzeugtes Stück erbte Loop und Tempo des vorigen.
   - J10 (mittel, teils behoben #158, #169): Erzeugtes Stück ohne Teilnamen; „Rock in E“ mit maj7-Akkorden. Akkorde behoben
     (Rock Powerchords #158; Pop, Ballade und Pop-Grooves Dreiklänge #169, Runde 16); Teilnamen brauchen Probenzeichen in Kante.
-  - J11 (mittel, Inhalt): Glossar ohne Abbildungen und Hörbeispiele.
-  - Offen (niedrig): J1b englischer Rohfehler im Kurs-Satz; J5 Mithör-Hinweis ohne ms; J6 Lane 45 px bei Mixer,
+  - J11 (mittel, Inhalt): Glossar ohne Abbildungen und Hörbeispiele. Zehn von rund 60 Begriffen (22.12.).
+  - J1b (niedrig, behoben 22.12.): englischer Rohfehler im Kurs-Satz. Fehler in der Kursdatei selbst nennen Datei und
+    Zeile weiter auf Englisch, für den Autor des Kurses.
+  - Offen (niedrig): J5 Mithör-Hinweis ohne ms; J6 Lane 45 px bei Mixer,
     Mithören und Callout; J12 „bestes Ergebnis“ aus Frei spielen; J13 Sammelbefund (Schlagzeug-Regler
     ohne Schlagzeug, Start zeigt 0:00 trotz Loop; behoben 10.11.: „1 Stücke“, alter Beat-Map nach Entfernen des
     Backings).
@@ -1733,3 +1740,4 @@ Durchgespielt mit gerenderten Aufnahmen (`kontra-cli render`) und Screenshots al
   die Wahl gilt sofort und beendet eine offene Frage zu dem Gerät. Neue `pub`: `Core::set_usb_role`; `pub(crate)`:
   `Core::usb_role`; Invokable `setUsbRole`, Feld `usbRole` im Geräte-JSON. Neue `pub(crate)`: `Core::inputs`, `Core::input_device`, `Core::watch_usb`; `pub`:
   `Core::answer_usb`, `UiEvent::UsbAsk`, `UsbRole`, `Settings::usb_inputs`.
+- [x] LH-LRN-22 (22.12.): Tagesübung auf der Startseite („10 Minuten üben“: Quiz, fällige Stellen, Lektion; „erst aufwärmen“). J-C14 noch nicht mit Personas gespielt.

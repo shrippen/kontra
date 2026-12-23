@@ -19,11 +19,17 @@ Item {
         readonly property string recentJson: "[]"
         function tagsJson() { return "[]" }
         function setTags(path, json) {}
+        property var renamed: []
+        // The renamed row sorts elsewhere, as the page's view does.
+        function renamePiece(path, name) {
+            renamed.push([path, name])
+            root.view = { rows: root.view.rows.slice(1).concat(root.view.rows[0]), groups: [] }
+        }
     }
     property string sort: "title:asc"
     property var view: ({
         rows: [
-            { id: "/a.mid", path: "/a.mid", title: "Alpha", artist: "Amy", format: "MID", origin: "imported",
+            { id: "/a.mid", path: "/a.mid", title: "Alpha", fileTitle: "Alpha", artist: "Amy", format: "MID", origin: "imported",
               bpm: 100, lastPlayed: null, bestPercent: 80, missing: false, tags: [], group: "amy" },
             { id: "/b.mid", path: "/b.mid", title: "Beta", artist: "Amy", format: "GP", origin: "download",
               bpm: null, lastPlayed: null, bestPercent: null, missing: true, tags: ["slap"], group: "amy" },
@@ -151,6 +157,59 @@ Item {
             keyClick(Qt.Key_Backtab)
             wait(50)
             verify(!list.activeFocus, "Backtab leaves the list")
+        }
+
+        // Chooses "rename" in the first row's menu; the dialog's field once it has the focus.
+        function openRename() {
+            var list = findChild(table, "rows")
+            mouseClick(findChild(list.itemAtIndex(0), "more"))
+            var item = findChild(table, "renameItem")
+            tryVerify(function() { return item.visible })
+            mouseClick(item)
+            var field = findChild(findChild(table, "renameDialog").contentItem, "rename")
+            tryVerify(function() { return field.activeFocus }, 1000, "the field has the focus")
+            return field
+        }
+
+        // LH-BIB-17: the menu asks for the name; Enter renames, Esc does not.
+        function test_renameFromTheMenu() {
+            var list = findChild(table, "rows")
+            var dialog = findChild(table, "renameDialog")
+            waitForRendering(list)
+            root.ctl.renamed = []
+            var old = root.view
+            var field = openRename()
+            compare(field.text, "Alpha")
+            keyClick(Qt.Key_X)
+            keyClick(Qt.Key_Escape)
+            tryVerify(function() { return !dialog.visible })
+            compare(root.ctl.renamed.length, 0)
+            verify(findChild(list.itemAtIndex(0), "row").activeFocus, "the focus is back")
+
+            field = openRename()
+            compare(field.text, "Alpha")
+            keyClick(Qt.Key_X)
+            keyClick(Qt.Key_Return)
+            tryVerify(function() { return !dialog.visible })
+            compare(root.ctl.renamed, [["/a.mid", "x"]])
+            verify(findChild(list.itemAtIndex(2), "row").activeFocus, "the focus follows the piece")
+            root.view = old
+        }
+
+        // Review #396: reading a linked folder rebuilds the rows while the player types.
+        function test_renameOutlastsARebuild() {
+            waitForRendering(findChild(table, "rows"))
+            root.ctl.renamed = []
+            var old = root.view
+            openRename()
+            keyClick(Qt.Key_A)
+            root.view = JSON.parse(JSON.stringify(old))
+            wait(50)
+            keyClick(Qt.Key_B)
+            keyClick(Qt.Key_Return)
+            tryVerify(function() { return !findChild(table, "renameDialog").visible })
+            compare(root.ctl.renamed, [["/a.mid", "ab"]])
+            root.view = old
         }
 
         // Review #334: keys the tag field does not take (arrows, page keys) reached the list,

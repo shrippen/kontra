@@ -4,13 +4,12 @@
 //!
 //! ```text
 //! QML ──learn_json / lesson_json / glossary_json──▶ Core ──▶ Learning (session): resolved docs
-//!     ──lesson_ear(id, page, block)──▶ EarQuiz::fixed + LiveEar ──▶ earState (as ear training)
+//!     ──lesson_ear(id, page, block)──▶ EarQuiz::lesson + LiveEar ──▶ earState (as ear training)
 //!     ──lesson_exercise(…)──▶ bundled file or generated one ──▶ openFile, changeSpeed
 //! ```
 
 use crate::bundled::plan_number;
 use crate::{ear, exercise, unix_now, Core, Language, PieceVariety};
-use kontra_model::Pitch;
 use kontra_session::lesson::{Block, Doc, ExerciseRef, Lang, Practice, Span, Tones};
 use kontra_session::{
     place, positions, Answer, LearnState, LearnStore, Learning, LiveSetup, QuestionRef,
@@ -97,6 +96,8 @@ impl Core {
     /// The bundled lessons and added courses seen through the current instrument profile;
     /// `None` only if the embedded files are broken (a test guards that).
     fn learning(&self) -> Option<Learning> {
+        #[cfg(test)]
+        COURSES_READ.set(COURSES_READ.get() + 1);
         let chosen = self.live_course_id().or(self.settings.course.as_deref());
         let chosen = chosen.unwrap_or_default();
         Learning::with_courses(&self.instrument(), &self.courses, chosen)
@@ -568,9 +569,9 @@ impl Core {
             Some(Block::Try(task)) => (task.tones, ear::Match::Exact, false),
             _ => return Err(String::new()),
         };
-        let pitches = place(&tones, &self.instrument());
+        let quiz = ear::EarQuiz::lesson(&tones, &self.instrument(), matching);
         let before = self.ear.take();
-        let started = self.start_lesson_ear(pitches, matching);
+        let started = self.start_lesson_ear(quiz);
 
         // Without an input "try it" still runs: the learner answers by clicking (LH-LRN-08).
         // "Listen" needs the output, so its error stands, and a round of clicks goes on.
@@ -635,12 +636,8 @@ impl Core {
     }
 
     /// Starts the ear-training audio (if not running) with one fixed question.
-    fn start_lesson_ear(
-        &mut self,
-        pitches: Vec<Pitch>,
-        matching: ear::Match,
-    ) -> Result<(), String> {
-        self.ear = Some(ear::EarQuiz::fixed(pitches, matching));
+    fn start_lesson_ear(&mut self, quiz: ear::EarQuiz) -> Result<(), String> {
+        self.ear = Some(quiz);
         if self.live_ear.is_none() {
             self.stop_live();
             self.end_tuner();
@@ -774,13 +771,15 @@ impl Core {
             .iter()
             .map(|p| self.note_label(&p.to_string()))
             .collect();
-        let at: Vec<Value> = positions(tones, &instrument)
-            .into_iter()
-            .map(|(step, string, fret)| {
-                let label = tones.labels.get(step).cloned().unwrap_or_default();
-                json!({ "string": string, "fret": fret, "label": label })
-            })
-            .collect();
+        // A place that sounds more than once is marked (and read out) once.
+        let mut at: Vec<Value> = Vec::new();
+        for (step, string, fret) in positions(tones, &instrument) {
+            let label = tones.labels.get(step).cloned().unwrap_or_default();
+            let mark = json!({ "string": string, "fret": fret, "label": label });
+            if !at.contains(&mark) {
+                at.push(mark);
+            }
+        }
         json!({ "kind": kind, "notes": notes, "positions": at })
     }
 }
@@ -823,6 +822,12 @@ fn escape(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
+#[cfg(test)]
+thread_local! {
+    /// How often this test's thread built a course.
+    static COURSES_READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Dictionary order: umlauts sort with their base letter, ß as ss ("Dämpfen" before "Durch…").
 fn sort_key(title: &str) -> String {
     title
@@ -850,34 +855,18 @@ mod tests {
         text.parse().unwrap()
     }
 
-    /// The fastest of a few runs of `f`, in seconds: less noise from a busy machine.
-    fn fastest(f: impl Fn()) -> f64 {
-        (0..5)
-            .map(|_| {
-                let start = std::time::Instant::now();
-                f();
-                start.elapsed().as_secs_f64()
-            })
-            .fold(f64::MAX, f64::min)
-    }
-
     /// N6: the learn page waited 30-40 ms for its course, because each chapter's question
     /// count built the course's lessons again (16 times for 15 chapters). It is built once.
-    /// The limit leaves room for the folder listings of the chapter pieces (slow on Windows).
     #[test]
     fn the_course_is_read_once_for_the_page() {
         let (core, dir) = core("once");
-        let course = fastest(|| {
-            let _ = core.learning();
-        });
-        let page = fastest(|| {
-            let _ = core.learn_json();
-        });
-        assert!(
-            page < 8.0 * course,
-            "page {page:.4} s, course {course:.4} s"
-        );
+        let before = COURSES_READ.get();
+        let page = parse(&core.learn_json());
         let _ = std::fs::remove_dir_all(dir);
+
+        let chapters = page["chapters"].as_array().map_or(0, Vec::len);
+        assert!(chapters > 1, "{chapters} chapters");
+        assert_eq!(COURSES_READ.get() - before, 1);
     }
 
     /// German puts umlauts with their base letter: "Dämpfen" before "Durchgangston" (QA 27.10.).

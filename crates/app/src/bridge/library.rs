@@ -4,7 +4,7 @@ use super::{file_url, local_path, q, qobject};
 use core::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
-use kontra_appcore::{Core, DataImport, PackageAudio};
+use kontra_appcore::{Core, DailyMove, DataImport, PackageAudio};
 use std::path::PathBuf;
 
 impl qobject::Controller {
@@ -195,6 +195,21 @@ impl qobject::Controller {
         self.as_mut().set_recent_json(q(&recent));
     }
 
+    // The loaded piece and the setlists show the name too.
+    pub(super) fn rename_piece(mut self: Pin<&mut Self>, path: &QString, name: &QString) {
+        self.as_mut()
+            .core()
+            .rename_piece(&local_path(&path.to_string()), &name.to_string());
+        let (recent, title) = {
+            let this = self.as_ref();
+            let core = &this.rust().core;
+            (core.recent_json(), core.loaded_title())
+        };
+        self.as_mut().set_recent_json(q(&recent));
+        self.as_mut().set_title(q(&title));
+        self.as_mut().refresh_setlists();
+    }
+
     pub(super) fn tags_json(&self) -> QString {
         q(&self.rust().core.tags_json())
     }
@@ -228,6 +243,15 @@ impl qobject::Controller {
     pub(super) fn home_json(&self) -> QString {
         let offset_s = cxx_qt_lib::QDateTime::current_date_time().offset_from_utc();
         q(&self.rust().core.home_json(offset_s))
+    }
+
+    pub(super) fn daily(mut self: Pin<&mut Self>, action: &QString) -> QString {
+        let action = match action.to_string().as_str() {
+            "start" => DailyMove::Start,
+            "next" => DailyMove::Next,
+            _ => DailyMove::Stop,
+        };
+        q(&self.as_mut().core().daily(action))
     }
 
     pub(super) fn exercises_json(&self) -> QString {
@@ -287,7 +311,7 @@ impl qobject::Controller {
         ) else {
             return false;
         };
-        match self.as_mut().core().generate_exercise(&spec) {
+        match self.as_mut().core().generate_chosen_piece(&spec) {
             Ok(path) => self.as_mut().open_file(&q(&path.to_string_lossy())),
             Err(e) => {
                 self.as_mut().show_error(&e);

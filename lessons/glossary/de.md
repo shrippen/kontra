@@ -3,6 +3,7 @@ id: leersaite
 for: strings
 lesson: bass-teile
 Eine Saite, die du anschlägst, ohne sie zu greifen. In Tabulaturen steht dafür eine 0.
+::: listen root=A steps="0" labels="0" string=A
 
 ## Bund
 id: bund
@@ -15,6 +16,7 @@ Du greifst direkt dahinter.
 ::: variant for=fretless
 Dein Bass hat keine; die Markierungen zeigen, wo sie wären, und dort greifst du.
 :::
+::: listen root=A steps="0 1 2" labels="0 1 2" string=A
 
 ## Stimmen
 id: stimmen
@@ -90,6 +92,7 @@ Schreibweise für Saiteninstrumente: Linien sind Saiten (die tiefste unten), Zah
 id: halbton
 lesson: halbton
 Der kleinste Schritt zwischen zwei Tönen. Zwölf Halbtöne ergeben eine Oktave.
+::: listen root=E steps="0 1" labels="E F"
 
 ## Ganzton
 id: ganzton
@@ -110,11 +113,13 @@ Der Ton, nach dem ein Akkord oder eine Tonleiter heißt: in A-Dur das A. Basslin
 id: oktave
 lesson: oktave
 Zwölf Halbtöne über einem Ton: derselbe Ton, höher. Beide klingen fast wie einer.
+::: listen root=A steps="0 12" labels="1 8"
 
 ## Quinte
 id: quinte
 lesson: grundton-quinte
 Sieben Halbtöne über dem Grundton. Klingt mit ihm stark und offen; Grundton und Quinte sind ein Fundament vieler Basslinien.
+::: listen root=A steps="0 7" labels="1 5"
 
 ## Saitenwechsel
 id: saitenwechsel
@@ -143,6 +148,10 @@ Der Abstand zwischen zwei Tönen, gezählt in Halbtönen: Terz, Quarte, Quinte, 
 id: terz
 lesson: terzen
 Drei (kleine Terz) oder vier Halbtöne (große Terz) über dem Grundton. Sie entscheidet, ob ein Akkord nach Moll oder Dur klingt.
+
+Zu hören: erst die kleine, dann die große Terz.
+::: listen root=A steps="0 3" labels="1 b3"
+::: listen root=A steps="0 4" labels="1 3"
 
 ## Quarte
 id: quarte
@@ -189,6 +198,10 @@ Mehrere Töne, die zusammen klingen. Der Bass spielt meist seinen Grundton oder 
 id: dreiklang
 lesson: dreiklang
 Akkord aus Grundton, Terz und Quinte. Mit großer Terz Dur, mit kleiner Terz Moll.
+
+Zu hören: erst Dur, dann Moll.
+::: listen root=A steps="0 4 7" labels="1 3 5"
+::: listen root=A steps="0 3 7" labels="1 b3 5"
 
 ## Arpeggio
 id: arpeggio
@@ -240,6 +253,8 @@ id: ghost-note
 for: strings
 lesson: ghost-notes
 Ein sehr leiser, kurzer Ton zwischen betonten Tönen, mehr gefühlt als gehört.
+In Tabulaturen steht sie in Klammern.
+::: listen root=A steps="2 0 2 0" labels="2 (0) 2 (0)" string=A rhythm="2 2 2 2" accents="n g n g"
 
 ## Dead Note
 id: dead-note
@@ -286,6 +301,7 @@ Drei gleiche Töne in der Zeit von zwei. Gezählt „1 Tri ol“.
 id: shuffle
 lesson: shuffle
 Achtel lang, kurz statt gleich lang; klingt wie eine Triole ohne Mitte.
+::: listen root=E steps="0 0 0 0 0 0 0 0" rhythm="2 1 2 1 2 1 2 1"
 
 ## Slide
 id: slide
@@ -298,6 +314,7 @@ id: hammer-on
 for: strings
 lesson: hammer-pull
 Ein Finger der Greifhand schlägt auf eine höhere Stelle derselben Saite; der Ton klingt ohne Anschlag.
+::: listen root=A steps="0 2" labels="1 h" rhythm="2 4" accents="n h"
 
 ## Pull-off
 id: pull-off

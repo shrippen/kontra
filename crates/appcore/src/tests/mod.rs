@@ -6,18 +6,24 @@ use kontra_session::{NoteResult, OutsideNote};
 
 mod breath;
 mod coaching;
+mod device_watch;
 mod exercises;
 mod folder_import;
 mod fx_plugins;
+mod glossary;
+mod hardest;
 mod library;
 mod library_view;
 mod llm;
 mod muting;
 mod notation;
 mod note_list;
+mod piece_choice;
 mod playback;
+mod rename;
 mod save;
 mod settings;
+mod twins;
 mod update;
 
 fn demo() -> PathBuf {
