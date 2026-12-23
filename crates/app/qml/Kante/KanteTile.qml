@@ -7,7 +7,8 @@ import "."
  * alone: name and figure sit below), selection as a cyan frame and tick, keyboard
  * focus as four cyan brackets that lock on. Put the image in the stage
  * (`content`), or set `source` (an image url, scaled to fill the stage, cropped); `figure` is
- * the number on the right (98 %). Without an image (no `source` yet, still loading or failed) the
+ * the number on the right (98 %). A picture nobody judges has `tier: KanteTile.Tier.None`: a plain
+ * bar and a muted figure. Without an image (no `source` yet, still loading or failed) the
  * stage shows a neutral placeholder, a framed sunken field with a picture sign. Name and figure
  * are optional: with both empty the caption row is left out and the tile is as high as its stage.
  * Live data: `fresh()` runs a cyan line along the bottom edge, `stale` dims the tile and
@@ -21,7 +22,8 @@ FocusScope {
     enum Tier {
         Good,
         Check,
-        Bad
+        Bad,
+        None
     }
 
     property int tier: KanteTile.Tier.Good
@@ -58,28 +60,35 @@ FocusScope {
     Timer { id: editTimer; interval: tile.editIndex * 70; onTriggered: tile._editShown = true }
 
     readonly property color tone: tier === KanteTile.Tier.Bad ? KanteStyle.negativeTextColor
-        : (tier === KanteTile.Tier.Check ? KanteStyle.warningColor : KanteStyle.positiveTextColor)
+        : (tier === KanteTile.Tier.Check ? KanteStyle.warningColor
+        : (tier === KanteTile.Tier.None ? KanteStyle.mutedTextColor : KanteStyle.positiveTextColor))
 
     implicitWidth: KanteStyle.unit(180)
-    implicitHeight: implicitWidth / stageAspect + (captioned ? KanteStyle.unit(34) : KanteStyle.unit(8))
+    implicitHeight: (width > 0 ? width : implicitWidth) / stageAspect + (captioned ? KanteStyle.unit(34) : KanteStyle.unit(8))
     activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: [tile.name, tile.figure].filter(part => part !== "").join(", ")
+    Accessible.onPressAction: tile.clicked()
 
     Keys.onReturnPressed: clicked()
     Keys.onEnterPressed: clicked()
     Keys.onSpacePressed: clicked()
 
     KanteCard {
+        objectName: "kanteTileCard"
         anchors.fill: parent
         color: KanteStyle.cardColor
-        barColor: tile._editShown ? KanteStyle.focusColor : tile.tone
+        barColor: tile._editShown ? KanteStyle.focusColor
+            : tile.tier === KanteTile.Tier.None ? KanteStyle.frameColor : tile.tone
         chamfer: KanteStyle.chamferSmall
     }
 
     Item {
         id: stage
-        x: 0
+        // A stepped card: one step in from the sides, or the picture fills the notches.
+        x: KanteOutline.reach(tile.width, tile.height, KanteStyle.chamferSmall) > 0 ? KanteStyle.cornerStep : 0
         y: KanteStyle.unit(4)
-        width: parent.width
+        width: parent.width - 2 * x
         height: width / tile.stageAspect
         clip: true
         opacity: tile.stale ? 0.55 : 1
@@ -149,13 +158,30 @@ FocusScope {
         }
     }
 
-    // Selected: cyan frame and a tick in a cyan square.
-    Rectangle {
+    // A 2 px frame over the card: square, on a stepped card along the stair.
+    component Frame: Rectangle {
+        id: frame
+        property color line
+        readonly property bool stepped: KanteOutline.stepped(KanteStyle.chamferSmall, 0)
         anchors.fill: parent
-        visible: tile.selected
         color: "transparent"
-        border.width: 2
-        border.color: KanteStyle.focusColor
+        border.width: stepped ? 0 : 2
+        border.color: line
+        Loader {
+            anchors.fill: parent
+            active: frame.stepped
+            sourceComponent: KantePolygon {
+                strokeColor: frame.line
+                strokeWidth: 2
+                cutTopRight: KanteStyle.chamferSmall
+            }
+        }
+    }
+
+    // Selected: cyan frame and a tick in a cyan square.
+    Frame {
+        visible: tile.selected
+        line: KanteStyle.focusColor
     }
     Rectangle {
         visible: tile.selected
@@ -173,20 +199,9 @@ FocusScope {
     }
 
     // Picked (dragged): cyan frame, tint and a square handle bottom-right.
-    Rectangle {
+    KantePickedFrame {
         anchors.fill: parent
         visible: tile.picked
-        color: KanteStyle.tint(KanteStyle.focusColor, 0.14)
-        border.width: 2
-        border.color: KanteStyle.focusColor
-        Rectangle {
-            width: KanteStyle.unit(10)
-            height: width
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 2
-            color: KanteStyle.focusColor
-        }
     }
 
     KanteBrackets {
@@ -196,18 +211,18 @@ FocusScope {
 
     KanteLiveLine {
         id: liveLine
+        // Between the stairs, where the card steps.
+        anchors.leftMargin: KanteOutline.reach(tile.width, tile.height, KanteStyle.chamferSmall)
+        anchors.rightMargin: anchors.leftMargin
         stale: tile.stale
         staleText: tile.staleText
         ageLift: KanteStyle.unit(28)
     }
 
     HoverHandler { id: hover }
-    Rectangle {
-        anchors.fill: parent
+    Frame {
         visible: hover.hovered && !tile.selected
-        color: "transparent"
-        border.width: 2
-        border.color: KanteStyle.frameColor
+        line: KanteStyle.frameColor
     }
     TapHandler { onTapped: { tile.forceActiveFocus(); tile.clicked() } }
 }

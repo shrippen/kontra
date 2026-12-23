@@ -246,12 +246,16 @@ FocusScope {
                         visible: !bar.band && tab.current && tab.inView
                         fillColor: KanteStyle.cardColor
                         cutTopRight: KanteStyle.chamferSmall
+                        steppedSides: KanteOutline.Stepped.Upper
                     }
                     // Marker line along the top edge of the current tab.
                     Rectangle {
                         objectName: "kantePageMarker"
                         visible: !bar.band && tab.current
-                        width: parent.width - KanteStyle.chamferSmall
+                        readonly property real stair: KanteOutline.reach(parent.width, parent.height,
+                                                                         KanteStyle.chamferSmall)
+                        x: stair
+                        width: parent.width - (stair > 0 ? 2 * stair : KanteStyle.chamferSmall)
                         height: Math.max(2, KanteStyle.unit(3))
                         color: KanteStyle.focusColor
                     }
@@ -263,6 +267,7 @@ FocusScope {
                         strokeColor: bar.band ? KanteStyle.strongTextColor : KanteStyle.focusColor
                         strokeWidth: 1
                         cutTopRight: KanteStyle.chamferSmall
+                        steppedSides: KanteOutline.Stepped.Upper
                     }
 
                     // In Band the labels keep their width (so the segments sit where the tabs

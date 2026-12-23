@@ -4,8 +4,7 @@ import "."
 /**
  * Input level (Kante 1.23, for Kontra): RMS as a bar, the peak as a tick, on a scale of
  * −rangeDb..0 dBFS with three zones: too quiet, good, too loud. The zone the peak is in
- * is named in words (its label bold and underlined) and in the read-out, so it never
- * hangs on colour; `clipped` lights the clip box with its word and a cross.
+ * is named in words (its label bold and underlined), so it never hangs on colour; `clipped` lights the clip box with its word and a cross.
  *
  *   peakDb, rmsDb   levels in dBFS (≤ 0; below −rangeDb is silence)
  *   clipped         the input clipped (the app holds it for a while)
@@ -50,7 +49,7 @@ Item {
     TextMetrics {
         id: clipMetrics
         font: KanteStyle.labelFont()
-        text: meter.clipText
+        text: KanteStyle.caps(meter.clipText, font)
     }
 
     Item {
@@ -59,14 +58,16 @@ Item {
         height: Math.max(titleText.height, valueText.height)
         Text {
             id: titleText
-            text: meter.title
+            text: KanteStyle.caps(meter.title, font)
+            Accessible.name: meter.title
             color: KanteStyle.mutedTextColor
             font: KanteStyle.labelFont()
         }
         Text {
             id: valueText
             anchors.right: parent.right
-            text: meter.peakText + " · " + meter.zoneText
+            objectName: "levelValue"
+            text: meter.peakText
             color: KanteStyle.textColor
             font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, true)
         }
@@ -134,7 +135,8 @@ Item {
                 color: KanteStyle.onStateColor
             }
             Text {
-                text: meter.clipText
+                text: KanteStyle.caps(meter.clipText, font)
+                Accessible.name: meter.clipText
                 color: meter.clipped ? KanteStyle.onStateColor : KanteStyle.disabledTextColor
                 font: KanteStyle.labelFont()
             }
