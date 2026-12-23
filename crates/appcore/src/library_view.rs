@@ -168,11 +168,11 @@ impl Row {
     }
 
     fn matches(&self, words: &[String]) -> bool {
-        let folder = self.folder_label().to_lowercase();
+        let folder = typed(&self.folder_label());
         words.iter().all(|w| {
             self.title_key.contains(w)
-                || self.artist.to_lowercase().contains(w)
-                || self.tags.iter().any(|t| t.to_lowercase().contains(w))
+                || typed(&self.artist).contains(w)
+                || self.tags.iter().any(|t| typed(t).contains(w))
                 || folder.contains(w)
         })
     }

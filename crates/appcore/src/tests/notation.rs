@@ -315,7 +315,7 @@ fn german_note_names() {
 }
 
 /// QA M7: off-pitch notes are told in cents but were ordered by their timing, so the list read
-/// unsorted. Missed and wrong notes have no deviation: piece order.
+/// unsorted. Missed and wrong notes keep the piece's order.
 #[test]
 fn hardest_notes_rank_by_the_deviation_that_counts() {
     let note = |index: usize, severity: u8, offset: Option<f64>, cents: f64| json!({ "index": index, "severity": severity, "offsetMs": offset, "cents": cents });

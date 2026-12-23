@@ -168,9 +168,7 @@ impl Core {
         // Saves the library and lays the bars on the backing as the sender aligned them.
         self.apply_beat_map()?;
 
-        let title = self
-            .arrangement()
-            .map_or_else(String::new, |a| a.title.clone());
+        let title = self.loaded_title();
         let percent = (self.target_speed() * 100.0).round().to_string();
         let text = self.tr(
             "package.opened",
