@@ -196,12 +196,23 @@ impl Core {
 
     /// Whether the loaded bundled exercise trains muting (goal "rests", LH-BEW-10).
     pub(crate) fn loaded_goal_is_muting(&self) -> bool {
+        self.loaded_goal_key() == Some(MUTING_GOAL)
+    }
+
+    /// The glossary place of the loaded exercise's goal, e.g. "goal.timing" (LH-LRN-09); "" for
+    /// other pieces.
+    pub fn loaded_goal_topic(&self) -> String {
+        self.loaded_goal_key()
+            .map_or_else(String::new, |goal| format!("goal.{goal}"))
+    }
+
+    fn loaded_goal_key(&self) -> Option<&'static str> {
         let stem = self
             .loaded_path()
             .filter(|p| self.is_bundled(p))
             .and_then(|p| p.file_stem())
             .map(|s| s.to_string_lossy().into_owned());
-        stem.and_then(|s| bundled_goal_key(&s)) == Some(MUTING_GOAL)
+        stem.and_then(|s| bundled_goal_key(&s))
     }
 
     /// Whether any run of the piece at `path` sits (`run_sits`).

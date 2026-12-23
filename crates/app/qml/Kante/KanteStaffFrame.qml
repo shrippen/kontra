@@ -15,7 +15,8 @@ import QtQuick
  *               lays all out again, once per turn of the event loop however many inputs
  *               changed. `layoutLine(first, per)` is the staff's own layout of one line;
  *               `lineModel` holds the line indexes on show. `lineAdd`, `lineRemove`,
- *               `lineDisplaced` are the ListView's transitions.
+ *               `lineDisplaced` are the ListView's transitions, for KanteStaffLines, which draws
+ *               the lines. sections() places the rehearsal marks of a line.
  *   loop        cutLoop() cuts the loop range into lines; `headerWidth`, `barWidth` locate a bar.
  *   grid        xOf(): x of a time in a bar. `alignTo` (1.86) names a second staff with the same
  *               bars: header and bar padding are then the wider of both, so a time has the
@@ -181,6 +182,24 @@ QtObject {
         }
         return out
     }
+    /**
+     * The rehearsal marks (1.50) of the line with the bars `first` to `last`: over the first bar
+     * of a part, `inset` in, as wide as the room up to the next mark or the line's end, less
+     * `gap`: [{x, text, maxW}].
+     */
+    function sections(bl, first, last, inset, gap) {
+        const out = []
+        let right = headerWidth + (last - first + 1) * barWidth
+        for (let b = last; b >= first; b--) {
+            if (bl[b].section === "") {
+                continue
+            }
+            const x = headerWidth + (b - first) * barWidth + inset
+            out.push({ x: x, text: bl[b].section, maxW: right - x - gap })
+            right = x
+        }
+        return out.reverse()
+    }
     /** Bar b of the other staff; none alone or without the same bars, then each keeps its grid. */
     function twinBar(bars, b) {
         return alignTo && alignTo.barList.length === bars.length ? alignTo.barList[b] : null
@@ -216,36 +235,27 @@ QtObject {
     }
 
     /**
-     * The loop cut into lines: per line the part of [from, to] it shows: [{x, w, sys, left,
-     * right}]. left / right: the loop starts / ends on this line (bracket edge), else it runs
-     * on (open edge). `bl` the bars with `time` and `end`; `xOf(t, b)` the staff's x of a time
-     * in a bar.
+     * The part of the loop [from, to] on the line that starts at bar `first`: [{x, w, left,
+     * right}], none or one. left / right: the loop starts / ends on this line (bracket edge),
+     * else it runs on (open edge). `bl` the bars with `time` and `end`; `xOf(t, b)` the
+     * staff's x of a time in a bar.
      */
-    function cutLoop(first, per, nsys, w, bl, from, to, xOf) {
-        const out = []
-        if (w <= 0 || bl.length === 0 || from < 0 || to <= from) {
-            return out
+    function cutLoop(first, per, w, bl, from, to, xOf) {
+        const last = Math.min(bl.length - 1, first + per - 1)
+        if (w <= 0 || last < first || from < 0 || to <= from) {
+            return []
         }
 
-        const last = Math.min(bl.length - 1, first + per * nsys - 1)
-        for (let s = 0; s < nsys; s++) {
-            const b0 = first + s * per
-            const b1 = Math.min(last, b0 + per - 1)
-            if (b1 < b0) {
-                break
-            }
-            const t0 = Math.max(from, bl[b0].time)
-            const t1 = Math.min(to, bl[b1].end)
-            if (t1 <= t0 + 1e-6) {
-                continue
-            }
-
-            // The bar of each edge, kept on this line; the end belongs to the bar before it.
-            const x0 = loopX(bl, t0, Math.max(b0, Math.min(b1, barAt(bl, t0))), xOf)
-            const x1 = loopX(bl, t1, Math.max(b0, Math.min(b1, barAt(bl, t1 - 1e-3))), xOf)
-            out.push({ x: x0, w: Math.max(1, x1 - x0), sys: s, left: from >= bl[b0].time - 1e-6,
-                       right: to <= bl[b1].end + 1e-6 })
+        const t0 = Math.max(from, bl[first].time)
+        const t1 = Math.min(to, bl[last].end)
+        if (t1 <= t0 + 1e-6) {
+            return []
         }
-        return out
+
+        // The bar of each edge, kept on this line; the end belongs to the bar before it.
+        const x0 = loopX(bl, t0, Math.max(first, Math.min(last, barAt(bl, t0))), xOf)
+        const x1 = loopX(bl, t1, Math.max(first, Math.min(last, barAt(bl, t1 - 1e-3))), xOf)
+        return [{ x: x0, w: Math.max(1, x1 - x0), left: from >= bl[first].time - 1e-6,
+                  right: to <= bl[last].end + 1e-6 }]
     }
 }

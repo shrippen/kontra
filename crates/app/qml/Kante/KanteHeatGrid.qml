@@ -143,94 +143,28 @@ FocusScope {
     signal activated(int row, int column)
 
     readonly property int rowCount: Math.max(rowLabels.length, cells.length)
-    readonly property int columnCount: {
-        let n = columnLabels.length
-        for (let r = 0; r < cells.length; r++) {
-            n = Math.max(n, cells[r] ? cells[r].length : 0)
-        }
-        return n
-    }
-    readonly property var dataRange: {
-        let lo = Infinity
-        let hi = -Infinity
-        for (let r = 0; r < cells.length; r++) {
-            for (let c = 0; cells[r] && c < cells[r].length; c++) {
-                const v = valueOf(r, c)
-                if (!isNaN(v)) {
-                    lo = Math.min(lo, v)
-                    hi = Math.max(hi, v)
-                }
-            }
-        }
-        return lo <= hi ? [lo, hi] : [0, 1]
-    }
+    readonly property int columnCount: cellData.columnCountOf(grid)
+    readonly property var dataRange: cellData.rangeOf(grid)
     readonly property real scaleMin: isNaN(minValue) ? dataRange[0] : minValue
     readonly property real scaleMax: isNaN(maxValue) ? dataRange[1] : maxValue
-    readonly property bool hasEmpty: {
-        for (let r = 0; r < rowCount; r++) {
-            for (let c = 0; c < columnCount; c++) {
-                if (isEmpty(r, c)) {
-                    return true
-                }
-            }
-        }
-        return false
-    }
+    readonly property bool hasEmpty: cellData.anyEmpty(grid)
 
     /** Some cell can take the focus (with showEmpty false, not every cell is a gap). */
     readonly property bool hasFocusable: rowCount > 0 && columnCount > 0 && (showEmpty || hasData)
-    readonly property bool hasData: {
-        for (let r = 0; r < rowCount; r++) {
-            for (let c = 0; c < columnCount; c++) {
-                if (!isEmpty(r, c)) {
-                    return true
-                }
-            }
-        }
-        return false
-    }
+    readonly property bool hasData: cellData.anyData(grid)
     /**
      * The text of every cell, by row and column. Worked out in a binding, so that what the
      * formatter reads outside the grid (a language, a unit) is tracked: a change draws the cells anew.
      */
-    readonly property var _texts: {
-        const out = []
-        for (let r = 0; r < rowCount; r++) {
-            const row = []
-            for (let c = 0; c < columnCount; c++) {
-                row.push(textOf(r, c))
-            }
-            out.push(row)
-        }
-        return out
-    }
+    readonly property var _texts: cellData.textsOf(grid)
     /** All values alike on the scale: one level (0). */
     readonly property bool flat: scaleMax - scaleMin <= 0
 
     property var _cellItems: ({})
     /** Right to left: the first column stands on the right. */
     readonly property bool _rtl: header.effectiveLayoutDirection === Qt.RightToLeft
-    /**
-     * What each level looks like, by level + 1 (so no data is 0): fill, frame, plate, the
-     * number's colour and the inner line of the focus ring. One contrast calculation per level
-     * and theme, not one per cell.
-     */
-    readonly property var _looks: {
-        const out = []
-        for (let level = -1; level <= 4; level++) {
-            const fill = fillOf(level)
-            const ink = inkOf(fill)
-            const plate = level >= 0 && KanteStyle.contrastOf(over(ink, fill), fill) < minContrast
-            out.push({
-                color: level < 0 ? "transparent" : KanteStyle.levelColor(level, 4),
-                framed: level <= 0,
-                plate: plate,
-                ink: level < 0 ? KanteStyle.mutedTextColor : plate ? KanteStyle.strongTextColor : ink,
-                ringInner: ringInnerOf(level)
-            })
-        }
-        return out
-    }
+    /** What each level looks like, by level + 1. One contrast calculation per level and theme, not one per cell. */
+    readonly property var _looks: cellData.looksOf(grid)
     // Whatever the canvas draws from: a change repaints it.
     readonly property var _paintDeps: [cells, _texts, _looks, showValues, showEmpty, emptyText, formatter, unit, scaleMin,
         scaleMax, cellWidth, cellSide, spacing, valueFont, _rtl, ringRoom, headerHeight, view.contentX,
@@ -249,45 +183,12 @@ FocusScope {
     readonly property real cellSide: Math.max(cellSize, fillSide)
     /** Width of a cell: the natural width, or the fill side when that is larger. */
     readonly property real cellWidth: Math.max(naturalCellWidth, cellSide)
-    // Cells as wide as the widest text (and the widest column label lying flat).
-    readonly property real naturalCellWidth: {
-        let w = cellSize
-        for (let r = 0; showValues && r < rowCount; r++) {
-            for (let c = 0; c < columnCount; c++) {
-                w = Math.max(w, valueMetrics.advanceWidth(textOf(r, c)) + KanteStyle.unit(8))
-            }
-        }
-        if (columnLabelsVertical) {
-            w = Math.max(w, labelMetrics.height + KanteStyle.unit(4))
-        } else {
-            for (const label of columnLabels.concat(reserveColumnLabels)) {
-                w = Math.max(w, labelMetrics.advanceWidth(String(label)) + KanteStyle.unit(4))
-            }
-        }
-        return Math.ceil(w)
-    }
-    /** Row labels as wide as the widest label (and the row title). */
-    readonly property real naturalLabelWidth: {
-        // The title as drawn (capitals and letter spacing of the label font), not its bare advance.
-        let w = rowTitle !== "" ? rowTitleProbe.implicitWidth : 0
-        // Measured anew when the row label font changes.
-        void rowLabelMetrics.font
-        for (const label of rowLabels.concat(reserveRowLabels)) {
-            w = Math.max(w, rowLabelMetrics.advanceWidth(String(label)))
-        }
-        return Math.ceil(w)
-    }
+    readonly property real naturalCellWidth: places.cellWidthOf(grid, valueMetrics, labelMetrics)
+    readonly property real naturalLabelWidth: places.labelWidthOf(grid, rowTitleProbe, rowLabelMetrics)
     /** Width of the row labels: the natural width, at most `rowLabelWidth`. */
     readonly property real labelWidth: rowLabelWidth > 0 ? Math.min(naturalLabelWidth, rowLabelWidth) : naturalLabelWidth
     /** Length of an upright column label: the longest, at most `columnLabelMaxLength`. */
-    readonly property real columnLabelLength: {
-        let w = 0
-        for (const label of columnLabels.concat(reserveColumnLabels)) {
-            w = Math.max(w, labelMetrics.advanceWidth(String(label)))
-        }
-        w = Math.ceil(w) + 1
-        return columnLabelMaxLength > 0 ? Math.min(w, columnLabelMaxLength) : w
-    }
+    readonly property real columnLabelLength: places.labelLengthOf(grid, labelMetrics)
     // The header line: lying labels and the row title share a baseline; upright labels start on
     // one line above the cells, the row title stands on it.
     readonly property real headerHeight: columnLabelsVertical
@@ -308,162 +209,50 @@ FocusScope {
     /** True while the cells scroll under the row labels. */
     readonly property bool scrolling: view.contentWidth > view.width + 0.5
     /** The legend's entries as KanteLegend takes them ({color, text}). */
-    readonly property var legendModel: {
-        const out = []
-        // A flat scale (all values alike) has one level, 0.
-        const levels = flat ? [0] : legendLevels
-        for (let i = 0; i < levels.length; i++) {
-            const k = Math.max(0, Math.min(4, levels[i]))
-            out.push({ color: KanteStyle.levelColor(k, 4), text: legendText(k) })
-        }
-        // No data: a framed key like the framed cell, or a blank one like the gap.
-        if (hasEmpty && noDataText !== "") {
-            out.push(showEmpty ? { color: "transparent", text: emptyText + " " + noDataText, frame: true }
-                               : { color: "transparent", text: noDataText, frame: false })
-        }
-        return out
+    readonly property var legendModel: cellData.legendOf(grid)
+    readonly property real legendNaturalWidth: places.legendWidthOf(grid, legendTitleText, smallMetrics)
+
+    // What a cell holds, says and looks like (KanteHeatCells), and where it stands and where
+    // the focus goes (KanteHeatPlaces); the grid hands on what apps call.
+    KanteHeatCells {
+        id: cellData
     }
-    // The legend on one line, so an unsized grid is wide enough for it.
-    readonly property real legendNaturalWidth: {
-        let w = legendTitle !== "" ? legendTitleText.implicitWidth + KanteStyle.unit(12) : 0
-        for (let i = 0; i < legendModel.length; i++) {
-            w += KanteStyle.swatchSize + KanteStyle.unit(6) + smallMetrics.advanceWidth(legendModel[i].text) + KanteStyle.unit(12)
-        }
-        return Math.ceil(w)
+    KanteHeatPlaces {
+        id: places
     }
 
     /** Entry of a cell as given: a number, null or an object. */
-    function entryOf(r, c) {
-        const row = cells[r]
-        return row && c < row.length ? row[c] : null
-    }
+    function entryOf(r, c) { return cellData.entryOf(grid, r, c) }
     /** Value of a cell; NaN without data. */
-    function valueOf(r, c) {
-        const e = entryOf(r, c)
-        if (e === null || e === undefined) {
-            return NaN
-        }
-        const v = typeof e === "object" ? e.value : e
-        return v === null || v === undefined || v === "" ? NaN : Number(v)
-    }
-    function hasLabel(r, c) {
-        const e = entryOf(r, c)
-        return !!e && typeof e === "object" && e.label !== undefined && e.label !== null
-    }
+    function valueOf(r, c) { return cellData.numberOf(grid, r, c) }
+    function hasLabel(r, c) { return cellData.hasLabel(grid, r, c) }
     /** A cell without a value and without a label. */
-    function isEmpty(r, c) {
-        return isNaN(valueOf(r, c)) && !hasLabel(r, c)
-    }
+    function isEmpty(r, c) { return cellData.isEmpty(grid, r, c) }
     /** A cell the focus can go to: inside the grid, and drawn. */
-    function focusable(r, c) {
-        return r >= 0 && r < rowCount && c >= 0 && c < columnCount && (showEmpty || !isEmpty(r, c))
-    }
+    function focusable(r, c) { return places.focusable(grid, r, c) }
     /** A value as the cells and the legend show it. */
-    function format(v) {
-        if (typeof formatter === "function") {
-            return String(formatter(v))
-        }
-        return Math.round(v * 10) / 10 + unit
-    }
+    function format(v) { return cellData.format(grid, v) }
     /** Text in a cell: its label, the formatted value or `emptyText`. */
-    function textOf(r, c) {
-        if (hasLabel(r, c)) {
-            return String(entryOf(r, c).label)
-        }
-        const v = valueOf(r, c)
-        return isNaN(v) ? emptyText : format(v)
-    }
+    function textOf(r, c) { return cellData.textOf(grid, r, c) }
     /** Level 0 to 4 of a value on the scale, -1 for no data. */
-    function levelOf(v) {
-        if (isNaN(v)) {
-            return -1
-        }
-        const span = scaleMax - scaleMin
-        if (span <= 0) {
-            return 0
-        }
-        return Math.max(0, Math.min(4, Math.round((v - scaleMin) / span * 4)))
-    }
-    /** Entry i of `names`, else of `labels`, else "" (no invented index: a gap stays a gap). */
-    function pick(names, labels, i) {
-        if (names && i < names.length && String(names[i]) !== "") {
-            return String(names[i])
-        }
-        return labels && i < labels.length ? String(labels[i]) : ""
-    }
-    function rowName(r) {
-        return pick(rowNames, rowLabels, r)
-    }
-    function columnName(c) {
-        return pick(columnNames, columnLabels, c)
-    }
+    function levelOf(v) { return cellData.levelOf(grid, v) }
+    /** Entry i of `names`, else of `labels`, else "". */
+    function pick(names, labels, i) { return cellData.pick(names, labels, i) }
+    function rowName(r) { return cellData.rowName(grid, r) }
+    function columnName(c) { return cellData.columnName(grid, c) }
     /** What a screen reader says for a cell; also the default tooltip. */
-    function nameOf(r, c) {
-        return _nameIn(r, c, rowName(r))
-    }
-    /** `nameOf` with the row's name given, so a whole row asks for it once. */
-    function _nameIn(r, c, row) {
-        const e = entryOf(r, c)
-        if (e && typeof e === "object" && e.accessibleName) {
-            return String(e.accessibleName)
-        }
-        // "G, 3: 80 %"; without a name the part is left out: "G: 80 %", "80 %".
-        const column = columnName(c)
-        const where = row !== "" && column !== "" ? row + ", " + column : row + column
-        // A blank cell (label "") still says its value: the word of its level, else the number.
-        let what = textOf(r, c)
-        const v = valueOf(r, c)
-        if (what === "" && !isNaN(v)) {
-            const word = legendLabels && legendLabels[levelOf(v)]
-            what = word ? String(word) : format(v)
-        }
-        if (what === "") {
-            return where
-        }
-        return where !== "" ? where + ": " + what : what
-    }
-    function tipOf(r, c) {
-        const e = entryOf(r, c)
-        return e && typeof e === "object" && e.tip ? String(e.tip) : nameOf(r, c)
-    }
+    function nameOf(r, c) { return cellData.nameOf(grid, r, c, rowName(r)) }
+    function tipOf(r, c) { return cellData.tipOf(grid, r, c) }
     /** Text of the legend key of level k: `legendLabels[k]` or the value at level k. */
-    function legendText(k) {
-        if (legendLabels && k < legendLabels.length && legendLabels[k] !== undefined && legendLabels[k] !== null) {
-            return String(legendLabels[k])
-        }
-        return format(scaleMin + (scaleMax - scaleMin) * k / 4)
-    }
+    function legendText(k) { return cellData.legendText(grid, k) }
     /** `top` over `base` by its alpha, opaque. */
-    function over(top, base) {
-        const a = top.a
-        return Qt.rgba(top.r * a + base.r * (1 - a), top.g * a + base.g * (1 - a), top.b * a + base.b * (1 - a), 1)
-    }
+    function over(top, base) { return cellData.over(top, base) }
     /** Fill of a level as drawn on the page ground (opaque); -1 (no data) is the ground. */
-    function fillOf(level) {
-        const ground = over(KanteStyle.backgroundColor, KanteStyle.backgroundColor)
-        if (level < 0) {
-            return ground
-        }
-        return over(KanteStyle.levelColor(level, 4), ground)
-    }
-    /**
-     * Text colour on a fill: the ground, the strong text or the text on a state colour,
-     * whichever reads best (the middle of the cyan scale needs the darkest of them).
-     */
-    function inkOf(fill) {
-        const inks = [KanteStyle.backgroundColor, KanteStyle.strongTextColor, KanteStyle.onStateColor]
-        let best = inks[0]
-        for (let i = 1; i < inks.length; i++) {
-            if (KanteStyle.contrastOf(over(inks[i], fill), fill) > KanteStyle.contrastOf(over(best, fill), fill)) {
-                best = inks[i]
-            }
-        }
-        return best
-    }
-    /** Inner line of the focus ring on a level: the ground or the strong text, whichever stands out on the fill. */
-    function ringInnerOf(level) {
-        return KanteStyle.inkOn(fillOf(level))
-    }
+    function fillOf(level) { return cellData.fillOf(level) }
+    /** Text colour on a fill, whichever reads best. */
+    function inkOf(fill) { return cellData.inkOf(fill) }
+    /** Inner line of the focus ring on a level. */
+    function ringInnerOf(level) { return cellData.ringInnerOf(level) }
     /**
      * An item lying over the cell at row r, column c (null outside the grid), with `row`, `column`,
      * `value`, `level`, `text`, `shown` and `current`. The cells are drawn, not items, so it is made
@@ -494,26 +283,11 @@ FocusScope {
         return levelOf(valueOf(r, c))
     }
     /** x of column c in the cells' area (mirrored right to left). */
-    function _cellX(c) {
-        return (_rtl ? columnCount - 1 - c : c) * (cellWidth + spacing)
-    }
-    function _cellY(r) {
-        return r * (cellSide + spacing)
-    }
+    function _cellX(c) { return places.xOf(grid, c, _rtl) }
+    function _cellY(r) { return places.yOf(grid, r) }
     /** Row at y in the cells' area, -1 between and beyond the rows. */
-    function _rowAt(y) {
-        const side = cellSide + spacing
-        const r = Math.floor(y / side)
-        return r >= 0 && r < rowCount && y - r * side < cellSide ? r : -1
-    }
-    function _columnAt(x) {
-        const side = cellWidth + spacing
-        const k = Math.floor(x / side)
-        if (k < 0 || k >= columnCount || x - k * side >= cellWidth) {
-            return -1
-        }
-        return _rtl ? columnCount - 1 - k : k
-    }
+    function _rowAt(y) { return places.rowAt(grid, y) }
+    function _columnAt(x) { return places.columnAt(grid, x, _rtl) }
     /** Where a cell is, in the grid's coordinates: {x, y, width, height}. */
     function cellRect(r, c) {
         const p = cellArea.mapToItem(grid, _cellX(c), _cellY(r))
@@ -531,16 +305,7 @@ FocusScope {
         }, _looks[level + 1])
     }
     /** What a screen reader says for a row: its cells' names, gaps left out. */
-    function rowSummary(r) {
-        const names = []
-        const row = rowName(r)
-        for (let c = 0; c < columnCount; c++) {
-            if (showEmpty || !isEmpty(r, c)) {
-                names.push(_nameIn(r, c, row))
-            }
-        }
-        return names.join("; ")
-    }
+    function rowSummary(r) { return cellData.rowSummary(grid, r) }
     /** Moves the focus to a cell, clamped to the grid. */
     function moveTo(r, c) {
         const rr = Math.max(0, Math.min(rowCount - 1, r))
@@ -555,66 +320,16 @@ FocusScope {
     }
     /** Moves the focus from (r, c) by (dr, dc) to the next focusable cell; stays at the edge. */
     function step(r, c, dr, dc) {
-        for (let rr = r + dr, cc = c + dc; rr >= 0 && rr < rowCount && cc >= 0 && cc < columnCount; rr += dr, cc += dc) {
-            if (focusable(rr, cc)) {
-                moveTo(rr, cc)
-                return
-            }
+        const to = places.nextOf(grid, r, c, dr, dc)
+        if (to) {
+            moveTo(to[0], to[1])
         }
     }
     /** First (`last`: last) focusable cell of row r, or of the grid for r < 0, as [row, column]; null if none. */
-    function endOf(r, last) {
-        const n = rowCount * columnCount
-        for (let i = 0; i < n; i++) {
-            const k = last ? n - 1 - i : i
-            const rr = Math.floor(k / columnCount)
-            const cc = k % columnCount
-            if ((r < 0 || rr === r) && focusable(rr, cc)) {
-                return [rr, cc]
-            }
-        }
-        return null
-    }
+    function endOf(r, last) { return places.endOf(grid, r, last) }
 
-    /**
-     * The focusable cell nearest to (r, c) as [row, column], null if none: (r, c) itself, else
-     * the nearest in the same row, else in the same column, else the nearest by rows plus
-     * columns. Of two alike, the one further on (right, below) first.
-     */
-    function nearestOf(r, c) {
-        if (focusable(r, c)) {
-            return [r, c]
-        }
-        for (let d = 1; d < columnCount; d++) {
-            if (focusable(r, c + d)) {
-                return [r, c + d]
-            }
-            if (focusable(r, c - d)) {
-                return [r, c - d]
-            }
-        }
-        for (let d = 1; d < rowCount; d++) {
-            if (focusable(r + d, c)) {
-                return [r + d, c]
-            }
-            if (focusable(r - d, c)) {
-                return [r - d, c]
-            }
-        }
-        // Backwards, so that of two alike the one further on (below, right) wins.
-        let best = null
-        let bestDistance = Infinity
-        for (let rr = rowCount - 1; rr >= 0; rr--) {
-            for (let cc = columnCount - 1; cc >= 0; cc--) {
-                const distance = Math.abs(rr - r) + Math.abs(cc - c)
-                if (distance < bestDistance && focusable(rr, cc)) {
-                    best = [rr, cc]
-                    bestDistance = distance
-                }
-            }
-        }
-        return best
-    }
+    /** The focusable cell nearest to (r, c) as [row, column], null if none (KanteHeatPlaces). */
+    function nearestOf(r, c) { return places.nearestOf(grid, r, c) }
     /**
      * Keeps the current cell inside the grid and on a focusable cell, so a cell holds the focus:
      * the nearest drawn cell, so the focus stays where it was and the view does not jump.
@@ -1024,28 +739,19 @@ FocusScope {
 
                                 Keys.enabled: grid.interactive
                                 Keys.onPressed: function (event) {
-                                    const row = grid.currentRow
-                                    const column = grid.currentColumn
-                                    const ctrl = event.modifiers & Qt.ControlModifier
+                                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                                        grid.activated(grid.currentRow, grid.currentColumn)
+                                        event.accepted = true
+                                        return
+                                    }
                                     // Right to left the columns run from the right: Left goes on.
                                     const ahead = header.effectiveLayoutDirection === Qt.RightToLeft ? -1 : 1
-                                    if (event.key === Qt.Key_Left) {
-                                        grid.step(row, column, 0, -ahead)
-                                    } else if (event.key === Qt.Key_Right) {
-                                        grid.step(row, column, 0, ahead)
-                                    } else if (event.key === Qt.Key_Up) {
-                                        grid.step(row, column, -1, 0)
-                                    } else if (event.key === Qt.Key_Down) {
-                                        grid.step(row, column, 1, 0)
-                                    } else if (event.key === Qt.Key_Home || event.key === Qt.Key_End) {
-                                        const to = grid.endOf(ctrl ? -1 : row, event.key === Qt.Key_End)
-                                        if (to) {
-                                            grid.moveTo(to[0], to[1])
-                                        }
-                                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                                        grid.activated(row, column)
-                                    } else {
+                                    const to = places.keyTarget(grid, event.key, event.modifiers, ahead)
+                                    if (to === undefined) {
                                         return
+                                    }
+                                    if (to) {
+                                        grid.moveTo(to[0], to[1])
                                     }
                                     event.accepted = true
                                 }

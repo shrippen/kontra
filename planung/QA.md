@@ -55,7 +55,7 @@ Erwartet: Anweisung in Worten („etwas höher drehen“) und Symbol; Erfolg pro
 2. Nach vier Klicks Vorzähler acht Anschläge mit +40 ms Versatz einspeisen.
 3. Modus „Durchlauf“, pünktlich gespielte Aufnahme einspeisen.
 4. PipeWire-Quantum auf 2048 setzen, Kontra neu starten.
-Erwartet: gemessene Latenz ≈ 40 ms angezeigt, daneben „auf den Klick gemessen, enthält deine Neigung“; danach Bewertung pünktlich (±5 ms); bei Quantum 2048 Hinweis mit Wert und Anleitung. Während der Messung zählt die Seite mit („Vorzähler 3“, „Schlag 4 von 8“).
+Erwartet: gemessene Latenz ≈ 40 ms angezeigt, daneben „auf den Klick gemessen, enthält deine Neigung (früh oder spät)“; danach Bewertung pünktlich (±5 ms); bei Quantum 2048 Hinweis mit Wert und Anleitung. Während der Messung zählt die Seite mit („Vorzähler 3“, „Schlag 4 von 8“).
 5. (P2 Jens, Interface) „Mit Kabel messen“: Kabel vom Kopfhörer-Ausgang in den Eingang; die Töne kommen 20 ms später zurück.
 6. Bass wieder einstecken, „Auf den Klick spielen“, jeder Anschlag 15 ms vor dem Klick.
 7. Ziel „Auf den Punkt“, ein Lied mit derselben Neigung; dann Ziel „Frei“.
@@ -117,7 +117,7 @@ Erwartet: Lied wartet ohne Zeitdruck; falscher Ton wird freundlich angezeigt (we
 6. Alles nur mit Tastatur wiederholen (Loop mit `[` und `]` setzen, Pos1 springt an den Loop-Anfang), dann mit einem Fußschalter (Bild ab/auf).
 7. Liedkarte (in der Auswertung und angehalten über der Werkstatt): über Takt 5–8 ziehen; dann per Tastatur (Tab auf die
    Karte, Pfeile, Umschalt+Pfeile, Eingabe).
-Erwartet: Die Liedkarte zeigt je Takt die Treffer der letzten Durchläufe als Höhe, der Tooltip und der Screenreader die
+Erwartet: Die Liedkarte zeigt je Takt die Treffer der letzten Durchläufe als Höhe (darunter in einem Satz erklärt), der Tooltip und der Screenreader die
 Zahl („Takt 5: 75 % im letzten Durchlauf (3 von 4 Noten)“), nie gespielte Takte gestrichelt statt null; beim Spielen
 ist sie weg, ihr Platz bleibt (die Noten springen beim Start nicht); Ziehen über Takt 5–8 setzt die Schleife 5–8 (aus der Auswertung in der Werkstatt). Die Auswertung nennt, wie viele Noten auf einer anderen Saite als in der Tab lagen (bei bundlosem oder 5-saitigem Profil „nicht unterstützt“), die Noten bleiben Treffer; sie fragt „Die A-Saite klingt etwa 15 Cent zu hoch – nachstimmen?“, „Zum Stimmgerät“ öffnet das Stimmgerät; Bereich und Tempo stimmen; Backing Track bei 60 % ohne metallischen Klang; die Zeitanzeige zählt echte Sekunden, Stelle und Gesamtdauer richten sich nach dem Tempo (Q1-10); Steigerung sichtbar; jede Funktion per Tastenkürzel; jeder Durchgang beginnt mit neutralen Noten, sobald die Schleife von vorn beginnt (keine Marken des vorigen vor der Spiellinie); der Vorzähler zählt groß über den Noten mit, bis das Stück beginnt, ohne „Kein Signal“; „Nochmal“ in der Auswertung startet denselben Lauf; ohne gewählten Bereich endet die Schleife der Werkstatt beim Wechsel in einen anderen Modus.
 
@@ -341,7 +341,7 @@ keiner Einstellungsdatei oder Sicherung zu finden; „Löschen“ setzt den Zust
 2. Jede Station spielen oder überspringen: „Weiter“ in der Zeile unter der Seite, auch nur mit Tastatur.
 3. Aylin, nach einigen Tagen mit schweren Takten: dieselbe Karte; am Ende „Beenden“.
 4. Dasselbe bei 1280×720 mit Schrift 150 % und 200 %.
-Erwartet: Die Karte nennt die Schritte („Quiz · 2 Stellen · Lektion: …“); ohne Fortschritt Quiz und erste Lektion; die
+Erwartet: Die Karte nennt die Schritte („Griffbrett-Quiz · 2 Stellen · Lektion: …“); ohne Fortschritt Quiz und erste Lektion; die
 Zeile sagt „Tagesübung 2 von 4 · <Schritt> · etwa 2 min“, führt auf die jeweilige Seite und bricht nie nach Zeit ab; beim letzten
 Schritt nur „Beenden“; „Beenden“ lässt die Seite stehen. „Weiter“ hält an, was noch spielt, und schließt eine offene
 Auswertung; mit der Tastatur schließt Esc sie zuerst. Automatisch geprüft in `daily.rs` und `tst_daily.qml`.
@@ -394,7 +394,7 @@ Erwartet: Die Markierung des Tipps verschwindet, Kontra wartet ohne Markierung w
 Erwartet: Jeder Schritt passt auf einen Bildschirm, „Weiter“ steht in jedem an derselben Stelle; der erste zeigt am E-Bass
 ein Bild mit den Namen der Teile; beim Ausprobieren sagt ein falscher Ton, was er war; die Startseite
 zeigt „Weiter: <nächste Lektion>“, bei unbeantworteter Prüffrage dieselbe; „Anhören“ geht vor dem ersten Versuch; nach einer
-gelösten Aufgabe ist die nächste im Bild; ohne Eingang antwortet ein Klick auf die Klaviatur statt des Basses. Die Auswertung
+gelösten Aufgabe ist die nächste im Bild und auf dem Griffbrett nur die verlangte Stelle markiert; was die Zahl in „E1“ heißt, steht dabei; ohne Eingang antwortet ein Klick auf die Klaviatur statt des Basses. Die Auswertung
 einer Lektionsübung nennt ihr Ziel („Ziel 80 %, erreicht 72 %“, LH-LRN-20); eine Übung ohne Ziel zeigt keine Prozentzahl.
 Unter jeder Übung die Übungsleiter (LH-LRN-17): fünf offene Stufen mit „neu“ oder „bisher x %“ und ihrer Schwelle, die
 erste nicht erreichte hervorgehoben; nach einem Lauf über der Schwelle rückt die Hervorhebung eine Stufe weiter.
@@ -402,7 +402,8 @@ erste nicht erreichte hervorgehoben; nach einem Lauf über der Schwelle rückt d
 **J-G2 Was ist eine Septime?** ⚙ · Personas: P2 Jens, P1 Lea · Phase 2 · LH-LRN-09
 1. Jens: Übung erzeugen, Akkordfolge II-V-I; „?“ daneben zeigt beim Zeigen den ersten Satz, ein Klick den Eintrag;
    weiter über „Septakkorde“ zu „Septime“, Hörbeispiel; zurück.
-2. Lea: in der Auswertung „Slide: 3 von 5“, „?“ an „Slide“; zurück.
+2. Lea: in der Auswertung „Slide: 3 von 5“, „?“ an „Slide“; zurück. Ebenso „?“ am Ziel einer Übung (etwa „Streuung“) und am „ct“
+   des Stimmgeräts.
 3. Jens: Walking-Übung II-V-I in der Ansicht „Noten“; unter dem Griffbrett „Akkordsymbol ?“; ein Stück mit Techniken
    zeigt dort seine Zeichen (h Hammer-on ?, sl Slide ? …).
 Erwartet: Eintrag kurz mit Abbildung und Verweis auf die Lektion; zurück an dieselbe Stelle (auch gescrollt), nichts

@@ -160,7 +160,7 @@ impl Core {
         plan(self.daily_parts(&home))
     }
 
-    /// The start page's line about today's round, e.g. "Quiz · 2 Stellen · Lektion: Septime".
+    /// The start page's line about today's round, e.g. "Griffbrett-Quiz · 2 Stellen · Lektion: …".
     pub(crate) fn daily_preview(&self, home: &Value) -> Value {
         let steps = plan(self.daily_parts(home));
         let passages = steps.iter().filter(|s| s.kind == Kind::Passage).count();
@@ -403,7 +403,10 @@ mod tests {
         core.update_settings(|s| s.language = Some("de".into()));
         let home: Value = serde_json::from_str(&core.home_json(0)).unwrap_or_default();
         let summary = home["daily"]["summary"].as_str().unwrap_or_default();
-        assert!(summary.starts_with("Quiz · Lektion: "), "{summary}");
+        assert!(
+            summary.starts_with("Griffbrett-Quiz · Lektion: "),
+            "{summary}"
+        );
     }
 
     /// A due passage of the start page, as `home_json` lists it.

@@ -347,11 +347,9 @@ Kirigami.Page {
                 KanteHeading { text: ctl.title; pageTitle: true; Layout.fillWidth: true; elide: Text.ElideRight }
                 QQC2.Label { text: ctl.artist; visible: ctl.artist !== ""; color: KanteStyle.mutedTextColor }
                 // What the exercise trains, e.g. "Ziel: nur der Anschlag zählt" (QA 27.10., L6).
-                QQC2.Label {
-                    text: page.goal
+                GoalLine {
+                    goal: page.goal
                     visible: page.goal !== "" && !page.presenting
-                    color: KanteStyle.mutedTextColor
-                    wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
                 // Kontra picks the bass track itself; another can be chosen (QA P2 R9).

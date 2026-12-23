@@ -225,6 +225,7 @@ Kirigami.ScrollablePage {
                 // below the footer at 200 % (QA 28.10. B4, P7); a screen reader reads them there.
                 activeFocusOnTab: true
                 KanteBrackets { anchors.fill: parent; active: gauge.activeFocus }
+                CentsTip {}
             }
         }
 

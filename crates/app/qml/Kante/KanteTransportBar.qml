@@ -25,7 +25,8 @@ import "."
  *                    (default false; keys [ and ]); markerStepRequested(-1 | 1) asks for the
  *                    jump, the app knows where the markers are
  *   timeFormat       "m:ss" (default) or "mm:ss,d" (tenths of a second, for a cut): the format
- *                    of the position when `positionText` is not set
+ *                    of the position when `positionText` is not set; the decimal point is
+ *                    that of `locale` (default: the system's), "01:05.3" in English
  *
  * Keyboard: Tab moves between the controls, Space or Enter presses the focused one.
  * Anywhere in the bar: K play/pause, L loop, M metronome, C count-in, Home rewind,
@@ -49,6 +50,8 @@ FocusScope {
     property bool frameStep: false
     property bool markersVisible: false
     property string timeFormat: "m:ss"
+    /** Decimal point of the tenths. */
+    property var locale: Qt.locale()
     property string markerBackText: qsTr("Previous marker")
     property string markerOnText: qsTr("Next marker")
     property string frameBackText: qsTr("Frame back")
@@ -81,17 +84,7 @@ FocusScope {
     readonly property int speedPercent: Math.round(speed * 100)
 
     function time(s) {
-        if (timeFormat !== "mm:ss,d") {
-            const whole = Math.floor(Math.max(0, s))
-            return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0")
-        }
-        // Minutes, seconds and tenths all come from one count of whole tenths, cut off:
-        // 59.99 s is 00:59,9, never 01:00,0 early; 0.9999999999999999 s is 00:01,0.
-        // The epsilon keeps 0.7 + 0.1 s at 8 tenths (0.7999999999999999 in floating point).
-        const tenths = KanteStyle.wholeTenths(s)
-        const whole = Math.floor(tenths / KanteStyle.tenthsPerSecond)
-        const seconds = String(whole % 60).padStart(2, "0")
-        return String(Math.floor(whole / 60)).padStart(2, "0") + ":" + seconds + "," + tenths % KanteStyle.tenthsPerSecond
+        return timeFormat !== "mm:ss,d" ? KanteTimeMath.minutesSeconds(s) : KanteTimeMath.paddedTenths(s, locale)
     }
     /** The words of a fixed tempo: "25 %" for 0.25. */
     function speedLabel(step) {

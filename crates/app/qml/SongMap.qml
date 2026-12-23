@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import Kante
 
 // Song map (LH-FOR-06): hits per bar over the last runs (`songMapJson` in appcore); dragging
@@ -48,5 +49,14 @@ ColumnLayout {
         accessibleName: songMap.texts.t("songmap.name")
         Accessible.description: songMap.texts.t("songmap.hint")
         onRangeChosen: (from, to) => songMap.chosen(from, to)
+    }
+    // What the heights mean, for those who see them; a screen reader has it at the map.
+    QQC2.Label {
+        Layout.fillWidth: true
+        text: songMap.texts.t("songmap.hint")
+        wrapMode: Text.WordWrap
+        font: KanteStyle.smallFont
+        color: KanteStyle.mutedTextColor
+        Accessible.ignored: true
     }
 }

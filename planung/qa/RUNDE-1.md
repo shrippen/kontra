@@ -159,7 +159,7 @@ Lea (neue Testperson) hat T1 bis T3 erreicht. Bilder: `runde-1/lea-2/shot-<nr>.p
 - **Gesehen:** Das Griffbrett zeigt neben der leeren G-Saite auch D-Saite Bund 5 und A-Saite Bund 10.
 - **Erwartet:** Nur die verlangte Stelle.
 - **Beleg:** lea-2/017; nach6/016. **Nachgeprüft:** ja.
-- **Status:** gewählt.
+- **Status:** behoben (#437).
 
 ### Q1-15 Unerklärte Begriffe
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T1 bis T3.
@@ -167,7 +167,7 @@ Lea (neue Testperson) hat T1 bis T3 erreicht. Bilder: `runde-1/lea-2/shot-<nr>.p
   „E1“/„G2“, die Liedkarte, „Gerüst“, „Tagesübung: Quiz“.
 - **Erwartet:** Kein Fachwort ohne Erklärung (J-A1).
 - **Beleg:** lea-2/005, 009, 014, 021, 024, 030, 034, 036. **Nachgeprüft:** ja.
-- **Status:** gewählt.
+- **Status:** behoben (#437).
 
 ### Q1-16 Details klappen nach „?“ zu
 - **Art, Stufe:** Fehler, mittel. **Wo:** T3, Auswertung.

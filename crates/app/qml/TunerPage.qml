@@ -196,6 +196,7 @@ Kirigami.Page {
                     : texts.t("tuner.ok") + (!page.guided && page.ringing !== "" ? " · " + texts.t("tuner.string", { name: page.ringing }) : "")
                 inTuneText: texts.t("tuner.ok")
                 accessibleName: texts.t("tuner.name")
+                CentsTip {}
             }
 
             ColumnLayout {

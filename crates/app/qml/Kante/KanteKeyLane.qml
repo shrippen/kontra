@@ -73,25 +73,7 @@ Item {
     // The states of the notes, apart from `notes` (see KanteNoteState).
     KanteNoteState {
         id: noteState
-        onStateSet: function (index, state, cents) {
-            const it = noteRepeater.itemAt(index)
-            if (!it) {
-                return
-            }
-            it.override = state
-            if (!isNaN(cents)) {
-                it.overrideCents = cents
-            }
-        }
-        onReset: {
-            for (let i = 0; i < noteRepeater.count; i++) {
-                const it = noteRepeater.itemAt(i)
-                if (it) {
-                    it.override = ""
-                    it.overrideCents = NaN
-                }
-            }
-        }
+        drawnNotes: noteRepeater
     }
     onNotesChanged: noteState.notes = notes
 
@@ -149,16 +131,7 @@ Item {
     Accessible.description: summary(nextIndex, notes, stateRevision)
 
     function firstAtOrAfter(t) {
-        var a = 0, b = notes ? notes.length : 0
-        while (a < b) {
-            var m = (a + b) >> 1
-            if (Number(notes[m].time) < t) {
-                a = m + 1
-            } else {
-                b = m
-            }
-        }
-        return notes && a < notes.length ? a : -1
+        return noteState.firstAtOrAfter(notes, t)
     }
     /** Key name with octave, e.g. "E1"; as KanteKeyLayout.nameOf. */
     function nameOf(m) {
@@ -166,21 +139,8 @@ Item {
     }
     /** Next note and the count per state, for screen readers. */
     function summary(next, list, revision) {
-        var counts = noteState.stateCounts
-        var parts = []
-        if (next >= 0) {
-            parts.push(KanteStyle.noteStateName("pending") + ": " + nameOf(Number(list[next].midi)))
-        }
-        ["hit", "offpitch", "wrong", "missed", "early", "late"].forEach(function (st) {
-            if (counts[st]) {
-                parts.push(KanteStyle.noteStateName(st) + " " + counts[st])
-            }
-        })
-        // The part being played comes first (1.50).
-        if (currentPart !== "") {
-            parts.unshift(KanteStyle.partText.arg(currentPart))
-        }
-        return parts.join(", ")
+        const upcoming = next >= 0 ? nameOf(Number(list[next].midi)) : null
+        return noteState.summary(upcoming, "", currentPart)
     }
     /** Rehearsal marks by bar (1.50): [{text, next, part}], see KanteBarTimes.marks. */
     function sectionsOf(list) {
@@ -237,24 +197,12 @@ Item {
             y: lane.playY + lane.position * lane.pps
             width: plot.width
 
-            Item {
+            KanteLoopBracket {
+                flow: KanteLoopBracket.Flow.Up
                 visible: lane.loopStart >= 0 && lane.loopEnd > lane.loopStart
                 y: -lane.loopEnd * lane.pps
                 height: (lane.loopEnd - lane.loopStart) * lane.pps
                 width: plot.width
-                Rectangle { anchors.fill: parent; color: KanteStyle.tintHighlightColor }
-                Repeater {
-                    model: 2
-                    delegate: Item {
-                        required property int index
-                        y: index === 0 ? parent.height - height : 0
-                        height: KanteStyle.unit(8)
-                        width: parent.width
-                        Rectangle { y: parent.index === 0 ? parent.height - height : 0; height: 2; width: parent.width; color: KanteStyle.focusColor }
-                        Rectangle { width: 2; height: parent.height; color: KanteStyle.focusColor }
-                        Rectangle { x: parent.width - 2; width: 2; height: parent.height; color: KanteStyle.focusColor }
-                    }
-                }
             }
 
             Repeater {
@@ -293,37 +241,17 @@ Item {
             Repeater {
                 id: noteRepeater
                 model: lane.notes ? lane.notes.length : 0
-                delegate: Item {
+                delegate: KanteLaneNote {
                     id: note
                     required property int index
-                    // Set once the note is built: a state changed after that moves its mark,
-                    // a mark built with the note (a lane rebuilt, resized) stays still.
-                    property bool live: false
-                    Component.onCompleted: live = true
-                    // The head's mark is only loaded while the head is in view: a state changed
-                    // just now still moves it then, an old one scrolled into view does not.
-                    property bool fresh: false
-                    onStChanged: {
-                        if (live) {
-                            fresh = true
-                            freshTimer.restart()
-                        }
-                    }
-                    Timer {
-                        id: freshTimer
-                        interval: KanteStyle.durationSlow
-                        onTriggered: note.fresh = false
-                    }
                     readonly property var n: lane.notes[index] || ({})
                     readonly property real t: Number(n.time) || 0
                     readonly property real d: Math.max(0, Number(n.duration) || 0)
                     readonly property int midi: Math.max(layout.first, Math.min(layout.last, Math.round(Number(n.midi) || 0)))
                     readonly property bool outside: Number(n.midi) < layout.first || Number(n.midi) > layout.last
-                    property string override: ""
-                    property real overrideCents: NaN
                     readonly property real cents: !isNaN(overrideCents) ? overrideCents
                         : (n.cents !== undefined && n.cents !== null ? Number(n.cents) : NaN)
-                    readonly property string st: lane.marks === KanteKeyLane.Marks.Off ? "pending"
+                    st: lane.marks === KanteKeyLane.Marks.Off ? "pending"
                         : (override !== "" ? override : (n.state ? String(n.state) : "pending"))
                     readonly property bool full: lane.marks === KanteKeyLane.Marks.Full
                     readonly property bool hollow: st === "missed" && full

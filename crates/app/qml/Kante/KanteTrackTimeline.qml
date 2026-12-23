@@ -30,7 +30,8 @@ import "."
  * there to show a snapped time. Nothing moves on its own: the app changes `tracks` on `done`.
  *
  *   draggable   false: nothing can be grabbed
- *   formatTime  function(seconds) -> text for the drag line; null: "m:ss.d"
+ *   formatTime  function(seconds) -> text for the drag line; null: "m:ss.d", in German "m:ss,d"
+ *   locale      decimal point of that text; default: the system's
  *   dragSeconds the time of the drag line; dragging says whether one is held
  *   markDragged(track, marker, seconds, done, shift)
  *   edgeDragged(track, segment, edge, seconds, done, shift)
@@ -77,6 +78,7 @@ FocusScope {
 
     property bool draggable: false
     property var formatTime: null
+    property var locale: Qt.locale()
     property real dragSeconds: 0
     readonly property bool dragging: _grab !== null
     // The held thing while dragging: { track, index, edge ("" for a marker), seconds }.
@@ -87,8 +89,6 @@ FocusScope {
     readonly property real edgeReach: KanteStyle.unit(5)
     readonly property string edgeFrom: "from"
     readonly property string edgeTo: "to"
-    readonly property int tenthsPerSecond: KanteStyle.tenthsPerSecond
-    readonly property int tenthsPerMinute: 60 * tenthsPerSecond
 
     readonly property real rulerHeight: KanteStyle.unit(24)
     readonly property real laneWidth: Math.max(1, width - labelWidth)
@@ -281,19 +281,6 @@ FocusScope {
         edgeDragged(g.track, g.index, g.edge, dragSeconds, done, shift)
     }
 
-    // "m:ss.d", cut off like a timecode (59.96 -> 0:59.9).
-    function _stamp(s) {
-        const tenths = KanteStyle.wholeTenths(s)
-        const sec = (tenths % tenthsPerMinute) / tenthsPerSecond
-        return Math.floor(tenths / tenthsPerMinute) + ":" + (sec < 10 ? "0" : "") + sec.toFixed(1)
-    }
-
-    function _clock(s) {
-        const m = Math.floor(s / 60)
-        const r = s % 60
-        return m > 0 ? m + ":" + (r < 10 ? "0" : "") + r : String(r)
-    }
-
     Keys.onLeftPressed: function (event) { root._arrow(event, -1) }
     Keys.onRightPressed: function (event) { root._arrow(event, 1) }
     Keys.onPressed: function (event) {
@@ -335,7 +322,7 @@ FocusScope {
                 KanteLabel {
                     x: KanteStyle.unit(3)
                     width: Math.max(0, root.tickStep * root.pixelsPerSecond - KanteStyle.unit(3))
-                    text: root._clock(parent.secs)
+                    text: KanteTimeMath.rulerTime(parent.secs)
                     font: KanteStyle.smallFont
                     color: KanteStyle.mutedTextColor
                     elide: Text.ElideRight
@@ -598,7 +585,7 @@ FocusScope {
                 id: stamp
                 objectName: "dragText"
                 anchors.centerIn: parent
-                text: root.formatTime ? root.formatTime(root.dragSeconds) : root._stamp(root.dragSeconds)
+                text: root.formatTime ? root.formatTime(root.dragSeconds) : KanteTimeMath.shortTenths(root.dragSeconds, root.locale)
                 font: KanteStyle.smallFont
                 color: KanteStyle.textColor
             }
