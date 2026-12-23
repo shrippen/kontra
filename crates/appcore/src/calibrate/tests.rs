@@ -1,4 +1,5 @@
 use super::*;
+use crate::device_lists::ListDevices;
 use crate::QaOptions;
 
 /// A core on a fresh data folder with the silent output.
@@ -492,5 +493,172 @@ fn a_backups_unkept_value_is_only_a_start() {
     assert_eq!(core.settings.latency_from, LatencyFrom::Manual);
     assert_eq!(core.settings.loopback_ms, None);
     assert_eq!(core.settings.measured_on, None);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// What one side of a restore holds for the devices in use.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Holds {
+    Nothing,
+    Gate,
+    Value,
+}
+
+/// Latency, its source, cable value, onset gate; then cable value and gate of the list entry.
+type Restored = (
+    f64,
+    LatencyFrom,
+    Option<f64>,
+    Option<f32>,
+    Option<(Option<f64>, Option<f32>)>,
+);
+
+/// Puts `holds` into use: the latency `typed` in, or `value` measured by cable.
+fn hold(core: &mut Core, holds: Holds, typed: f64, value: f64, gate: f32) {
+    let on = core.audio_path();
+    core.update_settings(|s| {
+        s.forget();
+        s.latency_ms = typed;
+        if holds == Holds::Nothing {
+            return;
+        }
+        s.onset_gate_db = Some(gate);
+        s.measured_on = Some(on);
+        if holds == Holds::Value {
+            s.latency_ms = value;
+            s.latency_from = LatencyFrom::Loopback;
+            s.loopback_ms = Some(value);
+        }
+    });
+}
+
+/// "Ersetzen" on the same devices: `theirs` from the backup onto `mine`.
+fn restored(mine: Holds, theirs: Holds, list: ListDevices) -> Restored {
+    let (mut core, dir) = core(&format!("table-{mine:?}-{theirs:?}"));
+    core.qa.input_file = None;
+    core.update_settings(|s| s.output_device = None);
+    core.list_devices_with(list);
+    let backup = dir.join("backup.json");
+    hold(&mut core, theirs, 30.0, 80.0, -60.0);
+    core.export_data(&backup).unwrap();
+    core.update_settings(|s| s.measurements.clear());
+    hold(&mut core, mine, 10.0, 20.0, -50.0);
+
+    core.import_data(&backup, crate::DataImport::Replace)
+        .unwrap();
+    core.relist_devices();
+    wait_for_lists(&mut core);
+
+    let now = core.settings.clone();
+    let mut listed = now.clone();
+    listed.recall(&core.audio_path());
+    let entry = listed
+        .measured_on
+        .is_some()
+        .then_some((listed.loopback_ms, listed.onset_gate_db));
+    let _ = std::fs::remove_dir_all(dir);
+    (
+        now.latency_ms,
+        now.latency_from,
+        now.loopback_ms,
+        now.onset_gate_db,
+        entry,
+    )
+}
+
+// Review #439: only a cable or click value is a measurement; a noise floor alone never wins
+// over one, in use or in the list.
+#[test]
+fn a_backup_restores_by_what_each_side_holds() {
+    use Holds::{Gate, Nothing, Value};
+    use LatencyFrom::{Loopback, Manual};
+
+    let (own, theirs) = (Some(-50.0), Some(-60.0));
+    let mine = (20.0, Loopback, Some(20.0), own);
+    let listed_mine = Some((Some(20.0), own));
+
+    // Ids that name the devices: (mine, backup, expected).
+    let kept: [(Holds, Holds, Restored); 9] = [
+        (Nothing, Nothing, (30.0, Manual, None, None, None)),
+        (
+            Nothing,
+            Gate,
+            (30.0, Manual, None, theirs, Some((None, theirs))),
+        ),
+        (
+            Nothing,
+            Value,
+            (
+                80.0,
+                Loopback,
+                Some(80.0),
+                theirs,
+                Some((Some(80.0), theirs)),
+            ),
+        ),
+        (Gate, Nothing, (30.0, Manual, None, own, Some((None, own)))),
+        (Gate, Gate, (30.0, Manual, None, own, Some((None, own)))),
+        (
+            Gate,
+            Value,
+            (80.0, Loopback, Some(80.0), own, Some((Some(80.0), own))),
+        ),
+        (
+            Value,
+            Nothing,
+            (mine.0, mine.1, mine.2, mine.3, listed_mine),
+        ),
+        (Value, Gate, (mine.0, mine.1, mine.2, mine.3, listed_mine)),
+        (Value, Value, (mine.0, mine.1, mine.2, mine.3, listed_mine)),
+    ];
+    // ALSA: nothing is listed, and the backup's is never used.
+    let unkept: [(Holds, Holds, Restored); 9] = [
+        (Nothing, Nothing, (30.0, Manual, None, None, None)),
+        (Nothing, Gate, (30.0, Manual, None, None, None)),
+        (Nothing, Value, (80.0, Manual, None, None, None)),
+        (Gate, Nothing, (30.0, Manual, None, own, None)),
+        (Gate, Gate, (30.0, Manual, None, own, None)),
+        (Gate, Value, (80.0, Manual, None, own, None)),
+        (Value, Nothing, (mine.0, mine.1, mine.2, mine.3, None)),
+        (Value, Gate, (mine.0, mine.1, mine.2, mine.3, None)),
+        (Value, Value, (mine.0, mine.1, mine.2, mine.3, None)),
+    ];
+
+    let mut wrong = Vec::new();
+    for (list, rows) in [(scarlett as ListDevices, kept), (card, unkept)] {
+        for (mine, theirs, expected) in rows {
+            let got = restored(mine, theirs, list);
+            if got != expected {
+                let ids = list(Direction::Input)[0].id.clone();
+                wrong.push(format!(
+                    "{ids} {mine:?}×{theirs:?}: {got:?}, not {expected:?}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+// The same in the list, for devices not in use when the backup comes.
+#[test]
+fn a_listed_floor_does_not_hide_the_backups_measurement() {
+    let (mut core, dir) = core("listed-floor");
+    core.reconfigure(|s| s.input_device = Some("b".into()));
+    core.looped(cable(20.0));
+    let backup = dir.join("backup.json");
+    core.export_data(&backup).unwrap();
+    core.update_settings(|s| {
+        s.measurements.clear();
+        s.forget();
+    });
+    core.floor_measured(-50.0);
+    core.reconfigure(|s| s.input_device = None);
+
+    core.import_data(&backup, crate::DataImport::Replace)
+        .unwrap();
+    core.reconfigure(|s| s.input_device = Some("b".into()));
+    assert_eq!(core.settings.loopback_ms, Some(20.0));
+    assert_eq!(core.settings.latency_ms, 20.0);
+    assert_eq!(core.settings.onset_gate_db, Some(-50.0));
     let _ = std::fs::remove_dir_all(dir);
 }

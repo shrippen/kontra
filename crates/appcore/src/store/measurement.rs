@@ -28,6 +28,11 @@ pub(crate) struct Measurement {
     onset_gate_db: Option<f32>,
 }
 
+/// A noise floor alone says nothing about the latency: only a cable or click value measures it.
+fn measures(loopback_ms: Option<f64>, click_ms: Option<f64>) -> bool {
+    loopback_ms.is_some() || click_ms.is_some()
+}
+
 /// Whether the ids tell these devices from others.
 fn distinct(on: &AudioPath) -> bool {
     [&on.input, &on.output].iter().all(|id| {
@@ -56,26 +61,41 @@ impl Settings {
     }
 
     /// For settings from a backup: what was measured on this computer (`own`) stays, in use
-    /// and in the list; the backup only adds the kept ones of other devices.
+    /// and in the list. The backup adds the kept ones of other devices, also where this
+    /// computer only has a noise floor; that floor stays.
     pub(crate) fn keep_measurements(&mut self, own: &Settings) {
         self.remember();
-        let known = |on: &AudioPath| own.measurements.iter().any(|m| m.on == *on);
-        let theirs = std::mem::replace(&mut self.measurements, own.measurements.clone());
-        self.measurements
-            .extend(theirs.into_iter().filter(|m| !known(&m.on)));
-        self.measurements.truncate(MAX_KEPT);
-
         // Never the backup's in use: its latency is at most a start, as typed in.
         self.forget();
-        if own.measured_on.is_none() {
+
+        let mut kept = own.measurements.clone();
+        for mut theirs in std::mem::take(&mut self.measurements) {
+            let Some(mine) = kept.iter_mut().find(|m| m.on == theirs.on) else {
+                kept.push(theirs);
+                continue;
+            };
+            if !measures(mine.loopback_ms, mine.click_ms) {
+                theirs.onset_gate_db = mine.onset_gate_db.or(theirs.onset_gate_db);
+                *mine = theirs;
+            }
+        }
+        kept.truncate(MAX_KEPT);
+        self.measurements = kept;
+
+        let Some(on) = own.measured_on.clone() else {
+            return;
+        };
+        if measures(own.loopback_ms, own.click_ms) {
+            self.latency_ms = own.latency_ms;
+            self.latency_from = own.latency_from;
+            self.loopback_ms = own.loopback_ms;
+            self.click_ms = own.click_ms;
+        } else if self.measurements.iter().any(|m| m.on == on) {
+            self.recall(&on);
             return;
         }
-        self.latency_ms = own.latency_ms;
-        self.latency_from = own.latency_from;
-        self.loopback_ms = own.loopback_ms;
-        self.click_ms = own.click_ms;
         self.onset_gate_db = own.onset_gate_db;
-        self.measured_on = own.measured_on.clone();
+        self.measured_on = Some(on);
     }
 
     /// Takes the measurement of `on` into use; without one, none is.
@@ -85,8 +105,7 @@ impl Settings {
             return;
         };
 
-        // A noise floor alone says nothing about the latency.
-        if m.loopback_ms.is_some() || m.click_ms.is_some() {
+        if measures(m.loopback_ms, m.click_ms) {
             self.latency_ms = m.latency_ms;
             self.latency_from = m.latency_from;
         }
