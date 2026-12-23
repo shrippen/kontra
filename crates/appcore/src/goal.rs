@@ -4,6 +4,7 @@
 //! lesson_exercise ──▶ (path, Goal) ──▶ summary of a run of that file ──▶ {text, met} | none
 //! ```
 
+use crate::summary::percent;
 use crate::Core;
 use kontra_session::lesson::Goal;
 use kontra_session::Summary;
@@ -25,7 +26,6 @@ impl Core {
     /// `{text, met}` for a goal with a target, `{none: true}` for pure instruction (no figure
     /// shown as reached), null outside lessons or when nothing measured the goal.
     pub(crate) fn goal_json(&self, s: &Summary) -> Value {
-        let percent = |share: f64| format!("{:.0}", share * 100.0);
         let (target, reached, met) = match self.loaded_goal_of_lesson() {
             None => return Value::Null,
             Some(Goal::None) => return json!({ "none": true }),

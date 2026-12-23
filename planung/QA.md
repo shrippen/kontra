@@ -39,9 +39,9 @@ Markierungen: ⚙ automatisiert · 🔍 auch mit 200 % Skalierung und Farbfilter
 1. Kontra zum ersten Mal starten, Bass per Klinke in die Laptop-Buchse (`--input-profile laptop-jack`).
 2. Assistent: Instrument „E-Bass, 4 Saiten“, Stimmung „Standard“; Anschluss „Klinke direkt in den Laptop“ (daneben Interface und Mikrofon; MIDI kommt mit dem Instrument „Bass über MIDI“); Eingang wählen (vorgewählt ist die eingebaute Karte; beim Anschluss „Interface“ ein Interface). Pegel ist zu leise.
 3. Den Hinweis lesen und befolgen (Lautstärke am Bass auf, Gain im Assistenten).
-4. Kalibrierung überspringen.
+4. Kalibrierung mit „Weiter“ überspringen.
 5. Am Ende „Wie spielst du bisher?“: „Neu am Bass“ öffnet die erste Lektion und schaltet die einfache Ansicht ein; „Ich spiele schon“ (P3 Mira) öffnet die Übungen mit den Grundlagen; „Eigene Songs“ (P2 Jens) die Bibliothek. Ersten Ton spielen.
-Erwartet: ≤ 60 s bis zum ersten bewerteten Ton; die Übungsseite zeigt Lea nur Modus, Ansicht, Tempo und das Ziel der Übung; der Hinweis zur Laptop-Buchse erklärt in einem Satz, warum es dumpf klingt, und verweigert nichts; kein Fachbegriff ohne Erklärung.
+Erwartet: ≤ 60 s bis zum ersten bewerteten Ton; die Übungsseite zeigt Lea nur Modus, Ansicht, Tempo und das Ziel der Übung; der ausgelassene Schritt trägt einen Strich, der letzte nennt ihn; die Auswertung zeigt zuerst Ergebnis und einen Rat; der Hinweis zur Laptop-Buchse erklärt in einem Satz, warum es dumpf klingt, und verweigert nichts; kein Fachbegriff ohne Erklärung.
 
 **J-A2 Stimmen ohne Vorwissen** ⚙ 🔍 · Persona: P1 Lea · Phase 1 · LH-TUN-01, -02, -03, -04
 1. Stimmgerät öffnen, „Geführt“.
@@ -393,7 +393,8 @@ Erwartet: Die Markierung des Tipps verschwindet, Kontra wartet ohne Markierung w
 3. Dasselbe bei 200 % Schrift, ohne Eingang.
 Erwartet: Jeder Schritt passt auf einen Bildschirm, „Weiter“ steht in jedem an derselben Stelle; der erste zeigt am E-Bass
 ein Bild mit den Namen der Teile; beim Ausprobieren sagt ein falscher Ton, was er war; die Startseite
-zeigt „Weiter: <nächste Lektion>“; ohne Eingang antwortet ein Klick auf die Klaviatur statt des Basses. Die Auswertung
+zeigt „Weiter: <nächste Lektion>“, bei unbeantworteter Prüffrage dieselbe; „Anhören“ geht vor dem ersten Versuch; nach einer
+gelösten Aufgabe ist die nächste im Bild; ohne Eingang antwortet ein Klick auf die Klaviatur statt des Basses. Die Auswertung
 einer Lektionsübung nennt ihr Ziel („Ziel 80 %, erreicht 72 %“, LH-LRN-20); eine Übung ohne Ziel zeigt keine Prozentzahl.
 Unter jeder Übung die Übungsleiter (LH-LRN-17): fünf offene Stufen mit „neu“ oder „bisher x %“ und ihrer Schwelle, die
 erste nicht erreichte hervorgehoben; nach einem Lauf über der Schwelle rückt die Hervorhebung eine Stufe weiter.

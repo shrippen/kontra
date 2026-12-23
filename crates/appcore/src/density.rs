@@ -1,5 +1,6 @@
 //! Note density of a section in the app (LH-MOD-06): thinning the notes and its hint.
 
+use crate::summary::percent;
 use crate::{call, Core, DensityLock, PracticeMode, SectionDensity, UiEvent};
 use kontra_session::Density;
 use std::path::Path;
@@ -73,6 +74,25 @@ impl Core {
     /// The suggestion after a pass or run with `hit_rate` (LH-MOD-06): song and workshop only,
     /// not for a fixed section, not when switched off, not after a probe (it only judges).
     pub(crate) fn density_hint(&self, hit_rate: f64) -> Option<UiEvent> {
+        let next = self.suggested_density(hit_rate)?;
+        let key = if next > self.density().0 {
+            "density.more"
+        } else {
+            "density.fewer"
+        };
+        Some(UiEvent::DensitySuggestion {
+            percent: next.percent(),
+            text: self.tr(key, &[("percent", percent(hit_rate))]),
+        })
+    }
+
+    /// Whether the suggestion after a run with `hit_rate` is fewer notes.
+    pub(crate) fn fewer_notes(&self, hit_rate: f64) -> bool {
+        self.suggested_density(hit_rate)
+            .is_some_and(|next| next < self.density().0)
+    }
+
+    fn suggested_density(&self, hit_rate: f64) -> Option<Density> {
         if !self.settings.adaptive
             || !matches!(
                 self.settings.mode,
@@ -88,15 +108,6 @@ impl Core {
         if lock == DensityLock::Fixed {
             return None;
         }
-        let next = density.suggest(hit_rate)?;
-        let key = if next > density {
-            "density.more"
-        } else {
-            "density.fewer"
-        };
-        Some(UiEvent::DensitySuggestion {
-            percent: next.percent(),
-            text: self.tr(key, &[("percent", format!("{:.0}", hit_rate * 100.0))]),
-        })
+        density.suggest(hit_rate)
     }
 }

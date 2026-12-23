@@ -38,9 +38,9 @@ fn summary_shows_tendency_and_counts() {
         .expect("finished");
     let s: serde_json::Value = serde_json::from_str(&summary).unwrap();
 
-    // 8 notes: every 4th wrong (2), every 7th missed (1) → 5 hits, 62.5 % (rounded to even).
+    // 8 notes: every 4th wrong (2), every 7th missed (1) → 5 hits, 62.5 % (a half goes up).
     assert_eq!(s["countsText"], "5 von 8 · 2 falsch · 1 ausgelassen", "{s}");
-    assert_eq!(s["hitRateText"], "62 % getroffen", "{s}");
+    assert_eq!(s["hitRateText"], "63 % getroffen", "{s}");
     let tendency = s["tendencyText"].as_str().unwrap();
     assert!(
         [

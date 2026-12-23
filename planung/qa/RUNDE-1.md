@@ -32,7 +32,8 @@ Zahl, die anderswo anders lautet, und zwei verschiedene Ratschläge.
 ## Funde
 
 Bilder: Lea = `runde-1/lea/shot-<nr>.png`, Nachprüfung = `runde-1/nach*/shot-<nr>.png`, unter
-`~/.cache/claude/kontra-qa/` in der Cloud-Sitzung. Status aller Funde: **offen**.
+`~/.cache/claude/kontra-qa/` in der Cloud-Sitzung. Status: Q1-01 und Q1-03 bis Q1-08 vom
+Eigentümer am 23.12.2026 gewählt und behoben (#410), Q1-09 bis Q1-11 offen.
 Q1-02 steht unter „Nicht bestätigt“.
 
 ### Q1-01 Mitzupfen beim Einzählen zählt als Treffer
@@ -44,6 +45,7 @@ Q1-02 steht unter „Nicht bestätigt“.
   drei Extranoten statt nichts.
 - **Nachgeprüft:** ja. **Einordnung:** Vor dem Start steht die Stelle fest auf dem Anfang; jeder Ton
   landet deshalb auf der ersten Note.
+- **Status:** behoben (#410).
 
 ### Q1-03 Haken für Ausgelassenes
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T1, T2.
@@ -54,6 +56,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Beleg:** lea/004, 009, 016; nach4/003 bis 006.
 - **Nachgeprüft:** ja. **Einordnung:** Den Strich für „übersprungen“ gibt es schon, aber nur über
   „Überspringen“.
+- **Status:** behoben (#410).
 
 ### Q1-04 Auswertung für eine Anfängerin schwer lesbar
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T3.
@@ -65,6 +68,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Beleg:** lea/029, 030, 033; nach/013.
 - **Nachgeprüft:** ja, der zweite Rat nur an Leas Bild. **Einordnung:** Für „Neu am Bass“ zeigt die
   Übungsseite schon weniger; die Auswertung nicht.
+- **Status:** behoben (#410).
 
 ### Q1-05 Einmal 12 %, einmal 13 %
 - **Art, Stufe:** Fehler, mittel. **Wo:** T3.
@@ -73,6 +77,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Erwartet:** überall dieselbe Zahl.
 - **Beleg:** lea/029, 033, 034, 035; nach5/038 bis 040.
 - **Nachgeprüft:** ja. **Einordnung:** 12,5 % wird an zwei Stellen verschieden gerundet.
+- **Status:** behoben (#410).
 
 ### Q1-06 „Zeigefinger am 1. Bund“ bei leerer Saite
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T3.
@@ -81,6 +86,7 @@ Q1-02 steht unter „Nicht bestätigt“.
   sagt die Seite nicht.
 - **Erwartet:** Kein Griffhinweis, wo nichts zu greifen ist.
 - **Beleg:** lea/023, nach/004. **Nachgeprüft:** ja.
+- **Status:** behoben (#410).
 
 ### Q1-07 Zweite Aufgabe der Lektion rutscht aus dem Bild
 - **Art, Stufe:** Reibung, mittel. **Wo:** T2, „Ausprobieren“.
@@ -90,6 +96,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Erwartet:** Die nächste Aufgabe bleibt sichtbar oder die Seite zeigt, dass es weitergeht.
 - **Beleg:** lea/014 bis 016, nach4/008 bis 010.
 - **Nachgeprüft:** ja, `Bild ab` nur an Leas Bild. Das Mausrad rollt die Seite.
+- **Status:** behoben (#410).
 
 ### Q1-08 „Anhören“ erst nach dem ersten Versuch
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T2, „Ausprobieren“.
@@ -97,6 +104,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Gesehen:** grau, ohne Hinweis; nach dem Versuch benutzbar.
 - **Erwartet:** Lea will den Ton vorher hören.
 - **Beleg:** lea/012 bis 014, nach4/008, 009. **Nachgeprüft:** ja.
+- **Status:** behoben (#410).
 
 ### Q1-09 „Fortschritt“ kennt gelernte Lektionen nicht
 - **Art, Stufe:** greift nicht ineinander, niedrig. **Wo:** T2.

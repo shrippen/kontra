@@ -8,7 +8,7 @@ const HISTORY: usize = 64;
 const MIN_SPEED: f64 = 0.1;
 const MAX_SPEED: f64 = 2.0;
 /// How long before a start a played note still belongs to it.
-const EARLY_START_S: f64 = 0.25;
+pub(crate) const EARLY_START_S: f64 = 0.25;
 
 /// Section to repeat, in arrangement seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]

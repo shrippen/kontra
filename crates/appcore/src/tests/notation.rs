@@ -50,7 +50,8 @@ fn hand_stays_while_notes_fit_and_shifts_ahead() {
     assert_eq!(positions_of(&[3, 5, 7, 9, 7]), [3, 3, 6, 6, 6]);
     // Open strings first: the hand waits for the first fretted note.
     assert_eq!(positions_of(&[0, 0, 2, 4]), [2, 2, 2, 2]);
-    assert_eq!(positions_of(&[0, 0]), [1, 1]);
+    // Nothing to fret, no position (QA Q1-06).
+    assert_eq!(positions_of(&[0, 0]), [0, 0]);
 }
 
 #[test]

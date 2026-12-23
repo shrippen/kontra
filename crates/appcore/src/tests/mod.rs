@@ -14,12 +14,14 @@ mod glossary;
 mod hardest;
 mod library;
 mod library_view;
+mod library_walk;
 mod llm;
 mod muting;
 mod notation;
 mod note_list;
 mod piece_choice;
 mod playback;
+mod qa_round_1;
 mod rename;
 mod save;
 mod settings;
@@ -56,4 +58,16 @@ fn arrangement(notes: &[(u64, u64, u8)]) -> Arrangement {
     }
     a.normalize();
     a
+}
+
+/// Reads every page of lesson `id` and answers its questions, so it is learned.
+pub(crate) fn learn_lesson(core: &mut Core, id: &str) {
+    let lesson: serde_json::Value = core.lesson_json(id).parse().unwrap();
+    for page in 0..lesson["pages"].as_array().unwrap().len() {
+        core.lesson_seen(id, page);
+    }
+    for question in lesson["open"].as_array().unwrap() {
+        let at = |key: &str| question[key].as_u64().unwrap() as usize;
+        core.lesson_answer(id, at("page"), at("block"), 0);
+    }
 }

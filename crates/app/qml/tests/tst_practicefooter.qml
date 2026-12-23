@@ -121,6 +121,18 @@ Item {
             compare(finger.mapToItem(footer, finger.width, 0), seen[0])
         }
 
+        // QA Q1-06: nobody told a beginner what "0" asks for.
+        function test_openStringIsExplained() {
+            const finger = findChild(footer, "finger")
+            practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0 }
+            compare(finger.text, "fretboard.open")
+            practice.nextNote = { string: 3, fret: 2, finger: 2, position: 1 }
+            compare(finger.text, "fretboard.finger {\"finger\":2}")
+            // A damped note stands at "0" as well, but the hand has to touch the string.
+            practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0, technique: "slap", damped: true }
+            compare(finger.text, "")
+        }
+
         function test_steadyBesideFretboard() {
             checkSteady()
         }

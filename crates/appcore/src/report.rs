@@ -33,7 +33,7 @@ impl Core {
     }
 
     fn report_html(&self, p: &SongProgress, now_unix: u64) -> String {
-        let percent = |v: f64| format!("{:.0} %", v * 100.0);
+        let percent = |v: f64| format!("{} %", crate::summary::percent(v));
         let minutes = format!("{:.0}", p.practice_s() / 60.0);
         let facts = [
             (minutes, self.tr("report.minutes", &[])),
@@ -120,11 +120,11 @@ impl Core {
                 .join(", ");
             let _ = writeln!(
                 out,
-                "<tr><td>{}</td><td>{}</td><td>{:.0} %</td><td>{:.0} %</td><td>{:.1} min</td><td>{}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{} %</td><td>{} %</td><td>{:.1} min</td><td>{}</td></tr>",
                 date(r.finished_unix),
                 escape(&mode),
-                r.speed * 100.0,
-                r.hit_rate * 100.0,
+                crate::summary::percent(r.speed),
+                crate::summary::percent(r.hit_rate),
                 r.practice_s / 60.0,
                 escape(&bars),
             );

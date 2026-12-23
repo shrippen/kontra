@@ -112,8 +112,14 @@ ColumnLayout {
         KanteButton {
             visible: block.kindName === "try"
             text: block.texts.t("learn.listen")
-            enabled: block.round !== null && !block.round.prompting
-            onClicked: block.ctl.earPlay()
+            // Also before the first try: hearing it first is how a beginner starts (QA Q1-08).
+            enabled: block.round === null || !block.round.prompting
+            onClicked: {
+                if (block.round === null) {
+                    block.ear(block.index)
+                }
+                block.ctl.earPlay()
+            }
         }
     }
     KanteCallout {

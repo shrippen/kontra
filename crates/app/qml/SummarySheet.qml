@@ -21,7 +21,8 @@ KanteCard {
     // The keyboard starts in the sheet, on "close" (QA 27.10., P7).
     onVisibleChanged: {
         if (visible) {
-            sheetMap.refresh()
+            more.checked = false
+            details.refresh()
             closeButton.forceActiveFocus(Qt.TabFocusReason)
         }
     }
@@ -176,176 +177,25 @@ KanteCard {
                 }
             }
         }
-        // "?" at pocket and spread (LH-LRN-09), when the line names them.
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: KanteStyle.unit(4)
-            QQC2.Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: sheet.summary ? [sheet.summary.pocketText, sheet.summary.tendencyText, sheet.summary.spreadText, sheet.summary.intonationText].filter(function(t) { return t !== "" }).join(" · ") : ""
-                color: KanteStyle.textColor
-            }
-            TermTip { topic: sheet.summary && sheet.summary.pocketText !== "" ? "summary.pocket" : "" }
-            TermTip { topic: sheet.summary && sheet.summary.spreadText !== "" ? "summary.spread" : "" }
-        }
-        // Intonation per string and position (LH-BEW-12), one line each.
-        QQC2.Label {
-            Layout.fillWidth: true
-            readonly property var parts: sheet.summary && sheet.summary.intonationParts ? sheet.summary.intonationParts : []
-            visible: parts.length > 0
-            wrapMode: Text.WordWrap
-            text: parts.join("\n")
-            color: KanteStyle.mutedTextColor
-        }
-        // Notes on another string than the tab's (R7): feedback, not part of the score.
-        QQC2.Label {
-            Layout.fillWidth: true
-            visible: text !== ""
-            wrapMode: Text.WordWrap
-            text: sheet.summary && sheet.summary.stringsText ? sheet.summary.stringsText : ""
-            color: KanteStyle.mutedTextColor
-        }
-        // Notes the tab wants stopped (LH-BEW-10): how many were muted in time.
-        QQC2.Label {
-            Layout.fillWidth: true
-            visible: text !== ""
-            wrapMode: Text.WordWrap
-            text: sheet.summary && sheet.summary.mutingText ? sheet.summary.mutingText : ""
-            color: KanteStyle.mutedTextColor
-        }
-        KanteTimingHistogram {
-            objectName: "timingChart"
-            // No note hit: no time to show (QA 14.11., J-C12).
-            visible: counts.some(function(n) { return n > 0 })
-            Layout.fillWidth: true
-            // Lower on low screens, so the hardest bars stay in view.
-            Layout.preferredHeight: Math.min(KanteStyle.unit(180), Math.max(KanteStyle.unit(100), flick.height * 0.3))
-            counts: sheet.summary ? sheet.summary.counts : []
-            firstBinMs: sheet.summary ? sheet.summary.firstBinMs : -100
-            binMs: sheet.summary ? sheet.summary.binMs : 10
-            meanMs: sheet.summary ? sheet.summary.meanOffsetMs : NaN
-            earlyText: texts.t("result.early")
-            lateText: texts.t("result.late")
-            meanText: texts.t("histogram.mean")
-            countText: texts.t("histogram.count")
-            binText: texts.t("histogram.bin")
-            axisTitle: texts.t("histogram.axis")
-            accessibleName: texts.t("histogram.name")
-        }
-        // Techniques apart from the hit rate (LH-BEW-06, round 9): sign and count per technique;
-        // all played shows a framed sign, otherwise a struck one (shape, not colour alone).
-        readonly property var techniques: sheet.summary && sheet.summary.techniques ? sheet.summary.techniques : []
-        readonly property string untold: sheet.summary && sheet.summary.untoldText ? sheet.summary.untoldText : ""
-        KanteSectionLabel {
-            text: texts.t("summary.techniques")
-            visible: content.techniques.length > 0 || content.untold !== ""
-        }
-        Flow {
-            Layout.fillWidth: true
-            visible: content.techniques.length > 0
-            spacing: KanteStyle.unit(16)
-            Repeater {
-                model: content.techniques
-                delegate: RowLayout {
-                    required property var modelData
-                    spacing: KanteStyle.unit(6)
-                    KanteTechniqueMark {
-                        Layout.preferredHeight: KanteStyle.unit(18)
-                        Layout.preferredWidth: implicitWidth
-                        technique: modelData.technique
-                        result: modelData.played === modelData.judged ? "played" : "other"
-                    }
-                    QQC2.Label {
-                        text: modelData.text
-                        color: KanteStyle.textColor
-                    }
-                    TermTip { topic: "technique." + modelData.technique }
-                }
-            }
-        }
-        QQC2.Label {
-            Layout.fillWidth: true
-            visible: content.techniques.length > 0 || content.untold !== ""
-            wrapMode: Text.WordWrap
-            text: [content.techniques.length > 0 ? texts.t("summary.techniques.note") : "", content.untold].filter(function(t) { return t !== "" }).join(" ")
-            color: KanteStyle.mutedTextColor
-        }
-
-        // Where the piece stands after this run (LH-FOR-06); dragging practises those bars.
-        SongMap {
-            id: sheetMap
-            Layout.fillWidth: true
-            onChosen: (from, to) => sheet.practiceBars(from, to)
-        }
-
-        KanteSectionLabel {
-            text: texts.t("summary.hardest")
-            visible: sheet.summary && sheet.summary.hardestBars.length > 0
-        }
-        // The densest stretch of misses in one click (ROADMAP F2); "Again" leads.
+        // A beginner reads the result and one advice; the figures wait for a click (QA Q1-04).
         KanteButton {
-            id: hardestWindow
-            readonly property var bars: sheet.summary ? sheet.summary.hardestWindow : null
-            visible: !!bars
-            text: bars ? bars.text : ""
-            onClicked: sheet.practiceBars(bars.from, bars.to)
-        }
-        Flow {
-            Layout.fillWidth: true
-            spacing: KanteStyle.unit(8)
-            Repeater {
-                model: sheet.summary ? sheet.summary.hardestBars : []
-                delegate: KanteButton {
-                    required property var modelData
-                    text: texts.t("summary.practice.bar", { bar: modelData.number })
-                    onClicked: sheet.practiceBar(modelData.index)
-                }
-            }
-        }
-
-        // Per note (LH-BEW-01): the hardest notes, and on request every note, with timing and cents.
-        KanteSectionLabel {
-            text: texts.t("summary.hardest.notes")
-            visible: sheet.summary && sheet.summary.hardestNotes.length > 0
-        }
-        Repeater {
-            model: sheet.summary ? sheet.summary.hardestNotes : []
-            delegate: noteRow
-        }
-        KanteButton {
-            id: allNotes
-            visible: sheet.summary && sheet.summary.notes.length > 0
+            id: more
+            objectName: "moreButton"
+            visible: ctl.simpleView
             checkable: true
             emphasis: KanteButton.Emphasis.Quiet
-            text: texts.t("summary.all.notes", { n: sheet.summary ? sheet.summary.notes.length : 0 })
+            text: texts.t("summary.more")
         }
-        Repeater {
-            model: allNotes.checked && sheet.summary ? sheet.summary.notes : []
-            delegate: noteRow
+        SummaryDetails {
+            id: details
+            objectName: "summaryDetails"
+            Layout.fillWidth: true
+            visible: !ctl.simpleView || more.checked
+            summary: sheet.summary
+            viewHeight: flick.height
+            onPracticeBar: bar => sheet.practiceBar(bar)
+            onPracticeBars: (from, to) => sheet.practiceBars(from, to)
         }
     }
-}
-
-    Component {
-        id: noteRow
-        RowLayout {
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: KanteStyle.unit(8)
-            Accessible.role: Accessible.StaticText
-            Accessible.name: modelData.text
-            KanteNoteMark {
-                Layout.preferredWidth: KanteStyle.unit(14)
-                Layout.preferredHeight: KanteStyle.unit(14)
-                noteState: modelData.state
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: modelData.text
-                color: KanteStyle.textColor
-            }
-        }
     }
 }

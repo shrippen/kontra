@@ -317,9 +317,12 @@ impl<O: Output> Practice<O> {
     pub fn handle(&mut self, event: Event) -> Option<PracticeEvent> {
         match event {
             Event::Note(note) => {
-                self.session.on_note(&note);
                 let latency_s = self.session.settings().latency_ms / MS_PER_S;
-                self.band.heard(note.onset_s - latency_s);
+                let played_s = note.onset_s - latency_s;
+                if !self.count_in.covers(played_s) {
+                    self.session.on_note(&note);
+                    self.band.heard(played_s);
+                }
                 None
             }
             Event::Technique(revision) => {

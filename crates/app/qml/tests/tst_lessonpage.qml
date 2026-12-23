@@ -16,9 +16,23 @@ Item {
         pages: [
             { title: "Short", blocks: [{ kind: "text", html: "One line." }] },
             { title: "Long", blocks: [{ kind: "text", html: root.longText }, { kind: "parts" }] },
-            { title: "End", blocks: [] }
-        ]
+            { title: "Try", blocks: [
+                { kind: "text", html: root.longText.slice(0, 1500) },
+                { kind: "try", notes: ["E"], positions: [{ string: 3, fret: 0, label: "E" }] },
+                { kind: "text", html: "Now the thinnest string." },
+                { kind: "try", notes: ["G"], positions: [{ string: 0, fret: 0, label: "G" }] }
+            ] },
+            { title: "End", blocks: [{ kind: "question", html: "?", options: ["a", "b"], answer: 0 }] }
+        ],
+        open: [{ page: 3, block: 0 }]
     })
+    readonly property int tryPage: 2
+    readonly property int lastPage: 3
+    // An ear round as `Core::ear_json` tells it.
+    function earRound(solved) {
+        return JSON.stringify({ solved: solved, prompting: false, silent: false, listening: true,
+                                played: [], reveal: "E", positions: [] })
+    }
 
     Component {
         id: windowComponent
@@ -40,7 +54,12 @@ Item {
                 property bool fretless: false
                 property bool qaRun: true
                 function lessonJson(id) { return JSON.stringify(root.lesson) }
+                property int prompts: 0
                 function lessonSeen(id, step) {}
+                function lessonEar(id, step, block) { earState = root.earRound(false); return true }
+                function lessonAnswer(id, step, block, option) { return option === 0 }
+                function earPlay() { prompts++ }
+                function earStop() { earState = "" }
             }
             function readingPad(width) { return 16 }
             function show(name) {}
@@ -63,6 +82,68 @@ Item {
                 }
             }
             return null
+        }
+
+        function pageAt(step) {
+            const win = createTemporaryObject(windowComponent, root)
+            const page = win.pageStack.currentItem
+            tryVerify(function() { return page.footer.width > 0 })
+            page.go(step)
+            waitForRendering(win.contentItem)
+            return page
+        }
+
+        // Every button with `text` on the page, from top to bottom.
+        function buttons(item, text) {
+            const own = item.text === text && item.clicked !== undefined ? [item] : []
+            return Array.from(item.children || []).reduce(function(all, child) {
+                return all.concat(buttons(child, text))
+            }, own).filter(function(b) { return b.visible })
+        }
+
+        // QA Q1-08: "listen" was grey until the first try.
+        function test_listenBeforeTheFirstTry() {
+            const page = pageAt(root.tryPage)
+            const listen = buttons(page.flickable.contentItem, "learn.listen")[0]
+            verify(listen.enabled)
+            listen.click()
+            compare(page.ctl.prompts, 1)
+            compare(page.earBlock, 1)
+        }
+
+        // QA Q1-07: "done" pushed the second task over the edge.
+        function test_nextTaskComesIntoView() {
+            const page = pageAt(root.tryPage)
+            const tries = buttons(page.flickable.contentItem, "learn.try")
+            compare(tries.length, 2)
+            tries[0].click()
+            page.ctl.earState = root.earRound(true)
+            tryVerify(function() {
+                const bottom = tries[1].mapToItem(page.flickable, 0, tries[1].height).y
+                return bottom <= page.flickable.height
+            }, 1000, "the second task is on the screen")
+        }
+
+        // QA Q1-07: Page Down left the step before its end was seen.
+        function test_pageDownScrollsFirst() {
+            const page = pageAt(root.tryPage)
+            verify(!page.flickable.atYEnd, "the step is longer than the window")
+            page.pageDown()
+            compare(page.step, root.tryPage)
+            verify(page.flickable.contentY > 0)
+            for (let i = 0; i < 5 && page.step === root.tryPage; i++) {
+                page.pageDown()
+            }
+            compare(page.step, root.tryPage + 1)
+        }
+
+        // QA Q1-03: leaving with the question open looked like finishing.
+        function test_openQuestionIsSaid() {
+            const page = pageAt(root.lastPage)
+            compare(buttons(page.footer, "learn.finish").length, 0)
+            compare(buttons(page.footer, "learn.finish.open").length, 1)
+            buttons(page.flickable.contentItem, "a")[0].click()
+            compare(buttons(page.footer, "learn.finish").length, 1)
         }
 
         // Owner 22.12.: "Next" stood under the text, at another height on every step.

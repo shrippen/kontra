@@ -19,6 +19,8 @@ Kirigami.ScrollablePage {
     property int step: 0
     // Steps left out with "skip": a dash, not the done check (Kante 1.49, QA 27.10. L4).
     property var skippedSteps: []
+    // A note rang while the level step was open.
+    property bool noteHeard: false
     // The player's answer on the last step (LH-EIN-13): "new", "player" or "songs".
     property string level: ""
     readonly property var levels: ["new", "player", "songs"]
@@ -67,6 +69,15 @@ Kirigami.ScrollablePage {
         }
     }
 
+    Connections {
+        target: page.ctl
+        function onTunerNoteChanged() {
+            if (page.steps[page.step] === "level" && page.ctl.tunerNote !== "") {
+                page.noteHeard = true
+            }
+        }
+    }
+
     // LH-EIN-02: what "automatic" means right now (the input that fits the connection: an
     // interface, or the built-in card for the laptop jack).
     readonly property string autoInput: {
@@ -78,10 +89,27 @@ Kirigami.ScrollablePage {
         return texts.t("settings.device.default")
     }
 
+    // Whether the shown step did what it is for; the first two only confirm a choice. "Next"
+    // without it leaves the step out just as "skip" does (QA Q1-03).
+    function stepDone() {
+        switch (steps[step]) {
+        case "level": return noteHeard
+        case "latency": return ctl.latencyMs > 0
+        default: return true
+        }
+    }
+
     function next() {
+        if (!stepDone()) {
+            skip()
+            return
+        }
         skippedSteps = skippedSteps.filter(function(i) { return i !== step })
         step = Math.min(step + 1, steps.length - 1)
     }
+
+    readonly property string skippedNames: skippedSteps.slice().sort()
+        .map(function(i) { return texts.t("setup.step." + steps[i]) }).join(", ")
 
     function skip() {
         if (skippedSteps.indexOf(step) < 0) {
@@ -107,7 +135,9 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
-            text: texts.t("setup." + page.steps[page.step] + ".hint")
+            text: page.steps[page.step] === "done" && page.skippedSteps.length > 0
+                ? texts.t("setup.done.hint.skipped", { steps: page.skippedNames })
+                : texts.t("setup." + page.steps[page.step] + ".hint")
             color: KanteStyle.textColor
         }
 

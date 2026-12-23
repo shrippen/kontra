@@ -7,6 +7,7 @@
 //! ```
 
 use crate::practice::SHUFFLE_OFFBEAT;
+use crate::transport::EARLY_START_S;
 use kontra_engine::{Accent, Output, Sound};
 use kontra_model::{Arrangement, Feel, TICKS_PER_QUARTER};
 
@@ -40,6 +41,12 @@ impl CountIn {
     /// When the piece begins.
     pub fn end_s(&self) -> f64 {
         self.start_s + self.beats as f64 * self.beat_s
+    }
+
+    /// Whether a note at `played_s` was plucked along with the count: too early even for a hasty
+    /// first note, so it answers nothing in the piece (QA Q1-01).
+    pub fn covers(&self, played_s: f64) -> bool {
+        self.beats > 0 && played_s < self.end_s() - EARLY_START_S
     }
 
     /// Plans every click of the count-in.

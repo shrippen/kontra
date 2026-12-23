@@ -121,8 +121,11 @@ RowLayout {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
-                    text: practice.nextNote !== null && practice.nextNote.finger > 0
-                        ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
+                    // Beginners do not know what "0" asks for (QA Q1-06). Not on a damped note,
+                    // which the hand has to touch.
+                    text: practice.nextNote === null ? ""
+                        : practice.nextNote.fret === 0 ? (practice.nextNote.damped ? "" : texts.t("fretboard.open"))
+                        : practice.nextNote.finger > 0 ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
                     color: KanteStyle.mutedTextColor
                 }
             }

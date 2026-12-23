@@ -23,6 +23,7 @@ const PAGES: &[&str] = &[
     "qml/BetweenRuns.qml",
     "qml/TaskPrompt.qml",
     "qml/SummarySheet.qml",
+    "qml/SummaryDetails.qml",
     "qml/SummaryLayer.qml",
     "qml/Texts.qml",
     "qml/LevelAdvice.qml",

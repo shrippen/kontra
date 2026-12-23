@@ -231,6 +231,17 @@ pub struct QuestionRef {
 }
 
 impl QuestionRef {
+    /// Every question of `doc`, the text of the unit with state key `unit`.
+    pub fn all(unit: &str, doc: &Doc) -> Vec<QuestionRef> {
+        let mut found = Vec::new();
+        for (p, page) in doc.pages.iter().enumerate() {
+            let blocks = page.blocks.iter().enumerate();
+            let questions = blocks.filter(|(_, block)| matches!(block, Block::Question(_)));
+            found.extend(questions.map(|(b, _)| QuestionRef::new(unit, p, b)));
+        }
+        found
+    }
+
     pub fn new(unit: &str, page: usize, block: usize) -> QuestionRef {
         QuestionRef {
             unit: unit.to_string(),
@@ -281,13 +292,28 @@ struct Recall {
 }
 
 impl LearnState {
-    /// Marks page `page` of `pages` seen; the last one finishes the unit.
-    pub fn see(&mut self, key: &str, page: usize, pages: usize, now_unix: u64) {
+    /// Marks page `page` seen.
+    pub fn see(&mut self, key: &str, page: usize) {
         let unit = self.units.entry(key.to_string()).or_default();
         unit.pages.insert(page);
-        if page + 1 >= pages && unit.done_unix.is_none() {
-            unit.done_unix = Some(now_unix);
+    }
+
+    /// Finishes the unit with the text `doc` once its last page was seen and none of its
+    /// questions is open: a tick means learned, not leafed through (QA Q1-03).
+    pub fn finish(&mut self, key: &str, doc: &Doc, now_unix: u64) {
+        let open = QuestionRef::all(key, doc).iter().any(|q| !self.settled(q));
+        let Some(unit) = self.units.get_mut(key) else {
+            return;
+        };
+        if !open && unit.pages.contains(&doc.pages.len().saturating_sub(1)) {
+            unit.done_unix.get_or_insert(now_unix);
         }
+    }
+
+    /// Whether `question` was answered, right or wrong, or its unit is done without it (known
+    /// already, or learned before answers counted).
+    pub fn settled(&self, question: &QuestionRef) -> bool {
+        self.done(&question.unit) || self.questions.contains_key(&question.key())
     }
 
     pub fn done(&self, key: &str) -> bool {
@@ -521,9 +547,19 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kontra-learn-{}", std::process::id()));
         let store = LearnStore::new(&dir);
         let mut state = store.load().unwrap();
-        state.see("viertel", 0, 3, 10);
+        let page = Page {
+            title: String::new(),
+            blocks: Vec::new(),
+        };
+        let doc = Doc {
+            title: "Viertel".into(),
+            pages: vec![page; 3],
+        };
+        state.see("viertel", 0);
+        state.finish("viertel", &doc, 10);
         assert!(!state.done("viertel"));
-        state.see("viertel", 2, 3, 20);
+        state.see("viertel", 2);
+        state.finish("viertel", &doc, 20);
         store.save(&state).unwrap();
 
         let back = store.load().unwrap();
