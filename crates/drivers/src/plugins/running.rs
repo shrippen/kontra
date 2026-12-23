@@ -12,45 +12,76 @@
 //!
 //! One list per process: the lock goes with the process however it ends, so the list of a
 //! second Kontra that still runs is left alone.
+//!
+//! An end that does not wait for a plugin to close takes the lists with it (`end`).
 
 use std::collections::{BTreeSet, HashMap};
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 const PREFIX: &str = "plugin-running.";
 const SUFFIX: &str = ".marker";
 /// Lists tried for one of this process: more Kontras than this do not run at once.
 const LISTS: u32 = 16;
 
-/// The open instances of the plugin thread, as far as they are noted.
-#[derive(Debug, Default)]
-pub(super) struct Running {
-    /// By instance: the folder of its list, and its entry there.
-    entries: HashMap<u64, (PathBuf, String)>,
-    /// The locked list of each folder.
-    lists: HashMap<PathBuf, (PathBuf, File)>,
-}
+/// The open instances of the plugin thread, as far as they are noted. Shared with the thread
+/// that ends the program; locked only while a list is changed, never while plugin code runs.
+#[derive(Debug, Default, Clone)]
+pub(super) struct Running(Arc<Mutex<Lists>>);
 
 impl Running {
     /// Notes instance `instance` in the folder of `marker`.
-    pub(super) fn add(&mut self, instance: u64, marker: &Path, path: &Path, id: &str) {
+    pub(super) fn add(&self, instance: u64, marker: &Path, path: &Path, id: &str) {
         let Some(dir) = marker.parent() else {
             return;
         };
+        let mut lists = self.lock();
+        if lists.ended {
+            return;
+        }
         let entry = format!("{}\n{id}\n", path.display());
-        self.entries.insert(instance, (dir.to_path_buf(), entry));
+        lists.entries.insert(instance, (dir.to_path_buf(), entry));
         // A list that cannot be written only loses the notice after a crash.
-        let _ = self.write(dir);
+        let _ = lists.write(dir);
     }
 
     /// Takes instance `instance` off its list.
-    pub(super) fn remove(&mut self, instance: u64) {
-        if let Some((dir, _)) = self.entries.remove(&instance) {
-            let _ = self.write(&dir);
+    pub(super) fn remove(&self, instance: u64) {
+        let mut lists = self.lock();
+        if let Some((dir, _)) = lists.entries.remove(&instance) {
+            let _ = lists.write(&dir);
         }
     }
 
+    /// The program ends now, whatever is still open: that is no crash. Removes the lists of
+    /// this process; none is written any more.
+    pub(super) fn end(&self) {
+        let mut lists = self.lock();
+        lists.ended = true;
+        lists.entries.clear();
+        for (_, (path, _locked)) in lists.open.drain() {
+            let _ = fs::remove_file(path);
+        }
+    }
+
+    /// Every change leaves the lists usable, so a poisoned lock is used as it is.
+    fn lock(&self) -> MutexGuard<'_, Lists> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+#[derive(Debug, Default)]
+struct Lists {
+    /// By instance: the folder of its list, and its entry there.
+    entries: HashMap<u64, (PathBuf, String)>,
+    /// The locked list of each folder.
+    open: HashMap<PathBuf, (PathBuf, File)>,
+    ended: bool,
+}
+
+impl Lists {
     fn write(&mut self, dir: &Path) -> io::Result<()> {
         let entries = self.entries.values();
         let text: String = entries
@@ -58,19 +89,19 @@ impl Running {
             .map(|(_, entry)| entry.as_str())
             .collect();
         if text.is_empty() {
-            return match self.lists.remove(dir) {
+            return match self.open.remove(dir) {
                 Some((path, _locked)) => fs::remove_file(path),
                 None => Ok(()),
             };
         }
 
-        if !self.lists.contains_key(dir) {
+        if !self.open.contains_key(dir) {
             let Some(list) = claim(dir) else {
                 return Ok(());
             };
-            self.lists.insert(dir.to_path_buf(), list);
+            self.open.insert(dir.to_path_buf(), list);
         }
-        let Some((_, file)) = self.lists.get_mut(dir) else {
+        let Some((_, file)) = self.open.get_mut(dir) else {
             return Ok(());
         };
         // Written over, then cut: the file never reads empty while plugins run.

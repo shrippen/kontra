@@ -239,6 +239,8 @@ static HOST: OnceLock<PluginHost> = OnceLock::new();
 pub struct PluginHost {
     commands: Sender<Command>,
     next_id: AtomicU64,
+    /// What runs on the thread, as noted on disk; here for an end that cannot wait for it.
+    running: Running,
 }
 
 impl fmt::Debug for PluginHost {
@@ -255,13 +257,16 @@ impl PluginHost {
 
     fn start() -> PluginHost {
         let (commands, inbox) = mpsc::channel();
+        let running = Running::default();
+        let noted = running.clone();
         // A thread that cannot start leaves a host whose loads all fail ("gone").
         let _ = thread::Builder::new()
             .name("kontra-plugins".into())
-            .spawn(move || run(inbox));
+            .spawn(move || run(inbox, noted));
         PluginHost {
             commands,
             next_id: AtomicU64::new(1),
+            running,
         }
     }
 
@@ -313,15 +318,18 @@ impl PluginHost {
 /// Waits up to `patience` until the plugin thread has finished every load and closed every
 /// instance it was asked to; true when it did. Call it when Kontra ends, after the players are
 /// gone: a load cut short would leave its crash marker, and a plugin would end with the program.
+/// After a `false` the running plugins are no longer noted: ending past a slow one is no crash.
 pub fn settle_plugins(patience: Duration) -> bool {
     let Some(host) = HOST.get() else {
         return true;
     };
     let (reply, receiver) = mpsc::channel();
-    if host.commands.send(Command::Settle { reply }).is_err() {
-        return false;
+    let asked = host.commands.send(Command::Settle { reply }).is_ok();
+    let settled = asked && receiver.recv_timeout(patience).is_ok();
+    if !settled {
+        host.running.end();
     }
-    receiver.recv_timeout(patience).is_ok()
+    settled
 }
 
 fn gone() -> PluginError {
@@ -377,23 +385,22 @@ impl Slot {
 }
 
 /// The loop of the plugin thread.
-fn run(inbox: Receiver<Command>) {
+fn run(inbox: Receiver<Command>, running: Running) {
     let mut slots: HashMap<u64, Slot> = HashMap::new();
-    let mut running = Running::default();
     loop {
         match inbox.recv_timeout(TICK) {
             Ok(Command::Settle { reply }) => {
                 // Closes that the work before sent (a load nobody waited for) come after this.
                 while let Ok(command) = inbox.try_recv() {
-                    survive(|| handle(command, &mut slots, &mut running));
+                    survive(|| handle(command, &mut slots, &running));
                 }
                 let _ = reply.send(());
             }
-            Ok(command) => survive(|| handle(command, &mut slots, &mut running)),
+            Ok(command) => survive(|| handle(command, &mut slots, &running)),
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
         }
-        idle_all(&mut slots, &mut running);
+        idle_all(&mut slots, &running);
         collect_changes(&mut slots);
     }
 }
@@ -405,7 +412,7 @@ fn survive(work: impl FnOnce()) {
 }
 
 /// One tick for every instance; an instance whose tick panics is closed.
-fn idle_all(slots: &mut HashMap<u64, Slot>, running: &mut Running) {
+fn idle_all(slots: &mut HashMap<u64, Slot>, running: &Running) {
     let mut broken = Vec::new();
     for (&id, slot) in slots.iter_mut() {
         let ticked = panic::catch_unwind(AssertUnwindSafe(|| {
@@ -422,7 +429,7 @@ fn idle_all(slots: &mut HashMap<u64, Slot>, running: &mut Running) {
     }
 }
 
-fn handle(command: Command, slots: &mut HashMap<u64, Slot>, running: &mut Running) {
+fn handle(command: Command, slots: &mut HashMap<u64, Slot>, running: &Running) {
     match command {
         Command::Load {
             id,
@@ -516,7 +523,7 @@ fn handle(command: Command, slots: &mut HashMap<u64, Slot>, running: &mut Runnin
     }
 }
 
-fn close(instance: u64, slots: &mut HashMap<u64, Slot>, running: &mut Running) {
+fn close(instance: u64, slots: &mut HashMap<u64, Slot>, running: &Running) {
     // The editor goes before the instance: the plugin lets go of its window first.
     if let Some(mut slot) = slots.remove(&instance) {
         slot.plugin.close_editor();
@@ -562,7 +569,7 @@ fn open(setup: &PluginSetup) -> Result<Opened, PluginError> {
 fn open_noted(
     instance: u64,
     setup: &PluginSetup,
-    running: &mut Running,
+    running: &Running,
 ) -> Result<Opened, PluginError> {
     let opened = open(setup)?;
     if let Some(marker) = &setup.crash_marker {

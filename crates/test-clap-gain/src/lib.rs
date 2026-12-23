@@ -4,6 +4,8 @@
 //! Setting the gain to `GAIN_TRIGGER` makes the plugin change it by itself to `GAIN_REPORTED` and
 //! report that as a parameter value event, the way a plugin's own editor does (tests of FX5).
 //!
+//! Set to `GAIN_SLOW_CLOSE`, it takes `SLOW_CLOSE` to close (tests of the end of the program).
+//!
 //! The same code builds a stereo and a mono variant (`Gain<2>`, `Gain<1>`); the crash and hang
 //! plugins are in `examples/`.
 
@@ -32,6 +34,7 @@ use std::ffi::CStr;
 use std::fmt::Write as _;
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::Duration;
 
 pub const PLUGIN_ID: &str = "de.arianw.kontra.test.gain";
 pub const PLUGIN_ID_MONO: &str = "de.arianw.kontra.test.gain-mono";
@@ -41,6 +44,10 @@ pub const GAIN_MAX: f64 = 4.0;
 /// Set as the gain, this makes the plugin report `GAIN_REPORTED` as its own change.
 pub const GAIN_TRIGGER: f64 = 3.5;
 pub const GAIN_REPORTED: f64 = 0.5;
+/// Set as the gain, this makes the instance slow to close.
+pub const GAIN_SLOW_CLOSE: f64 = 3.125;
+/// Longer than Kontra waits for its plugins at its end.
+const SLOW_CLOSE: Duration = Duration::from_secs(4);
 const GAIN_DEFAULT: f32 = 1.0;
 const GAIN_NAME: &[u8] = b"gain";
 
@@ -136,6 +143,14 @@ impl std::fmt::Debug for GainMainThread<'_> {
 }
 
 impl<'a> PluginMainThread<'a, Shared> for GainMainThread<'a> {}
+
+impl Drop for GainMainThread<'_> {
+    fn drop(&mut self) {
+        if self.shared.gain() == GAIN_SLOW_CLOSE as f32 {
+            std::thread::sleep(SLOW_CLOSE);
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct GainProcessor<'a> {
