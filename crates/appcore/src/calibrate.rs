@@ -9,7 +9,7 @@
 //!
 //! Each combination of devices keeps its measurement (`store/measurement.rs`).
 
-use crate::store::{AudioPath, LatencyFrom, Settings};
+use crate::store::{AudioPath, InputKind, LatencyFrom, Settings};
 use crate::{Core, UiEvent, CALIBRATION_LEAD_S};
 use kontra_model::{DeviceInfo, Direction, MidiPort, NULL_DEVICE};
 use kontra_session::{
@@ -23,6 +23,17 @@ const FILE_INPUT: &str = "file";
 /// Unicode minus: "−14 ms" reads as a number, "-14 ms" as a dash.
 const MINUS: &str = "\u{2212}";
 
+/// The devices of the measurement that runs.
+#[derive(Debug, Default)]
+pub(crate) enum Measuring {
+    /// No start noted: the devices in use when it ends.
+    #[default]
+    Unnoted,
+    On(AudioPath),
+    /// Another choice since the start: the result belongs to neither.
+    Switched,
+}
+
 /// Whether a choice of the player stands for other devices than before.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Switch {
@@ -33,7 +44,9 @@ pub(crate) enum Switch {
 impl Core {
     fn calibration_setup(&mut self) -> LiveSetup {
         // A cable value from other devices is no base for a lean.
-        self.check_audio_path();
+        let on = self.audio_path();
+        self.use_path(on.clone());
+        self.measuring = Measuring::On(on);
         self.stop_live();
         self.end_tuner();
         self.end_ear();
@@ -116,8 +129,9 @@ impl Core {
     /// Keeps the onset gate from the count-in for this input (LH-EIN-16), also when too few
     /// plucks came for a latency.
     fn floor_measured(&mut self, gate_db: f32) {
-        self.check_audio_path();
-        let on = self.audio_path();
+        let Some(on) = self.measured_path() else {
+            return;
+        };
         self.update_settings(|s| {
             s.onset_gate_db = Some(gate_db);
             s.measured_on = Some(on);
@@ -145,9 +159,10 @@ impl Core {
         };
 
         // With a cable value the clicks measure the lean; the latency stays (R4).
-        self.check_audio_path();
+        let Some(on) = self.measured_path() else {
+            return self.switched();
+        };
         if self.settings.latency_from == LatencyFrom::Loopback {
-            let on = self.audio_path();
             self.reconfigure(|s| {
                 s.click_ms = Some(latency_ms);
                 s.measured_on = Some(on);
@@ -162,7 +177,6 @@ impl Core {
         // latency gives a median before the click, no latency is below zero.
         let click_ms = latency_ms;
         let latency_ms = latency_ms.max(0.0);
-        let on = self.audio_path();
         self.reconfigure(|s| {
             s.measured_on = Some(on);
             s.click_ms = Some(click_ms);
@@ -179,6 +193,25 @@ impl Core {
         UiEvent::Calibrated {
             latency_ms: Some(latency_ms),
             text,
+        }
+    }
+
+    /// The devices the finished measurement was made on, their values taken into use; `None`
+    /// after a switch.
+    fn measured_path(&mut self) -> Option<AudioPath> {
+        let on = match &self.measuring {
+            Measuring::Switched => return None,
+            Measuring::On(on) => on.clone(),
+            Measuring::Unnoted => self.audio_path(),
+        };
+        self.use_path(on.clone());
+        Some(on)
+    }
+
+    fn switched(&self) -> UiEvent {
+        UiEvent::Calibrated {
+            latency_ms: None,
+            text: self.tr("settings.latency.switched", &[]),
         }
     }
 
@@ -220,8 +253,9 @@ impl Core {
         };
 
         // A lean comes only from clicks after this cable value (review #202).
-        self.check_audio_path();
-        let on = self.audio_path();
+        let Some(on) = self.measured_path() else {
+            return self.switched();
+        };
         self.reconfigure(|s| {
             s.measured_on = Some(on);
             s.click_ms = None;
@@ -283,11 +317,15 @@ impl Core {
     /// As `check_audio_path` on the device lists already there: for the window, which must not
     /// wait for a listing.
     pub(crate) fn check_listed_path(&mut self) {
-        if self.measures_nothing() {
+        // What is not kept stays until a start: a listing in between may miss a busy ALSA card,
+        // and the value would be gone for good.
+        let unkept = self.settings.measured_on.is_some() && !self.settings.is_remembered();
+        if unkept || self.measures_nothing() {
             return;
         }
-        let on = self.listed_path();
-        self.use_path(on);
+        if let Some(on) = self.listed_path() {
+            self.use_path(on);
+        }
     }
 
     fn measures_nothing(&self) -> bool {
@@ -318,16 +356,24 @@ impl Core {
         self.path_from(&list)
     }
 
-    /// The devices in use as last listed.
-    pub(crate) fn listed_path(&self) -> AudioPath {
-        self.path_from(&|direction| self.listed(direction))
+    /// The devices in use as last listed; `None` while a list it needs is still to come (asked
+    /// for here; `devices_poll` then looks again).
+    pub(crate) fn listed_path(&mut self) -> Option<AudioPath> {
+        let inputs = self.qa.input_file.is_none() && self.settings.input_kind != InputKind::Midi;
+        let outputs = self.settings.output_device.as_deref() != Some(NULL_DEVICE);
+        if (inputs || outputs) && self.last_lists().is_none() {
+            self.relist_devices();
+            return None;
+        }
+        Some(self.path_from(&|direction| self.listed(direction)))
     }
 
     /// Resolved like a start resolves them. A keyboard goes by name (its port id changes when
     /// it is plugged in again).
     fn path_from(&self, list: &dyn Fn(Direction) -> Vec<DeviceInfo>) -> AudioPath {
         // `None` is the system default, which can change by itself: its id counts.
-        let input = match self.input_choice() {
+        let inputs = || self.answered(list(Direction::Input));
+        let input = match self.input_choice_in(&inputs) {
             InputChoice::Device { id: None, .. } => default_of(list(Direction::Input)),
             InputChoice::Device { id, .. } => id,
             InputChoice::File { .. } => Some(self.file_input()),
@@ -350,7 +396,7 @@ impl Core {
     fn file_input(&self) -> String {
         let s = &self.settings;
         let chosen = match s.input_kind {
-            crate::InputKind::Midi => &s.midi_port,
+            InputKind::Midi => &s.midi_port,
             _ => &s.input_device,
         };
         format!("{FILE_INPUT}:{}", chosen.as_deref().unwrap_or_default())
@@ -403,7 +449,7 @@ pub(crate) fn name_midi_port(s: &mut Settings, ports: &[MidiPort]) {
     let Some(on) = s.measured_on.as_mut() else {
         return;
     };
-    if on.kind != crate::InputKind::Midi {
+    if on.kind != InputKind::Midi {
         return;
     }
     if let Some(port) = ports.iter().find(|p| on.input.as_ref() == Some(&p.id)) {
@@ -429,313 +475,4 @@ fn signed_ms(ms: f64) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::QaOptions;
-
-    /// A core on a fresh data folder with the silent output.
-    fn core(name: &str) -> (Core, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("kontra-cal-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let mut core = file_core(&dir);
-        core.update_settings(|s| s.output_device = Some("kontra:null".into()));
-        (core, dir)
-    }
-
-    fn clicks(latency_ms: f64) -> CalibrationResult {
-        CalibrationResult::Measured {
-            latency_ms,
-            spread_ms: 1.0,
-        }
-    }
-
-    fn cable(latency_ms: f64) -> LoopbackResult {
-        LoopbackResult::Measured {
-            latency_ms,
-            spread_ms: 0.5,
-        }
-    }
-
-    // Review #202: a player 30 ms ahead at 20 ms latency is heard 10 ms before the click; the
-    // latency is clamped to 0, the click value keeps −10 for a later lean.
-    #[test]
-    fn keeps_the_click_median_unclamped() {
-        let (mut core, dir) = core("unclamped");
-        core.calibrated(clicks(-10.0));
-        assert_eq!(core.settings.latency_ms, 0.0);
-        assert_eq!(core.settings.click_ms, Some(-10.0));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // Review #202: a click value from before the cable is no lean; only clicks after it are.
-    #[test]
-    fn cable_forgets_earlier_clicks() {
-        let (mut core, dir) = core("cable-after");
-        core.calibrated(clicks(-10.0));
-        core.looped(cable(20.0));
-        assert_eq!(core.lean_ms(), None);
-        assert_eq!(core.latency_note(), core.tr("latency.from.loopback", &[]));
-        core.calibrated(clicks(-10.0));
-        assert_eq!(core.lean_ms(), Some(-30.0));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    /// A profile measured by cable (20 ms) and on the clicks (5 ms) on `on`.
-    fn measured_profile(name: &str, on: AudioPath) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("kontra-cal-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let mut core = file_core(&dir);
-        core.update_settings(|s| s.output_device = Some(kontra_model::NULL_DEVICE.into()));
-        core.update_settings(|s| {
-            s.latency_ms = 20.0;
-            s.latency_from = LatencyFrom::Loopback;
-            s.loopback_ms = Some(20.0);
-            s.click_ms = Some(5.0);
-            s.measured_on = Some(on);
-        });
-        dir
-    }
-
-    /// A core fed by a file: its input resolves without any device.
-    fn file_core(dir: &std::path::Path) -> Core {
-        let qa = QaOptions {
-            input_file: Some(dir.join("take.wav")),
-            laptop_jack: false,
-        };
-        Core::new(dir, qa)
-    }
-
-    // Review #202 round 2: with automatic choice the settings stay, the device changes. A
-    // start that resolves another input forgets the measurements; the hint may show again.
-    #[test]
-    fn other_resolved_device_forgets() {
-        let usb = AudioPath {
-            input: Some("alsa:front:CARD=USB,DEV=0".into()),
-            output: Some(kontra_model::NULL_DEVICE.into()),
-            kind: crate::InputKind::Line,
-        };
-        let dir = measured_profile("resolved-other", usb);
-        let core = file_core(&dir);
-        let s = &core.settings;
-        assert_eq!((s.loopback_ms, s.click_ms), (None, None));
-        assert_eq!(s.latency_from, LatencyFrom::Manual);
-        assert_eq!(s.latency_ms, 20.0, "the value stays as a starting point");
-        assert_eq!(core.lean_ms(), None);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    #[test]
-    fn same_resolved_device_keeps() {
-        let dir = std::env::temp_dir().join(format!("kontra-cal-probe-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let mut probe = file_core(&dir);
-        probe.update_settings(|s| s.output_device = Some(kontra_model::NULL_DEVICE.into()));
-        let here = probe.audio_path();
-        drop(probe);
-        let _ = std::fs::remove_dir_all(&dir);
-
-        let dir = measured_profile("resolved-same", here);
-        let core = file_core(&dir);
-        assert_eq!(core.settings.latency_from, LatencyFrom::Loopback);
-        assert_eq!(core.lean_ms(), Some(-15.0));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // Review #202: another device has another latency; its measurements no longer hold.
-    #[test]
-    fn device_change_forgets_measurements() {
-        let (mut core, dir) = core("device");
-        core.looped(cable(20.0));
-        core.calibrated(clicks(5.0));
-        core.update_settings(|s| s.output_device = Some("kontra:null".into()));
-        assert_eq!(core.lean_ms(), Some(-15.0), "same device: kept");
-
-        core.reconfigure(|s| s.input_device = Some("other".into()));
-        let s = &core.settings;
-        assert_eq!((s.loopback_ms, s.click_ms), (None, None));
-        assert_eq!(s.latency_from, LatencyFrom::Manual);
-        assert_eq!(s.latency_ms, 20.0, "the value stays as a starting point");
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // LH-EIN-05, issue #434: a measurement stays with its devices; back on them it holds again.
-    #[test]
-    fn back_on_the_device_its_measurement_holds() {
-        let (mut core, dir) = core("back");
-        core.reconfigure(|s| s.input_device = Some("a".into()));
-        core.looped(cable(20.0));
-        core.calibrated(clicks(5.0));
-
-        core.reconfigure(|s| s.input_device = Some("b".into()));
-        assert_eq!(core.settings.loopback_ms, None, "nothing measured on b");
-        core.looped(cable(33.0));
-
-        core.reconfigure(|s| s.input_device = Some("a".into()));
-        assert_eq!(core.settings.latency_ms, 20.0);
-        assert_eq!(core.settings.latency_from, LatencyFrom::Loopback);
-        assert_eq!(core.lean_ms(), Some(-15.0));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // LH-EIN-05: the measurements survive a restart; the one from before the list too.
-    #[test]
-    fn measurements_survive_restart() {
-        let (mut core, dir) = core("restart");
-        core.looped(cable(20.0));
-        assert!(core.latency_line().contains("gemerkt") || core.latency_line().contains("kept"));
-        core.reconfigure(|s| s.input_device = Some("b".into()));
-        assert_eq!(core.latency_line(), "", "nothing measured on b");
-        core.floor_measured(-55.0);
-        assert_eq!(core.settings.latency_ms, 20.0, "typed-in start value");
-        drop(core);
-
-        let mut core = file_core(&dir);
-        assert_eq!(core.settings.loopback_ms, None);
-        core.reconfigure(|s| s.input_device = None);
-        assert_eq!(core.settings.loopback_ms, Some(20.0));
-        assert_eq!(core.settings.onset_gate_db, None, "the floor was b's");
-        core.reconfigure(|s| s.input_device = Some("b".into()));
-        assert_eq!(core.settings.onset_gate_db, Some(-55.0));
-        assert_eq!(core.settings.latency_from, LatencyFrom::Manual);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // Issue #434: the single measurement of older files stays with the devices it was made on,
-    // also when others are in use at the first start.
-    #[test]
-    fn old_measurement_waits_for_its_devices() {
-        let on = AudioPath {
-            input: Some("file:a".into()),
-            output: Some(kontra_model::NULL_DEVICE.into()),
-            kind: crate::InputKind::Line,
-        };
-        let dir = measured_profile("old", on);
-        let file = dir.join("settings.json");
-        let text = std::fs::read_to_string(&file).unwrap();
-        let mut old: serde_json::Value = serde_json::from_str(&text).unwrap();
-        old.as_object_mut().unwrap().remove("measurements");
-        std::fs::write(&file, old.to_string()).unwrap();
-
-        let mut core = file_core(&dir);
-        assert_eq!(core.settings.loopback_ms, None, "other devices in use");
-        core.reconfigure(|s| s.input_device = Some("a".into()));
-        assert_eq!(core.lean_ms(), Some(-15.0));
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // A replaced interface under the automatic choice: the old one's measurement waits.
-    #[test]
-    fn replugged_interface_has_its_measurement() {
-        let (mut core, dir) = core("replug");
-        core.qa.input_file = None;
-        core.list_devices_with(scarlett);
-        core.looped(cable(20.0));
-
-        core.list_devices_with(behringer);
-        core.check_audio_path();
-        assert_eq!(core.settings.loopback_ms, None);
-        core.looped(cable(30.0));
-
-        core.list_devices_with(scarlett);
-        core.check_audio_path();
-        assert_eq!(core.settings.latency_ms, 20.0);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    fn scarlett(direction: Direction) -> Vec<DeviceInfo> {
-        interface("pipewire:alsa_input.usb-Scarlett-00", direction)
-    }
-
-    fn behringer(direction: Direction) -> Vec<DeviceInfo> {
-        interface("pipewire:alsa_input.usb-Behringer-00", direction)
-    }
-
-    fn interface(id: &str, direction: Direction) -> Vec<DeviceInfo> {
-        vec![DeviceInfo {
-            id: id.into(),
-            name: id.into(),
-            direction,
-            is_default: true,
-            connection: kontra_model::Connection::Usb,
-            sample_rate: 48_000,
-            channels: 2,
-            past_pipewire: false,
-        }]
-    }
-
-    #[test]
-    fn a_port_id_becomes_the_keyboards_name() {
-        let mut s = Settings {
-            measured_on: Some(AudioPath {
-                input: Some("128:0".into()),
-                output: Some(NULL_DEVICE.into()),
-                kind: crate::InputKind::Midi,
-            }),
-            ..Settings::default()
-        };
-        let ports = [MidiPort {
-            id: "128:0".into(),
-            name: "Keys".into(),
-        }];
-        name_midi_port(&mut s, &ports);
-        assert_eq!(s.measured_on.and_then(|on| on.input), Some("Keys".into()));
-    }
-
-    // Review #202: another MIDI keyboard has another latency too.
-    #[test]
-    fn midi_port_change_forgets_measurements() {
-        let (mut core, dir) = core("midi");
-        core.update_settings(|s| s.input_kind = crate::InputKind::Midi);
-        core.calibrated(clicks(5.0));
-        assert_eq!(core.settings.latency_from, LatencyFrom::Click);
-
-        core.choose_midi("Other Keys");
-        let s = &core.settings;
-        assert_eq!(s.click_ms, None, "{:?}", s.latency_from);
-        assert_eq!(s.latency_from, LatencyFrom::Manual);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // LH-EIN-16: the gate from the count-in goes into every start on this input; another
-    // input forgets it.
-    #[test]
-    fn floor_gate_holds_per_device() {
-        let (mut core, dir) = core("gate");
-        core.floor_measured(-55.0);
-        assert_eq!(core.settings.onset_gate_db, Some(-55.0));
-        assert_eq!(core.live_setup().onset_gate_db, Some(-55.0));
-        core.check_audio_path();
-        assert_eq!(core.settings.onset_gate_db, Some(-55.0), "same input: kept");
-
-        core.reconfigure(|s| s.input_device = Some("other".into()));
-        assert_eq!(core.settings.onset_gate_db, None);
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    // Review #210: choosing the keyboard Kontra already used (the first) is no switch.
-    #[test]
-    fn same_keyboard_by_name_keeps() {
-        let before = Settings {
-            click_ms: Some(5.0),
-            latency_from: LatencyFrom::Click,
-            ..Settings::default()
-        };
-        let mut after = before.clone();
-        after.midi_port = Some("Keys".into());
-
-        let ports = [MidiPort {
-            id: "128:0".into(),
-            name: "Keys".into(),
-        }];
-        forget_on_switch(&before, &mut after, &ports);
-        assert_eq!(after.click_ms, Some(5.0));
-        assert_eq!(after.latency_from, LatencyFrom::Click);
-    }
-
-    #[test]
-    fn signs_whole_ms() {
-        assert_eq!(signed_ms(-14.4), "\u{2212}14");
-        assert_eq!(signed_ms(6.0), "+6");
-        assert_eq!(signed_ms(0.3), "0");
-    }
-}
+mod tests;

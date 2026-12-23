@@ -55,6 +55,21 @@ impl Settings {
         self.measurements.truncate(MAX_KEPT);
     }
 
+    /// For settings from a backup: what was measured on this computer (`own`) stays and wins
+    /// for its devices; the backup adds those of other devices.
+    pub(crate) fn keep_measurements(&mut self, own: &Settings) {
+        self.remember();
+        let known = |on: &AudioPath| own.measurements.iter().any(|m| m.on == *on);
+        let theirs = std::mem::replace(&mut self.measurements, own.measurements.clone());
+        self.measurements
+            .extend(theirs.into_iter().filter(|m| !known(&m.on)));
+        self.measurements.truncate(MAX_KEPT);
+
+        if let Some(on) = self.measured_on.clone().filter(known) {
+            self.recall(&on);
+        }
+    }
+
     /// Takes the measurement of `on` into use; without one, none is.
     pub(crate) fn recall(&mut self, on: &AudioPath) {
         self.forget();

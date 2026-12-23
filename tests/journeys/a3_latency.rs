@@ -293,3 +293,18 @@ fn measurement_returns_with_its_device() {
     assert!(line.starts_with("mit Kabel gemessen"), "{line}");
     assert!(line.contains("für diese Geräte gemerkt"), "{line}");
 }
+
+// Review #439: a measurement belongs to the devices it started on.
+#[test]
+fn a_switch_while_measuring_drops_the_result() {
+    let profile = Profile::new("a3-switch");
+    let cable = profile.dir.join("kabel.wav");
+    loopback_take(&cable, SYSTEM_MS);
+    let mut core = profile.core(Some(&cable));
+    core.start_loopback().unwrap();
+    core.reconfigure(|s| s.input_device = Some("Ersatz".into()));
+    let (latency, text) = measure(&mut core);
+    assert_eq!(latency, None, "{text}");
+    assert!(text.contains("gewechselt"), "{text}");
+    assert_eq!(core.latency_note(), "");
+}

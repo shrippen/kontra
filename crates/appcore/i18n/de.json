@@ -118,6 +118,7 @@
   "settings.latency": "Latenz",
   "settings.latency.hint": "Wird bei der Bewertung abgezogen.",
   "settings.latency.kept": "{note} · für diese Geräte gemerkt",
+  "settings.latency.switched": "Die Geräte wurden während der Messung gewechselt. Noch einmal messen.",
   "settings.language": "Sprache",
   "settings.style": "Stil",
   "level.quiet": "zu leise",
