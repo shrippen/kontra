@@ -528,14 +528,14 @@ fn the_query_looks_in_title_artist_tag_and_folder() {
     let tabs = dir.join("tabs");
     touch(&tabs.join("Funk/riff.mid"));
     let mut entries = values();
-    entries[1].tags = vec!["Slap".into()];
+    entries[1].tags = vec!["Slap B♭".into()];
     let mut core = core_with(&dir, entries);
     core.link_folder(&tabs).unwrap();
     wait_walked(&mut core);
     let find = |q: &str| titles(&page(&core, "all", "title", "none", q));
     assert_eq!(find("alp"), ["Alpha"]);
     assert_eq!(find("AMY"), ["beta", "Delta"]);
-    assert_eq!(find("slap"), ["beta"]);
+    assert_eq!(find("slap B♭"), ["beta"]);
     assert_eq!(find("funk"), ["riff"]);
     // Every word must match, each somewhere.
     assert_eq!(find("amy slap"), ["beta"]);

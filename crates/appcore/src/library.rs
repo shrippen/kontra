@@ -334,7 +334,7 @@ impl Core {
             return self.library_title(entry);
         }
         path.and_then(|p| self.plan_title(p))
-            .or_else(|| self.arrangement().map(|a| a.title.clone()))
+            .or_else(|| self.loaded_printed_title())
             .unwrap_or_default()
     }
 

@@ -174,14 +174,19 @@ impl Row {
     }
 
     fn matches(&self, words: &[String]) -> bool {
-        let folder = self.folder_label().to_lowercase();
+        let folder = typed(&self.folder_label());
         words.iter().all(|w| {
             self.title_key.contains(w)
-                || self.artist.to_lowercase().contains(w)
-                || self.tags.iter().any(|t| t.to_lowercase().contains(w))
+                || typed(&self.artist).contains(w)
+                || self.tags.iter().any(|t| typed(t).contains(w))
                 || folder.contains(w)
         })
     }
+}
+
+/// `text` as a keyboard writes it, in small letters: "In B♭" → "in bb", "F♯" → "f#".
+fn typed(text: &str) -> String {
+    text.to_lowercase().replace('♭', "b").replace('♯', "#")
 }
 
 impl Core {
@@ -196,7 +201,7 @@ impl Core {
         let all = self.library_rows();
         let counts = self.library_counts(&all);
 
-        let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+        let words: Vec<String> = query.split_whitespace().map(typed).collect();
         let mut rows: Vec<Row> = all
             .into_iter()
             .filter(|r| self.in_source(r, &source) && r.matches(&words))
@@ -369,7 +374,7 @@ impl Core {
             .copied()
             .unwrap_or_default();
         Row {
-            title_key: meta.title.to_lowercase(),
+            title_key: typed(&meta.title),
             title: meta.title.clone(),
             file_title: meta.title.clone(),
             renamable: false,
@@ -390,9 +395,9 @@ impl Core {
     ) -> Row {
         let title = self.library_title(entry);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
             title,
-            file_title: entry.title.clone(),
+            file_title: self.printed_title(&entry.path, &entry.title),
             renamable: !self.is_bundled(&entry.path),
             artist: entry.artist.clone(),
             tags: entry.tags.clone(),
@@ -428,7 +433,7 @@ impl Core {
             .flatten()
             .unwrap_or(stem);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
             file_title: title.clone(),
             renamable: false,
             title,
