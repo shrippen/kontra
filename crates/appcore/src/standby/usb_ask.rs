@@ -99,12 +99,12 @@ impl Core {
         as_answered(devices, &self.settings.usb_inputs)
     }
 
-    /// The input the player chose, else the one that fits the connection (LH-EIN-02): an
-    /// interface, or the built-in card for the laptop jack.
-    pub(crate) fn input_device(&self) -> Option<String> {
+    /// The input the player chose, else the one of `devices` (answers applied) that fits the
+    /// connection (LH-EIN-02): an interface, or the built-in card for the laptop jack.
+    pub(crate) fn input_device(&self, devices: &[DeviceInfo]) -> Option<String> {
         crate::chosen_input(
             self.settings.input_device.as_deref(),
-            &self.inputs(),
+            devices,
             self.settings.input_kind,
         )
     }

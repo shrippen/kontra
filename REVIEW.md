@@ -26,7 +26,7 @@ along. A bug that matters is one the player hears, sees or loses data to:
   text in code instead of a translation key (de and en).
 - **Brings in what it must not:** a dependency without a reason in the PR
   or under a licence `agent.md` forbids (GPL, MPL, LGPL crates).
-- **Lies:** `planung/LASTENHEFT.md`, `planung/ROADMAP.md`, `planung/QA.md`, `planung/KONZEPT.md`, README or
+- **Lies:** `planung/LASTENHEFT.md`, `planung/QA.md`, `planung/KONZEPT.md`, README or
   comments that the change made wrong.
 
 ## What to check in particular

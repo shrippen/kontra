@@ -18,7 +18,7 @@ use crate::store::Settings;
 use kontra_model::{EffectKind, ParamSpec, PluginSpec};
 use kontra_session::plugin_host::{self, PluginFormat, PluginInfo, ProbeCommand, ScanReport};
 use kontra_session::{PendingSpec, PluginBank, PluginProblems, PluginRack};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -60,6 +60,13 @@ enum ScanMessage {
     Done(ScanReport),
 }
 
+/// What a plugin did when Kontra stopped without ending.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Crash {
+    Loading,
+    Running,
+}
+
 /// What the mixer knows about plugins: the last scan, a scan that runs, and why slots are
 /// bypassed.
 #[derive(Debug, Default)]
@@ -68,8 +75,8 @@ pub(crate) struct Plugins {
     pub(crate) problems: PluginProblems,
     /// How often `problems` had changed when the page last looked.
     seen_problems: u64,
-    /// Plugins (by `PluginSpec::id`) that took Kontra down while loading and were switched off.
-    pub(crate) crashed: BTreeSet<u32>,
+    /// Plugins (by `PluginSpec::id`) switched off at the start because Kontra did not end.
+    pub(crate) crashed: BTreeMap<u32, Crash>,
     /// The plugin an "add" is loading to describe it (FX4: the page does not wait).
     pub(crate) adding: Option<PendingSpec>,
     /// The plugins' own texts for values, by (plugin id, parameter id): the value they are for
@@ -133,7 +140,7 @@ impl Plugins {
         Plugins {
             problems: PluginProblems::default(),
             seen_problems: 0,
-            crashed: BTreeSet::new(),
+            crashed: BTreeMap::new(),
             adding: None,
             texts: BTreeMap::new(),
             crash_marker: data_dir.join(CRASH_MARKER_FILE),
@@ -149,28 +156,36 @@ impl Plugins {
         }
     }
 
-    /// As `new`, and if the last run died while a plugin loaded (a marker is left), switches
-    /// that plugin's slots off in `settings` and lists it in `crashed` (the caller saves), so it stays
-    /// off until the player switches it on.
+    /// As `new`, and if the last run did not end, switches the slots of the plugins to blame
+    /// off in `settings` and lists them in `crashed` (the caller saves), so they stay off until
+    /// the player switches them on. A marker of a load names the one plugin; without it every
+    /// plugin that ran is to blame, as nothing tells them apart.
     pub(crate) fn start(data_dir: &Path, settings: &mut Settings) -> Plugins {
         let mut plugins = Plugins::new(data_dir);
-        let Some((path, plugin)) = plugin_host::crashed(&plugins.crash_marker) else {
-            return plugins;
-        };
+        let loading = plugin_host::crashed(&plugins.crash_marker);
         plugin_host::clear_crash(&plugins.crash_marker);
+        let running = plugin_host::take_running(&plugins.crash_marker);
+        let (crash, blamed) = match loading {
+            Some(plugin) => (Crash::Loading, vec![plugin]),
+            None => (Crash::Running, running),
+        };
 
         let ids: Vec<u32> = settings
             .plugins
             .iter()
-            .filter(|p| p.path == path && p.plugin == plugin)
+            .filter(|p| blamed.iter().any(|(f, id)| p.path == *f && p.plugin == *id))
             .map(|p| p.id)
             .collect();
         for slot in settings.monitor_chain.slots_mut() {
             if slot.kind != EffectKind::Plugin || !ids.contains(&slot.plugin) {
                 continue;
             }
+            // A slot the player had off did not run: nothing to tell about it.
+            if crash == Crash::Running && !slot.on {
+                continue;
+            }
             slot.on = false;
-            plugins.crashed.insert(slot.plugin);
+            plugins.crashed.insert(slot.plugin, crash);
         }
         plugins
     }

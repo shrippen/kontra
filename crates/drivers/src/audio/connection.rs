@@ -1,6 +1,6 @@
 //! How a device is connected: guessed from its name, and a USB microphone told from a
 //! USB interface (LH-EIN-02): a USB input whose device has no output is a microphone. A headset
-//! has an output and stays an interface (open: ROADMAP); so does every USB device under Windows
+//! has an output and stays an interface (open: issue #424); so does every USB device under Windows
 //! that shows an output.
 
 use super::{Connection, DeviceInfo};

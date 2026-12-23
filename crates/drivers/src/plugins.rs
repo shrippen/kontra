@@ -19,6 +19,7 @@ mod clap;
 mod editor;
 mod host;
 mod paths;
+mod running;
 mod scan;
 #[allow(unsafe_code)]
 mod vst3;
@@ -42,6 +43,7 @@ pub use kontra_model::{
     BrokenFile, ParamInfo, PluginFormat, PluginInfo, PortLayout, ProbeCommand, ScanReport,
 };
 pub use paths::{plugin_files, search_paths};
+pub use running::take_running;
 pub use scan::{probe_file, probe_line, scan_files};
 
 /// Channels of the audio at the API.
