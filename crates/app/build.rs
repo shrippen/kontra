@@ -62,6 +62,7 @@ const PAGES: &[&str] = &[
     "qml/PracticeFooter.qml",
     "qml/NotesArea.qml",
     "qml/SidebarInset.qml",
+    "qml/SidebarPalette.qml",
     "qml/DensityHint.qml",
     "qml/CourseFolderStatus.qml",
     "qml/UpdateNotice.qml",
