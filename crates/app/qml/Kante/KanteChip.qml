@@ -48,21 +48,23 @@ Item {
     readonly property color ink: checked ? KanteStyle.onStateColor : (nearGround ? KanteStyle.textColor : chipColor)
     readonly property color edge: nearGround ? KanteStyle.frameColor : chipColor
     /** The name is shown (false when compact or squeezed below a few letters). */
-    readonly property bool textShown: !compact && textRoom >= Math.min(KanteStyle.unit(20), Math.ceil(labelMetrics.advanceWidth))
+    readonly property bool textShown: !compact && textRoom >= Math.min(KanteStyle.unit(20), Math.ceil(natural.implicitWidth))
     readonly property real textRoom: width - KanteStyle.unit(16) - squareSize - row.spacing
                                      - (iconName !== "" ? iconSize + row.spacing : 0)
-                                     - (removable ? cross.implicitWidth + row.spacing : 0)
+                                     - (removable ? Math.ceil(cross.implicitWidth) + row.spacing : 0)
 
     implicitHeight: compact ? KanteStyle.unit(14) : KanteStyle.unit(24)
     implicitWidth: compact ? implicitHeight
-                           : KanteStyle.unit(16) + squareSize + row.spacing + Math.ceil(labelMetrics.advanceWidth)
+                           : KanteStyle.unit(16) + squareSize + row.spacing + Math.ceil(natural.implicitWidth)
                              + (iconName !== "" ? iconSize + row.spacing : 0)
-                             + (removable ? cross.implicitWidth + row.spacing : 0)
+                             + (removable ? Math.ceil(cross.implicitWidth) + row.spacing : 0)
     activeFocusOnTab: interactive
 
     // Natural width of the name: the elided label's own implicitWidth follows its width.
-    TextMetrics {
-        id: labelMetrics
+    // A Text measures as the label does (TextMetrics.advanceWidth can be narrower).
+    Text {
+        id: natural
+        visible: false
         font: label.font
         text: chip.text
     }
@@ -82,12 +84,12 @@ Item {
         }
     }
 
-    Rectangle {
+    KanteCard.Box {
         anchors.fill: parent
         visible: !chip.compact
-        color: chip.checked ? chip.chipColor : (hover.hovered && chip.interactive ? KanteStyle.tint1Color : "transparent")
-        border.width: 1
-        border.color: chip.edge
+        fill: chip.checked ? chip.chipColor : (hover.hovered && chip.interactive ? KanteStyle.tint1Color : "transparent")
+        lineWidth: 1
+        line: chip.edge
     }
     // Compact: the colour square alone, framed so dark colours stay visible.
     Rectangle {
@@ -97,13 +99,12 @@ Item {
         border.width: chip.nearGround || chip.checked ? 1 : 0
         border.color: chip.checked ? KanteStyle.strongTextColor : KanteStyle.frameColor
     }
-    Rectangle {
+    KanteCard.Box {
         anchors.fill: parent
         anchors.margins: -3
         visible: chip.activeFocus
-        color: "transparent"
-        border.width: 2
-        border.color: KanteStyle.focusColor
+        lineWidth: 2
+        line: KanteStyle.focusColor
     }
 
     RowLayout {
@@ -133,6 +134,7 @@ Item {
         }
         Text {
             id: label
+            objectName: "chipLabel"
             visible: chip.textShown
             Layout.fillWidth: true
             text: chip.text

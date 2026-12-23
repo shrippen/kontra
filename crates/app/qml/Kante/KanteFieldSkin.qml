@@ -6,8 +6,8 @@ import "."
 /**
  * Kante look for input controls that keep their own content (spin box,
  * combo box, text area): place inside the control. Hides the style's
- * background and draws a square sunken box with a 2 px bottom edge that
- * turns cyan on focus. Nothing in the System style.
+ * background and draws a sunken box with a 2 px bottom edge that turns cyan
+ * on focus, square or stepped (`KanteStyle.corners`). Nothing in the System style.
  *
  * The open list of a combo box stays the style's here; KanteComboBox (1.27) is a combo
  * box with this skin whose list is Kante too.
@@ -24,20 +24,22 @@ Item {
     z: -1
     anchors.fill: parent
 
-    Rectangle {
+    KanteCard.Box {
         anchors.fill: parent
         visible: KanteStyle.themed
         readonly property bool focused: !!skin.control && !!(skin.control.activeFocus || skin.control.visualFocus)
-        color: focused ? KanteStyle.selectionColor : KanteStyle.sunkenColor
+        fill: focused ? KanteStyle.selectionColor : KanteStyle.sunkenColor
         opacity: skin.control && skin.control.enabled ? 1 : 0.5
-        border.width: 1
-        border.color: focused ? KanteStyle.tint(KanteStyle.focusColor, 0.55) : KanteStyle.frameColor
-        Behavior on color { ColorAnimation { duration: KanteStyle.durationFast } }
+        lineWidth: 1
+        line: focused ? KanteStyle.tint(KanteStyle.focusColor, 0.55) : KanteStyle.frameColor
+        Behavior on fill { ColorAnimation { duration: KanteStyle.durationFast } }
 
         // 2 px bottom edge: cyan on focus, red when invalid.
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.leftMargin: parent.reach
+            anchors.rightMargin: parent.reach
             anchors.bottom: parent.bottom
             height: 2
             color: skin.invalid ? KanteStyle.negativeTextColor : (parent.focused ? KanteStyle.focusColor : KanteStyle.frameColor)
