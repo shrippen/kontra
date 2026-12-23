@@ -471,7 +471,8 @@ Kirigami.Page {
             // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
             KanteComboBox {
                 visible: page.viewsAsList
-                width: KanteStyle.unit(200)
+                // Low: "more settings" fits beside it, one row more for the notes (review #408).
+                width: KanteStyle.unit(page.lean ? 140 : 200)
                 Accessible.name: texts.t("view.title")
                 model: page.views.map(function(v) { return texts.t("view." + v) })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
@@ -539,13 +540,6 @@ Kirigami.Page {
                 emphasis: KanteButton.Emphasis.Quiet
                 text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
                 onToggled: page.unfolded = checked
-            }
-            QQC2.Label {
-                visible: page.staffLeftOut
-                height: KanteStyle.heightMedium
-                verticalAlignment: Text.AlignVCenter
-                text: texts.t("practice.staff.low")
-                color: KanteStyle.mutedTextColor
             }
         }
 
@@ -1050,9 +1044,13 @@ Kirigami.Page {
                     visible: ctl.view === "combined"
                     spacing: KanteStyle.unit(8)
                     readonly property var views: [combinedBass, combinedTab]
-                    // Staff space the tablature leaves; below the smallest one the staff lay on it.
-                    readonly property real spaceLeft: (height - spacing - combinedTab.implicitHeight)
-                                                      / (combinedBass.hasChords ? 16.5 : 14.5)
+                    // Staff space that one line of the tablature leaves (not its height: that follows
+                    // `staffFits`); below the smallest space the staff lay on it.
+                    readonly property real tabLine: combinedTab.lineUnits * combinedTab.baseLs
+                    readonly property bool parts: page.bars.some(function(b) { return b.section !== undefined && b.section !== "" })
+                    readonly property real staffUnits: (combinedBass.hasChords ? 16.5 : 14.5) + (parts ? 0.5 : 0)
+                    readonly property real room: height - spacing - (parts ? KanteStyle.unit(18) : 0)
+                    readonly property real spaceLeft: (room - tabLine) / staffUnits
                     readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
@@ -1064,8 +1062,7 @@ Kirigami.Page {
                         // which follows its size.
                         // In a low window the tablature keeps its height, the staff takes the rest (S12).
                         staffSpace: Math.min(KanteStyle.unit(10) * page.presentScale,
-                                             (combined.height - combined.spacing) / 2 / (hasChords ? 16.5 : 14.5),
-                                             combined.spaceLeft)
+                                             combined.room / 2 / combined.staffUnits, combined.spaceLeft)
                         // The same bars as the tablature below, so each bar sits over its tab.
                         barsPerSystem: combinedTab.perSystem
                         alignTo: combinedTab

@@ -854,6 +854,8 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
   in die Netzlinien stärker, als das Brummen laut ist. 8 s bleiben; danach greift die F3-Regel.
 - [x] „Noten + Tab“ in niedrigen Fenstern (Review #401, J-F1): Die Noten lagen auf der Tab. Die Einstellungen klappen dort
   früher ein; reicht es auch dann nicht, bleibt die Tab allein, mit allen Saiten, und ein Satz sagt es.
+- [ ] Im niedrigsten Fenster (P4, 480 px) nimmt ein Hinweis unten („Das Stück geht bis H0 …“) den Noten in der Werkstatt den
+  ganzen Platz, in jeder Ansicht, bis man ihn schließt (Review #408).
 - [x] Seitenleiste mit Qt-Stil „Fusion“ (Windows) und hellem System (Review #401, J-F1): helle Schrift auf Weiß; jetzt Kante.
 - [ ] L12 Feste Kennung je Prüffrage (Review #401): Antworten hängen an Seiten- und Blocknummer (`QuestionRef`); eine später
   eingefügte Seite verliert oder vertauscht sie. Ändert das Lektionsformat (69 Fragen je Sprache) und braucht eine

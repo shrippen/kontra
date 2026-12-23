@@ -59,8 +59,10 @@ RowLayout {
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
             // No keyboard plugged in: say so instead of "Kontra reads the keys" (QA 27.10., P5).
-            text: !parent.midi ? texts.t("level.idle")
-            : ctl.midiPortName === "" ? texts.t("level.midi.none") : texts.t("level.midi")
+            readonly property string input: !parent.midi ? texts.t("level.idle")
+                : ctl.midiPortName === "" ? texts.t("level.midi.none") : texts.t("level.midi")
+            // "Notes + tab" with the tablature alone: why, where no row is lost to it.
+            text: practice.staffLeftOut ? texts.t("practice.staff.low") + " " + input : input
             color: KanteStyle.mutedTextColor
         }
         KanteLevelMeter {
