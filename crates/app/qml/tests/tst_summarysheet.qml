@@ -247,7 +247,7 @@ Item {
             sheet.close()
         }
 
-        // The hardest stretch is one button away (ROADMAP F2); none after a clean run. It leads
+        // The hardest stretch is one button away (LH-BEW-03); none after a clean run. It leads
         // unless the next exercise does.
         function test_hardest_window() {
             sheet.open()

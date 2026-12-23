@@ -1,4 +1,4 @@
-//! "Practise the hardest part" (ROADMAP F2): what the summary offers and what it loops.
+//! "Practise the hardest part" (LH-BEW-03): what the summary offers and what it loops.
 
 use super::*;
 

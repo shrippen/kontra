@@ -11,7 +11,7 @@ mit Annotation als Paar nach `testdata/korpus/local/own/check-<datum>/takes/`, d
 ```sh
 kontra-cli devices                                   # Ein- und Ausgang wählen (id in eckigen Klammern)
 kontra-cli check --input <id> --output <id>          # Loopback, „auf den Klick“, Aufnahmen
-kontra-cli check --steps soak --soak-minutes 60      # Dauertest (LH-NF-04)
+kontra-cli check --input <id> --output <id> --steps soak --soak-minutes 60   # Dauertest (LH-NF-04)
 kontra-cli check --steps stems --song lied.mp3       # Demucs-Zeit (LH-BIB-09)
 kontra-cli check --laptop-jack --takes open-strings,fretted   # dasselbe an der Laptop-Buchse
 ```
@@ -69,5 +69,5 @@ kontra-cli korpus check --real testdata/korpus/local/conv --real testdata/korpus
 Stand 22.12.2026: erste eigene Takes vom 13.10. (8 Takes, 64 Noten, Zahlen in [`QUELLEN.md`](QUELLEN.md)), der Plan
 oben ist sonst offen; eingefroren sind die öffentlichen Sätze unter `conv/`.
 
-Ergebnis und Abweichungen gehören in `planung/ROADMAP.md` (QA-Runde). Unterschreitet ein Satz die Ziele, zuerst einen Test
+Ergebnis und Abweichungen gehören ins Issue (#419). Unterschreitet ein Satz die Ziele, zuerst einen Test
 mit der Aufnahme anlegen (nur lokal), dann die Erkennung verbessern.

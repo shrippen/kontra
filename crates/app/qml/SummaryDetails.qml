@@ -128,7 +128,7 @@ ColumnLayout {
         text: texts.t("summary.hardest")
         visible: details.summary && details.summary.hardestBars.length > 0
     }
-    // The densest stretch of misses in one click (ROADMAP F2); "Again" leads.
+    // The densest stretch of misses in one click (LH-BEW-03); "Again" leads.
     KanteButton {
         id: hardestWindow
         readonly property var bars: details.summary ? details.summary.hardestWindow : null

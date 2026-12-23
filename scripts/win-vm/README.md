@@ -18,6 +18,7 @@ gpull.py C:\quelle datei ◄─ guest-file-read ──
   `git apply`. Der Host lässt keine Verbindungen aus der VM zu (Firewall), darum kein HTTP.
 - Ein Fenster oder Ton im Desktop des angemeldeten Benutzers braucht eine geplante Aufgabe
   (`schtasks /create … /ru arian /it`, dann `/run`); die Ausgabe geht in eine Datei.
+- Vor Tests den Eigentümer fragen: Die VM braucht seinen Arbeitsspeicher (10.11.2026).
 - Vor den ersten Tests liegt der Snapshot `vor-kontra` (nur Platte; ein voller Snapshot geht
   mit dieser Firmware nicht).
 - Das Interface kommt per `virsh attach-device win <hostdev.xml> --live` in die VM (USB-ID
