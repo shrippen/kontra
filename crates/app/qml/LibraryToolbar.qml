@@ -4,9 +4,11 @@ import Kante
 
 // The library's tools above the table: source choice (narrow only, the tree is hidden then),
 // search, grouping and "Add pieces". Narrow, search and grouping each get a line below, so every
-// function stays reachable.
+// function stays reachable. In between (tight) only the search gets its own line.
 //
 //   wide    [Search ………………] [Group by: None ▾] [Add pieces ▾]
+//   tight                    [Group by: None ▾] [Add pieces ▾]
+//           [Search ………………………………………]
 //   narrow  [Source ▾] ………… [Add pieces ▾]
 //           [Search ………………………]
 //           [Group by: None ▾]
@@ -16,6 +18,8 @@ ColumnLayout {
     required property var texts
     property bool slim: false
     property bool isSetlist: false
+    // Beside grouping and button the search would be too short for its own hint.
+    readonly property bool searchBelow: slim || width < KanteStyle.unit(760)
     property string group: "none"
     property var groups: []
     // Sources as choice entries (items and actions of the tree) and the one shown.
@@ -69,13 +73,13 @@ ColumnLayout {
         }
         Loader {
             objectName: "searchWide"
-            active: !bar.isSetlist && !bar.slim
+            active: !bar.isSetlist && !bar.searchBelow
             visible: active
             Layout.fillWidth: true
             sourceComponent: searchField
             onLoaded: item.width = Qt.binding(function() { return width })
         }
-        Item { Layout.fillWidth: true; visible: bar.isSetlist || bar.slim }
+        Item { Layout.fillWidth: true; visible: bar.isSetlist || bar.searchBelow }
         Loader {
             objectName: "groupWide"
             active: !bar.isSetlist && !bar.slim
@@ -95,7 +99,7 @@ ColumnLayout {
 
     Loader {
         objectName: "searchNarrow"
-        active: !bar.isSetlist && bar.slim
+        active: !bar.isSetlist && bar.searchBelow
         visible: active
         Layout.fillWidth: true
         sourceComponent: searchField

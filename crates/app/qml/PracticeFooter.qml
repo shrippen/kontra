@@ -41,9 +41,13 @@ RowLayout {
         }
     }
     GridLayout {
+        id: levels
         // A low window has the height for one row only (B6): level and advice side by side.
-        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : practice.compact && !practice.slim ? 2 : 1
+        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : practice.compact ? 2 : 1
         columnSpacing: KanteStyle.unit(16)
+        // Fixed shares, or the advice's length would resize the meter; the advice needs more.
+        readonly property bool shared: columns === 2
+        readonly property real meterRoom: Math.round((width - columnSpacing) * 0.4)
         Layout.preferredWidth: meter.implicitWidth
         // Beside the fretboard a column; alone in the row (keys view, slim or low window) the
         // whole width; with the fretboard hidden one row of the whole width (owner 12.11.).
@@ -55,6 +59,8 @@ RowLayout {
         QQC2.Label {
             visible: !ctl.playing || parent.midi
             Layout.fillWidth: true
+            // Nothing beside it before playing.
+            Layout.columnSpan: levels.shared ? 2 : 1
             Layout.preferredHeight: meter.implicitHeight
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
@@ -65,8 +71,10 @@ RowLayout {
         }
         KanteLevelMeter {
             id: meter
+            objectName: "levelMeter"
             visible: ctl.playing && !parent.midi
-            Layout.fillWidth: true
+            Layout.fillWidth: !levels.shared
+            Layout.preferredWidth: levels.shared ? levels.meterRoom : implicitWidth
             peakDb: ctl.peakDb
             rmsDb: ctl.rmsDb
             clipped: ctl.clipped
@@ -78,7 +86,9 @@ RowLayout {
             accessibleName: texts.t("level.name")
         }
         LevelAdvice {
+            objectName: "levelAdvice"
             Layout.fillWidth: true
+            visible: !levels.shared || ctl.playing && !levels.midi
             listening: ctl.playing && ctl.connection !== "midi"
             brief: practice.compact
             fit: LevelAdvice.Fit.Steady
@@ -144,6 +154,9 @@ RowLayout {
             }
             Row {
                 visible: practice.hasChordSymbols && chordTip.entry !== null
+                // Keeps its room when a low window shows no staff: `shownView` depends on it.
+                opacity: practice.shownView === "tab" ? 0 : 1
+                enabled: opacity > 0
                 spacing: KanteStyle.unit(4)
                 QQC2.Label {
                     anchors.verticalCenter: parent.verticalCenter

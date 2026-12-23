@@ -29,9 +29,8 @@ Kirigami.Page {
         }
         return found
     }
-    // Chord symbols stand over the notation only.
-    readonly property bool hasChordSymbols: (ctl.view === "notation" || ctl.view === "combined")
-        && bars.some(function(b) { return b.chord })
+    // Chord symbols stand over the notation only. Not `shownView`: their line takes room it depends on.
+    readonly property bool hasChordSymbols: (ctl.view === "notation" || ctl.view === "combined") && bars.some(function(b) { return b.chord })
     property var bars: JSON.parse(ctl.barsJson)
     // The notation view: the same notes as written for bass, rests, key signature.
     property var staff: JSON.parse(ctl.staffJson)
@@ -260,6 +259,8 @@ Kirigami.Page {
     // does not, the notes stay put (owner 12.11.).
     property bool unfolded: false
     readonly property bool lean: compact && !unfolded
+    // Staff over tablature needs two systems' height: lower, the tablature alone.
+    readonly property string shownView: ctl.view === "combined" && notesArea.height < KanteStyle.unit(200) ? "tab" : ctl.view
     // Five views as buttons need about 470 px: below this width a list, so modes, view and
     // transposing share one row (QA 14.10., 1280 px with the sidebar).
     readonly property bool viewsAsList: width < KanteStyle.unit(1300)
@@ -438,18 +439,17 @@ Kirigami.Page {
             // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
             KanteComboBox {
                 visible: page.viewsAsList
-                width: KanteStyle.unit(200)
+                width: KanteStyle.unit(page.compact ? 160 : 200)
                 Accessible.name: texts.t("view.title")
                 model: page.views.map(function(v) { return texts.t("view." + v) })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
             }
             KanteButton {
-                visible: page.compact
-                checkable: true
-                checked: page.unfolded
+                visible: page.compact; checkable: true; checked: page.unfolded
                 emphasis: KanteButton.Emphasis.Quiet
                 text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
+                Accessible.name: texts.t("practice.settings")
                 onToggled: page.unfolded = checked
             }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
@@ -972,12 +972,12 @@ Kirigami.Page {
                 loopEnd: ctl.loopEnd
             }
             TabStaff {
-                id: tabStaff
+                id: tabStaff; objectName: "tabStaff"
                 anchors.fill: parent
                 presentScale: page.presentScale
                 densestBar: page.densestBar
                 noteWidth: page.tabNoteWidth
-                visible: ctl.view === "tab"
+                visible: page.shownView === "tab"
                 strings: page.stringNames.length
                 stringNames: page.stringNames
                 lowStringOnTop: ctl.lowStringOnTop
@@ -1015,11 +1015,11 @@ Kirigami.Page {
             Loader {
                 id: combinedLoader
                 anchors.fill: parent
-                active: ctl.view === "combined"
+                active: page.shownView === "combined"
                 sourceComponent: ColumnLayout {
                     id: combined
                     anchors.fill: parent
-                    visible: ctl.view === "combined"
+                    visible: page.shownView === "combined"
                     spacing: KanteStyle.unit(8)
                     readonly property var views: [combinedBass, combinedTab]
                     KanteBassStaff {
