@@ -1,8 +1,10 @@
 //! A new speed, place or loop during the count-in waits for the piece: before, the piece began
 //! under the counted beats (review #394).
 
-use kontra_engine::{BackingAudio, Clock, Output, Sound};
-use kontra_model::{Arrangement, Instrument, Note, Pitch, TempoMap, TICKS_PER_QUARTER};
+use kontra_engine::{BackingAudio, Clock, Event, Output, Sound};
+use kontra_model::{
+    Arrangement, DetectedNote, InputSource, Instrument, Note, Pitch, TempoMap, TICKS_PER_QUARTER,
+};
 use kontra_session::{LoopRange, Mode, Practice, PracticeOptions, ScoreSettings};
 use std::time::Duration;
 
@@ -122,4 +124,44 @@ fn a_pause_keeps_the_new_loop() {
     practice.pause();
 
     assert_eq!(practice.position_s(), 4.0);
+}
+
+/// A quarter plucked `at_s` after the start of the count-in.
+fn plucked(practice: &mut Practice<Silent>, count_in_s: f64, at_s: f64) {
+    practice.handle(Event::Note(DetectedNote {
+        onset_s: count_in_s + at_s,
+        midi: 28.0,
+        confidence: 0.9,
+        level_db: -12.0,
+        source: InputSource::Line,
+        technique: None,
+        over_background: false,
+    }));
+}
+
+/// Plucking along with the counted beats answers no note; before, each such pluck stood at the
+/// piece's start and hit its first note (QA round 1, 23.12.).
+#[test]
+fn plucks_while_counting_hit_nothing() {
+    for mode in [Mode::Play, Mode::Wait] {
+        let clock = Clock::new();
+        let mut practice = Practice::new(
+            quarters(),
+            mode,
+            ScoreSettings::default(),
+            PracticeOptions::default(),
+            Silent,
+            clock.clone(),
+        );
+        let count_in_s = clock.now_s() + 0.1;
+        practice.play_from(count_in_s);
+        for beat in 0..4 {
+            plucked(&mut practice, count_in_s, f64::from(beat) * 0.5);
+        }
+        assert_eq!(practice.session().results(), [], "{mode:?}");
+
+        // A little early for the first note is still that note.
+        plucked(&mut practice, count_in_s, 1.96);
+        assert_eq!(practice.session().results().len(), 1, "{mode:?}");
+    }
 }
