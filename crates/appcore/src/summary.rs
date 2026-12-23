@@ -439,7 +439,6 @@ impl Core {
         if observation == Observation::Solid && self.latency_hint(s, pocket).is_some() {
             return serde_json::Value::Null;
         }
-        let percent = |share: f64| format!("{:.0}", share * 100.0);
         let text = match observation {
             Observation::Technique {
                 technique,
@@ -469,7 +468,7 @@ impl Core {
                 &[("ms", format!("{offset_ms:.0}"))],
             ),
             Observation::Missed { notes, judged } => self.tr(
-                "summary.observe.missed",
+                self.missed_advice(s.hit_rate),
                 &[("notes", notes.to_string()), ("judged", judged.to_string())],
             ),
             Observation::Lean {
@@ -497,6 +496,18 @@ impl Core {
             Observation::Solid => self.tr("summary.observe.solid", &[]),
         };
         json!({ "solid": observation == Observation::Solid, "text": text })
+    }
+
+    /// What helps with missed notes: fewer of them where the page offers that next, so both say
+    /// the same (QA Q1-04), else a slower run.
+    fn missed_advice(&self, hit_rate: f64) -> &'static str {
+        if self.fewer_notes(hit_rate) {
+            return "summary.observe.missed.fewer";
+        }
+        if self.target_speed() < 1.0 {
+            return "summary.observe.missed.slower";
+        }
+        "summary.observe.missed"
     }
 
     /// The latency hint (LH-EIN-14), else "". After an observation of the same lean it follows
@@ -529,7 +540,7 @@ impl Core {
             return serde_json::Value::Null;
         };
         let row = |rate: f64, spread: Option<f64>| {
-            let percent = format!("{:.0}", rate * 100.0);
+            let percent = percent(rate);
             match spread {
                 Some(ms) => self.tr(
                     "probe.row.spread",
@@ -727,9 +738,10 @@ pub(crate) fn hardest_notes(notes: &[serde_json::Value]) -> Vec<serde_json::Valu
     hard.into_iter().take(HARDEST_NOTES).cloned().collect()
 }
 
-/// A share 0..=1 as whole percent, "85".
-fn percent(share: f64) -> String {
-    format!("{:.0}", share * 100.0)
+/// A share 0..=1 as whole percent, "85"; a half goes up as in the pages' `Math.round` (`{:.0}`
+/// takes the even one: 4 of 32 was 12 % here and 13 % there, QA Q1-05).
+pub(crate) fn percent(share: f64) -> String {
+    (share * 100.0).round().to_string()
 }
 
 /// Whole cents with sign: "+6", "-14"; in tune "0", never "-0" (QA 14.11., J-B8).

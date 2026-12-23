@@ -71,7 +71,7 @@ impl Core {
         if judged == 0 {
             return self.tr("songmap.none", &[("bar", bar.to_string())]);
         }
-        let percent = format!("{:.0}", f64::from(hits) / f64::from(judged) * 100.0);
+        let percent = crate::summary::percent(f64::from(hits) / f64::from(judged));
         let key = if runs == 1 {
             "songmap.bar.one"
         } else {

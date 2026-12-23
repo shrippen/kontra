@@ -11,7 +11,7 @@ crates/app/src/bridge/start.rs	default	length=190
 crates/appcore/src/bundled.rs	exercise_spec	ccn=29
 crates/appcore/src/ear_training.rs	ear_json	ccn=20 length=111
 crates/appcore/src/effects.rs	edit_effects	ccn=28
-crates/appcore/src/learn.rs	-	lines=1137
+crates/appcore/src/learn.rs	-	lines=1127
 crates/appcore/src/level.rs	state_at	nesting=5
 crates/appcore/src/lib.rs	-	lines=1879
 crates/appcore/src/lib.rs	load	length=96
@@ -97,8 +97,8 @@ crates/engine/tests/plugin_chain.rs	-	lines=951
 crates/session/src/check.rs	check_takes	length=89
 crates/session/src/live.rs	-	lines=1060
 crates/session/src/matcher.rs	score	ccn=17
-crates/session/src/practice.rs	-	lines=1174
-crates/session/src/practice.rs	handle	ccn=16
+crates/session/src/practice.rs	-	lines=1177
+crates/session/src/practice.rs	handle	ccn=17
 crates/session/src/session.rs	-	lines=1163
 crates/session/src/session.rs	on_note	ccn=21 length=89
 crates/session/src/summary.rs	-	lines=1172

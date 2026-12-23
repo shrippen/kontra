@@ -28,6 +28,7 @@ Item {
         })
         function termJson(topic) { return "" }
         property bool playing: false
+        property bool simpleView: false
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
             return JSON.stringify({ values: [1, 1, 0.9, 1, 0.4, 0.3, 0.5, 0.2], labels: ["1", "2", "3", "4", "5", "6", "7", "8"],
@@ -77,6 +78,25 @@ Item {
         function cleanup() {
             sheet.close()
             root.ctl.summaryJson = initialSummary
+            root.ctl.simpleView = false
+        }
+
+        // QA Q1-04: a beginner got spread, song map and workshop with the first result.
+        function test_simpleViewStartsShort() {
+            root.ctl.simpleView = true
+            sheet.open()
+            const more = findChild(sheet, "moreButton")
+            const chart = findChild(sheet, "timingChart")
+            verify(!chart.visible, "the figures wait")
+            verify(more.visible)
+            more.click()
+            verify(chart.visible, "one click away")
+
+            sheet.close()
+            sheet.open()
+            verify(!chart.visible, "short again after the next run")
+            root.ctl.simpleView = false
+            verify(chart.visible && !more.visible)
         }
 
         function focused() { return root.Window.activeFocusItem }

@@ -95,13 +95,17 @@ const HAND_SPAN: u8 = 3;
 
 /// Hand position (Lage: the index finger's fret, at least 1) for every note, from the tab.
 /// The hand stays while notes fit; a note outside moves it to the position, among those
-/// holding that note, that also holds the most notes after it. Open strings fit anywhere.
+/// holding that note, that also holds the most notes after it. Open strings fit anywhere; with
+/// nothing else to play there is no position (0, QA Q1-06).
 ///
 /// ```text
 /// frets 3 5 7 9 7      positions 3 3 6 6 6    (7 needs a shift; 6–9 holds 7, 9 and 7)
 /// ```
 pub(crate) fn hand_positions(notes: &[kontra_model::Note]) -> Vec<u8> {
     let frets: Vec<u8> = notes.iter().map(|n| n.fret.unwrap_or(0)).collect();
+    if frets.iter().all(|f| *f == 0) {
+        return frets;
+    }
     let fits =
         |position: u8, fret: u8| fret == 0 || (position..=position + HAND_SPAN).contains(&fret);
     let mut out = Vec::with_capacity(frets.len());
