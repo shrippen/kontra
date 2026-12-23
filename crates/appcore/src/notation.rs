@@ -67,7 +67,8 @@ impl Core {
                     "endings": (0..32).filter(|i| b.endings & (1 << i) != 0).map(|i| i + 1).collect::<Vec<u32>>(),
                     // Key per bar and chord symbols (Kante 1.27 KanteBassStaff).
                     "keyFifths": b.key_fifths,
-                    "chord": a.markers.iter().find(|m| m.tick == b.start_ticks && is_chord(m)).map(|m| m.name.clone()),
+                    // One whose note swings off the bar line (a pickup) comes with `staff_json`.
+                    "chord": a.markers.iter().find(|m| m.tick == b.start_ticks && sounding_tick(a, m.tick) == m.tick && is_chord(m)).map(|m| m.name.clone()),
                     // Rehearsal marks (Kante 1.50): the parts beginning in this bar.
                     "section": bar_sections(a, i)
                         .map(|names| names.iter().map(|n| self.part_name(n)).collect::<Vec<_>>()),
@@ -140,6 +141,15 @@ fn best_position(frets: &[u8], from: u8, fits: impl Fn(u8, u8) -> bool) -> u8 {
         .map_or(first, |(_, _, p)| p)
 }
 
+/// Where what the score writes at `tick` sounds: markers stay on their written eighth while
+/// the note there swings (#409). The reverse of `Arrangement::written_tick`.
+fn sounding_tick(a: &Arrangement, tick: u64) -> u64 {
+    a.swung
+        .iter()
+        .find(|(_, written)| *written == tick)
+        .map_or(tick, |(sounds, _)| *sounds)
+}
+
 /// Length of `note` as the score has it: a swung eighth is an eighth (LH-WIE-04).
 fn written_length(a: &Arrangement, note: &kontra_model::Note) -> u64 {
     let end = a.written_tick(note.end_ticks());
@@ -197,13 +207,15 @@ pub(crate) fn staff(a: &Arrangement) -> serde_json::Value {
         })
         .collect();
     let key = a.bars.first().map_or(0, |b| b.key_fifths);
-    // Chord symbols within a bar (MusicXML: B♭m7 on beat 3); those on a bar start come with
-    // `bars_json`.
+    // Chord symbols within a bar (MusicXML: B♭m7 on beat 3), each where its note sounds; those
+    // on a bar start come with `bars_json`.
     let chords: Vec<_> = a
         .markers
         .iter()
-        .filter(|m| is_chord(m) && !a.bars.iter().any(|b| b.start_ticks == m.tick))
-        .map(|m| json!({ "time": a.tempo.seconds_at(m.tick), "text": m.name }))
+        .filter(|m| is_chord(m))
+        .map(|m| (sounding_tick(a, m.tick), m))
+        .filter(|(tick, _)| !a.bars.iter().any(|b| b.start_ticks == *tick))
+        .map(|(tick, m)| json!({ "time": a.tempo.seconds_at(tick), "text": m.name }))
         .collect();
     json!({ "notes": notes, "rests": rests, "keyFifths": key, "chords": chords })
 }

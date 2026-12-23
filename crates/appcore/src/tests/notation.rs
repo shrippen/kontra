@@ -439,3 +439,97 @@ fn swung_eighths_are_drawn_as_eighths() {
     assert_eq!(beats("notes"), [0.5, 0.5, 0.5]);
     assert_eq!(beats("rests")[0], 0.5);
 }
+
+/// A MusicXML bass part of 4/4 at 120 BPM from its measures' contents (6 divisions a quarter).
+fn chart(name: &str, measures: &[String]) -> (Core, serde_json::Value) {
+    let measures: String = measures
+        .iter()
+        .enumerate()
+        .map(|(i, content)| format!(r#"<measure number="{i}">{content}</measure>"#))
+        .collect();
+    let text = format!(
+        r#"<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"><part-name>Bass</part-name></score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+    );
+    let dir = temp_dir(name);
+    let file = dir.join("chart.musicxml");
+    std::fs::write(&file, text).unwrap();
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.open(&file).unwrap();
+    let staff = serde_json::from_str(&core.staff_json()).unwrap();
+    (core, staff)
+}
+
+fn xml_note(divisions: u32) -> String {
+    format!("<note><pitch><step>E</step><octave>2</octave></pitch><duration>{divisions}</duration></note>")
+}
+
+fn xml_chord(step: &str) -> String {
+    format!("<harmony><root><root-step>{step}</root-step></root><kind>minor</kind></harmony>")
+}
+
+const XML_HEAD: &str = "<attributes><divisions>6</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>";
+const XML_SWING: &str = "<direction><sound><swing><first>2</first><second>1</second><swing-type>eighth</swing-type></swing></sound></direction>";
+
+/// Chord symbols of the staff and note starts, in quarters (120 BPM).
+fn quarters(staff: &serde_json::Value, list: &str) -> Vec<f64> {
+    let items = staff[list].as_array().unwrap();
+    let of = |i: &serde_json::Value| (i["time"].as_f64().unwrap() * 2.0 * 960.0).round() / 960.0;
+    items.iter().map(of).collect()
+}
+
+/// #409: in a swung score a chord symbol on the "and" stood left of its note, at the written
+/// eighth while the note had moved to the third triplet.
+#[test]
+fn chord_symbols_stand_over_their_swung_notes() {
+    // C on 1, D on the "and", E on the second note of a triplet, F on 3.
+    let bar = [
+        xml_chord("C"),
+        xml_note(3),
+        xml_chord("D"),
+        xml_note(3),
+        xml_note(2),
+        xml_chord("E"),
+        xml_note(2),
+        xml_note(2),
+        xml_chord("F"),
+        xml_note(12),
+    ]
+    .concat();
+
+    let (_, swung) = chart("swung", &[format!("{XML_HEAD}{XML_SWING}{bar}")]);
+    let notes = quarters(&swung, "notes");
+    assert_eq!(notes[1], 0.6666666666666666, "the \"and\" swings");
+    assert_eq!(quarters(&swung, "chords"), [notes[1], notes[3], notes[5]]);
+
+    let (_, straight) = chart("straight", &[format!("{XML_HEAD}{bar}")]);
+    assert_eq!(quarters(&straight, "chords")[0], 0.5);
+    assert_eq!(
+        quarters(&straight, "chords")[1..],
+        quarters(&swung, "chords")[1..]
+    );
+}
+
+/// As above for a pickup of one eighth: its chord is on the bar line in the file.
+#[test]
+fn a_swung_pickups_chord_follows_its_note() {
+    let pickup = format!(
+        "<attributes><divisions>6</divisions><time><beats>1</beats><beat-type>8</beat-type></time></attributes>{XML_SWING}{}{}",
+        xml_chord("D"),
+        xml_note(3)
+    );
+    let full = format!(
+        "<attributes><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{}{}",
+        xml_chord("G"),
+        xml_note(24)
+    );
+
+    let (core, staff) = chart("pickup", &[pickup, full]);
+
+    let notes = quarters(&staff, "notes");
+    assert!(notes[0] > 0.0, "the pickup swings: {notes:?}");
+    // Once, over the note: not on the bar line as well.
+    assert_eq!(quarters(&staff, "chords"), [notes[0]]);
+    let bars: serde_json::Value = serde_json::from_str(&core.bars_json()).unwrap();
+    assert_eq!(bars[0]["chord"], serde_json::Value::Null);
+    assert_eq!(bars[1]["chord"], "Gm");
+}
