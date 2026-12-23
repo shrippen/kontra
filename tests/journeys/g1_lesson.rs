@@ -83,6 +83,13 @@ fn first_lesson_tries_reads_and_moves_on() {
     for page in 0..pages {
         core.lesson_seen(FIRST, page);
     }
+    // Read to the end, but the question is open: not learned yet (QA Q1-03).
+    let lesson = json(&core.lesson_json(FIRST));
+    assert_eq!(lesson["done"], false);
+    for question in lesson["open"].as_array().unwrap() {
+        let at = |key: &str| question[key].as_u64().unwrap() as usize;
+        core.lesson_answer(FIRST, at("page"), at("block"), 0);
+    }
     drop(core);
 
     // After a restart: the first lesson done, the start page offers the next one.

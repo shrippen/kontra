@@ -64,7 +64,7 @@ fn an_added_course_is_learned_next() {
 
     // Removed: the bundled course again; adding it back keeps what was learned.
     core.choose_course("weber.kurs");
-    core.lesson_seen("weber.start", usize::MAX - 1);
+    learn_lesson(&mut core, "weber.start");
     assert_eq!(core.course_remove("weber.kurs"), "");
     let learn: Value = serde_json::from_str(&core.learn_json()).unwrap();
     assert_eq!(learn["course"], "bass");

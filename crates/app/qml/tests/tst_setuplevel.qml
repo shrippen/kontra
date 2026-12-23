@@ -80,6 +80,28 @@ Item {
             return null
         }
 
+        // QA Q1-03: "next" without a measurement got the tick of a done step.
+        function test_nextWithoutResultIsLeftOut() {
+            const page = loader.item
+            page.skippedSteps = []
+            page.noteHeard = false
+            root.ctl.tunerNote = ""
+            const level = page.steps.indexOf("level")
+            page.step = level
+            page.next()
+            compare(page.skippedSteps, [level])
+            page.next()
+            compare(page.skippedSteps, [level, level + 1])
+
+            page.step = level
+            root.ctl.tunerNote = "E1"
+            page.next()
+            root.ctl.latencyMs = 12
+            page.next()
+            compare(page.skippedSteps, [])
+            root.ctl.latencyMs = 0
+        }
+
         function test_tab_reaches_tuner() {
             var page = loader.item
             verify(page !== null, "SetupPage loads")

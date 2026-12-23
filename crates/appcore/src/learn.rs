@@ -178,7 +178,8 @@ impl Core {
         .to_string()
     }
 
-    /// One lesson: `{"id", "title", "fits", "seen": [page], "done", "pages": [{"title",
+    /// One lesson: `{"id", "title", "fits", "seen": [page], "done", "open":
+    /// [{page, block}] (questions without an answer), "pages": [{"title",
     /// "blocks": [block]}]}`; blocks as `block_json`. "" for an unknown id.
     pub fn lesson_json(&self, id: &str) -> String {
         let Some(learning) = self.learning() else {
@@ -197,12 +198,18 @@ impl Core {
             .get(&key)
             .map(|u| u.pages.iter().copied().collect())
             .unwrap_or_default();
+        let open: Vec<Value> = QuestionRef::all(&key, &doc)
+            .iter()
+            .filter(|q| !state.answered(q))
+            .map(|q| json!({ "page": q.page, "block": q.block }))
+            .collect();
         json!({
             "id": unit.id,
             "title": doc.title,
             "fits": learning.fits(&unit.scope),
             "seen": seen,
             "done": state.done(&key),
+            "open": open,
             "pages": self.with_ladders(id, self.with_cues(id, self.pages_json(&doc))),
         })
         .to_string()
@@ -325,7 +332,7 @@ impl Core {
         next.unwrap_or(Value::Null)
     }
 
-    /// Page `page` of lesson `id` was shown; the last page finishes the lesson.
+    /// Page `page` of lesson `id` was shown; the last one finishes it, unless a question is open.
     /// Nothing is stored while a course folder is open (LH-LRN-21).
     pub fn lesson_seen(&mut self, id: &str, page: usize) {
         if self.previewing_course() {
@@ -337,15 +344,17 @@ impl Core {
         let Some(unit) = learning.unit(id) else {
             return;
         };
-        let pages = learning
-            .doc(&unit.texts, self.learn_lang())
-            .map_or(0, |d| d.pages.len());
+        let Some(doc) = learning.doc(&unit.texts, self.learn_lang()) else {
+            return;
+        };
         let store = self.learn_store();
         // A damaged file stays as it is rather than being overwritten with less.
         let Ok(mut state) = store.load() else {
             return;
         };
-        state.see(&learning.state_key(unit), page, pages, unix_now());
+        let key = learning.state_key(unit);
+        state.see(&key, page);
+        state.finish(&key, &doc, unix_now());
         if let Err(e) = store.save(&state) {
             eprintln!("kontra: {e}");
         }
@@ -377,8 +386,11 @@ impl Core {
             return right;
         };
         let answer = if right { Answer::Right } else { Answer::Wrong };
-        let at = QuestionRef::new(&learning.state_key(unit), page, block);
-        state.answer(&at, answer, now);
+        let key = learning.state_key(unit);
+        state.answer(&QuestionRef::new(&key, page, block), answer, now);
+        if let Some(doc) = learning.doc(&unit.texts, self.learn_lang()) {
+            state.finish(&key, &doc, now);
+        }
         if let Err(e) = store.save(&state) {
             eprintln!("kontra: {e}");
         }
@@ -523,21 +535,14 @@ impl Core {
             };
             let key = learning.state_key(unit);
 
-            for (p, page) in doc.pages.iter().enumerate() {
-                for (b, block) in page.blocks.iter().enumerate() {
-                    let Block::Question(_) = block else {
-                        continue;
-                    };
-                    questions.push((
-                        QuestionRef::new(&key, p, b),
-                        json!({
-                            "lesson": { "id": unit.id, "title": doc.title },
-                            "page": p,
-                            "block": b,
-                            "question": self.block_json(block),
-                        }),
-                    ));
-                }
+            for at in QuestionRef::all(&key, &doc) {
+                let question = json!({
+                    "lesson": { "id": unit.id, "title": doc.title },
+                    "page": at.page,
+                    "block": at.block,
+                    "question": self.block_json(&doc.pages[at.page].blocks[at.block]),
+                });
+                questions.push((at, question));
             }
         }
         questions
@@ -894,11 +899,7 @@ mod tests {
         let first = course["next"]["id"].as_str().unwrap().to_string();
         assert_eq!(first, "bass-teile");
 
-        let lesson = parse(&core.lesson_json(&first));
-        let pages = lesson["pages"].as_array().unwrap().len();
-        for page in 0..pages {
-            core.lesson_seen(&first, page);
-        }
+        crate::tests::learn_lesson(&mut core, &first);
         let course = parse(&core.learn_json());
         assert_eq!(course["chapters"][0]["done"], 1);
         assert_ne!(course["next"]["id"], first.as_str());

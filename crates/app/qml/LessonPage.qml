@@ -26,6 +26,61 @@ Kirigami.ScrollablePage {
     readonly property bool last: step >= count - 1
     property int step: Math.min(applicationWindow().lessonPage, Math.max(0, count - 1))
     property int earBlock: -1
+    // Questions without an answer: they keep the lesson from being ticked off (QA Q1-03).
+    property var open: lesson ? lesson.open : []
+
+    onLessonChanged: open = lesson ? lesson.open : []
+
+    function answered(block) {
+        open = open.filter(function(q) { return q.page !== step || q.block !== block })
+    }
+
+    // The task at hand stays in view; a solved one shows the next below it, which "done" had
+    // pushed over the edge (QA Q1-07).
+    readonly property Item task: {
+        if (earBlock < 0 || earBlock >= blocks.count) {
+            return null
+        }
+        const running = blocks.itemAt(earBlock)
+        if (running === null || running.round === null || !running.round.solved) {
+            return running
+        }
+        // A text may stand between two tasks.
+        for (let i = earBlock + 1; i < blocks.count; i++) {
+            if (blocks.itemAt(i).kindName === "try") {
+                return blocks.itemAt(i)
+            }
+        }
+        return running
+    }
+    // Follows the layout: the answer makes the block above grow a frame later.
+    readonly property real taskEnd: task ? task.y + task.height : 0
+    onTaskEndChanged: {
+        if (task) {
+            const end = task.mapToItem(flickable.contentItem, 0, task.height).y
+            flickable.contentY = Math.max(flickable.contentY, end - flickable.height)
+        }
+    }
+
+    // A long step scrolls first; at its end the key turns to the next one (QA Q1-07).
+    function pageDown() {
+        if (flickable.atYEnd) {
+            go(step + 1)
+            return
+        }
+        const end = flickable.originY + flickable.contentHeight + flickable.bottomMargin - flickable.height
+        flickable.contentY = Math.min(end, flickable.contentY + flickable.height * scrollShare)
+    }
+    function pageUp() {
+        if (flickable.atYBeginning) {
+            go(step - 1)
+            return
+        }
+        const start = flickable.originY - flickable.topMargin
+        flickable.contentY = Math.max(start, flickable.contentY - flickable.height * scrollShare)
+    }
+    // Part of the view a page key moves; the rest stays as a bearing.
+    readonly property real scrollShare: 0.9
 
     function go(to) {
         if (earBlock >= 0) {
@@ -60,8 +115,8 @@ Kirigami.ScrollablePage {
         }
     }
 
-    Shortcut { sequence: StandardKey.MoveToNextPage; enabled: !page.last; onActivated: page.go(page.step + 1) }
-    Shortcut { sequence: StandardKey.MoveToPreviousPage; enabled: page.step > 0; onActivated: page.go(page.step - 1) }
+    Shortcut { sequence: StandardKey.MoveToNextPage; enabled: !page.last || !page.flickable.atYEnd; onActivated: page.pageDown() }
+    Shortcut { sequence: StandardKey.MoveToPreviousPage; enabled: page.step > 0 || !page.flickable.atYBeginning; onActivated: page.pageUp() }
 
     // Under the page, not after its text: "Next" stays where it was pressed, however long a step
     // is (owner 22.12.).
@@ -85,14 +140,16 @@ Kirigami.ScrollablePage {
             }
             Item { Layout.fillWidth: true }
             KanteButton {
-                text: texts.t(page.last ? "learn.finish" : "learn.next")
-                emphasis: KanteButton.Emphasis.Primary
+                readonly property bool leavesOpen: page.last && page.open.length > 0
+                text: texts.t(leavesOpen ? "learn.finish.open" : page.last ? "learn.finish" : "learn.next")
+                emphasis: leavesOpen ? KanteButton.Emphasis.Normal : KanteButton.Emphasis.Primary
                 onClicked: page.last ? applicationWindow().show("learn") : page.go(page.step + 1)
             }
         }
     }
 
     ColumnLayout {
+        id: content
         spacing: KanteStyle.unit(16)
 
         KanteButton {
@@ -124,9 +181,10 @@ Kirigami.ScrollablePage {
             visible: page.count > 1
             model: page.lesson ? page.lesson.pages.map(function(p) { return p.title }) : []
             current: page.step
+            skipped: page.open.map(function(q) { return q.page })
             stepText: texts.t("learn.step")
             stateNames: ({ done: texts.t("learn.state.done"), current: texts.t("learn.state.current"),
-                           upcoming: texts.t("learn.state.open") })
+                           upcoming: texts.t("learn.state.open"), skipped: texts.t("learn.state.skipped") })
         }
 
         // The steps above name the current page; a heading repeated it (QA 27.10.).
@@ -137,6 +195,7 @@ Kirigami.ScrollablePage {
         }
 
         Repeater {
+            id: blocks
             model: page.lesson && page.count > 0 ? page.lesson.pages[page.step].blocks : []
             delegate: LessonBlock {
                 Layout.fillWidth: true
@@ -152,6 +211,7 @@ Kirigami.ScrollablePage {
                         page.earBlock = before
                     }
                 }
+                onAnswered: page.answered(index)
                 onTuner: applicationWindow().show("tuner")
             }
         }
