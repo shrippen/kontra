@@ -259,7 +259,8 @@ mod tests {
         fs::write(dir.join("courses/weber.kontrakurs"), pack(&src).unwrap()).unwrap();
 
         let (core, notice) = started(&dir);
-        let file = dir.join("courses/weber.kontrakurs").display().to_string();
+        let file = dir.join("courses").join("weber.kontrakurs");
+        let file = file.display().to_string();
         let args = [("version", "9".to_string()), ("file", file)];
         assert_eq!(notice, core.tr("courses.skipped.newer", &args));
         let _ = fs::remove_dir_all(dir);
