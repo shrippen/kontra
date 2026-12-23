@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 mod beat_map;
+mod measurement;
 mod piece_choice;
 
 pub(crate) use beat_map::BeatMap;
@@ -158,6 +159,8 @@ pub struct Settings {
     pub onset_gate_db: Option<f32>,
     /// Where `loopback_ms`, `click_ms` and `onset_gate_db` were measured.
     pub measured_on: Option<AudioPath>,
+    /// The measurements of every combination of devices used lately (LH-EIN-05).
+    pub(crate) measurements: Vec<measurement::Measurement>,
     pub metronome: bool,
     pub reference_tones: bool,
     pub count_in_bars: u32,
@@ -284,6 +287,7 @@ impl Default for Settings {
             click_ms: None,
             onset_gate_db: None,
             measured_on: None,
+            measurements: Vec::new(),
             metronome: true,
             reference_tones: false,
             count_in_bars: 1,

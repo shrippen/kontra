@@ -259,6 +259,7 @@ pub struct Core {
     tuner: Option<LiveTuner>,
     calibration: Option<LiveCalibration>,
     loopback: Option<LiveLoopback>,
+    measuring: calibrate::Measuring,
     /// Input and output held open while idle (LH-EIN-18).
     standby: standby::Standby,
     /// Engine-independent start of the current run, for practice time.
@@ -408,6 +409,7 @@ impl Core {
             tuner: None,
             calibration: None,
             loopback: None,
+            measuring: calibrate::Measuring::default(),
             standby: standby::Standby::default(),
             run_started: None,
             quantum_checked: false,
@@ -420,6 +422,11 @@ impl Core {
         };
         core.save_after_start(moved_pieces, &damaged);
         // Measured latencies hold only for the devices they were measured on (LH-EIN-05).
+        if core.settings.input_kind == InputKind::Midi {
+            calibrate::name_midi_port(&mut core.settings, &kontra_session::list_midi_inputs());
+        }
+        // A file from before the list holds only the measurement in use.
+        core.settings.remember();
         core.check_audio_path();
         core
     }
@@ -629,8 +636,12 @@ impl Core {
                             .join(format!("{}.json", old.song_id)),
                     );
                 }
-                // Volumes and effects of the backup reach what plays now.
-                self.remix(|s| *s = bundle.settings);
+                // Volumes and effects of the backup reach what plays now; what was measured
+                // here stays (LH-EIN-05).
+                let mut settings = bundle.settings;
+                settings.keep_measurements(&self.settings);
+                self.remix(|s| *s = settings);
+                self.check_listed_path();
             }
             DataImport::Merge => merged = data::merge_library(&mut self.library, bundle.library),
         }
@@ -739,8 +750,20 @@ impl Core {
         } else {
             kontra_session::list_midi_inputs()
         };
-        calibrate::forget_on_switch(&before, &mut self.settings, &ports);
+        let switch = calibrate::forget_on_switch(&before, &mut self.settings, &ports);
         self.switch_devices(&before);
+        // The new devices' own measurement, if one is kept (LH-EIN-05).
+        if switch == calibrate::Switch::Other {
+            if let calibrate::Measuring::On(_) = self.measuring {
+                self.measuring = calibrate::Measuring::Switched;
+            }
+            if !self.settings.measurements.is_empty() {
+                if let Some(on) = self.listed_path() {
+                    self.settings.recall(&on);
+                }
+            }
+        }
+        self.settings.remember();
         if let Some(code) = &self.settings.language {
             self.catalog = Catalog::new(Language::from_code(code));
         }
@@ -1263,6 +1286,11 @@ impl Core {
     }
 
     fn input_choice(&self) -> InputChoice {
+        self.input_choice_in(&|| self.inputs())
+    }
+
+    /// As `input_choice`, choosing among `inputs`, listed only when a device is picked.
+    fn input_choice_in(&self, inputs: &dyn Fn() -> Vec<kontra_model::DeviceInfo>) -> InputChoice {
         match &self.qa.input_file {
             Some(path) => InputChoice::File {
                 path: path.clone(),
@@ -1272,7 +1300,10 @@ impl Core {
                 port: self.midi_port().map(|p| p.id),
             },
             None => InputChoice::Device {
-                id: self.fallback_input.clone().or_else(|| self.input_device()),
+                id: self
+                    .fallback_input
+                    .clone()
+                    .or_else(|| self.input_device(&inputs())),
                 channel: None,
             },
         }

@@ -269,3 +269,42 @@ fn loopback_without_cable_says_so() {
     assert!(text.contains("Ohne Kabel"), "{text}");
     assert_eq!(core.settings().latency_ms, 30.0);
 }
+
+// J-A3 step 9, issue #434: a replacement has no measurement; back on the own device it holds.
+#[test]
+fn measurement_returns_with_its_device() {
+    let profile = Profile::new("a3-kept");
+    let cable = profile.dir.join("kabel.wav");
+    loopback_take(&cable, SYSTEM_MS);
+    let mut core = profile.core(Some(&cable));
+    core.start_loopback().unwrap();
+    let latency = measure(&mut core).0.expect("measured by cable");
+
+    core.reconfigure(|s| s.input_device = Some("Ersatz".into()));
+    assert_eq!(
+        core.latency_line(),
+        "",
+        "nothing measured on the replacement"
+    );
+
+    core.reconfigure(|s| s.input_device = None);
+    assert_eq!(core.settings().latency_ms, latency);
+    let line = core.latency_line();
+    assert!(line.starts_with("mit Kabel gemessen"), "{line}");
+    assert!(line.contains("für diese Geräte gemerkt"), "{line}");
+}
+
+// Review #439: a measurement belongs to the devices it started on.
+#[test]
+fn a_switch_while_measuring_drops_the_result() {
+    let profile = Profile::new("a3-switch");
+    let cable = profile.dir.join("kabel.wav");
+    loopback_take(&cable, SYSTEM_MS);
+    let mut core = profile.core(Some(&cable));
+    core.start_loopback().unwrap();
+    core.reconfigure(|s| s.input_device = Some("Ersatz".into()));
+    let (latency, text) = measure(&mut core);
+    assert_eq!(latency, None, "{text}");
+    assert!(text.contains("gewechselt"), "{text}");
+    assert_eq!(core.latency_note(), "");
+}
