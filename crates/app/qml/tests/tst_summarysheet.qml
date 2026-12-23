@@ -183,6 +183,17 @@ Item {
             sheet.close()
         }
 
+        // QA Q1-12: from too few hits no mean is told, in the chart either.
+        function test_noMeanFromFewHits() {
+            var summary = JSON.parse(root.ctl.summaryJson)
+            summary.meanOffsetMs = null
+            sheet.open()
+            var chart = findChild(sheet, "timingChart")
+            compare(chart.meanMs, 0)
+            root.ctl.summaryJson = JSON.stringify(summary)
+            verify(isNaN(chart.meanMs), "mean " + chart.meanMs)
+        }
+
         // One observation in words above the details (LH-BEW-09).
         function test_observation_shown() {
             sheet.open()

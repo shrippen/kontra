@@ -132,6 +132,59 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Beleg:** lea/029, nach/013. **Nachgeprüft:** ja.
 - **Status:** behoben (#411).
 
+## Nachspiel, 23.12.2026, Stand 453242f8
+
+Lea (neue Testperson) hat T1 bis T3 erreicht. Bilder: `runde-1/lea-2/shot-<nr>.png` und `runde-1/nach6/`.
+
+### Q1-12 Timing-Lob bei fast keinem Treffer
+- **Art, Stufe:** Fehler, mittel. **Wo:** T3.
+- **Getan:** Übung mit 5 von 32 Treffern beendet, „Genauer ansehen“.
+- **Gesehen:** „im Timing · Streuung ±0 ms · Bünde kommen unter ±25 ms dazu“, Mittel im Diagramm.
+- **Erwartet:** Aus fünf Treffern keine Aussage; die Bedingung für die Bünde vollständig.
+- **Beleg:** lea-2/030; nach6/022. **Nachgeprüft:** ja.
+- **Einordnung:** LH-BEW-09 verlangt 8 Treffer; Tendenz und Streuung kamen ab einem.
+- **Status:** behoben (#414).
+
+### Q1-13 Pegel: „gut“ markiert, Balken in „zu leise“
+- **Art, Stufe:** unverständlich, niedrig. **Wo:** T1, „Pegel und Stimmen“, Übungsseite.
+- **Getan:** Saiten klingen lassen.
+- **Gesehen:** „gut“ ist unterstrichen, der Balken steht im Bereich „zu leise“; nichts sagt, dass die Spitze zählt.
+- **Erwartet:** Balken und Urteil zeigen dasselbe, oder die Seite erklärt den Unterschied.
+- **Beleg:** lea-2/005 bis 008, 027, 028. **Nachgeprüft:** ja.
+- **Status:** behoben (#412).
+
+### Q1-14 Lektion zeigt nach „leere G-Saite“ drei Stellen
+- **Art, Stufe:** unverständlich, niedrig. **Wo:** T2, „Ausprobieren“.
+- **Getan:** Die G-Saite gezupft, „Geschafft“.
+- **Gesehen:** Das Griffbrett zeigt neben der leeren G-Saite auch D-Saite Bund 5 und A-Saite Bund 10.
+- **Erwartet:** Nur die verlangte Stelle.
+- **Beleg:** lea-2/017; nach6/016. **Nachgeprüft:** ja.
+- **Status:** gewählt.
+
+### Q1-15 Unerklärte Begriffe
+- **Art, Stufe:** unverständlich, mittel. **Wo:** T1 bis T3.
+- **Gesehen:** ohne Erklärung: „Streuung“ (Übungsseite), „ct“, „Klick-Wert“ und „Neigung“, „höher drehen“,
+  „E1“/„G2“, die Liedkarte, „Gerüst“, „Tagesübung: Quiz“.
+- **Erwartet:** Kein Fachwort ohne Erklärung (J-A1).
+- **Beleg:** lea-2/005, 009, 014, 021, 024, 030, 034, 036. **Nachgeprüft:** ja.
+- **Status:** gewählt.
+
+### Q1-16 Details klappen nach „?“ zu
+- **Art, Stufe:** Fehler, mittel. **Wo:** T3, Auswertung.
+- **Getan:** „Genauer ansehen“, „?“ bei der Streuung, „Zurück“.
+- **Gesehen:** Die Details sind wieder zu.
+- **Erwartet:** Zurück an dieselbe Stelle (LH-LRN-09).
+- **Beleg:** lea-2/030 bis 033; nach6/027 bis 029. **Nachgeprüft:** ja.
+- **Status:** behoben (#414).
+
+### Q1-17 „Weniger Noten“ erst nach „Schließen“
+- **Art, Stufe:** Reibung, mittel. **Wo:** T3, Auswertung.
+- **Getan:** Rat gelesen.
+- **Gesehen:** „… das bietet Kontra an, wenn du hier schließt.“; der hervorgehobene Knopf „Nochmal“ führt daran vorbei.
+- **Erwartet:** Den Rat dort annehmen, wo er steht.
+- **Beleg:** lea-2/029, 033, 034; nach6/021, 030. **Nachgeprüft:** ja.
+- **Status:** behoben (#414).
+
 ## Nicht bestätigt
 
 - **Q1-02 Einrichtung hängt nach „Klinke direkt in den Laptop“** (lea/003 bis 005): Der zweite Klick
@@ -142,6 +195,8 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Kein sichtbarer Einzähler** (lea/026): In frischer Sitzung steht 1-2-3-4 groß im Bild
   (nach/005 bis 009). Leas erstes Bild entstand 8 s nach dem Klick, als das Zählen vorbei war.
   Dass der Start bei ihr länger wirkte, kann an derselben langen Aufnahme liegen.
+- **Hinweis zur Laptop-Buchse bei gewähltem Interface** (Nachspiel): kam vom Schalter
+  `--input-profile laptop-jack` des Testaufbaus.
 - **„Zu leise“ in der Pause zwischen zwei Tönen** (lea/005): nicht nachgestellt.
 
 ## Nicht getestet

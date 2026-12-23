@@ -39,7 +39,8 @@ pub struct Run {
     /// there).
     #[serde(default)]
     pub hesitant_bars: Vec<u32>,
-    /// Timing spread of the run (ms), to compare a blind probe with the practice before it.
+    /// Timing spread of the run (ms), to compare a blind probe with the practice before it; none
+    /// under 8 hits (`Summary::told_spread_ms`), except in runs recorded before.
     #[serde(default)]
     pub spread_ms: Option<f64>,
     /// Share of the judged note ends stopped in time (LH-BEW-10); none when no end was judged
@@ -238,7 +239,7 @@ pub fn run_from(
             .iter()
             .map(|b| u32::try_from(*b + 1).unwrap_or(u32::MAX))
             .collect(),
-        spread_ms: summary.spread_ms,
+        spread_ms: summary.told_spread_ms(),
         muted_in_time: (summary.muting.judged > 0)
             .then(|| f64::from(summary.muting.in_time) / f64::from(summary.muting.judged)),
         bars: summary.bars.clone(),

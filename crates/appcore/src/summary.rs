@@ -1,5 +1,6 @@
 //! Run summary (LH-BEW-01): note list, observations, pocket, intonation and probe texts.
 
+use crate::bundled::MASTERED_RATE;
 use crate::store::Bass;
 use crate::{
     instrument_from, key_at, same_range, state_of, technique_key, technique_result_key, Core,
@@ -8,7 +9,7 @@ use crate::{
 use kontra_model::{Judging, Technique};
 use kontra_session::{
     Choice, EndHeard, Intonation, Leaning, MutingTally, NoteEndMark, NoteResult, Observation,
-    Outcome, OutsideNote, PocketVerdict, Side, Summary, TechniqueResult,
+    Outcome, OutsideNote, PocketVerdict, Side, Summary, TechniqueResult, OBSERVE_MIN_HITS,
 };
 use serde_json::json;
 use std::path::Path;
@@ -334,23 +335,11 @@ impl Core {
         let intonation = s
             .intonation
             .filter(|_| s.off_pitch > 0 || self.scored_intonation());
-        let tendency = match (outside, s.mean_offset_ms) {
-            (Some(m), _) if m < 0.0 => {
-                self.tr("summary.outside.early", &[("ms", format!("{:.0}", -m))])
-            }
-            (Some(m), _) => self.tr("summary.outside.late", &[("ms", format!("{m:.0}"))]),
-            (None, Some(m)) if m < -5.0 => {
-                self.tr("summary.early", &[("ms", format!("{:.0}", -m))])
-            }
-            (None, Some(m)) if m > 5.0 => self.tr("summary.late", &[("ms", format!("{m:.0}"))]),
-            (None, Some(_)) => self.tr("summary.ontime", &[]),
-            (None, None) => String::new(),
-        };
         // A bundled exercise that now sits: the next one is one click away.
         let next = self
             .loaded_path()
             .filter(|p| p.parent().and_then(Path::parent) == Some(Self::exercises_dir().as_path()))
-            .filter(|_| Self::run_sits(judging, s.hit_rate, s.spread_ms))
+            .filter(|_| Self::run_sits(judging, s.hit_rate, s.told_spread_ms()))
             .filter(|_| !self.loaded_goal_is_muting() || Self::muting_sits(s.muting))
             .and_then(|p| self.next_exercise(Some(p)));
         json!({
@@ -362,10 +351,10 @@ impl Core {
             "countsText": self.counts_text(s),
             "observation": self.observation_json(s),
             "recalibrateText": self.recalibrate_text(s),
-            "tendencyText": tendency,
+            "tendencyText": self.tendency_text(s, outside),
             // The few hits beside the missed notes tell no steadiness.
             "spreadText": s
-                .spread_ms
+                .told_spread_ms()
                 .filter(|_| outside.is_none())
                 .map_or(String::new(), |v| self.spread_text(v, judging)),
             "pocketText": self.pocket_text(s),
@@ -377,7 +366,7 @@ impl Core {
             "detunedText": self.detuned_text(s),
             // Feedback beside the score (R7): notes on another string than the tab's.
             "stringsText": self.strings_text(s.strings),
-            "meanOffsetMs": s.mean_offset_ms.unwrap_or(0.0),
+            "meanOffsetMs": s.told_mean_ms(),
             "counts": s.histogram.counts,
             "firstBinMs": s.histogram.first_bin_ms,
             "binMs": s.histogram.bin_ms,
@@ -391,6 +380,27 @@ impl Core {
             "mutingText": self.muting_text(s.muting),
         })
         .to_string()
+    }
+
+    /// Early or late, e.g. "im Schnitt 12 ms zu früh"; from too few hits a sentence instead
+    /// (LH-BEW-09). `outside`: the offset of the notes played beside the window.
+    fn tendency_text(&self, s: &Summary, outside: Option<f64>) -> String {
+        let ms = |v: f64| [("ms", format!("{v:.0}"))];
+        match (outside, s.told_mean_ms()) {
+            (Some(m), _) if m < 0.0 => self.tr("summary.outside.early", &ms(-m)),
+            (Some(m), _) => self.tr("summary.outside.late", &ms(m)),
+            _ if s.judged > 0 && s.hits < OBSERVE_MIN_HITS => self.tr(
+                "summary.timing.few",
+                &[
+                    ("min", OBSERVE_MIN_HITS.to_string()),
+                    ("hits", s.hits.to_string()),
+                ],
+            ),
+            (None, Some(m)) if m < -5.0 => self.tr("summary.early", &ms(-m)),
+            (None, Some(m)) if m > 5.0 => self.tr("summary.late", &ms(m)),
+            (None, Some(_)) => self.tr("summary.ontime", &[]),
+            (None, None) => String::new(),
+        }
     }
 
     /// The number printed in the score of the bar at `index` of the timeline.
@@ -495,7 +505,10 @@ impl Core {
             ),
             Observation::Solid => self.tr("summary.observe.solid", &[]),
         };
-        json!({ "solid": observation == Observation::Solid, "text": text })
+        // "Fewer notes" is taken right there, with a button (QA Q1-17).
+        let fewer =
+            matches!(observation, Observation::Missed { .. }) && self.fewer_notes(s.hit_rate);
+        json!({ "solid": observation == Observation::Solid, "fewer": fewer, "text": text })
     }
 
     /// What helps with missed notes: fewer of them where the page offers that next, so both say
@@ -549,7 +562,7 @@ impl Core {
                 None => self.tr("probe.row", &[("percent", percent)]),
             }
         };
-        let without = row(s.hit_rate, s.spread_ms);
+        let without = row(s.hit_rate, s.told_spread_ms());
         let runs = self.loaded_runs();
         let practised = runs
             .iter()
@@ -670,13 +683,17 @@ impl Core {
     }
 
     /// The spread, e.g. "Streuung ±18 ms"; judged by time only with the aim for the frets
-    /// (DIDAKTIK I4), e.g. "Streuung ±31 ms · Bünde kommen unter ±25 ms dazu".
+    /// (DIDAKTIK I4), e.g. "Streuung ±31 ms · Bünde kommen unter ±25 ms und ab 90 % Treffern dazu".
     fn spread_text(&self, spread_ms: f64, judging: Judging) -> String {
         let spread = self.tr("summary.spread", &[("ms", format!("{spread_ms:.0}"))]);
         match judging {
             Judging::TimeOnly => self.tr(
                 "summary.spread.pulse",
-                &[("spread", spread), ("ms", format!("{PULSE_SPREAD_MS:.0}"))],
+                &[
+                    ("spread", spread),
+                    ("ms", format!("{PULSE_SPREAD_MS:.0}")),
+                    ("rate", percent(MASTERED_RATE)),
+                ],
             ),
             Judging::PitchAndTime | Judging::Open => spread,
         }
@@ -688,7 +705,7 @@ impl Core {
     fn pocket_text(&self, s: &Summary) -> String {
         let pocket = self.settings.pocket;
         // Whole ms, as the text shows them: +9.6 is laid-back, not "missed by 0 ms".
-        let Some(verdict) = s.mean_offset_ms.and_then(|m| pocket.judge(m.round())) else {
+        let Some(verdict) = s.told_mean_ms().and_then(|m| pocket.judge(m.round())) else {
             return String::new();
         };
         let Some((a, b)) = pocket.band_ms() else {

@@ -378,7 +378,7 @@ pub(crate) fn print_summary(s: &session::Summary, arrangement: &kontra_model::Ar
         s.missed,
         s.extra
     );
-    if let (Some(mean), Some(spread)) = (s.mean_offset_ms, s.spread_ms) {
+    if let (Some(mean), Some(spread)) = (s.told_mean_ms(), s.told_spread_ms()) {
         let tendency = if mean < -5.0 {
             format!("mostly {:.0} ms early", -mean)
         } else if mean > 5.0 {

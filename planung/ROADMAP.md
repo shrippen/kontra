@@ -1088,6 +1088,11 @@ P1 Lea, drei Aufgaben: Bericht in [`qa/RUNDE-1.md`](qa/RUNDE-1.md). Zehn Funde, 
 - [x] Behoben (#411): „Fortschritt“ nennt gelernte Lektionen je Kapitel und Kurs, auch vor dem ersten Lauf (Q1-09); die Zeit
   in der Wiedergabeleiste zählt echte Sekunden beim gewählten Tempo (Q1-10); die Namen im Timing-Diagramm stehen
   über den Balken (Q1-11, Kante #314).
+- [x] Nachspiel, behoben (#414): unter 8 Treffern keine Aussage zum Timing, die Bünde nennen auch die 90 % (Q1-12);
+  zurück vom „?“ bleibt die Auswertung wie verlassen (Q1-16); „Mit weniger Noten“ in der Auswertung (Q1-17).
+  Neu `pub`: `Summary::told_mean_ms`, `Summary::told_spread_ms`, `OBSERVE_MIN_HITS`; `pub(crate)`: `MASTERED_RATE`.
+- [x] Nachspiel, behoben (#412): eine Legende sagt, dass beim Pegel die Spitze zählt (Q1-13).
+- [ ] Gewählt, offen: Q1-14 und Q1-15.
 
 ### QA-Runde 14.11.2026 (J-B8 Abdämpfen, Nacht)
 

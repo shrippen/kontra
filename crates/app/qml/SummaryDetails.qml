@@ -68,7 +68,8 @@ ColumnLayout {
         counts: details.summary ? details.summary.counts : []
         firstBinMs: details.summary ? details.summary.firstBinMs : -100
         binMs: details.summary ? details.summary.binMs : 10
-        meanMs: details.summary ? details.summary.meanOffsetMs : NaN
+        // Null from too few hits: no mean line.
+        meanMs: details.summary && details.summary.meanOffsetMs !== null ? details.summary.meanOffsetMs : NaN
         earlyText: texts.t("result.early")
         lateText: texts.t("result.late")
         meanText: texts.t("histogram.mean")

@@ -50,6 +50,7 @@ mod spacing;
 mod stems;
 mod summary;
 mod technique;
+mod told;
 mod transport;
 mod update;
 
@@ -111,7 +112,7 @@ pub use spacing::{spacing, streak_days, PassageEvent};
 pub use stems::{BassRemoval, StemJob};
 pub use summary::{
     DetunedString, EndHeard, Intonation, IntonationPart, Leaning, MutingTally, NoteEndMark,
-    Observation, OutsideNote, Side, StringTally, Summary,
+    Observation, OutsideNote, Side, StringTally, Summary, OBSERVE_MIN_HITS,
 };
 pub use technique::{technique_signs, TechniqueOutcome, TechniqueResult, TechniqueTally};
 pub use transport::{LoopRange, Transport};

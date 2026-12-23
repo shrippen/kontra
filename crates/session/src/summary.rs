@@ -45,7 +45,7 @@ const OBSERVE_MIN_NOTES: u32 = 8;
 /// Notes a technique needs before its share counts as evidence.
 const OBSERVE_MIN_TECHNIQUE: u32 = 4;
 /// Hits needed before their timing reads as a lean.
-const OBSERVE_MIN_HITS: u32 = 8;
+pub const OBSERVE_MIN_HITS: u32 = 8;
 /// A technique below this share is worth practising ...
 const WEAK_TECHNIQUE: f64 = 0.6;
 /// ... when it also trails the hit rate by this many percentage points, counted whole (all at

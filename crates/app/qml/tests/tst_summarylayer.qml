@@ -32,6 +32,9 @@ Item {
         property var asked: []
         function togglePlay() { asked = asked.concat(["play"]) }
         function startProbe() { asked = asked.concat(["probe"]) }
+        property int densitySuggestion: 0
+        function changeDensity(percent, lock) { asked = asked.concat([percent + " " + lock]) }
+        function rewind() { asked = asked.concat(["rewind"]) }
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
             return JSON.stringify({ values: [1, 1, 0.9, 1, 0.4, 0.3, 0.5, 0.2], labels: ["1", "2", "3", "4", "5", "6", "7", "8"],
@@ -119,6 +122,31 @@ Item {
             summaryLayer.open()
             mouseClick(button)
             compare(root.ctl.asked, ["play", "probe"])
+        }
+
+        // QA Q1-17: fewer notes came only after "close"; next to the advice it takes the offer
+        // and starts the run anew.
+        function test_fewerNotesStartsAnew() {
+            tryVerify(function() { return sheet() !== null }, 3000)
+            const before = root.ctl.summaryJson
+            const summary = JSON.parse(before)
+            summary.observation = { solid: false, fewer: true, text: "observe.text" }
+            root.ctl.summaryJson = JSON.stringify(summary)
+            root.ctl.densitySuggestion = 75
+            root.ctl.asked = []
+            summaryLayer.open()
+            const button = findChild(sheet(), "fewerButton")
+            verify(button !== null && button.visible)
+            mouseClick(button)
+            verify(!summaryLayer.shown)
+            compare(root.ctl.asked, ["75 free", "rewind", "play"])
+
+            // Without an offer there is no button.
+            root.ctl.densitySuggestion = 0
+            summaryLayer.open()
+            verify(!button.visible)
+            summaryLayer.close()
+            root.ctl.summaryJson = before
         }
     }
 }

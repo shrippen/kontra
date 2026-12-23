@@ -70,6 +70,13 @@ Item {
                 }
                 ctl.togglePlay()
             }
+            // The density offered for this run, taken from the start.
+            onFewerNotes: {
+                close()
+                ctl.changeDensity(ctl.densitySuggestion, "free")
+                ctl.rewind()
+                ctl.togglePlay()
+            }
             onPracticeBar: function(bar) { practiceBars(bar, bar) }
             onPracticeBars: function(from, to) {
                 ctl.changeMode("workshop")

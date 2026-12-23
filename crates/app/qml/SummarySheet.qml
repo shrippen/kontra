@@ -16,14 +16,26 @@ KanteCard {
     signal practiceBar(int bar)
     signal practiceBars(int from, int to)
     signal again()
+    signal fewerNotes()
 
-    function open() { visible = true }
-    // The keyboard starts in the sheet, on "close" (QA 27.10., P7).
+    // A new summary starts short, the keyboard on "close" (QA 27.10., P7). Covered by a glossary
+    // entry and back, it is as it was left (QA Q1-16).
+    property Item kept: closeButton
+    function open() {
+        more.checked = false
+        kept = closeButton
+        visible = true
+    }
+    readonly property Item focused: trap.focusItem
+    onFocusedChanged: {
+        if (focused && trap.inside(focused)) {
+            kept = focused
+        }
+    }
     onVisibleChanged: {
         if (visible) {
-            more.checked = false
             details.refresh()
-            closeButton.forceActiveFocus(Qt.TabFocusReason)
+            trap.firstStop().forceActiveFocus(Qt.TabFocusReason)
         }
     }
     function close() { visible = false }
@@ -34,7 +46,7 @@ KanteCard {
     KanteFocusTrap {
         id: trap
         area: sheet
-        first: closeButton
+        first: sheet.kept ? sheet.kept : closeButton
         behindMode: KanteFocusTrap.Behind.Hide
     }
 
@@ -98,6 +110,13 @@ KanteCard {
             kind: content.observation && content.observation.solid && content.recalibrate === "" ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info
             autoHide: false
             text: [content.observation ? content.observation.text : "", content.recalibrate].filter(function(t) { return t !== "" }).join(" ")
+            // The advice "fewer notes", taken here: "again" would pass it by (QA Q1-17).
+            KanteButton {
+                objectName: "fewerButton"
+                visible: !!content.observation && content.observation.fewer === true && sheet.ctl.densitySuggestion > 0
+                text: texts.t("summary.fewer.button")
+                onClicked: sheet.fewerNotes()
+            }
             KanteButton {
                 visible: content.recalibrate !== ""
                 text: texts.t("summary.recalibrate.button")
