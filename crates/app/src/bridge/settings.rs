@@ -672,15 +672,6 @@ impl qobject::Controller {
         self.as_mut().set_llm_model(q(&s.llm_model));
         self.as_mut().set_playing(false);
     }
-
-    pub(super) fn finish_setup(mut self: Pin<&mut Self>) {
-        self.as_mut().core().stop_tuner();
-        self.as_mut()
-            .core()
-            .update_settings(|s| s.setup_done = true);
-        self.as_mut().set_tuner_active(false);
-        self.as_mut().set_setup_done(true);
-    }
 }
 
 /// The connection's key for QML: "line", "laptop" or "midi".
