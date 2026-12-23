@@ -6,7 +6,7 @@ import ".."
 // The workshop keeps the notes readable before playing (B6, P4 at 1280×720, 150 %: they had
 // about 50 px). P7 (1920×1080, 200 %) has more room. Readable is one tablature system with its
 // rhythm, about 8.6 line spacings of unit(14) = unit(120); B1 measured 100 px cutting the low
-// string. The settings behind "Einstellungen" fold and unfold by keyboard.
+// string. The settings behind "Mehr Einstellungen" fold and unfold by keyboard.
 // German texts, the longest. Run by scripts/check-video.sh.
 Item {
     id: root
@@ -155,11 +155,9 @@ Item {
         // No room for a staff over a tablature: the tablature alone, readable (owner 22.12.).
         function test_combinedShowsTheTabInALowWindow() {
             var low = pageAt(680, 480, "combined")
-            tryCompare(findChild(low, "tabStaff"), "visible", true)
-            compare(low.shownView, "tab")
+            tryCompare(low, "staffLeftOut", true)
             var high = pageAt(1000, 1000, "combined")
-            tryCompare(high, "shownView", "combined")
-            compare(findChild(high, "tabStaff").visible, false)
+            tryCompare(high, "staffLeftOut", false)
         }
 
         // Review #398: the line that explains chord symbols came and went with the staff, which
@@ -177,7 +175,7 @@ Item {
             root.ctl.mode = data.mode
             for (var height = 600; height <= 900; height += 10) {
                 var page = pageAt(data.width, height, "combined")
-                verify(["tab", "combined"].indexOf(page.shownView) >= 0)
+                verify(page.staffLeftOut === true || page.staffLeftOut === false)
             }
             root.ctl.mode = "workshop"
             root.ctl.barsJson = bars

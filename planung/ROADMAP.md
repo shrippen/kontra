@@ -630,9 +630,8 @@ Rückmeldung und Lernen:
   Je vier Takte: Kontra spielt zwei (Motiv aus den Akkordtönen in einer Quinte über dem Grundton, im Rhythmus der
   eigenen Linie; Schlagzeug mit halber Stärke), der Spieler antwortet mit demselben Motiv. Rufe werden nie erwartet,
   Anschläge darin nie gewertet (Mikrofon). Mit Bewertung in Durchlauf und Werkstatt, ohne im Modus „Spielen“. Die Tab
-  bleibt leer bis zwei Durchgänge (Schleife) oder Durchläufe unter 80 % lagen; gezählt wird je Stück, nicht je Ruf.
-  Offen: echte Begleitspuren werden während des Rufs nicht leiser (nur das erzeugte Schlagzeug); kein ⚙-Test der Journey
-  J-C12 über die App (Session-Tests `call_response.rs`, Kern-Test der Tab-Regel).
+  eines Rufs bleibt leer, bis zwei Antworten auf ihn unter 80 % lagen. Echte Begleitspuren laufen während des Rufs mit
+  halber Lautstärke (50 ms Blende). Tests: `call_response.rs`, Kern-Test der Tab-Regel, ⚙ J-C12.
 - [x] L9 Reagierende Band (LH-WIE-05): Einstellung „Band reagiert“ (aus). Im Modus „Spielen“ oder einer offenen
   Übung über erzeugtes Schlagzeug: Kontra plant den letzten Schlag eines Takts erst 100 ms vorher; war der Schlag davor
   frei und davor gespielt, wird er ein Snare-Fill (höchstens alle 8 Takte). Nach einem Takt mit mindestens zwei
@@ -836,8 +835,7 @@ Nach #226 (Eigentümer, 09.11.2026): neue `pub`-Schnittstellen aus #226 freigege
 Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [ ] E7 Aufnahmen des Eigentümers als eigene Gruppe `own/…` einfrieren (Hardware-Sitzung, `AUFNAHME.md`);
       `korpus check --real` in die CI (braucht die IDMT-Daten auf dem Runner oder einen Cache).
-- [ ] L8 Fehlversuche je Ruf statt je Stück; echte Begleitspuren während des Rufs leiser; ⚙-Test der Journey J-C12
-      über die App; am echten Bass spielen.
+- [ ] L8 Ruf und Antwort am echten Bass spielen.
 - [ ] L9 Fill schon auf dem ersten freien Schlag (heute der zweite, Entscheidung 100 ms vorher); Latenz und Xruns
       der Schlagzeug-Lautstärke messen; mit echten Aufnahmen und am echten Bass prüfen.
 - [x] A3 Pausenfenster auch ohne Pausen im Rhythmus des Beispiels: `rests=4:2` in der Lektion.
@@ -848,7 +846,20 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [ ] M2 echte MIDI-Aufnahmen von Akkorden; Audio hört höchstens zwei Töne.
 - [ ] M3 Filter für blinde Akkordkandidaten, sobald es sie gibt.
 - [ ] M4 nach 1.0: Vorlagen je Bass lernen, echte Doppelgriffe, Oktaven.
-- [ ] E8 Brummen-Abzug bei Spiel ohne Pause über 8 s (Weiterlernen unter Noten).
+- [x] E8 Brummen-Abzug bei Spiel ohne Pause über 8 s: gemessen, nicht umgebaut (23.12.). Synthetische Linie ohne Pause auf
+  Brummen −40 dBFS, übriges Brummen gegen das ursprüngliche nach 6–8 s: stabiles Netz −45 dB, Drift 1 mHz/s −13, 3 mHz/s
+  −4, 10 mHz/s +3. Länger abziehen (`HOLD_S` groß) macht es bei 3 mHz/s nach 12 s lauter statt leiser. Weiterlernen unter
+  Noten (Prototyp außerhalb von Kontra: Phasenregelung über 1–3 s, nur Blöcke nahe am Modell) hält bei Tönen von 1,2 s
+  bis 3 mHz/s (−5 bis −44 dB); bei Achteln ab 1 mHz/s fällt es aus dem Tritt und fügt bis 6 dB hinzu: Anschläge streuen
+  in die Netzlinien stärker, als das Brummen laut ist. 8 s bleiben; danach greift die F3-Regel.
+- [x] „Noten + Tab“ in niedrigen Fenstern (Review #401, J-F1): Die Noten lagen auf der Tab. Die Einstellungen klappen dort
+  früher ein; reicht es auch dann nicht, bleibt die Tab allein, mit allen Saiten, und ein Satz sagt es.
+- [ ] Im niedrigsten Fenster (P4, 480 px) nimmt ein Hinweis unten („Das Stück geht bis H0 …“) den Noten in der Werkstatt den
+  ganzen Platz, in jeder Ansicht, bis man ihn schließt (Review #408).
+- [x] Seitenleiste mit Qt-Stil „Fusion“ (Windows) und hellem System (Review #401, J-F1): helle Schrift auf Weiß; jetzt Kante.
+- [ ] L12 Feste Kennung je Prüffrage (Review #401): Antworten hängen an Seiten- und Blocknummer (`QuestionRef`); eine später
+  eingefügte Seite verliert oder vertauscht sie. Ändert das Lektionsformat (69 Fragen je Sprache) und braucht eine
+  Migration: Entscheidung des Eigentümers. Bis dahin keine Seite vor einer Frage einfügen.
 - [ ] W3 Prüfung sieht nicht in selbst gezeichnete Flächen (Lane, Noten, Griffbrett) und keinen abgeschnittenen Text
       in Labels; läuft nur lokal (kein AT-SPI in der CI).
 - [x] W6 flatpak-builder-lint (Lauf 42750329419, 10.11.): ein Fehler, eine Warnung; beide mit Runde 18 behoben
@@ -1048,10 +1059,25 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
   gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen). Ein Sprung zurück wertet die Noten
   dazwischen nicht mehr als ausgelassen.
-- [ ] Paket 2, Lesbarkeit: großer Aufgabentext, ruhige Bedienelemente beim Spielen, Noten über Tab bündig.
-- [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
+- [x] Paket 2, Lesbarkeit mit dem Bass in der Hand: Die Aufgabe in Griffbrett-Quiz und Gehör ist der größte Text
+  der Seite, der Stand steht darunter, Einstellungen unter dem Griffbrett (LH-LRN-02, LH-LRN-03);
+  Pocket, Notendichte und „Vormachen, nachspielen“ blenden beim Spielen aus und behalten ihren Platz,
+  Transponieren bleibt bedienbar (J-D1); Noten und Tab stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
+  Tonnamen, der erreichte Pegelbereich hervorgehoben (LH-TUN-01, LH-EIN-03, Kante). Neue Bauteile
+  `BetweenRuns.qml`, `TaskPrompt.qml`.
+- [x] Paket 3, Seiten: Die Bibliothek öffnet mit „Meine Stücke“ (LH-BIB-17); „Weiter“ steht in jedem Schritt einer
+  Lektion an derselben Stelle, die erste Lektion zeigt einen E-Bass mit benannten Teilen (LH-LRN-07, LH-LRN-08);
+  Startseite mit Balken je Tag und einem Satz zu heute (LH-ALL-06); „?“ zeigt die Tastenkürzel auf jeder Seite
+  (LH-NF-07); Einstellungen: elf statt zwölf Reiter, alle sichtbar, untere Gruppen entstehen nach dem ersten Bild
+  (rund 120 ms früher). Neu `pub`: `lesson::Block::Parts` (Lektionsblock `::: parts`). Neue Bauteile
+  `BassParts.qml`, `WeekBars.qml`, `KeysList.qml`, `KeysDialog.qml`, `CacheSettings.qml`, `AboutSettings.qml`.
 
 ## QA-Runden
+
+### QA-Runde 1, 23.12.2026 (Probelauf mit Testperson)
+
+P1 Lea, drei Aufgaben: Bericht in [`qa/RUNDE-1.md`](qa/RUNDE-1.md). Zehn Funde, einer hoch (Q1-01); behoben wird,
+was der Eigentümer auswählt.
 
 ### QA-Runde 14.11.2026 (J-B8 Abdämpfen, Nacht)
 
@@ -1201,6 +1227,9 @@ im GUI-Thread: Neuauslegungen je Bild und das Auflisten der Audiogeräte.
   Schatten, Fokusring und Symbol erst bei Bedarf: 2000 Knöpfe 4,0 → 3,6 s CPU (#348). Weiter offen: Übungen
   210–260, Griffbrett 160–190 ms (davon 58 ms `startTuner` im GUI-Thread, qa-session mit Datei als Eingang; am
   Scarlett messen), Start 120–140 ms.
+  23.12. (release, qa-session, Load um 2, Stand mit #401, Klick bis letztes Bild des Wechsels, je 6): Griffbrett 131–181
+  (das erste Mal 225), Stimmgerät 134–154 ms. Den Eingang erst nach dem ersten Bild öffnen brachte nichts Messbares
+  (129–162 und 118–146 ms, dafür ein Bild über 25 ms je Wechsel), nicht übernommen. Offen nur noch am Scarlett.
 - Nicht gemessen: am echten System mit PipeWire; Kontra mit sichtbarem Fenster.
 
 ### QA-Runde 28.10.2026 (J-B5 und J-F1 erneut, nach Runde 16)
@@ -1223,7 +1252,7 @@ Orca nicht genutzt, statt dessen der AT-SPI-Baum.
 - [x] B5 (mittel, #176 mit Kante 1.51): Glossar aus der Übungsliste („?“), dann „Zurück“: Fokus weg, die erste Übung per Tab nicht mehr
   erreichbar.
 - [x] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
-  Vor dem Abspielen (22.12.): Klappe „Einstellungen ▾“ vor den gefalteten Reglern, Pegelzeile und Hinweis im niedrigen
+  Vor dem Abspielen (22.12.): „Mehr Einstellungen“ neben der Ansicht (#408), Pegelzeile und Hinweis im niedrigen
   Fenster nebeneinander; bei 1280×720, 150 % haben die Noten mindestens `unit(120)` statt 106 (`tst_workshoproom`).
 - [ ] Extreme Vergrößerung und kleine Auflösungen (Eigentümer, 28.10.): getrennt anschauen, jede Seite und jeder Modus
   bei 200 % und mehr sowie bei kleinen Auflösungen als Screenshot, dazu Ideen je Seite; mit dem Eigentümer

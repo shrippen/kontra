@@ -15,6 +15,8 @@ import "."
  * In tune shows by shape and text, not colour alone: the in-tune band on the scale,
  * a check mark beside the name, the name framed, and `inTuneText` when `hint` is empty.
  * Out of tune fills the triangle on the side the tone is off (flat left, sharp right).
+ * The name grows into the room under the scale (1.86), up to `maxNameGrow` times, so it reads
+ * from further away.
  * The needle follows `cents` with a short ease only when Kante motion is on.
  */
 Item {
@@ -46,6 +48,15 @@ Item {
         var a = angleOf(c)
         return Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a))
     }
+
+    /** The note name grows up to this factor where the height leaves room (1.86). */
+    property real maxNameGrow: 4
+    readonly property font nameFont: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize * 2.6)
+    readonly property real nameRoom: height - cy - KanteStyle.unit(14) - valueText.height - hintProbe.height - KanteStyle.unit(8)
+    readonly property real nameGrow: Math.max(1, Math.min(maxNameGrow, nameRoom / Math.max(1, nameProbe.height),
+        (width - KanteStyle.unit(70)) / Math.max(1, nameProbe.advanceWidth(noteName))))
+    FontMetrics { id: nameProbe; font: tuner.nameFont }
+    FontMetrics { id: hintProbe; font: KanteStyle.labelFont() }
 
     implicitWidth: KanteStyle.unit(340)
     implicitHeight: KanteStyle.unit(250)
@@ -182,9 +193,10 @@ Item {
                 anchors.centerIn: parent
                 spacing: KanteStyle.unit(4)
                 Text {
+                    objectName: "noteName"
                     text: tuner.active && tuner.noteName !== "" ? tuner.noteName : "–"
                     color: tuner.active ? KanteStyle.strongTextColor : KanteStyle.mutedTextColor
-                    font: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize * 2.6)
+                    font: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize * 2.6 * tuner.nameGrow)
                 }
                 Text {
                     visible: tuner.active && tuner.octave >= 0
@@ -204,6 +216,7 @@ Item {
             }
         }
         Text {
+            id: valueText
             anchors.horizontalCenter: parent.horizontalCenter
             text: tuner.centsText
             color: tuner.active ? KanteStyle.textColor : KanteStyle.mutedTextColor
@@ -212,7 +225,8 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: text !== ""
-            text: tuner.shownHint
+            text: KanteStyle.caps(tuner.shownHint, font)
+            Accessible.name: tuner.shownHint
             color: tuner.inTune ? KanteStyle.positiveTextColor : KanteStyle.textColor
             font: KanteStyle.labelFont()
         }

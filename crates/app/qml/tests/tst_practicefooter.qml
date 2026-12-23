@@ -105,6 +105,22 @@ Item {
             }
         }
 
+        // The finger stood beside the position or below it, as wide as the texts were
+        // (owner 22.12.): now it keeps its row, and its end keeps its place.
+        function test_fingerKeepsItsPlace() {
+            const finger = findChild(footer, "finger")
+            const seen = [1, 12].map(function(position) {
+                practice.nextNote = { string: 1, fret: position, finger: 2, position: position }
+                practice.handPosition = position
+                waitForRendering(footer)
+                return finger.mapToItem(footer, finger.width, 0)
+            })
+            compare(seen[1], seen[0])
+            practice.shift = { position: 7, bar: 12 }
+            waitForRendering(footer)
+            compare(finger.mapToItem(footer, finger.width, 0), seen[0])
+        }
+
         function test_steadyBesideFretboard() {
             checkSteady()
         }

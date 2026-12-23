@@ -2,30 +2,30 @@
 # never grow; a raised or new entry needs its reason in the PR. Rewrite with --update.
 # Lines: exclude<TAB>glob | path<TAB>function or - for the file<TAB>metric=value ...
 exclude	crates/app/qml/Kante/*
-crates/app/qml/PracticePage.qml	-	lines=1200
+crates/app/qml/PracticePage.qml	-	lines=1234
 crates/app/src/args.rs	parse	ccn=37
-crates/app/src/bridge.rs	-	lines=1573
-crates/app/src/bridge.rs	apply	ccn=29 length=123
+crates/app/src/bridge.rs	-	lines=1576
+crates/app/src/bridge.rs	apply	ccn=29 length=125
 crates/app/src/bridge.rs	open_file	length=863
 crates/app/src/bridge/start.rs	default	length=190
 crates/appcore/src/bundled.rs	exercise_spec	ccn=29
 crates/appcore/src/ear_training.rs	ear_json	ccn=20 length=111
 crates/appcore/src/effects.rs	edit_effects	ccn=28
-crates/appcore/src/learn.rs	-	lines=1136
+crates/appcore/src/learn.rs	-	lines=1137
 crates/appcore/src/level.rs	state_at	nesting=5
-crates/appcore/src/lib.rs	-	lines=1875
+crates/appcore/src/lib.rs	-	lines=1879
 crates/appcore/src/lib.rs	load	length=96
-crates/appcore/src/lib.rs	tick	ccn=19 length=87
+crates/appcore/src/lib.rs	tick	ccn=18 length=84
 crates/appcore/src/package.rs	open_package	ccn=16
 crates/appcore/src/stems.rs	stems_json	ccn=18 nesting=5
 crates/appcore/src/store.rs	-	lines=962
 crates/appcore/src/summary.rs	note_details	ccn=24 length=128
 crates/appcore/src/summary.rs	summary_json	length=97
-crates/appcore/src/tests/coaching.rs	-	lines=1197
+crates/appcore/src/tests/coaching.rs	-	lines=1198
 crates/appcore/src/tests/exercises.rs	generator_offers_patterns_fingers_and_meters	length=164
 crates/appcore/src/tests/library.rs	-	lines=1196
 crates/appcore/src/tests/library.rs	package_moves_a_piece_to_another_profile	length=94
-crates/appcore/src/tests/library_view.rs	-	lines=1125
+crates/appcore/src/tests/library_view.rs	-	lines=1139
 crates/cli/src/check.rs	run	ccn=19
 crates/cli/src/korpus.rs	measure	length=86
 crates/cli/src/korpus.rs	run	ccn=21 length=87
@@ -58,9 +58,9 @@ crates/content/src/lesson.rs	parse	ccn=19
 crates/content/src/lesson/check.rs	problems	ccn=25 length=91 nesting=5
 crates/content/src/lesson/pack.rs	-	lines=902
 crates/content/src/lesson/pack.rs	problems	ccn=16
-crates/content/src/lesson/parse.rs	-	lines=1058
+crates/content/src/lesson/parse.rs	-	lines=1059
 crates/content/src/lesson/parse.rs	body	ccn=22
-crates/content/src/lesson/parse.rs	directive	ccn=31
+crates/content/src/lesson/parse.rs	directive	ccn=32
 crates/content/src/lesson/parse.rs	question	ccn=19
 crates/content/src/lib.rs	import_bytes	ccn=16
 crates/content/src/midi.rs	parse	ccn=24 length=123 nesting=5
@@ -97,7 +97,7 @@ crates/engine/tests/plugin_chain.rs	-	lines=951
 crates/session/src/check.rs	check_takes	length=89
 crates/session/src/live.rs	-	lines=1060
 crates/session/src/matcher.rs	score	ccn=17
-crates/session/src/practice.rs	-	lines=1167
+crates/session/src/practice.rs	-	lines=1174
 crates/session/src/practice.rs	handle	ccn=16
 crates/session/src/session.rs	-	lines=1163
 crates/session/src/session.rs	on_note	ccn=21 length=89

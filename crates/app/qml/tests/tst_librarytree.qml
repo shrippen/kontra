@@ -14,7 +14,7 @@ Item {
         function t(key, args) { return key + (args ? " " + JSON.stringify(args) : "") }
     }
     property var counts: ({
-        all: 214, recent: 7,
+        own: 62, all: 214, recent: 7,
         origins: { exercise: 152, generated: 3, download: 40, imported: 19, folder: 5 },
         folders: [
             { path: "/m/Band", name: "Band", count: 5, missing: false, cutOff: false,
@@ -46,6 +46,7 @@ Item {
         }
 
         function test_countsAndSigns() {
+            compare(find("own").count, 62)
             compare(find("all").count, 214)
             compare(find("recent").count, 7)
             compare(find("exercise").count, 152)
@@ -80,7 +81,7 @@ Item {
             verify(row !== null)
             mouseClick(row, 40, 10)
             compare(picked.count, 1)
-            compare(picked.signalArguments[0][0], "all")
+            compare(picked.signalArguments[0][0], "own")
         }
 
         function test_actionsAreEntriesToo() {
@@ -94,13 +95,13 @@ Item {
             tree.positionViewAtBeginning()
             waitForRendering(tree)
             var rowAt = function(i) { return findChild(tree.itemAtIndex(i), "treeRow") }
-            rowAt(0).forceActiveFocus()
+            rowAt(1).forceActiveFocus()
             keyClick(Qt.Key_Down)
-            verify(rowAt(1).activeFocus, "Down goes to the next entry")
+            verify(rowAt(2).activeFocus, "Down goes to the next entry")
             keyClick(Qt.Key_Down)
-            verify(rowAt(3).activeFocus, "the heading in between is passed over")
+            verify(rowAt(4).activeFocus, "the heading in between is passed over")
             keyClick(Qt.Key_Up)
-            verify(rowAt(1).activeFocus, "Up passes it too")
+            verify(rowAt(2).activeFocus, "Up passes it too")
             keyClick(Qt.Key_Tab)
             verify(after.activeFocus, "Tab leaves the tree")
         }

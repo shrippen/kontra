@@ -15,7 +15,7 @@ Kirigami.ScrollablePage {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    property var summary: ({ last: null, next: null, lesson: null, review: 0, spots: null, probe: null, repeat: [], streak: 0, week: { minutes: 0, runs: 0 }, totalRuns: 1, daily: null })
+    property var summary: ({ last: null, next: null, lesson: null, review: 0, spots: null, probe: null, repeat: [], streak: 0, week: { minutes: 0, runs: 0, days: [] }, totalRuns: 1, daily: null })
     // Before the first run ever (D5): older runs count.
     readonly property bool firstRun: summary.totalRuns === 0
     readonly property bool sameAsLast: summary.next !== null && summary.last !== null
@@ -230,7 +230,7 @@ Kirigami.ScrollablePage {
             }
         }
 
-        // The week in two figures; the details are on the progress page.
+        // The week in two figures and a bar per day; the details are on the progress page.
         KanteSectionLabel { text: texts.t("home.week"); rule: true; Layout.fillWidth: true }
         // LH-FOR-05: one quiet line from two days on, only when switched on; a streak that ended
         // says nothing.
@@ -269,6 +269,13 @@ Kirigami.ScrollablePage {
                 emphasis: KanteButton.Emphasis.Quiet
                 onClicked: applicationWindow().show("progress")
             }
+        }
+
+        WeekBars {
+            Layout.fillWidth: true
+            visible: !page.firstRun
+            texts: page.texts
+            minutes: page.summary.week.days
         }
 
         // Before playing: tune; between pieces: fretboard and ear.

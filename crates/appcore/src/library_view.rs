@@ -29,6 +29,8 @@ const ORDER_SEPARATOR: char = ':';
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Source {
     All,
+    /// The player's own pieces: all but the exercises Kontra brings or makes.
+    Own,
     /// Pieces opened or played, wherever they lie.
     Recent,
     Origin(Origin),
@@ -38,7 +40,7 @@ pub(crate) enum Source {
 }
 
 impl Source {
-    /// "all", "recent", an origin's key, "folder:/path" or "setlist:name".
+    /// "all", "own", "recent", an origin's key, "folder:/path" or "setlist:name".
     pub(crate) fn from_key(key: &str) -> Option<Source> {
         if let Some(path) = key.strip_prefix(SOURCE_FOLDER) {
             return Some(Source::Folder(PathBuf::from(path)));
@@ -48,6 +50,7 @@ impl Source {
         }
         match key {
             "all" => Some(Source::All),
+            "own" => Some(Source::Own),
             "recent" => Some(Source::Recent),
             _ => Origin::from_key(key).map(Source::Origin),
         }
@@ -288,6 +291,7 @@ impl Core {
             Source::Folder(dir) => row.path.starts_with(dir),
             _ if row.copy => false,
             Source::All => true,
+            Source::Own => row.origin != Origin::Exercise,
             Source::Recent => row.last_played.is_some(),
             Source::Origin(origin) => row.origin == *origin,
             Source::Setlist(name) => self
@@ -509,6 +513,7 @@ impl Core {
             .collect();
         json!({
             "all": listed().count(),
+            "own": listed().filter(|r| r.origin != Origin::Exercise).count(),
             "recent": listed().filter(|r| r.last_played.is_some()).count(),
             "origins": origins,
             "folders": folders,

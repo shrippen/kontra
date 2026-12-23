@@ -29,16 +29,22 @@ Kirigami.Page {
         }
         return found
     }
-    // Chord symbols stand over the notation only. Not `shownView`: their line takes room it depends on.
-    readonly property bool hasChordSymbols: (ctl.view === "notation" || ctl.view === "combined") && bars.some(function(b) { return b.chord })
+    // Chord symbols stand over the notation only.
+    readonly property bool hasChordSymbols: (ctl.view === "notation" || ctl.view === "combined")
+        && bars.some(function(b) { return b.chord })
     property var bars: JSON.parse(ctl.barsJson)
     // The notation view: the same notes as written for bass, rests, key signature.
     property var staff: JSON.parse(ctl.staffJson)
     property var states: ({})
     // A blind probe (DIDAKTIK I1) shows bars and cursor only; the marks come back after it. So
-    // does a call and response until two failed tries (LH-LRN-19).
-    readonly property var shown: ctl.probing || ctl.callHidden ? [] : notes
-    readonly property var shownStaff: ctl.probing || ctl.callHidden ? [] : staff.notes
+    // does each call with its answer until two failed tries at it (LH-LRN-19).
+    readonly property TabCover cover: TabCover {
+        hidden: ctl.callHidden
+        all: ctl.probing
+        times: page.notes.map(function(n) { return n.time })
+    }
+    readonly property var shown: cover.uncovered(notes)
+    readonly property var shownStaff: cover.uncovered(staff.notes)
     // Technique results by note (LH-BEW-06), kept like `states` for views that load later.
     property var techniques: ({})
     // Play mode marks quietly or not at all (setting); the other modes mark fully.
@@ -74,7 +80,7 @@ Kirigami.Page {
     // Called through a fresh closure: Qt.callLater merges calls of the same function.
     function catchUp(view) {
         for (var key in states) {
-            view.setNoteState(Number(key), states[key])
+            view.setNoteState(cover.places[key], states[key])
         }
         page.showTechniques(view)
     }
@@ -85,7 +91,7 @@ Kirigami.Page {
             return
         }
         for (var key in techniques) {
-            view.setTechniqueResult(Number(key), techniques[key])
+            view.setTechniqueResult(cover.places[key], techniques[key])
         }
     }
 
@@ -160,7 +166,7 @@ Kirigami.Page {
             // Cents go along in full marks (LH-BEW-05); views that take no third argument ignore it.
             var shownCents = page.marks === KanteTabLane.Marks.Full && (state === "hit" || state === "offpitch") ? cents : undefined
             for (var i = 0; i < page.noteViews.length; i++) {
-                page.noteViews[i].setNoteState(index, state, shownCents)
+                page.noteViews[i].setNoteState(page.cover.places[index], state, shownCents)
             }
         }
         function onNoteTechnique(index, technique, result) {
@@ -168,7 +174,7 @@ Kirigami.Page {
             for (var i = 0; i < page.noteViews.length; i++) {
                 var view = page.noteViews[i]
                 if (typeof view.setTechniqueResult === "function") {
-                    view.setTechniqueResult(index, result)
+                    view.setTechniqueResult(page.cover.places[index], result)
                 }
             }
         }
@@ -229,21 +235,21 @@ Kirigami.Page {
     // Backing track without bass (LH-BIB-09): {available, state, progress, text, installText}.
     readonly property var stems: ctl.stemsJson !== "" ? JSON.parse(ctl.stemsJson) : ({ state: "none" })
     // From the lane's notes, not its position: a hidden lane stands still.
-    readonly property int nextIndex: ctl.holdingIndex >= 0 ? ctl.holdingIndex : lane.firstAtOrAfter(ctl.position)
-    readonly property var nextNote: nextIndex >= 0 && nextIndex < shown.length ? shown[nextIndex] : null
+    readonly property int nextIndex: ctl.holdingIndex >= 0 ? ctl.holdingIndex : cover.noteAt(lane.firstAtOrAfter(ctl.position))
+    readonly property var nextNote: cover.places[nextIndex] >= 0 ? notes[nextIndex] : null
     // Hand position (LH-ANZ-05) and the next change of it, shown at least one bar ahead.
     readonly property int handPosition: nextNote ? nextNote.position : 0
     readonly property var shift: positionShift(nextIndex, ctl.position)
 
     // The first note from `from` on whose position differs, if it starts within a bar from `now`.
     function positionShift(from, now) {
-        if (from < 0 || from >= notes.length || bars.length === 0) {
+        if (!(cover.places[from] >= 0) || bars.length === 0) {
             return null
         }
         var bar = barAt(now)
         var length = bar + 1 < bars.length ? bars[bar + 1].time - bars[bar].time : bars[bar].time - (bar > 0 ? bars[bar - 1].time : 0)
         var horizon = Math.max(now, notes[from].time) + Math.max(length, 0.5)
-        for (var i = from + 1; i < notes.length && notes[i].time <= horizon; i++) {
+        for (var i = from + 1; cover.places[i] >= 0 && notes[i].time <= horizon; i++) {
             if (notes[i].position !== notes[from].position) {
                 return { position: notes[i].position, bar: bars[barAt(notes[i].time)].number }
             }
@@ -256,8 +262,18 @@ Kirigami.Page {
     readonly property bool narrow: width < KanteStyle.unit(1000)
     // Half a laptop screen (beside a video or a tab): one column, no fretboard (QA 13.10.).
     readonly property bool slim: width < KanteStyle.unit(700)
-    // Low page: the workshop's extra rows make it low earlier (QA 14.11., J-C12: lane 60 px at 792).
-    readonly property bool compact: height < KanteStyle.unit(ctl.mode === "workshop" ? 820 : 560)
+    // Low page: the workshop's extra rows make it low earlier (QA 14.11., J-C12: lane 60 px at 792),
+    // so do two staffs above each other, more where the settings wrap (review #401).
+    readonly property int lowBelow: {
+        const workshop = ctl.mode === "workshop"
+        if (ctl.view !== "combined") {
+            return workshop ? 820 : 560
+        }
+        return (workshop ? 900 : 790) + (narrow ? 90 : 0)
+    }
+    readonly property bool compact: height < KanteStyle.unit(lowBelow)
+    // Too low even then: the tablature stays alone.
+    readonly property bool staffLeftOut: combinedLoader.item !== null && !combinedLoader.item.staffFits
     // Room for the fretboard under the notes: not in the keys view, a slim or low window.
     readonly property bool fretboardRoom: ctl.view !== "keys" && !slim && !compact
     // A low window (QA 28.10., P4 at 1280×720, 150 %): transpose, timing aim and density stay
@@ -266,8 +282,6 @@ Kirigami.Page {
     // does not, the notes stay put (owner 12.11.).
     property bool unfolded: false
     readonly property bool lean: compact && !unfolded
-    // Staff over tablature needs two systems' height: lower, the tablature alone.
-    readonly property string shownView: ctl.view === "combined" && notesArea.height < KanteStyle.unit(200) ? "tab" : ctl.view
     // Five views as buttons need about 470 px: below this width a list, so modes, view and
     // transposing share one row (QA 14.10., 1280 px with the sidebar).
     readonly property bool viewsAsList: width < KanteStyle.unit(1300)
@@ -422,6 +436,17 @@ Kirigami.Page {
                 QQC2.ToolTip.visible: hovered
                 TextMetrics { id: mixerWords; font: mixerButton.font; text: mixerButton.text }
             }
+            KanteToolButton {
+                visible: !page.presenting && !page.simple
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredHeight: KanteStyle.heightMedium
+                text: "?"
+                focusPolicy: Qt.StrongFocus
+                Accessible.name: texts.t("keys.title")
+                QQC2.ToolTip.text: texts.t("keys.open")
+                QQC2.ToolTip.visible: hovered
+                onClicked: applicationWindow().showKeys()
+            }
         }
 
         // How to play and what to see: modes, then views (a list where five do not fit).
@@ -446,25 +471,20 @@ Kirigami.Page {
             // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
             KanteComboBox {
                 visible: page.viewsAsList
-                width: KanteStyle.unit(page.compact ? 160 : 200)
+                // Low: "more settings" fits beside it, one row more for the notes (review #408).
+                width: KanteStyle.unit(page.lean ? 140 : 200)
                 Accessible.name: texts.t("view.title")
                 model: page.views.map(function(v) { return texts.t("view." + v) })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
             }
-            KanteButton {
-                visible: page.compact; checkable: true; checked: page.unfolded
-                emphasis: KanteButton.Emphasis.Quiet
-                text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
-                Accessible.name: texts.t("practice.settings")
-                onToggled: page.unfolded = checked
-            }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
-            // again. Beside modes and views, so the notes keep the height (QA 13.10.).
+            // again. Beside modes and views, so the notes keep the height (QA 13.10.). Stays while
+            // playing: a singer asks for it in the middle of the song (J-D1).
             Row {
             visible: !page.simple && !page.lean
-            spacing: KanteStyle.unit(8)
             height: KanteStyle.heightMedium
+            spacing: KanteStyle.unit(8)
             KanteHud {
                 anchors.verticalCenter: parent.verticalCenter
                 fullText: texts.t("transpose.title")
@@ -490,11 +510,9 @@ Kirigami.Page {
             }
             }
             // Aim against the beat (LH-BEW-08, DIDAKTIK I5): the summary says if the run held it.
-            Row {
+            BetweenRuns {
                 visible: !page.simple && !page.lean
                 readonly property var pockets: JSON.parse(ctl.choicesJson()).pocket
-                spacing: KanteStyle.unit(8)
-                height: KanteStyle.heightMedium
                 KanteHud {
                     anchors.verticalCenter: parent.verticalCenter
                     fullText: texts.t("pocket.title")
@@ -514,6 +532,14 @@ Kirigami.Page {
                     info: texts.t("pocket.hint")
                     accessibleName: texts.t("help.about", { term: texts.t("pocket.title") })
                 }
+            }
+            KanteButton {
+                visible: page.compact
+                checkable: true
+                checked: page.unfolded
+                emphasis: KanteButton.Emphasis.Quiet
+                text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
+                onToggled: page.unfolded = checked
             }
         }
 
@@ -881,8 +907,7 @@ Kirigami.Page {
             spacing: KanteStyle.unit(8)
             // In a run-through the part is the whole piece (QA 14.10.: "this section" without one).
             readonly property string fixedText: ctl.mode === "workshop" ? texts.t("density.fixed") : texts.t("density.fixed.piece")
-            Row {
-                spacing: KanteStyle.unit(8)
+            BetweenRuns {
                 KanteHud { anchors.verticalCenter: parent.verticalCenter; fullText: texts.t("density.title"); color: KanteStyle.mutedTextColor }
                 KanteSegmented {
                     Accessible.name: texts.t("density.title")
@@ -893,9 +918,7 @@ Kirigami.Page {
                     onActivated: function(index) { ctl.changeDensity((index + 1) * 25, ctl.densityFixed ? "fixed" : "free") }
                 }
             }
-            Row {
-                spacing: KanteStyle.unit(8)
-                height: KanteStyle.heightMedium
+            BetweenRuns {
                 KanteSwitch {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: ctl.densityFixed
@@ -972,11 +995,11 @@ Kirigami.Page {
             }
             TabStaff {
                 id: tabStaff
-                objectName: "tabStaff"; anchors.fill: parent
+                anchors.fill: parent
                 presentScale: page.presentScale
                 densestBar: page.densestBar
                 noteWidth: page.tabNoteWidth
-                visible: page.shownView === "tab"
+                visible: ctl.view === "tab"
                 strings: page.stringNames.length
                 stringNames: page.stringNames
                 lowStringOnTop: ctl.lowStringOnTop
@@ -1014,15 +1037,24 @@ Kirigami.Page {
             Loader {
                 id: combinedLoader
                 anchors.fill: parent
-                active: page.shownView === "combined"
+                active: ctl.view === "combined"
                 sourceComponent: ColumnLayout {
                     id: combined
                     anchors.fill: parent
-                    visible: page.shownView === "combined"
+                    visible: ctl.view === "combined"
                     spacing: KanteStyle.unit(8)
                     readonly property var views: [combinedBass, combinedTab]
+                    // Staff space that one line of the tablature leaves (not its height: that follows
+                    // `staffFits`); below the smallest space the staff lay on it.
+                    readonly property real tabLine: combinedTab.lineUnits * combinedTab.baseLs
+                    readonly property bool parts: page.bars.some(function(b) { return b.section !== undefined && b.section !== "" })
+                    readonly property real staffUnits: (combinedBass.hasChords ? 16.5 : 14.5) + (parts ? 0.5 : 0)
+                    readonly property real room: height - spacing - (parts ? KanteStyle.unit(18) : 0)
+                    readonly property real spaceLeft: (room - tabLine) / staffUnits
+                    readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
+                        visible: combined.staffFits
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -1030,11 +1062,10 @@ Kirigami.Page {
                         // which follows its size.
                         // In a low window the tablature keeps its height, the staff takes the rest (S12).
                         staffSpace: Math.min(KanteStyle.unit(10) * page.presentScale,
-                                             (combined.height - combined.spacing) / 2 / (hasChords ? 16.5 : 14.5),
-                                             (combined.height - combined.spacing - combinedTab.implicitHeight)
-                                             / (hasChords ? 16.5 : 14.5))
+                                             combined.room / 2 / combined.staffUnits, combined.spaceLeft)
                         // The same bars as the tablature below, so each bar sits over its tab.
                         barsPerSystem: combinedTab.perSystem
+                        alignTo: combinedTab
                         notes: combined.visible ? page.shownStaff : []
                         rests: page.staff.rests
                         keyFifths: page.staff.keyFifths
@@ -1048,10 +1079,13 @@ Kirigami.Page {
                     }
                     KanteTabStaff {
                         id: combinedTab
+                        alignTo: combinedBass
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.minimumHeight: implicitHeight
+                        // Alone it takes the room there is, however low, with all its strings.
+                        fill: !combined.staffFits
+                        Layout.minimumHeight: fill ? 0 : implicitHeight
                         lineSpacing: KanteStyle.unit(14) * page.presentScale
                         // A low window keeps the level below (S12): the staff above shows the rhythm.
                         rhythm: !page.compact

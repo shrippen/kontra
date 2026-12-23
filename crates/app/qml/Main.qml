@@ -312,10 +312,6 @@ Kirigami.ApplicationWindow {
         // Its handle lay over the transport's time in the presentation.
         handleVisible: !root.presenting && modal
         collapsed: !root.wideScreen
-        // A popup outside the content: it marked the page in the desktop's highlight colour
-        // (QA 27.10.: green). Kante's selection colour, as on segmented buttons.
-        palette.highlight: KanteStyle.themed ? KanteStyle.accentColor : root.palette.highlight
-        palette.highlightedText: KanteStyle.themed ? KanteStyle.accentForegroundColor : root.palette.highlightedText
         // Grouped by what the player does: start; play pieces; learn; look back; tools. Setup lives
         // in the settings and on the start page.
         actions: [
@@ -353,6 +349,7 @@ Kirigami.ApplicationWindow {
 
     DrawerFocus { drawer: root.globalDrawer }
     CollapseBack { drawer: root.globalDrawer }
+    readonly property SidebarPalette sidebarPalette: SidebarPalette { drawer: root.globalDrawer }
 
     // Audio and session are polled here, ~60 times a second.
     Timer {
@@ -435,6 +432,19 @@ Kirigami.ApplicationWindow {
         sequence: "Space"
         enabled: ctl.loaded && root.current === "practice" && root.spaceFree
         onActivated: ctl.togglePlay()
+    }
+
+    // "?" shows the shortcuts over any page, not while a text is typed.
+    Shortcut {
+        sequence: "?"
+        enabled: !(root.activeFocusItem && root.activeFocusItem.hasOwnProperty("cursorPosition"))
+        onActivated: root.showKeys()
+    }
+    // Built when first asked for: a page change must not wait for it.
+    Loader { id: keys; active: false; sourceComponent: KeysDialog { texts: root.texts } }
+    function showKeys() {
+        keys.active = true
+        keys.item.open()
     }
 
     Component.onCompleted: {

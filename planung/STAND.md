@@ -1,17 +1,16 @@
 # Arbeitsstand
 
-Übergabe zwischen Sitzungen. Stand: 2026-12-22. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
+Übergabe zwischen Sitzungen. Stand: 2026-12-23. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
 nur, was offen ist und wo es liegt.
 
-## Übergabe (22.12.2026, aus der Cloud: Reste des Lastenhefts)
+## Übergabe (23.12.2026, aus der Cloud: Reste des Lastenhefts, Politur, QA-Runde 1)
 
-Eigentümer: „setze möglichst alles vom lastenheft um“. Offen auf Gitea, warten auf Merge durch den Eigentümer:
-#382 (L11, Swing importierter Partituren), #383 (L8, Fehlversuche je Ruf), #384 (A3, `rests=4:2`). #378 ist auf den
-Stand von `main` gebracht, die Messung am Scarlett fehlt weiter.
+In `main`: #382 (L11, Swing), #383 (L8, Fehlversuche je Ruf), #384 (A3, `rests=4:2`), #392 (ASIO im Windows-Paket),
+#394 (Politur Paket 1, im Fluss bleiben), #400 (Paket 2, lesbar mit Bass in der Hand), #407 (Kante). #401 (Paket 3,
+Seiten) und #408 (Seitenleiste unter Windows, „Noten + Tab“ in niedrigen Fenstern) auf Gitea. #378 wartet weiter auf
+die Messung am Scarlett.
 
-- Neue `pub` zur Freigabe: `Arrangement::{swung, written_tick}` (#382); `kontra_session::answer_rates`,
-  `BackingTrack::interleaved_softer`, `Core::call_hidden_json`, `UiEvent::PassComplete.pass`, QML `TabCover`,
-  `callHidden` als JSON (#383); `exercise::Breath` und die Felder `breath` (#384).
+- QA-Runde 1 (`planung/qa/RUNDE-1.md`, #406): zehn Funde offen, der Eigentümer wählt.
 - Am Bass und mit echten Dateien prüfen: Swing aus fremden GP3/GP4-Dateien (keine Testdatei), Ruf und Antwort mit
   echter Begleitspur.
 - Eine Stildatei (`.mss`) im `.mscz` wird für Swing nicht gelesen.
@@ -30,8 +29,8 @@ Offen:
   am Scarlett (Latenz, Xruns, Hörprobe J-A5 Schritt 5). Nachts messen (Runde 22/23 freigegeben), Werte in den PR,
   Abschlussrunde, mergen. Worktree `~/.cache/claude/kontra-wt/ear-bass` ist entfernt; Branch `ear-bass` auf Gitea.
 - QA-Runde mit allen Personas (Skill `qa-personas`): Die Tester starten aus einer Sitzung in `~/Hacking/eigene`
-  (Eigentümer muss sie starten). Höchstens drei Personas je Runde; zuerst Probelauf mit P1 und drei Aufgaben. P8 nur
-  in der Windows-VM, Freigabe offen. Fenster mindestens 1296×792: `--size 1366x800`.
+  (Eigentümer muss sie starten). Höchstens drei Personas je Runde. Probelauf mit P1:
+  `planung/qa/RUNDE-1.md`, Auswahl offen. P8 nur in der Windows-VM, Freigabe offen. Fenster mindestens 1296×792: `--size 1366x800`.
 - Fund 10, Rest: 29 Korpus-Werkzeuge der CLI (`ENGINE_NAMES_PASSED_ON`) kapseln; Engine-Typen in Signaturen
   (`Rig::player/clock/poll`, `Practice<O: Output>`, `recent_scores` mit `RecentFile` aus drivers), die der
   Schichtentest nicht sieht.

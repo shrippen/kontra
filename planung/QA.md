@@ -183,14 +183,15 @@ an der Trefferquote.
 7. Jens: eine Datei und einen Ordner aus dem Dateimanager auf die Bibliothek ziehen: die Fläche „Loslassen zum Hinzufügen“ erscheint, die Datei öffnet (mehrere gehen in die Bibliothek), der Ordner steht im Baum. „Download …“ öffnet die Suche im Netz als Dialog (J-B6), „Datei öffnen …“ den Dateidialog.
 8. Lea: eine Setliste im Baum wählen: Stücke in Reihenfolge, verschieben, entfernen, hinzufügen, löschen (zweistufig); „+ Neue Setliste“ legt eine an und zeigt sie.
 9. Jens: an einem Stück „…“ → „Umbenennen“, Namen tippen, Enter; das Stück suchen, die Datei erneut importieren, Kontra neu starten; dann erneut umbenennen, mit Esc abbrechen; zuletzt das Feld leeren, Enter.
-Erwartet: die Zahl am Baum stimmt mit der Zeilenzahl überein (Ordner zählt Unterordner mit); Sortierung hat Richtungsanzeige als Text oder Symbol, Stücke ohne Tempo oder Ergebnis stehen in beiden Richtungen am Ende; Gruppen haben Überschrift und Anzahl, „Ohne Interpret“ steht zuletzt; das verschobene Stück steht danach unter „Band/Rock“ und behält sein Ergebnis; ein langsames Laufwerk lässt das Fenster bedienbar, der Ordner füllt sich, wenn er gelesen ist; ein abgezogener Ordner steht als „fehlt“ im Baum, ohne Fehlerdialog, seine Stücke mit „fehlt“ in der Zeile; gewählt sagt er „Ordner nicht gefunden“ mit Pfad und wird neu gesucht; das „×“ am Ordner entfernt nur die Verknüpfung, keine Datei und kein Ergebnis; Herkunft steht als Zeichen und Wort (◆ Übung, ◇ Generiert, ↓ Download, ● Importiert, □ Ordner); Tabelle, Baum, Spaltenköpfe, Menü und Überschriften per Tab erreichbar (Baum und Tabelle je ein Tab-Halt, darin Pfeiltasten, in der Tabelle auch Bild auf/ab, Pos1, Ende; Tab führt vom Stück zu seinem „…“ und dann aus der Tabelle), der Screenreader liest Sortierrichtung, Gruppe und je Zeile Herkunft, Tempo, Zuletzt und Ergebnis; ein Stück mit „Datei fehlt“ lässt sich weiter wählen und meldet den Grund; das Ziehen zeigt die Fläche, Dateien öffnen oder werden importiert, Ordner verknüpft; der neue Name steht in Tabelle, Suche, Setliste und Übeseite und bleibt, Ergebnis und Datei sind unverändert; Esc ändert nichts, ein leerer Name bringt den Titel der Datei zurück.
+Erwartet: die Bibliothek öffnet mit „Meine Stücke“ (auch wenn sie nur in einem verknüpften Ordner liegen), bei Lea ohne eigenes Stück mit „Alle Stücke“; eine gewählte Quelle bleibt; die Zahl am Baum stimmt mit der Zeilenzahl überein (Ordner zählt Unterordner mit); Sortierung hat Richtungsanzeige als Text oder Symbol, Stücke ohne Tempo oder Ergebnis stehen in beiden Richtungen am Ende; Gruppen haben Überschrift und Anzahl, „Ohne Interpret“ steht zuletzt; das verschobene Stück steht danach unter „Band/Rock“ und behält sein Ergebnis; ein langsames Laufwerk lässt das Fenster bedienbar, der Ordner füllt sich, wenn er gelesen ist; ein abgezogener Ordner steht als „fehlt“ im Baum, ohne Fehlerdialog, seine Stücke mit „fehlt“ in der Zeile; gewählt sagt er „Ordner nicht gefunden“ mit Pfad und wird neu gesucht; das „×“ am Ordner entfernt nur die Verknüpfung, keine Datei und kein Ergebnis; Herkunft steht als Zeichen und Wort (◆ Übung, ◇ Generiert, ↓ Download, ● Importiert, □ Ordner); Tabelle, Baum, Spaltenköpfe, Menü und Überschriften per Tab erreichbar (Baum und Tabelle je ein Tab-Halt, darin Pfeiltasten, in der Tabelle auch Bild auf/ab, Pos1, Ende; Tab führt vom Stück zu seinem „…“ und dann aus der Tabelle), der Screenreader liest Sortierrichtung, Gruppe und je Zeile Herkunft, Tempo, Zuletzt und Ergebnis; ein Stück mit „Datei fehlt“ lässt sich weiter wählen und meldet den Grund; das Ziehen zeigt die Fläche, Dateien öffnen oder werden importiert, Ordner verknüpft; der neue Name steht in Tabelle, Suche, Setliste und Übeseite und bleibt, Ergebnis und Datei sind unverändert; Esc ändert nichts, ein leerer Name bringt den Titel der Datei zurück.
 
 ## C. Lernen und Fortschritt
 
 **J-C1 Erste Woche** · Persona: P1 Lea · Phase 1 (adaptive Schwierigkeit Phase 2) · LH-FOR-01, LH-MOD-06, LH-BEW-04
 1. An fünf Tagen je zehn Minuten üben (simuliert über Datumsfortschreibung).
 2. Kontra öffnen: die Startseite nennt das zuletzt gespielte Stück, die nächste Übung, die noch nicht sitzt, und die
-   Minuten der letzten sieben Tage; jedes mit einem Klick erreichbar. Nach einer Nacht zeigt „Wiederholen“ die zwei
+   Minuten der letzten sieben Tage, dazu ein Balken je Tag und ein Satz zu heute (ohne Ziel, ohne Mahnung; die
+   Summe der Balken ist die Zahl darüber); jedes mit einem Klick erreichbar. Nach einer Nacht zeigt „Wiederholen“ die zwei
    Takte, die in den letzten drei Tagen am häufigsten am schwersten waren; ein Klick öffnet den Takt in der Werkstatt.
 3. Fortschrittsansicht öffnen.
 Erwartet: Übungszeit und Verbesserung sichtbar; Formulierungen ermutigend, keine Rangliste; ohne Suchen weiterüben.
@@ -308,15 +309,15 @@ sagt „x % passend“ und zählt Akkordtöne, Töne der Tonart und fremde Töne
 von y frei gelassen“; Lea: 100 % passend, 100 % Akkordtöne, alle Pausen frei; Mira: zwei fremde Töne, nicht alle
 Pausen frei.
 
-**J-C12 Ruf und Antwort** · Personas: P1 Lea, P3 Mira, P5 Aylin · Phase 3 · LH-LRN-19
+**J-C12 Ruf und Antwort** ⚙ · Personas: P1 Lea, P3 Mira, P5 Aylin · Phase 3 · LH-LRN-19
 1. Lea (Mikrofon): Übungen, ein Groove mit Akkorden (I–IV–V, Viertel); „Ruf und Antwort“ an, Modus „Durchlauf“.
-   Kontra spielt zwei Takte, Lea antwortet; die ersten beiden Durchläufe absichtlich daneben.
+   Kontra spielt zwei Takte, Lea antwortet; den ersten Ruf richtig, den zweiten in zwei Durchläufen absichtlich daneben.
 2. Mira (Kabel): dasselbe im Modus „Frei spielen“ (ohne Bewertung) und in der Werkstatt mit einer Schleife über vier Takte.
 3. Aylin (MIDI): ein importiertes Stück ohne Akkordsymbole öffnen.
 Erwartet: Der Schalter steht nur bei Stücken mit Akkorden und mindestens vier Takten; an: je vier Takte ein Ruf (zwei
-Takte, Kontra spielt, das Schlagzeug leiser) und die Antwort (zwei Takte, gleiches Motiv aus Akkordtönen, höchstens eine
-Quinte); die Tab ist leer, der Hinweis „Hör zu und antworte …“ sagt warum; nach zwei Durchläufen (oder Durchgängen
-der Schleife) unter 80 % erscheint die Tab; über Mikrofon zählt der Ruf weder als Treffer noch als zusätzliche Note; Aylin sieht keinen Schalter.
+Takte, Kontra spielt, Schlagzeug oder Begleitspur leiser) und die Antwort (zwei Takte, gleiches Motiv aus Akkordtönen, höchstens eine
+Quinte); die Tab ist leer, der Hinweis „Hör zu und antworte …“ sagt warum; nach zwei Antworten unter 80 % auf
+denselben Ruf erscheint dessen Tab, die der anderen bleibt leer; über Mikrofon zählt der Ruf weder als Treffer noch als zusätzliche Note; Aylin sieht keinen Schalter.
 
 **J-C13 Stück wünschen** · Personas: P1 Lea, P2 Jens, P3 Mira, P4 Thomas · Phase 3 · LH-BIB-16
 1. Jens: Übungen, „Stück wünschen …“ ohne eingerichteten Anbieter öffnen; den Hinweis lesen, „Anbieter einrichten …“.
@@ -390,7 +391,8 @@ Erwartet: Die Markierung des Tipps verschwindet, Kontra wartet ohne Markierung w
 1. Seite „Lernen“, Kapitel 1, erste offene Lektion; lesen, Hörbeispiel, ausprobieren am Bass, langsam üben, prüfen.
 2. Kontra schließen und öffnen.
 3. Dasselbe bei 200 % Schrift, ohne Eingang.
-Erwartet: Jeder Schritt passt auf einen Bildschirm; beim Ausprobieren sagt ein falscher Ton, was er war; die Startseite
+Erwartet: Jeder Schritt passt auf einen Bildschirm, „Weiter“ steht in jedem an derselben Stelle; der erste zeigt am E-Bass
+ein Bild mit den Namen der Teile; beim Ausprobieren sagt ein falscher Ton, was er war; die Startseite
 zeigt „Weiter: <nächste Lektion>“; ohne Eingang antwortet ein Klick auf die Klaviatur statt des Basses. Die Auswertung
 einer Lektionsübung nennt ihr Ziel („Ziel 80 %, erreicht 72 %“, LH-LRN-20); eine Übung ohne Ziel zeigt keine Prozentzahl.
 Unter jeder Übung die Übungsleiter (LH-LRN-17): fünf offene Stufen mit „neu“ oder „bisher x %“ und ihrer Schwelle, die
@@ -444,10 +446,11 @@ nicht gespeichert (Fortschritt bleibt leer); nach dem Schließen gilt wieder der
 
 **J-F1 Barrierefreiheit** 🔍 · Persona: P7 Sam · Phase 1 · LH-ANZ-06, LH-MOD-07, LH-NF-07, LH-ALL-02
 1. Skalierung 200 %, Farbfilter Deuteranopie, „Bewegung reduzieren“ an.
-2. J-A1 und J-B3 nur mit Tastatur, dazu Saitenwahl im Stimmgerät und Auswertung schließen (Esc).
+2. J-A1 und J-B3 nur mit Tastatur, dazu Saitenwahl im Stimmgerät und Auswertung schließen (Esc); mit „?“ die Tastenkürzel
+   auf der Übungsseite öffnen und mit Esc schließen, in einem Suchfeld ein „?“ tippen.
 3. Mit Orca: Bibliothek, Einstellungen und Auswertung vorlesen lassen.
-4. Bei 1280×720 und 150 % ein Stück in jeder Ansicht (Lane, Tab, Noten, Noten + Tab, Klaviatur) abspielen; „Noten + Tab“ zeigt im niedrigen Fenster nur den Tab.
-Erwartet: Fokus immer sichtbar; die Auswertung hält den Tab-Fokus wie ein Dialog, die Seite dahinter wird nicht vorgelesen, nach Esc steht der Fokus auf „Abspielen“; die Balken des Timing-Histogramms nennen Bereich und Anzahl; die Seitenleiste bleibt in Kante auch auf hellem System dunkel, ohne helle Fläche; Treffer/Fehler/früh/spät ohne Farbe unterscheidbar; alle Bedienelemente haben Namen; keine abgeschnittenen Texte; Animationen reduziert; Pegel und Pegel-Hinweis in jeder Ansicht unter den Noten, nichts überlappt; im niedrigen Fenster stehen Transponieren, Timing und Notendichte (in der Werkstatt auch Zieltempo, gemerkte Loops und Bausteine) hinter „Einstellungen ▾“, der Tab zeigt alle Saiten; Abspielen, Pegel, Pegel-Hinweis und Griff-Hinweise verschieben die Noten nicht; im Einrichtungsschritt „Pegel und Stimmen“ erreicht Tab das Stimmgerät und zeigt Ton, Cent und Drehrichtung.
+4. Bei 1280×720 und 150 % ein Stück in jeder Ansicht (Lane, Tab, Noten, Noten + Tab, Klaviatur) abspielen.
+Erwartet: „?“ öffnet die Kürzel auf jeder Seite, im Suchfeld bleibt es ein Zeichen; Fokus immer sichtbar; die Auswertung hält den Tab-Fokus wie ein Dialog, die Seite dahinter wird nicht vorgelesen, nach Esc steht der Fokus auf „Abspielen“; die Balken des Timing-Histogramms nennen Bereich und Anzahl; die Seitenleiste bleibt in Kante auch auf hellem System dunkel, ohne helle Fläche; Treffer/Fehler/früh/spät ohne Farbe unterscheidbar; alle Bedienelemente haben Namen; keine abgeschnittenen Texte; Animationen reduziert; Pegel und Pegel-Hinweis in jeder Ansicht unter den Noten, nichts überlappt; im niedrigen Fenster stehen Transponieren, Timing und Notendichte (in der Werkstatt auch Zieltempo, gemerkte Loops und Bausteine) hinter „Mehr Einstellungen“, der Tab zeigt alle Saiten; in „Noten + Tab“ liegen die Noten nie auf der Tab, passen sie nicht, bleibt die Tab allein und die Eingangszeile sagt es; auch mit Abschnittsmarken und fünf Saiten; Abspielen, Pegel, Pegel-Hinweis und Griff-Hinweise verschieben die Noten nicht; im Einrichtungsschritt „Pegel und Stimmen“ erreicht Tab das Stimmgerät und zeigt Ton, Cent und Drehrichtung.
 
 **J-F2 Sprache** · alle · Phase 1 · LH-ALL-01
 1. System auf Englisch, J-A1 und J-B1.

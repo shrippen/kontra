@@ -62,6 +62,7 @@ fn home_summary() {
     assert!(home["last"].is_null());
     let first = home["next"]["path"].as_str().unwrap().to_string();
     assert_eq!(home["week"]["minutes"], 0.0);
+    assert_eq!(home["week"]["days"], serde_json::json!(vec![0.0; 7]));
 
     // The first exercise sits (above the workshop band): the next one is offered.
     core.open(Path::new(&first)).unwrap();

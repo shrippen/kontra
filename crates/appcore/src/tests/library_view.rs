@@ -1123,3 +1123,17 @@ fn a_known_copy_is_followed_after_a_quiet_read() {
     assert_eq!(paths, vec![after]);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// "My pieces" leaves out the exercises Kontra brings; the page opens with it.
+#[test]
+fn own_pieces_without_the_exercises() {
+    let dir = temp_dir("own");
+    let core = core_with(&dir, vec![entry("Song", "Band")]);
+    let own = page(&core, "own", "title", "none", "");
+    let all = page(&core, "all", "title", "none", "");
+
+    assert_eq!(own["rows"].as_array().unwrap().len(), 1);
+    assert_eq!(own["counts"]["own"], 1);
+    assert!(all["rows"].as_array().unwrap().len() > 1);
+    let _ = std::fs::remove_dir_all(dir);
+}

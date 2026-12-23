@@ -20,7 +20,10 @@ Kirigami.Page {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    // What the page shows: a source key, a column and direction, a grouping and the search.
+    // What the page shows: a source key, a column and direction, a grouping and the search. It
+    // opens with the player's own pieces (among the bundled exercises they were hard to find), or
+    // with all while there are none: a linked folder is read only after the page shows.
+    readonly property bool ownFirst: view.counts.own > 0
     property string source: "all"
     property string sort: "lastPlayed:desc"
     property string group: "none"
@@ -57,7 +60,19 @@ Kirigami.Page {
             ctl.libraryRescan()
         }
     }
-    Component.onCompleted: ctl.libraryRescan()
+    // After the view is read: set while it is, the source would leave the old rows.
+    onOwnFirstChanged: Qt.callLater(showOwn)
+    function showOwn() {
+        if (ownFirst && !chosen && query === "") {
+            source = "own"
+        }
+    }
+    // The player picked a source: it stays.
+    property bool chosen: false
+    Component.onCompleted: {
+        showOwn()
+        ctl.libraryRescan()
+    }
 
     function open(url) { applicationWindow().openPiece(url) }
 
@@ -69,6 +84,7 @@ Kirigami.Page {
 
     // A missing folder is looked for again when picked: the drive may be back.
     function pick(key) {
+        chosen = true
         source = key
         if (sourceGone) {
             ctl.libraryRescan()
@@ -189,7 +205,7 @@ Kirigami.Page {
         }
         onAccepted: {
             ctl.setlistCreate(newSetlistName.text)
-            page.source = "setlist:" + newSetlistName.text.trim()
+            page.pick("setlist:" + newSetlistName.text.trim())
         }
         KanteTextField {
             id: newSetlistName

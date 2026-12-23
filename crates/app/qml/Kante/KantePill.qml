@@ -23,6 +23,8 @@ Item {
 
     property int status: KantePill.State.Off
     property string text: ""
+    // Said elsewhere, such as in the name of a tile around it: a screen reader skips the pill.
+    property bool decorative: false
 
     readonly property color tone: {
         switch (status) {
@@ -36,7 +38,9 @@ Item {
     }
 
     implicitHeight: KanteStyle.unit(24)
-    implicitWidth: row.implicitWidth + KanteStyle.unit(20)
+    // What stands beside the text: mark, gap and margins.
+    readonly property int _beside: KanteStyle.unit(8) + KanteStyle.unit(7) + KanteStyle.unit(20)
+    implicitWidth: label.implicitWidth + _beside
 
     Rectangle {
         anchors.fill: parent
@@ -46,7 +50,6 @@ Item {
     }
 
     Row {
-        id: row
         anchors.centerIn: parent
         spacing: KanteStyle.unit(7)
 
@@ -91,8 +94,14 @@ Item {
         }
 
         Text {
+            id: label
             anchors.verticalCenter: parent.verticalCenter
-            text: pill.text
+            // A pill narrower than its text ends it with "…".
+            width: pill.width < pill.implicitWidth ? Math.max(0, pill.width - pill._beside) : implicitWidth
+            elide: Text.ElideRight
+            text: KanteStyle.caps(pill.text, font)
+            Accessible.name: pill.text
+            Accessible.ignored: pill.decorative
             color: pill.tone
             font: KanteStyle.labelFont()
         }

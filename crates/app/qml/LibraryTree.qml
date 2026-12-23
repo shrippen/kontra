@@ -3,10 +3,11 @@ import QtQuick.Window
 import QtQuick.Layouts
 import Kante
 
-// The library's sources (LH-BIB-17): all, recently played, the origins, the linked folders with
+// The library's sources (LH-BIB-17): the player's own, all, recently played, the origins, the linked folders with
 // their subfolders and the setlists, each with its count. Rows of KanteListRow in a list; every
 // origin has a sign and a word, never a colour alone.
 //
+//   MEINE STÜCKE  63
 //   ALLE STÜCKE  214
 //   ZULETZT GESPIELT
 //   HERKUNFT
@@ -119,6 +120,7 @@ ListView {
 
     function build() {
         var out = [
+            item("own", texts.t("library.source.own"), counts.own),
             item("all", texts.t("library.source.all"), counts.all),
             item("recent", texts.t("library.source.recent"), counts.recent),
             { kind: "heading", text: texts.t("library.heading.origin") }

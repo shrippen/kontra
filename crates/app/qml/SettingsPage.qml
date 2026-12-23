@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtCore
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -25,7 +26,6 @@ Kirigami.Page {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    readonly property var licences: JSON.parse(ctl.licencesJson())
     readonly property var inputs: JSON.parse(ctl.inputDevicesJson)
     readonly property var outputs: JSON.parse(ctl.outputDevicesJson)
     readonly property var choices: JSON.parse(ctl.choicesJson())
@@ -33,20 +33,6 @@ Kirigami.Page {
     // LH-FOR-03: how a loaded backup is taken over.
     property string dataHow: "merge"
     property var updateState: JSON.parse(ctl.updateNotice("poll"))
-    // Round 16 (P3, P4): prepared backing tracks and separated songs, by song.
-    property var caches: JSON.parse(ctl.cachesJson())
-    readonly property var cacheGroups: [
-        { id: "backing", title: texts.t("cache.backing"), hint: "cache.backing.hint" },
-        { id: "stems", title: texts.t("cache.stems"), hint: "cache.stems.hint" }
-    ]
-    function refreshCaches() { caches = JSON.parse(ctl.cachesJson()) }
-    // Preparing or separating ends while the page is open: the list follows.
-    Connections {
-        target: ctl
-        function onBackingLoadingChanged() { page.refreshCaches() }
-        function onStemsJsonChanged() { page.refreshCaches() }
-    }
-
     // Kirigami pages paint the platform background; Kante's ground replaces it.
     background: Rectangle { color: KanteStyle.backgroundColor }
 
@@ -84,7 +70,8 @@ Kirigami.Page {
         return texts.t("settings.device.default")
     }
 
-    // The categories of this page, in order (the sticky header's tabs).
+    // The categories of this page, in order (the sticky header's tabs). The cache follows "your
+    // data" without a tab of its own: twelve did not fit the reading width.
     readonly property var sections: [
         { key: "connection", title: texts.t("settings.section.connection") },
         { key: "instrument", title: texts.t("settings.section.instrument") },
@@ -95,9 +82,8 @@ Kirigami.Page {
         { key: "llm", title: texts.t("llm.settings.title") },
         { key: "language", title: texts.t("settings.section.language") },
         { key: "data", title: texts.t("data.title") },
-        { key: "cache", title: texts.t("cache.title") },
         { key: "about", title: texts.t("about.title") },
-        { key: "keys", title: texts.t("keys.title") }
+        { key: "keys", title: texts.t("keys.tab") }
     ]
     function sectionIndex(key) {
         for (var i = 0; i < sections.length; i++) {
@@ -121,6 +107,21 @@ Kirigami.Page {
             }
         }
         return 0
+    }
+
+    // Groups far below the first screen come after the page, one a frame: all at once held its
+    // first frame back by about 120 ms (release build).
+    property int built: 0
+    readonly property int lateGroups: 5
+    Connections {
+        target: page.Window.window
+        enabled: page.built < page.lateGroups
+        function onFrameSwapped() { page.built += 1 }
+    }
+    component LateGroup: Loader {
+        required property int order
+        Layout.fillWidth: true
+        active: page.built > order
     }
 
     Flickable {
@@ -529,15 +530,17 @@ Kirigami.Page {
                 }
             }
 
-            KanteSettingGroup {
+            LateGroup {
                 id: mixerGroup
-                Layout.fillWidth: true
-                title: page.sections[page.sectionIndex("mixer")].title
-                countText: ""
-                Mixer { Layout.fillWidth: true }
+                order: 0
+                sourceComponent: KanteSettingGroup {
+                    title: texts.t("mixer.title")
+                    countText: ""
+                    Mixer { Layout.fillWidth: true }
+                }
             }
 
-            LlmSettings { id: llmGroup; Layout.fillWidth: true; view: flick }
+            LateGroup { id: llmGroup; order: 1; sourceComponent: LlmSettings { view: flick } }
 
             KanteSettingGroup {
                 id: languageGroup
@@ -607,140 +610,9 @@ Kirigami.Page {
                 }
             }
 
-            // Round 16: each cache with its size, each entry by its song; delete one or all.
-            KanteSettingGroup {
-                id: cacheGroup
-                Layout.fillWidth: true
-                title: page.sections[page.sectionIndex("cache")].title
-                countText: ""
-
-                Repeater {
-                    id: cacheGroupsView
-                    model: page.cacheGroups
-                    delegate: ColumnLayout {
-                        id: group
-                        required property var modelData
-                        readonly property var cache: page.caches[modelData.id]
-                        Layout.fillWidth: true
-                        spacing: 0
-                        KanteSettingRow {
-                            Layout.fillWidth: true
-                            title: group.modelData.title
-                            hint: texts.t(group.modelData.hint, { size: group.cache.total })
-                            KanteButton {
-                                text: texts.t("cache.clear")
-                                // Also when only half-written files are left.
-                                enabled: group.cache.bytes > 0
-                                Accessible.name: texts.t("cache.clear.name", { cache: group.modelData.title })
-                                onClicked: {
-                                    ctl.clearCache(group.modelData.id)
-                                    page.refreshCaches()
-                                }
-                            }
-                        }
-                        QQC2.Label {
-                            visible: group.cache.entries.length === 0
-                            text: texts.t("cache.empty")
-                            color: KanteStyle.mutedTextColor
-                        }
-                        Repeater {
-                            model: group.cache.entries
-                            delegate: KanteListRow {
-                                id: entry
-                                required property var modelData
-                                Layout.fillWidth: true
-                                text: modelData.name
-                                meta: modelData.size
-                                focusOnClick: false
-                                trailing: KanteButton {
-                                    text: texts.t("cache.delete")
-                                    emphasis: KanteButton.Emphasis.Quiet
-                                    size: KanteButton.Size.Small
-                                    Accessible.name: texts.t("cache.delete.name", { name: entry.modelData.name })
-                                    onClicked: {
-                                        ctl.forgetCached(group.modelData.id, entry.modelData.key)
-                                        page.refreshCaches()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: KanteStyle.mutedTextColor
-                    text: texts.t("cache.hint")
-                }
-                // LH-NF-04: audio dropouts since the start, for bug reports.
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, false)
-                    text: texts.t("settings.xruns", { n: ctl.xruns })
-                    Accessible.name: text
-                }
-            }
-
-            // LH-NF-11: Kontra's licence and every library inside it.
-            KanteSettingGroup {
-                id: aboutGroup
-                Layout.fillWidth: true
-                title: page.sections[page.sectionIndex("about")].title
-                countText: ""
-
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: KanteStyle.textColor
-                    text: page.licences.text
-                }
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: KanteStyle.textColor
-                    text: texts.t("about.vst")
-                }
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: 2
-                    columnSpacing: KanteStyle.unit(16)
-                    rowSpacing: KanteStyle.unit(2)
-                    Accessible.name: texts.t("about.title")
-                    Repeater {
-                        // Kontra, Qt and the like first; the libraries on request (about 70 lines
-                        // pushed the shortcuts out of reach, QA 13.10.).
-                        model: allLicences.checked ? page.licences.main.concat(page.licences.crates) : page.licences.main
-                        delegate: RowLayout {
-                            required property var modelData
-                            Layout.columnSpan: 2
-                            spacing: KanteStyle.unit(16)
-                            QQC2.Label {
-                                Layout.preferredWidth: KanteStyle.unit(220)
-                                elide: Text.ElideRight
-                                text: modelData.name + (modelData.version !== "" ? " " + modelData.version : "")
-                                font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, false)
-                                color: KanteStyle.strongTextColor
-                            }
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                                text: modelData.license
-                                color: KanteStyle.textColor
-                            }
-                        }
-                    }
-                }
-                KanteButton {
-                    id: allLicences
-                    checkable: true
-                    emphasis: KanteButton.Emphasis.Quiet
-                    text: texts.t("about.all", { n: page.licences.crates.length })
-                }
-            }
-
-            KeysGroup { id: keysGroup; Layout.fillWidth: true }
+            LateGroup { id: cacheGroup; order: 2; sourceComponent: CacheSettings { ctl: page.ctl; texts: page.texts } }
+            LateGroup { id: aboutGroup; order: 3; sourceComponent: AboutSettings { ctl: page.ctl; texts: page.texts } }
+            LateGroup { id: keysGroup; order: 4; sourceComponent: KeysGroup {} }
         }
     }
 
@@ -764,7 +636,7 @@ Kirigami.Page {
         sideMargin: page.leftPadding
         model: page.sections.map(function(s) { return s.title })
         targets: [connGroup, instrGroup, displayGroup, scoringGroup, practiceGroup, mixerGroup,
-                  llmGroup, languageGroup, dataGroup, cacheGroup, aboutGroup, keysGroup]
+                  llmGroup, languageGroup, dataGroup, aboutGroup, keysGroup]
     }
 
     Timer {

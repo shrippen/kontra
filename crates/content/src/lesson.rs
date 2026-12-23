@@ -209,6 +209,8 @@ pub enum Block {
     Question(Question),
     /// The tuner, for the lesson about tuning.
     Tuner,
+    /// A picture of the bass with its parts named.
+    Parts,
     /// A video: a path inside a course package or an https address. Only loaded courses have
     /// videos (LH-LRN-14); bundled ones never.
     Video {
