@@ -64,6 +64,32 @@ fn every_sounding_term_plays() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// The labels are fret numbers, the tones are not: in a lower tuning no picture, not a wrong one.
+/// Each place is marked once, however often it sounds.
+#[test]
+fn fret_numbers_name_their_fret_in_every_tuning() {
+    let (mut core, dir) = core("glossary-tuning");
+    let mut marks = |tuning: &str| -> Vec<String> {
+        core.update_settings(|s| s.tuning = TuningPreset::from_key(tuning).unwrap());
+        let mut all = Vec::new();
+        for id in ["leersaite", "bund", "ghost-note"] {
+            let entry: Value = core.glossary_json(id).parse().unwrap();
+            for block in entry["blocks"].as_array().unwrap() {
+                let places = block["positions"].as_array().into_iter().flatten();
+                all.extend(places.map(|p| {
+                    let label = p["label"].as_str().unwrap().trim_matches(['(', ')']);
+                    assert_eq!(label, p["fret"].to_string(), "{id} in {tuning}");
+                    label.to_string()
+                }));
+            }
+        }
+        all
+    };
+    assert_eq!(marks("standard"), ["0", "0", "1", "2", "2", "0"]);
+    assert!(marks("half-down").is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn rhythm_and_accents_reach_the_prompt() {
     let (mut core, dir) = core("glossary-rhythm");

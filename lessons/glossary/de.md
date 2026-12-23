@@ -3,7 +3,7 @@ id: leersaite
 for: strings
 lesson: bass-teile
 Eine Saite, die du anschlägst, ohne sie zu greifen. In Tabulaturen steht dafür eine 0.
-::: listen root=A steps="0" labels="0"
+::: listen root=A steps="0" labels="0" string=A
 
 ## Bund
 id: bund
@@ -16,7 +16,7 @@ Du greifst direkt dahinter.
 ::: variant for=fretless
 Dein Bass hat keine; die Markierungen zeigen, wo sie wären, und dort greifst du.
 :::
-::: listen root=A steps="0 1 2" labels="0 1 2"
+::: listen root=A steps="0 1 2" labels="0 1 2" string=A
 
 ## Stimmen
 id: stimmen
@@ -148,6 +148,7 @@ Der Abstand zwischen zwei Tönen, gezählt in Halbtönen: Terz, Quarte, Quinte, 
 id: terz
 lesson: terzen
 Drei (kleine Terz) oder vier Halbtöne (große Terz) über dem Grundton. Sie entscheidet, ob ein Akkord nach Moll oder Dur klingt.
+
 Zu hören: erst die kleine, dann die große Terz.
 ::: listen root=A steps="0 3" labels="1 b3"
 ::: listen root=A steps="0 4" labels="1 3"
@@ -197,6 +198,7 @@ Mehrere Töne, die zusammen klingen. Der Bass spielt meist seinen Grundton oder 
 id: dreiklang
 lesson: dreiklang
 Akkord aus Grundton, Terz und Quinte. Mit großer Terz Dur, mit kleiner Terz Moll.
+
 Zu hören: erst Dur, dann Moll.
 ::: listen root=A steps="0 4 7" labels="1 3 5"
 ::: listen root=A steps="0 3 7" labels="1 b3 5"
@@ -252,7 +254,7 @@ for: strings
 lesson: ghost-notes
 Ein sehr leiser, kurzer Ton zwischen betonten Tönen, mehr gefühlt als gehört.
 In Tabulaturen steht sie in Klammern.
-::: listen root=A steps="0 0 0 0" labels="(0) (0) (0) (0)" rhythm="2 2 2 2" accents="n g n g"
+::: listen root=A steps="2 0 2 0" labels="2 (0) 2 (0)" string=A rhythm="2 2 2 2" accents="n g n g"
 
 ## Dead Note
 id: dead-note
