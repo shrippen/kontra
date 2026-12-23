@@ -14,6 +14,7 @@ mod glossary;
 mod hardest;
 mod library;
 mod library_view;
+mod library_walk;
 mod llm;
 mod muting;
 mod notation;

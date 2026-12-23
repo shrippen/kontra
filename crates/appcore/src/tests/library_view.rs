@@ -14,7 +14,7 @@ fn touch(path: &Path) {
 
 /// Waits for the walk in the background and the reading of files behind it; a hang fails the
 /// test instead of the run.
-fn wait_walked(core: &mut Core) {
+pub(super) fn wait_walked(core: &mut Core) {
     let until = Instant::now() + Duration::from_secs(20);
     let mut changed = false;
     loop {
@@ -335,25 +335,6 @@ fn links_are_kept_between_runs() {
 fn slow_walk(_: &Path) -> Walked {
     std::thread::sleep(Duration::from_millis(600));
     Walked::default()
-}
-
-/// The page opens while a slow share is read: asking for the walk returns at once.
-#[test]
-fn a_slow_walk_does_not_block_the_caller() {
-    let dir = temp_dir("slow");
-    let tabs = dir.join("tabs");
-    std::fs::create_dir_all(&tabs).unwrap();
-    let mut core = Core::new(&dir, QaOptions::default());
-    core.walk_with(slow_walk);
-    let started = Instant::now();
-    core.link_folder(&tabs).unwrap();
-    core.library_rescan();
-    let _ = core.library_json("all", "title", "none", "");
-    core.tick();
-    assert!(started.elapsed() < Duration::from_millis(300));
-    assert!(!core.library_changed(), "not done yet");
-    wait_walked(&mut core);
-    let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
