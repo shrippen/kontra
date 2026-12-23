@@ -423,7 +423,8 @@ bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lekt
 (Kurs entfernt oder ohne Kennungen) warten, bis sie wieder da ist (#433). Tests: `tests/journeys/g3_review.rs`;
 Schritt 3: `old_answers_move_at_the_first_start`.
 Schritt 4: derselbe Lernstand (Häkchen, fällige Fragen); beim Ergänzen ist erledigt, was auf einem Rechner erledigt ist,
-und je Frage zählt die spätere Antwort; eine Sicherung ohne Lernstand lässt ihn stehen (#427, Tests
+und je Frage zählt die spätere Antwort; eine Sicherung ohne Lernstand lässt ihn stehen; der
+Bericht sagt, ob der Lernstand dabei war (#427, Tests
 `appcore/src/tests/backup.rs`).
 
 **J-G4 Eigene Lektion** · Persona: P4 Thomas · Phase 3 · LH-LRN-11

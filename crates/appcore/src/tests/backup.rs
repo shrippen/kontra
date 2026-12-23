@@ -209,3 +209,78 @@ fn the_pages_see_an_imported_state() {
     assert_ne!(after.2, before.2, "lesson on the start page");
     assert_eq!((after.3, after.4), (json!(1), Some(1)), "questions due");
 }
+
+fn path_of(dir: &Path) -> [(&'static str, String); 1] {
+    [("path", dir.join("learning.json").display().to_string())]
+}
+
+#[test]
+fn merge_names_an_unreadable_learning_file() {
+    let (a, a_dir) = computer("backup-unread-a", json!({}), json!({}));
+    let (mut b, b_dir) = computer("backup-unread-b", json!({}), json!({}));
+    fs::write(b_dir.join("learning.json"), "{ broken").unwrap();
+
+    let report = b
+        .import_data(&backup(&a, &a_dir), DataImport::Merge)
+        .unwrap();
+    let told = b.tr("data.learning.unread.import", &path_of(&b_dir));
+    assert!(report.contains(&told), "{report}");
+    assert!(!report.contains(&b.tr("data.learning.in", &[])), "{report}");
+    assert!(!report.contains("progress file"), "{report}");
+}
+
+#[test]
+fn export_names_an_unreadable_learning_file() {
+    let (a, a_dir) = computer("backup-unsaved", json!({}), json!({}));
+    fs::write(a_dir.join("learning.json"), "{ broken").unwrap();
+
+    let report = a.export_data(&a_dir.join("backup.json")).unwrap();
+    let told = a.tr("data.learning.unread.export", &path_of(&a_dir));
+    assert!(report.contains(&told), "{report}");
+    assert!(!report.contains(&a.tr("data.learning.in", &[])), "{report}");
+}
+
+#[test]
+fn reports_say_whether_learning_came_along() {
+    let (a, a_dir) = computer("backup-told-a", json!({}), json!({}));
+    let (mut b, _) = computer("backup-told-b", json!({}), json!({}));
+    let file = a_dir.join("backup.json");
+    let saved = a.export_data(&file).unwrap();
+    assert!(saved.ends_with(&a.tr("data.learning.in", &[])), "{saved}");
+    for how in [DataImport::Replace, DataImport::Merge] {
+        let report = b.import_data(&file, how).unwrap();
+        assert!(report.contains(&b.tr("data.learning.in", &[])), "{report}");
+    }
+
+    let mut old: Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+    old.as_object_mut().unwrap().remove("learning");
+    fs::write(&file, old.to_string()).unwrap();
+    for how in [DataImport::Replace, DataImport::Merge] {
+        let report = b.import_data(&file, how).unwrap();
+        let none = b.tr("data.learning.none", &[]);
+        assert!(report.contains(&none), "{how:?}: {report}");
+    }
+}
+
+/// The last page was seen on one computer, the question answered on the other: merged, the
+/// lesson is learned, on the day of the answer; also one of another instrument.
+#[test]
+fn merge_finishes_a_lesson_learned_on_both() {
+    let seen = json!({ "pages": [3], "done_unix": null });
+    let units = json!({ "septime": seen.clone(), "bass-teile@double-bass": seen.clone(),
+        "oktave": seen });
+    let (a, a_dir) = computer("backup-finish-a", units, json!({}));
+    let questions = json!({
+        "septime/minor-steps": right(1, 10, 3),
+        "bass-teile@double-bass/string-names": right(1, 12, 3) });
+    let (mut b, b_dir) = computer("backup-finish-b", json!({}), questions);
+
+    b.import_data(&backup(&a, &a_dir), DataImport::Merge)
+        .unwrap();
+
+    let units = learning(&b_dir)["units"].clone();
+    assert_eq!(units["septime"]["done_unix"], json!(10 * DAY));
+    let other = &units["bass-teile@double-bass"];
+    assert_eq!(other["done_unix"], json!(12 * DAY));
+    assert_eq!(units["oktave"]["done_unix"], Value::Null, "question open");
+}

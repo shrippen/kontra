@@ -99,7 +99,8 @@ Laden ergänzt (eigene Einstellungen bleiben; unbekannte Stücke nach Pfad, Setl
 Durchläufe kommen dazu) oder ersetzt alles. Ungültige Dateien ändern nichts.
 
 Lernstand (`learning`, wie `learning.json`): Ergänzen vereint gesehene Seiten; eine Lektion ist erledigt, wenn sie
-auf einer Seite erledigt ist (früheres Datum); je Frage zählt die spätere Antwort. Fehlt `learning` oder `quiz`
+auf einer Seite erledigt ist (früheres Datum); je Frage zählt die spätere Antwort. Eine damit gelernte
+Lektion (letzte Seite hier, Prüffrage dort) wird abgehakt. Fehlt `learning` oder `quiz`
 (ältere Sicherung), bleibt der eigene Stand auch beim Ersetzen.
 
 # Kurspaket `.kontrakurs` (Format 1)

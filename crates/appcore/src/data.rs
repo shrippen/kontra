@@ -7,13 +7,13 @@
 //!   "quiz": {…quiz.json}, "learning": {…learning.json} }
 //! ```
 //!
-//! Import either merges (keeps the own settings, adds unknown pieces and setlists, joins runs)
-//! or replaces everything.
+//! Import either merges (keeps the own settings, adds unknown pieces and setlists, joins runs,
+//! quiz and learning state) or replaces what the file holds.
 
 use crate::quiz_stats::{self, QuizStats};
 use crate::store::{Library, Settings};
 use crate::{save, Core};
-use kontra_session::{LearnState, LearnStore, SongProgress};
+use kontra_session::{LearnState, LearnStore, ProgressError, SongProgress};
 use serde::{Deserialize, Serialize};
 
 pub const FORMAT: &str = "kontra-data";
@@ -105,21 +105,25 @@ impl Core {
         Ok(())
     }
 
-    /// The learning state to export; `None` for a damaged file, so that "replace" does not
-    /// empty the other side.
-    pub(crate) fn export_learning(&self) -> Option<LearnState> {
-        LearnStore::new(&self.data_dir).load().ok()
+    /// The learning state to export, and what the report says of it; a damaged file is left
+    /// out, so that "replace" does not empty the other side.
+    pub(crate) fn export_learning(&self) -> (Option<LearnState>, String) {
+        match LearnStore::new(&self.data_dir).load() {
+            Ok(state) => (Some(state), self.tr("data.learning.in", &[])),
+            Err(e) => (None, self.unread_learning("data.learning.unread.export", e)),
+        }
     }
 
-    /// Takes the learning state of a backup, if it has one; its answers by position move as at
-    /// a start. Merging leaves a damaged own file as it is and says so.
+    /// Takes the learning state of a backup, if it has one, and returns what the report says
+    /// of it. Its answers by position move as at a start. Merging leaves a damaged own file
+    /// as it is.
     pub(crate) fn import_learning(
         &mut self,
         from: Option<LearnState>,
         how: DataImport,
-    ) -> Result<(), String> {
+    ) -> Result<String, String> {
         let Some(from) = from else {
-            return Ok(());
+            return Ok(self.tr("data.learning.none", &[]));
         };
         let store = LearnStore::new(&self.data_dir);
         let state = match how {
@@ -129,16 +133,21 @@ impl Core {
                     own.merge(from);
                     own
                 }
-                Err(e) => {
-                    let text = self.progress_error(&e);
-                    self.notice.push_back(text);
-                    return Ok(());
-                }
+                Err(e) => return Ok(self.unread_learning("data.learning.unread.import", e)),
             },
         };
         store.save(&state).map_err(|e| self.progress_error(&e))?;
         self.upgrade_answers();
-        Ok(())
+        if how == DataImport::Merge {
+            self.finish_merged()?;
+        }
+        Ok(self.tr("data.learning.in", &[]))
+    }
+
+    /// The text `key` about the own learning file that does not read, with its path.
+    fn unread_learning(&self, key: &str, error: ProgressError) -> String {
+        let (ProgressError::Io { path, .. } | ProgressError::Format { path, .. }) = error;
+        self.tr(key, &[("path", path.display().to_string())])
     }
 }
 

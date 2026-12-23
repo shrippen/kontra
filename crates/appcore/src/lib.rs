@@ -584,9 +584,10 @@ impl Core {
         self.settings.a4_hz.clamp(A4_MIN_HZ, A4_MAX_HZ)
     }
 
-    /// Writes settings, library and progress as one JSON file (LH-FOR-03); returns what was
-    /// saved, as a text for the user.
+    /// Writes settings, library, progress, quiz and learning state as one JSON file
+    /// (LH-FOR-03); returns what was saved, as a text for the user.
     pub fn export_data(&self, path: &Path) -> Result<String, String> {
+        let (learning, learned) = self.export_learning();
         let bundle = data::Bundle {
             format: data::FORMAT.into(),
             version: data::VERSION,
@@ -595,11 +596,11 @@ impl Core {
             library: self.library.clone(),
             progress: self.progress_store().all(),
             quiz: Some(save::load(&self.data_dir.join(quiz_stats::FILE))),
-            learning: self.export_learning(),
+            learning,
         };
         save::save(path, &bundle).map_err(|e| self.write_error(&e))?;
         let runs = bundle.progress.iter().map(|p| p.runs.len()).sum::<usize>();
-        Ok(self.tr(
+        let report = self.tr(
             "data.exported",
             &[
                 ("pieces", bundle.library.recent.len().to_string()),
@@ -607,7 +608,8 @@ impl Core {
                 ("runs", runs.to_string()),
                 ("name", file_name(path)),
             ],
-        ))
+        );
+        Ok(format!("{report} {learned}"))
     }
 
     /// Reads a file written by `export_data`: merges it into the own data or replaces them.
@@ -659,7 +661,7 @@ impl Core {
             store.save(&song).map_err(|e| self.progress_error(&e))?;
         }
         self.import_quiz(bundle.quiz, how)?;
-        self.import_learning(bundle.learning, how)?;
+        let learned = self.import_learning(bundle.learning, how)?;
         self.save_library();
         if how == DataImport::Replace {
             // Strings and reference act at once; a piece gone missing is a notice, not a failure.
@@ -680,7 +682,7 @@ impl Core {
                 ("name", file_name(path)),
             ],
         );
-        Ok(self.with_notices(report))
+        Ok(self.with_notices(format!("{report} {learned}")))
     }
 
     /// Tracks of the loaded file and the one played: `{"names": [...], "current": i}`.
