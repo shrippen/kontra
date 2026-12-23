@@ -148,6 +148,8 @@ pub mod qobject {
         #[qproperty(bool, calibrating)]
         /// The calibration's click: −4..−1 count-in, 0..7 measured, −99 none.
         #[qproperty(i32, calibration_beat, cxx_name = "calibrationBeat")]
+        /// The beat a run's count-in counts, from 1; 0 once the piece runs.
+        #[qproperty(i32, count_in_beat, cxx_name = "countInBeat")]
         #[qproperty(QString, calibration_text, cxx_name = "calibrationText")]
         /// The running measurement is the one by cable (no clicks to count).
         #[qproperty(bool, cable_measuring, cxx_name = "cableMeasuring")]
@@ -280,6 +282,11 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "loopScoreBar"]
         fn loop_score_bar(self: Pin<&mut Self>, bar: i32);
+
+        /// Two bars from the play position for a workshop without chosen ones.
+        #[qinvokable]
+        #[cxx_name = "startWorkshopLoop"]
+        fn start_workshop_loop(self: Pin<&mut Self>);
 
         #[qinvokable]
         #[cxx_name = "clearLoop"]
@@ -1035,6 +1042,10 @@ pub mod qobject {
         #[cxx_name = "noteTechnique"]
         fn note_technique(self: Pin<&mut Self>, index: i32, technique: QString, result: QString);
 
+        /// The loop began again: views reset all note states.
+        #[qsignal]
+        fn wrapped(self: Pin<&mut Self>);
+
         #[qsignal]
         #[cxx_name = "passComplete"]
         fn pass_complete(self: Pin<&mut Self>, clean: bool, hit_rate: f64);
@@ -1200,6 +1211,7 @@ pub struct ControllerRust {
     streak: bool,
     calibrating: bool,
     calibration_beat: i32,
+    count_in_beat: i32,
     calibration_text: QString,
     cable_measuring: bool,
     latency_note: QString,
@@ -1379,19 +1391,7 @@ impl qobject::Controller {
         if playing != *self.as_ref().playing() {
             self.as_mut().set_playing(playing);
         }
-        let probing = self.as_ref().rust().core.is_probing();
-        if probing != *self.as_ref().probing() {
-            self.as_mut().set_probing(probing);
-        }
-        let beat = self
-            .as_ref()
-            .rust()
-            .core
-            .calibration_beat()
-            .unwrap_or(NO_BEAT);
-        if beat != *self.as_ref().calibration_beat() {
-            self.as_mut().set_calibration_beat(beat);
-        }
+        self.as_mut().refresh_run();
         let input = q(self.as_ref().rust().core.input_state().key());
         if input != *self.as_ref().input_state() {
             let detail = self.as_ref().rust().core.input_detail();
@@ -1438,12 +1438,9 @@ impl qobject::Controller {
                     self.as_mut().set_holding_text(q(&text));
                 }
                 UiEvent::Released => self.as_mut().set_holding_index(-1),
+                UiEvent::Wrapped => self.as_mut().wrapped(),
                 UiEvent::PassComplete { clean, hit_rate } => {
-                    let passes = *self.as_ref().passes() + 1;
-                    self.as_mut().set_passes(passes);
-                    self.as_mut().set_pass_rate(hit_rate);
-                    self.as_mut().refresh_call();
-                    self.as_mut().pass_complete(clean, hit_rate);
+                    self.as_mut().pass_ended(clean, hit_rate);
                 }
                 UiEvent::SpeedChanged(speed) => self.as_mut().set_speed(speed),
                 UiEvent::Finished { summary_json } => {

@@ -86,6 +86,7 @@ use kontra_session::{
     LiveError, LiveLoopback, LiveSetup, LiveTuner, LoopRange, Mode, Outcome, PracticeEvent,
     PracticeOptions, ProgressStore, Run, ScoreSettings, SessionEvent, TechniqueOutcome, Workshop,
 };
+use loops::LoopFrom;
 use mixer::gains;
 use notation::key_at;
 use serde_json::json;
@@ -135,6 +136,9 @@ pub enum UiEvent {
         text: String,
     },
     Released,
+    /// The loop began again: the views start clean. What comes later about the pass before is
+    /// not told any more, its notes lie ahead again.
+    Wrapped,
     PassComplete {
         clean: bool,
         /// Hits among the pass's notes and extras (0..=1); the workshop keeps it in a band.
@@ -266,6 +270,7 @@ pub struct Core {
     input_since: Option<std::time::Instant>,
     speed: f64,
     looping: Option<(usize, usize)>,
+    loop_from: LoopFrom,
     /// Call and response (LH-LRN-19).
     call: call::CallState,
     /// A note for the user from the last `open` (e.g. a five-string bass was chosen).
@@ -409,6 +414,7 @@ impl Core {
             input_since: None,
             speed: 1.0,
             looping: None,
+            loop_from: LoopFrom::Player,
             call: call::CallState::default(),
         };
         core.save_after_start(moved_pieces, &damaged);
@@ -1174,21 +1180,6 @@ impl Core {
         self.speed
     }
 
-    /// Returns true if the notes changed: leaving the workshop ends the building blocks and
-    /// loops the bars chosen before them (`stop_chain`).
-    pub fn set_mode(&mut self, mode: PracticeMode) -> bool {
-        let changed = mode != PracticeMode::Workshop && self.stop_chain();
-        let own = self.loaded_path().is_some_and(|p| !self.is_bundled(p));
-        self.reconfigure(|s| {
-            s.mode = mode;
-            if own {
-                s.piece_mode = Some(mode);
-            }
-        });
-        changed
-    }
-
-    /// Loops bars `from..=to` (indices into the arrangement's bars).
     /// The workshop's hit-rate band (low, high), for the UI.
     pub fn workshop_band() -> (f64, f64) {
         Workshop::default().band
@@ -1554,6 +1545,8 @@ impl Core {
             PracticeEvent::InputStalled => Some(UiEvent::Message(self.tr("input.stalled", &[]))),
             PracticeEvent::InputResumed => Some(UiEvent::Message(self.tr("input.resumed", &[]))),
             PracticeEvent::InputEnded | PracticeEvent::Heard { .. } => None,
+            PracticeEvent::Wrapped => self.probe.is_none().then_some(UiEvent::Wrapped),
+            PracticeEvent::Session(e) if self.is_past_pass(&e) => None,
             PracticeEvent::Session(e) => self.session_event(e),
         }
     }

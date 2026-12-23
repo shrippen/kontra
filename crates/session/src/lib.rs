@@ -20,6 +20,7 @@ mod call;
 mod chain;
 mod check;
 mod choice;
+mod count_in;
 mod courses;
 mod density;
 mod devices;

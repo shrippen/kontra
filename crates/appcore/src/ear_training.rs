@@ -115,6 +115,9 @@ impl Core {
             } = event
             {
                 self.level.push(now, *peak_db as f32, *clipped);
+                if self.count_in_beat().is_some() {
+                    self.level.wait(now);
+                }
             }
         }
         let laptop = self.source() == InputSource::Line && self.level.suggests_laptop();

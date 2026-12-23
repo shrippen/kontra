@@ -145,6 +145,7 @@ impl Default for ControllerRust {
             streak: false,
             calibrating: false,
             calibration_beat: NO_BEAT,
+            count_in_beat: 0,
             calibration_text: QString::default(),
             cable_measuring: false,
             latency_note: QString::default(),

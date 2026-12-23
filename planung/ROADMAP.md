@@ -163,8 +163,8 @@ Win1 Rust-Kern ─► Win2 Audio/MIDI ─► Win3 Qt-App ─► Win4 Pfade/Diens
     Die SDK-Datei liegt jeder Veröffentlichung bei, die CI prüft den ASIO-Teil mit Clippy und Tests (Eigentümer, 22.12.).
   - **Offen aus dem Review von #247:** Die Lizenzliste im Programm (LH-NF-11) nennt im Windows-Paket weder GPLv3
     noch das ASIO-SDK (sie entsteht für Linux ohne Feature). Die CI prüft den ASIO-Code nur im Release-Build des
-    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). `asio-sys` lädt beim Bauen die
-    jeweils neueste SDK-Version von Steinberg: Version festhalten (`CPAL_ASIO_DIR`) und in `ASIO.txt` nennen. Unter
+    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). Das SDK steht seit
+    22.12. fest auf 2.3.4 (`scripts/package-windows.sh`); offen: die Version in `ASIO.txt` nennen. Unter
     Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
     und Xruns dort messen.
   - **Offen:** Latenz „mit Kabel messen“ (braucht ein Kabel vom Ausgang in den Eingang); MIDI über WinMM mit einem
@@ -1036,6 +1036,23 @@ Kontra umsetzen. Jede Idee wird klein als Prototyp gebaut, mit den Personas
       sichtbar und fixierbar; nach einem Werkstatt-Durchgang oder Song-Lauf ab 90 % Vorschlag „mehr
       Noten“, unter 60 % „weniger Noten“ – nur als Frage, in den Einstellungen abschaltbar. Die
       Ansichten zeigen nur die verlangten Noten; Fortschritt zählt für das ganze Stück.
+
+## Feinschliff (Eigentümer, 22.12.2026)
+
+Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eigentümer beauftragt.
+
+- [x] Paket 1, Spielfluss: Die Schleife, die die Werkstatt selbst wählt, endet mit ihr (LH-MOD-04, vorher lief der
+  „Durchlauf“ danach in zwei Takten weiter); die Marken gehen, sobald die Schleife von vorn beginnt, nicht erst mit
+  dem Urteil über die letzte Note; der Vorzähler zählt sichtbar (LH-MOD-05); im Vorzähler kein „Kein Signal“;
+  „Nochmal“ in der Auswertung (LH-BEW-03), Abspielen per Taste schließt sie; die Noten springen beim Start nicht mehr
+  um die Höhe der Liedkarte. Neue `pub`: `Core::start_workshop_loop`, `Core::count_in_beat`, `UiEvent::Wrapped`,
+  `Practice::count_in_beat`, `PracticeEvent::Wrapped`, `LevelAdvisor::wait`; `pub(crate)`: `CountIn` (`new`,
+  `end_s`, `schedule`, `beat_at`), `LoopFrom`, `Core::is_past_pass`, `SHUFFLE_OFFBEAT` (vorher privat); Invokable
+  `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
+  gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen). Ein Sprung zurück wertet die Noten
+  dazwischen nicht mehr als ausgelassen.
+- [ ] Paket 2, Lesbarkeit: großer Aufgabentext, ruhige Bedienelemente beim Spielen, Noten über Tab bündig.
+- [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
 
 ## QA-Runden
 

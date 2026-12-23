@@ -181,16 +181,23 @@ Kirigami.Page {
                 summary.open()
             }
         }
-        // A loop pass ended: the next one starts clean. Kept, the notes ahead showed the last
+        // The loop begins again: the next pass starts clean. Kept, the notes ahead showed the last
         // pass's marks before they were played (QA 14.10., workshop).
-        function onPassComplete(clean, hitRate) {
+        function onWrapped() {
             page.states = {}
             page.techniques = {}
             for (var i = 0; i < page.noteViews.length; i++) {
                 page.noteViews[i].resetStates()
             }
         }
-        function onPlayingChanged() { if (ctl.playing) page.summaryReady = false }
+        // Play by key or foot switch leaves the summary, too.
+        function onPlayingChanged() {
+            if (!ctl.playing) {
+                return
+            }
+            page.summaryReady = false
+            summary.close()
+        }
         function onModeChanged() { page.summaryReady = false }
     }
 
@@ -644,15 +651,7 @@ Kirigami.Page {
             readonly property int fromBar: ctl.loopStart >= 0 ? page.barAt(ctl.loopStart) + 1 : 0
             readonly property int toBar: ctl.loopEnd >= 0 ? page.barAt(ctl.loopEnd - 0.001) + 1 : 0
             property string lastChange: ""
-            // The workshop always works on bars: without a chosen part it starts with the two at
-            // the play position (QA 14.10.: "bars 1 to 1" showed, yet play ran the whole piece).
-            function chooseLoop() {
-                if (ctl.mode !== "workshop" || ctl.loopStart >= 0 || page.bars.length === 0)
-                    return
-                var bar = page.barAt(ctl.position)
-                ctl.loopBars(bar, Math.min(bar + 1, page.bars.length - 1))
-            }
-            Component.onCompleted: chooseLoop()
+            Component.onCompleted: ctl.startWorkshopLoop()
 
             KanteHud { fullText: texts.t("workshop.bars"); color: KanteStyle.mutedTextColor }
             KanteSpinBox {
@@ -729,9 +728,9 @@ Kirigami.Page {
                 }
                 function onModeChanged() {
                     workshopRow.lastChange = ""
-                    workshopRow.chooseLoop()
+                    ctl.startWorkshopLoop()
                 }
-                function onArrangementLoaded() { workshopRow.chooseLoop() }
+                function onArrangementLoaded() { ctl.startWorkshopLoop() }
             }
         }
 
@@ -1113,6 +1112,7 @@ Kirigami.Page {
                     }
                 }
             }
+            CountInBeat {}
         }
 
         PracticeFooter {

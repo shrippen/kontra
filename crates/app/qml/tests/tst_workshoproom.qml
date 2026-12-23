@@ -46,6 +46,7 @@ Item {
         property string staffJson: JSON.stringify({ notes: [], rests: [], keyFifths: 0, chords: [] })
         property bool loaded: true
         property bool playing: false
+        property int countInBeat: 0
         property bool call: false
         property bool callHidden: false
         property bool probing: false
@@ -230,6 +231,10 @@ Item {
             var notes = findChild(page, "notes")
             var before = notes.height
             root.ctl.playing = true
+            root.ctl.countInBeat = 1
+            waitForRendering(page)
+            compare(notes.height, before, "count-in")
+            root.ctl.countInBeat = 0
             root.ctl.levelState = "quiet"
             waitForRendering(page)
             compare(notes.height, before)

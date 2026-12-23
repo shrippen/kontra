@@ -29,6 +29,9 @@ Item {
         })
         function termJson(topic) { return "" }
         property bool playing: false
+        property var asked: []
+        function togglePlay() { asked = asked.concat(["play"]) }
+        function startProbe() { asked = asked.concat(["probe"]) }
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
             return JSON.stringify({ values: [1, 1, 0.9, 1, 0.4, 0.3, 0.5, 0.2], labels: ["1", "2", "3", "4", "5", "6", "7", "8"],
@@ -99,6 +102,23 @@ Item {
             verify(!behindItem.visible, "page behind still shown to screen readers")
             summaryLayer.close()
             tryVerify(function() { return play.activeFocus }, 2000)
+        }
+
+        // Once more from the summary: the way was "close", then "play".
+        function test_againPlaysTheSameKind() {
+            tryVerify(function() { return sheet() !== null }, 3000)
+            const button = findChild(sheet(), "againButton")
+            summaryLayer.open()
+            mouseClick(button)
+            verify(!summaryLayer.shown)
+            compare(root.ctl.asked, ["play"])
+
+            const summary = JSON.parse(root.ctl.summaryJson)
+            summary.probe = { with: "", without: "", text: "" }
+            root.ctl.summaryJson = JSON.stringify(summary)
+            summaryLayer.open()
+            mouseClick(button)
+            compare(root.ctl.asked, ["play", "probe"])
         }
     }
 }

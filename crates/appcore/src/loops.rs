@@ -1,14 +1,77 @@
 //! Loops in the app (LH-MOD): the section being practised, saved loops and the target speed.
 
-use crate::{clamp_speed, Core, LoopEdge, PracticeLoop, RecentEntry, SECTION_TOLERANCE_S};
-use kontra_session::LoopRange;
+use crate::{
+    clamp_speed, Core, LoopEdge, PracticeLoop, PracticeMode, RecentEntry, SECTION_TOLERANCE_S,
+};
+use kontra_session::{LoopRange, SessionEvent};
 use serde_json::json;
 
+/// Who chose the loop. The workshop's own ends with the workshop; before, a play-through
+/// after it kept repeating two bars.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LoopFrom {
+    Player,
+    Workshop,
+}
+
 impl Core {
+    /// Returns true if the notes changed: leaving the workshop ends the building blocks and
+    /// loops the bars chosen before them (`stop_chain`), and drops a loop of its own.
+    pub fn set_mode(&mut self, mode: PracticeMode) -> bool {
+        let leaves = mode != PracticeMode::Workshop;
+        let mut changed = leaves && self.stop_chain();
+        if leaves && self.loop_from == LoopFrom::Workshop {
+            changed |= self.clear_loop();
+        }
+        let own = self.loaded_path().is_some_and(|p| !self.is_bundled(p));
+        self.reconfigure(|s| {
+            s.mode = mode;
+            if own {
+                s.piece_mode = Some(mode);
+            }
+        });
+        changed
+    }
+
+    /// The workshop always works on bars (QA 14.10.): without chosen ones it takes the two from
+    /// `position_s` on. Returns true if the notes changed, as `set_loop`.
+    pub fn start_workshop_loop(&mut self, position_s: f64) -> bool {
+        if self.settings.mode != PracticeMode::Workshop || self.looping.is_some() {
+            return false;
+        }
+        let Some(a) = self.arrangement() else {
+            return false;
+        };
+        let Some(bar) = a.bar_at(a.tempo.tick_at(position_s.max(0.0))) else {
+            return false;
+        };
+        let last = a.bars.len() - 1;
+        let changed = self.set_loop(bar, (bar + 1).min(last));
+        self.loop_from = LoopFrom::Workshop;
+        changed
+    }
+
+    /// A verdict on a pass the loop has left behind. A probe shows its one pass afterwards.
+    pub(crate) fn is_past_pass(&self, event: &SessionEvent) -> bool {
+        let pass = match event {
+            SessionEvent::Result(r) => r.pass,
+            SessionEvent::Technique(t) => t.pass,
+            _ => return false,
+        };
+        let live = self.live.as_ref().filter(|_| self.probe.is_none());
+        live.is_some_and(|l| pass < l.practice().session().transport().pass())
+    }
+
+    /// The beat the count-in counts now, from 1; none once the piece runs.
+    pub fn count_in_beat(&self) -> Option<usize> {
+        self.live.as_ref()?.practice().count_in_beat()
+    }
+
     /// Returns true if the notes changed: the section has another note density (LH-MOD-06).
     pub fn set_loop(&mut self, from: usize, to: usize) -> bool {
         // Bars chosen by hand end the building blocks.
         self.chain = None;
+        self.loop_from = LoopFrom::Player;
         self.loop_to(from, to)
     }
 
@@ -49,6 +112,7 @@ impl Core {
     /// Returns true if the notes changed, as `set_loop`.
     pub fn clear_loop(&mut self) -> bool {
         self.looping = None;
+        self.loop_from = LoopFrom::Player;
         self.chain = None;
         if let Some(live) = self.live.as_mut() {
             live.practice_mut().set_loop(None);
@@ -62,6 +126,8 @@ impl Core {
         let Some((from, to)) = self.looping else {
             return false;
         };
+        // Kept is chosen: it stays when the workshop ends.
+        self.loop_from = LoopFrom::Player;
         let Some(entry) = self.loaded_entry_mut() else {
             return false;
         };
