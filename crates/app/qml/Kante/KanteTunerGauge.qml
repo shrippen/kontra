@@ -28,8 +28,8 @@ Item {
     property bool active: false
     property real inTuneCents: 3
     property string hint: ""
-    property string inTuneText: "Gestimmt"
-    property string accessibleName: "Stimmgerät"
+    property string inTuneText: qsTr("In tune")
+    property string accessibleName: qsTr("Tuner")
 
     readonly property real shown: Math.max(-50, Math.min(50, cents))
     readonly property bool inTune: active && Math.abs(cents) <= inTuneCents

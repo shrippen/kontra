@@ -321,13 +321,12 @@ FocusScope {
 
         KantePopupSkin { popup: listPopup }
 
-        contentItem: ListView {
+        contentItem: KanteListView {
             id: list
-            clip: true
             model: root.rowCount
             currentIndex: root.highlighted
-            boundsBehavior: Flickable.StopAtBounds
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: list.contentHeight > list.height ? QQC2.ScrollBar.AsNeeded : QQC2.ScrollBar.AlwaysOff }
+            // The bar starts below the popup's cut corner.
+            barTop: KanteStyle.themed ? Math.max(0, KanteStyle.chamferSmall + KanteStyle.unit(2) - listPopup.topPadding) : 0
 
             delegate: Item {
                 id: row
@@ -336,7 +335,7 @@ FocusScope {
                 readonly property int modelIndex: isNew ? -1 : root.matches[index]
                 readonly property bool current: index === root.highlighted
                 readonly property real headHeight: root.startsSection(index) ? root.headingHeight : 0
-                width: ListView.view.width
+                width: list.rowWidth
                 height: headHeight + root.rowHeight
 
                 // Section heading: a small label over the first row of its section.

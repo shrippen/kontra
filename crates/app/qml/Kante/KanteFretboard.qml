@@ -37,10 +37,10 @@ Item {
     property bool evenFrets: false
     property var inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21, 24]
     property bool fretNumbers: true
-    property string accessibleName: "Griffbrett"
-    property var roleNames: ({ current: "Aktuell", next: "Nächste", root: "Grundton", scale: "Tonleiter" })
+    property string accessibleName: qsTr("Fretboard")
+    property var roleNames: ({ current: qsTr("Current"), next: qsTr("Next"), root: qsTr("Root"), scale: qsTr("Scale") })
     /** Words of a marker for screen readers: %1 role, %2 string, %3 fret. */
-    property string markerText: "%1: Saite %2, Bund %3"
+    property string markerText: qsTr("%1: string %2, fret %3")
 
     readonly property real gutter: Math.round(nameMetrics.width + KanteStyle.unit(14))
     readonly property real openWidth: firstFret === 0 ? KanteStyle.unit(30) : KanteStyle.unit(6)

@@ -11,6 +11,7 @@ import "."
  *               Use `width: ListView.view.rowWidth`
  *   scrollable  content is higher than the view; only then the bar shows and takes its gutter
  *   barWidth    width of the bar (the gutter adds a 4 unit gap)
+ *   barTop      room above the bar, e.g. in a popup whose corner is cut there
  * Bar: see KanteScrollBar (drag the handle, click the track to page). The wheel is the
  * ListView's own. No touch, no horizontal bar.
  */
@@ -18,6 +19,7 @@ ListView {
     id: view
 
     property real barWidth: KanteStyle.unit(10)
+    property real barTop: 0
     readonly property bool scrollable: shown
     readonly property real rowWidth: width - (shown ? barWidth + KanteStyle.unit(4) : 0)
 
@@ -44,8 +46,11 @@ ListView {
         parent: view
         z: 1
         visible: view.scrollable
+        // The rows start at the left also when mirrored: the bar stays at the right, beside them.
+        LayoutMirroring.enabled: false
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.topMargin: view.barTop
         anchors.bottom: parent.bottom
         width: view.barWidth
         viewHeight: view.height

@@ -2,6 +2,7 @@ module Kante
 singleton KanteStyle 1.0 KanteStyle.qml
 singleton KantePalette 1.0 KantePalette.qml
 singleton KanteOutline 1.0 KanteOutline.qml
+singleton KanteAxisMath 1.0 KanteAxisMath.qml
 KanteAgenda 1.0 KanteAgenda.qml
 KanteAppear 1.0 KanteAppear.qml
 KanteAudioMeter 1.0 KanteAudioMeter.qml
@@ -9,6 +10,7 @@ KanteBandEditor 1.0 KanteBandEditor.qml
 KanteBanner 1.0 KanteBanner.qml
 KanteBarChart 1.0 KanteBarChart.qml
 KanteBarScope 1.0 KanteBarScope.qml
+KanteBarTimes 1.0 KanteBarTimes.qml
 KanteBassStaff 1.0 KanteBassStaff.qml
 KanteBento 1.0 KanteBento.qml
 KanteBentoPanel 1.0 KanteBentoPanel.qml
@@ -59,6 +61,7 @@ KanteHazard 1.0 KanteHazard.qml
 KanteHeading 1.0 KanteHeading.qml
 KanteHeardLine 1.0 KanteHeardLine.qml
 KanteHeatGrid 1.0 KanteHeatGrid.qml
+KanteHeatPlan 1.0 KanteHeatPlan.qml
 KanteHeatmap 1.0 KanteHeatmap.qml
 KanteHintCard 1.0 KanteHintCard.qml
 KanteHoverTip 1.0 KanteHoverTip.qml
@@ -89,6 +92,7 @@ KanteMessageSkin 1.0 KanteMessageSkin.qml
 KanteMonoLayer 1.0 KanteMonoLayer.qml
 KanteNoteMark 1.0 KanteNoteMark.qml
 KanteNoteState 1.0 KanteNoteState.qml
+KanteNoteWords 1.0 KanteNoteWords.qml
 KanteOdometer 1.0 KanteOdometer.qml
 KanteOptionTile 1.0 KanteOptionTile.qml
 KanteOverlayButton 1.0 KanteOverlayButton.qml
@@ -146,6 +150,7 @@ KanteTabLane 1.0 KanteTabLane.qml
 KanteTabStaff 1.0 KanteTabStaff.qml
 KanteTableHeader 1.0 KanteTableHeader.qml
 KanteTagPicker 1.0 KanteTagPicker.qml
+KanteTalkBase 1.0 KanteTalkBase.qml
 KanteTalkButton 1.0 KanteTalkButton.qml
 KanteTalkRound 1.0 KanteTalkRound.qml
 KanteTechniqueMark 1.0 KanteTechniqueMark.qml
@@ -167,5 +172,6 @@ KanteVectorscope 1.0 KanteVectorscope.qml
 KanteWaveform 1.0 KanteWaveform.qml
 KanteWeekTimeline 1.0 KanteWeekTimeline.qml
 KanteWeekView 1.0 KanteWeekView.qml
+KanteWheelGround 1.0 KanteWheelGround.qml
 KanteWindowScope 1.0 KanteWindowScope.qml
 KanteZoomWheel 1.0 KanteZoomWheel.qml

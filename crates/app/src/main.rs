@@ -32,6 +32,8 @@ const MAIN_QML: &str = "qrc:/qt/qml/io/github/shrippen/kontra/qml/Main.qml";
 /// disk instead of the compiled ones and builds the current page again when a file there
 /// changes (live_qml.rs). Release builds have neither.
 const LIVE_QML_VAR: &str = "KONTRA_LIVE_QML";
+/// Kante's translations, below a folder of `qml_dirs`.
+const KANTE_WORDS: &str = "Kante/i18n";
 
 /// Qt's platform theme, read before the app starts.
 const THEME_VAR: &str = "QT_QPA_PLATFORMTHEME";
@@ -73,7 +75,11 @@ fn main() {
         qt_env::ffi::set_qt_env(STYLE_VAR, style);
     }
     let mut app = QGuiApplication::new();
-    // Kirigami's own texts in Kontra's language (round 12: "Close Sidebar" in German Kontra).
+    // Kirigami's own texts in Kontra's language (round 12: "Close Sidebar" in German Kontra),
+    // and Kante's.
+    for dir in qml_dirs() {
+        translator::ffi::add_kante_words(&dir.join(KANTE_WORDS).to_string_lossy());
+    }
     let language = args::AppArgs::from_env()
         .language
         .unwrap_or_else(|| kontra_appcore::startup_language(&kontra_appcore::data_dir()).into());

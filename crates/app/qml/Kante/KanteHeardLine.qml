@@ -17,9 +17,9 @@ RowLayout {
 
     property string text: ""
     property bool unsure: false
-    property string heardText: "gehört als"
-    property string unsureText: "unsicher"
-    property string actionText: "falsch erkannt"
+    property string heardText: qsTr("heard as")
+    property string unsureText: qsTr("unsure")
+    property string actionText: qsTr("misheard")
     /** Show the action also when the recogniser was sure. */
     property bool alwaysOffer: false
 

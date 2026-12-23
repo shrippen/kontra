@@ -14,6 +14,8 @@ pub mod ffi {
         include!("kontra-app/translator.h");
         /// Installs Kirigami's Qt translation for `language`; false if none is installed.
         fn install_kirigami_translator(language: &str) -> bool;
+        /// A folder with Kante's translations, for the next `install_kirigami_translator`.
+        fn add_kante_words(folder: &str);
         /// The engine a later `install_kirigami_translator` translates again.
         fn translate_engine(engine: Pin<&mut QQmlApplicationEngine>);
         /// `source` in `context` as Qt translates it now (for the test).
@@ -28,13 +30,24 @@ pub mod ffi {
 
 #[cfg(test)]
 mod tests {
-    use super::ffi::{install_kirigami_translator, load_kirigami, translated};
+    use super::ffi::{add_kante_words, install_kirigami_translator, load_kirigami, translated};
     use cxx_qt_lib::QGuiApplication;
 
     const CONTEXT: &str = "GlobalDrawer";
     const SOURCE: &str = "Close Sidebar";
     /// Kirigami's German catalog below a data folder.
     const GERMAN_CATALOG: &str = "locale/de/LC_MESSAGES/libkirigami6_qt.qm";
+
+    /// Since Kante 1.86 its built-in texts are English without its translation. Part of the
+    /// test below, as a process has one application.
+    fn kante_follows_the_language() {
+        const CONTEXT: &str = "KanteTimingHistogram";
+        add_kante_words(concat!(env!("CARGO_MANIFEST_DIR"), "/qml/Kante/i18n"));
+        for (language, mean) in [("de", "Mittel"), ("en", "Mean"), ("de", "Mittel")] {
+            install_kirigami_translator(language);
+            assert_eq!(translated(CONTEXT, "Mean"), mean, "{language}");
+        }
+    }
 
     /// Review #237: Kontra in English on a German system. Kirigami installs its German
     /// translation when its library loads (with the first page, and again later), in front of
@@ -57,6 +70,7 @@ mod tests {
             std::env::set_var("XDG_DATA_DIRS", format!("{}:{dirs}", share.display()));
         }
         let _app = QGuiApplication::new();
+        kante_follows_the_language();
 
         // As at the start: Kontra's language first, then the pages bring Kirigami, which puts
         // its German in front. Kontra's must come back to the front by itself.

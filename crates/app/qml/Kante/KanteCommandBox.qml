@@ -7,8 +7,8 @@ Item {
     id: box
 
     property string text: ""
-    property string copyText: "Kopieren"
-    property string copiedText: "Kopiert"
+    property string copyText: qsTr("Copy")
+    property string copiedText: qsTr("Copied")
     property bool copied: false
     signal copiedToClipboard()
 

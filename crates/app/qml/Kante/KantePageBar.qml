@@ -50,7 +50,7 @@ FocusScope {
     property var busy: []
     property var busyKinds: []
     /** Words for the busy kinds (screen readers), in Kind order; an app sets its translations once. */
-    property var kindNames: ["Läuft", "Info", "Warnung", "Fehler"]
+    property var kindNames: [qsTr("Running"), qsTr("Info"), qsTr("Warning"), qsTr("Error")]
     property int currentIndex: 0
     property int density: KantePageBar.Density.Normal
     readonly property bool band: density === KantePageBar.Density.Band

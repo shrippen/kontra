@@ -49,25 +49,25 @@ FocusScope {
     property bool frameStep: false
     property bool markersVisible: false
     property string timeFormat: "m:ss"
-    property string markerBackText: "Voriger Marker"
-    property string markerOnText: "Nächster Marker"
-    property string frameBackText: "Bild zurück"
-    property string frameOnText: "Bild vor"
+    property string markerBackText: qsTr("Previous marker")
+    property string markerOnText: qsTr("Next marker")
+    property string frameBackText: qsTr("Frame back")
+    property string frameOnText: qsTr("Frame forward")
     property real minSpeed: 0.25
     property real maxSpeed: 1.5
     property real position: 0
     property real duration: 0
     property string positionText: time(position) + " / " + time(duration)
 
-    property string rewindText: "Zum Anfang"
-    property string playText: "Abspielen"
-    property string pauseText: "Pause"
-    property string loopText: "Schleife"
-    property string speedText: "Tempo"
-    property string metronomeText: "Metronom"
-    property string countInText: "Einzähler"
-    property string positionName: "Position"
-    property string accessibleName: "Wiedergabe"
+    property string rewindText: qsTr("To start")
+    property string playText: qsTr("Play")
+    property string pauseText: qsTr("Pause")
+    property string loopText: qsTr("Loop")
+    property string speedText: qsTr("Speed")
+    property string metronomeText: qsTr("Metronome")
+    property string countInText: qsTr("Count-in")
+    property string positionName: qsTr("Position")
+    property string accessibleName: qsTr("Playback")
 
     signal playToggled()
     signal loopToggled()

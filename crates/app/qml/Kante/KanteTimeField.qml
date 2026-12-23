@@ -28,7 +28,7 @@ FocusScope {
     property bool twelveHour: /a/i.test(Qt.locale().timeFormat(Locale.ShortFormat))
     property string amText: Qt.locale().amText !== "" ? Qt.locale().amText : "AM"
     property string pmText: Qt.locale().pmText !== "" ? Qt.locale().pmText : "PM"
-    property string placeholderText: twelveHour ? "HH:MM " + amText : "HH:MM"
+    property string placeholderText: twelveHour ? qsTr("HH:MM") + " " + amText : qsTr("HH:MM")
     property string hourText: qsTr("Hour")
     property string minuteText: qsTr("Minute")
     readonly property bool hasTime: hour >= 0 && minute >= 0

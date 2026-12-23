@@ -78,7 +78,7 @@ Item {
     /** Bar numbers above the lanes. */
     property bool barNumbers: true
     /** Name for screen readers. */
-    property string accessibleName: "Tab-Lane"
+    property string accessibleName: qsTr("Tab lane")
     /**
      * How note states show (Kante 1.24): Full (fill and badge), Quiet (the note keeps its
      * string colour, a small muted sign beside it tells the state by shape: Kontra's play
@@ -89,6 +89,8 @@ Item {
     property bool showCents: true
     /** Counts state changes made with setNoteState / resetStates (and new note lists). */
     readonly property int stateRevision: noteState.revision
+
+    KanteBarTimes { id: barTimes }
 
     // The states of the notes, apart from `notes` (see KanteNoteState); an item shows what the
     // object reports, so one change moves one note.
@@ -164,7 +166,7 @@ Item {
     readonly property bool hasSections: sectionList.some(function (o) { return o.text !== "" })
     /** The part being played (1.50): changes only when the bar does, not every frame. */
     readonly property int currentBarIndex: hasSections ? barIndexAt(position) : -1
-    readonly property string currentPart: currentBarIndex >= 0 && sectionList[currentBarIndex] ? sectionList[currentBarIndex].part : ""
+    readonly property string currentPart: barTimes.partOf(sectionList, currentBarIndex)
 
     // ── Geometry ─────────────────────────────────────────────────────
     /** Row of the rehearsal marks above the bar numbers (1.50); 0 without sections. */
@@ -229,40 +231,13 @@ Item {
         }
         return parts.join(", ")
     }
-    /**
-     * Rehearsal marks by bar (1.50): [{text, next, part}]; next the time of the next bar with
-     * a mark, part the mark in effect (this bar's or the last one before it).
-     */
+    /** Rehearsal marks by bar (1.50): [{text, next, part}], see KanteBarTimes.marks. */
     function sectionsOf(list) {
-        const out = []
-        let next = Infinity
-        for (let i = (list ? list.length : 0) - 1; i >= 0; i--) {
-            const o = list[i]
-            const text = typeof o === "object" && o !== null ? KanteStyle.rehearsalText(o.section) : ""
-            out[i] = { text: text, next: next, part: text }
-            if (text !== "") {
-                next = barTime(o)
-            }
-        }
-        for (let k = 1; k < out.length; k++) {
-            if (out[k].part === "") {
-                out[k].part = out[k - 1].part
-            }
-        }
-        return out
+        return barTimes.marks(list)
     }
     /** Index of the last bar that starts at or before t, -1 before the first. */
     function barIndexAt(t) {
-        let a = 0, b = bars ? bars.length : 0
-        while (a < b) {
-            const m = (a + b) >> 1
-            if (barTime(bars[m]) <= t + 1e-6) {
-                a = m + 1
-            } else {
-                b = m
-            }
-        }
-        return a - 1
+        return barTimes.lastAtOrBefore(bars, t)
     }
     /** The string palette: kept apart from the state colours (hit, wrong, early/late). */
     function stringColor(s) {
@@ -279,11 +254,10 @@ Item {
     }
     /** Label of a bar (1.28): its `number` as sent (written bar number), else index + 1. */
     function barLabel(o, i) {
-        var n = typeof o === "object" && o !== null ? o.number : undefined
-        return n === undefined || n === null || String(n) === "" ? String(i + 1) : String(n)
+        return barTimes.labelOf(o, i)
     }
     function barTime(b) {
-        return typeof b === "object" && b !== null ? Number(b.time) : Number(b)
+        return barTimes.timeOf(b)
     }
 
     TextMetrics {

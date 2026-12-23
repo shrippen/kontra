@@ -2,8 +2,9 @@ import QtQuick
 
 /**
  * What KanteBassStaff and KanteTabStaff share besides their notation (Kante 1.35, 1.81):
- * the room the layout uses, the layouts of the lines on show, the loop cut into lines, and the
- * lookups in time (note and bar at a time, bar label). Has no look of its own.
+ * the room the layout uses, the layouts of the lines on show and how they come and go, the loop
+ * cut into lines, and the lookups in time (note and bar at a time, bar label). Has no look of
+ * its own.
  *
  *   room        `width`, `height`, `spacing`, `minBarWidth` follow the staff. The layout takes
  *               them over at once, or `settleMs` after the last change (while a window is
@@ -13,12 +14,14 @@ import QtQuick
  *               a page turn lays out only the line that comes in. Any change of `inputs`
  *               lays all out again, once per turn of the event loop however many inputs
  *               changed. `layoutLine(first, per)` is the staff's own layout of one line;
- *               `lineModel` holds the line indexes on show.
+ *               `lineModel` holds the line indexes on show. `lineAdd`, `lineRemove`,
+ *               `lineDisplaced` are the ListView's transitions.
  *   loop        cutLoop() cuts the loop range into lines; `headerWidth`, `barWidth` locate a bar.
  *   grid        xOf(): x of a time in a bar. `alignTo` (1.86) names a second staff with the same
  *               bars: header and bar padding are then the wider of both, so a time has the
  *               same x in both.
- *   time        lastAtOrBefore(), barAt(), barLabel(), loopX(): what the staffs ask of a time.
+ *   time        lastAtOrBefore(), barAt(), barLabel(), loopX(): what the staffs ask of a time,
+ *               with `times` (KanteBarTimes, shared with the lanes).
  */
 QtObject {
     id: frame
@@ -63,6 +66,22 @@ QtObject {
     property bool lineCacheStale: false
     property int lineRevision: 0
     readonly property ListModel lineModel: ListModel {}
+
+    // How the lines change (a page turn): the new one fades in, the old one out, the rest move.
+    readonly property Transition lineAdd: Transition {
+        enabled: KanteStyle.animate && frame.grown
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: KanteStyle.duration }
+    }
+    readonly property Transition lineRemove: Transition {
+        enabled: KanteStyle.animate && frame.grown
+        NumberAnimation { property: "opacity"; to: 0; duration: KanteStyle.durationFast }
+    }
+    readonly property Transition lineDisplaced: Transition {
+        enabled: KanteStyle.animate && frame.grown
+        NumberAnimation { property: "y"; duration: KanteStyle.duration; easing.type: Easing.OutCubic }
+    }
+
+    readonly property KanteBarTimes times: KanteBarTimes {}
 
     function takeSize() {
         layoutSize = Qt.size(width, height)
@@ -134,26 +153,15 @@ QtObject {
 
     /** Index of the last entry of `list` (sorted by `time`) at or before time t; -1 before the first. */
     function lastAtOrBefore(list, t) {
-        let a = 0
-        let b = list ? list.length : 0
-        while (a < b) {
-            const m = (a + b) >> 1
-            if (Number(list[m].time) <= t + 1e-6) {
-                a = m + 1
-            } else {
-                b = m
-            }
-        }
-        return a - 1
+        return times.lastAtOrBefore(list, t)
     }
     /** The bar of `bars` at time t; the first bar before the start. */
     function barAt(bars, t) {
         return Math.max(0, lastAtOrBefore(bars, t))
     }
-    /** Label of a bar (1.28): its `number` as sent (written bar number), else index + 1. */
+    /** Label of a bar: see KanteBarTimes.labelOf. */
     function barLabel(o, i) {
-        const n = typeof o === "object" && o !== null ? o.number : undefined
-        return n === undefined || n === null || String(n) === "" ? String(i + 1) : String(n)
+        return times.labelOf(o, i)
     }
     /** True when an entry of `list` (sorted by `time`) starts at t or later. */
     function startsPast(list, t) {

@@ -20,12 +20,12 @@ Item {
     property real rangeDb: 60
     property real quietDb: -36
     property real loudDb: -6
-    property string title: "Eingang"
-    property string quietText: "zu leise"
-    property string goodText: "gut"
-    property string loudText: "zu laut"
-    property string clipText: "Übersteuert"
-    property string accessibleName: "Eingangspegel"
+    property string title: qsTr("Input")
+    property string quietText: qsTr("too quiet")
+    property string goodText: qsTr("good")
+    property string loudText: qsTr("too loud")
+    property string clipText: qsTr("Clipping")
+    property string accessibleName: qsTr("Input level")
 
     /** "quiet", "good", "loud" or "clip". */
     readonly property string zone: clipped ? "clip" : peakDb > loudDb ? "loud" : peakDb < quietDb ? "quiet" : "good"

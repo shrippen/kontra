@@ -22,11 +22,11 @@ import "."
  * reachable by Tab, with a frame under the pointer and focus brackets. Off by default: the steps
  * only show where a process stands.
  *
- * Screen readers hear each step as "Schritt 2 von 4: Erkennen, aktuell"; the words come
+ * Screen readers hear each step as "Step 2 of 4: Recognise, current"; the words come
  * from `stepText` and `stateNames`, an app sets its translations once.
  *
  * `reached` (default none) lists steps that are done whatever their place, for goals met in any
- * order: such a step looks done and is heard as done (a current one "aktuell, erledigt"), the
+ * order: such a step looks done and is heard as done (a current one "current, done"), the
  * current step keeps its marks. `celebrate(index, text, author)` pulses one step once (a halo in
  * the positive colour; no pulse with `KanteStyle.animate` off) and shows `text` for `cheerTime`
  * ms in a small card (a popup: over whatever comes later in the page, not cut by a clipping parent,
@@ -55,8 +55,8 @@ Item {
     /** Qt.Horizontal (default): in a row. Qt.Vertical: one below the other. */
     property int orientation: Qt.Horizontal
     /** Words of a step for screen readers; %1 its number, %2 the count. */
-    property string stepText: "Schritt %1 von %2"
-    property var stateNames: ({ done: "erledigt", current: "aktuell", upcoming: "offen", skipped: "übersprungen", error: "Fehler" })
+    property string stepText: qsTr("Step %1 of %2")
+    property var stateNames: ({ done: qsTr("done"), current: qsTr("current"), upcoming: qsTr("upcoming"), skipped: qsTr("skipped"), error: qsTr("error") })
     /** Indexes of passed steps the user skipped (1.49). */
     property var skipped: []
     /** Indexes of steps that failed, whether passed, current or upcoming. */
@@ -188,7 +188,7 @@ Item {
                     ? Math.max(KanteStyle.unit(60), rowLabelTop + label.implicitHeight + KanteStyle.unit(8))
                     : Math.max(steps.clickable ? KanteStyle.unit(44) : 0, blockHeight + 2 * KanteStyle.unit(8))
 
-                /** The word for a state; a failed current step says both, "aktuell, Fehler". */
+                /** The word for a state; a failed current step says both, "current, error". */
                 function stateWord(key) {
                     return steps.stateNames && steps.stateNames[key] !== undefined ? steps.stateNames[key] : key
                 }

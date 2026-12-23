@@ -62,10 +62,10 @@ FocusScope {
     property var tracks: []
     property real trackHeight: KanteStyle.unit(34)
     property real labelWidth: KanteStyle.unit(150)
-    property string hideText: "Hide"
-    property string showText: "Show"
+    property string hideText: qsTr("Hide")
+    property string showText: qsTr("Show")
     /** Name for screen readers. */
-    property string accessibleName: "Timeline"
+    property string accessibleName: qsTr("Timeline")
 
     signal seek(real seconds)
     signal toggleShown(int track)

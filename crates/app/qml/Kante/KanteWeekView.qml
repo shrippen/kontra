@@ -15,7 +15,7 @@ Item {
     property int lastHour: 18
     /** 0 = Monday; -1 for none. */
     property int today: -1
-    property var dayNames: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+    property var dayNames: [qsTr("MO"), qsTr("TU"), qsTr("WE"), qsTr("TH"), qsTr("FR"), qsTr("SA"), qsTr("SU")]
     property real hourHeight: KanteStyle.unit(34)
     signal eventClicked(int index)
 

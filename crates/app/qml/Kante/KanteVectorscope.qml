@@ -38,7 +38,7 @@ Rectangle {
     property bool barsShown: true
     property var targets: []
     property int gain: 1
-    property string title: "Vektorskop"
+    property string title: qsTr("Vectorscope")
     property string accessibleName: title
     property string accessibleDescription: ""
 

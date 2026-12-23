@@ -23,7 +23,7 @@ Item {
     property var holidays: []
     property var absences: []
     property int selectedDay: 0
-    property var dayNames: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+    property var dayNames: [qsTr("MO"), qsTr("TU"), qsTr("WE"), qsTr("TH"), qsTr("FR"), qsTr("SA"), qsTr("SU")]
     property var dots: ({})
     property int rangeFrom: 0
     property int rangeTo: 0

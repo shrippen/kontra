@@ -206,37 +206,31 @@ QtObject {
      * ground, card, sunken, dialog and selection of each theme (not on bg2, the border colour). White is a grey in the light theme. Web: `data-revision`.
      * Never the only sign: name the revision beside it.
      */
-    readonly property var revisions: ["white", "blue", "pink", "yellow", "green", "goldenrod", "buff", "salmon", "cherry"]
+    readonly property var revisions: KantePalette.revisions
     function revisionColor(name) {
-        switch (name) {
-        case "white": return palette.revisionWhite
-        case "blue": return palette.revisionBlue
-        case "pink": return palette.revisionPink
-        case "yellow": return palette.revisionYellow
-        case "green": return palette.revisionGreen
-        case "goldenrod": return palette.revisionGoldenrod
-        case "buff": return palette.revisionBuff
-        case "salmon": return palette.revisionSalmon
-        case "cherry": return palette.revisionCherry
-        }
-        return "transparent"
+        return _familyColor(palette, "revision", revisions, name, "transparent")
     }
     /**
      * Stripboard colours of a shooting schedule: "int-day" white, "ext-day" yellow, "int-night"
      * blue, "ext-night" green. Surfaces: fill the whole strip and write on it with `stripInk`
      * (second line: `stripInkDim`). Always write INT/EXT and day/night on it. Web: `data-strip`.
      */
-    readonly property var strips: ["int-day", "ext-day", "int-night", "ext-night"]
+    readonly property var strips: KantePalette.strips
     readonly property color stripInk: palette.stripInk
     readonly property color stripInkDim: palette.stripInkDim
     function stripColor(name) {
-        switch (name) {
-        case "int-day": return palette.stripIntDay
-        case "ext-day": return palette.stripExtDay
-        case "int-night": return palette.stripIntNight
-        case "ext-night": return palette.stripExtNight
+        return _familyColor(palette, "strip", strips, name, "transparent")
+    }
+    /**
+     * The role of a family colour in `set` ("strip" + "int-day" -> set.stripIntDay); `other`
+     * for a name not in `names`.
+     */
+    function _familyColor(set, family, names, name, other) {
+        if (names.indexOf(name) < 0) {
+            return other
         }
-        return "transparent"
+        const role = name.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("")
+        return set[family + role]
     }
     /**
      * Colour of a name in data (a shape or a track label): a role ("muted", "accent",
@@ -329,21 +323,7 @@ QtObject {
      * colour. Name what a colour means beside it (legend).
      */
     function exposureColor(name) {
-        const dark = KantePalette.dark
-        switch (name) {
-        case "purple": return dark.exposurePurple
-        case "blue": return dark.exposureBlue
-        case "teal": return dark.exposureTeal
-        case "green": return dark.exposureGreen
-        case "darkGrey": return dark.exposureDarkGrey
-        case "lightGrey": return dark.exposureLightGrey
-        case "pink": return dark.exposurePink
-        case "straw": return dark.exposureStraw
-        case "yellow": return dark.exposureYellow
-        case "orange": return dark.exposureOrange
-        case "red": return dark.exposureRed
-        default: return stageTextColor
-        }
+        return _familyColor(KantePalette.dark, "exposure", KantePalette.exposures, name, stageTextColor)
     }
     /** Text that reads on `exposureColor(name)`: dark or light ink, whichever has more contrast. */
     function exposureInk(name) {
@@ -391,86 +371,19 @@ QtObject {
         default: return textColor
         }
     }
-    /** Words for the note states (screen readers, legends); an app sets its translations once. */
-    property var noteStateNames: ({
-        pending: "Offen", hit: "Getroffen", wrong: "Falscher Ton",
-        missed: "Verpasst", early: "Zu früh", late: "Zu spät", offpitch: "Unsauber"
-    })
-    /** Unit after a cents value ("+32 ct"); an app may translate it. */
-    property string centsUnit: "ct"
-    /** A deviation in cents as text: "+32 ct", "−18 ct" (true minus), "0 ct"; "" when not a number. */
-    function centsText(cents) {
-        var c = Number(cents)
-        if (cents === undefined || cents === null || cents === "" || !isFinite(c)) {
-            return ""
-        }
-        var r = Math.round(c)
-        return (r < 0 ? "\u2212" : r > 0 ? "+" : "") + Math.abs(r) + " " + centsUnit
-    }
-    function noteStateName(state) {
-        var n = noteStateNames && noteStateNames[state]
-        return n !== undefined ? String(n) : String(noteStateNames && noteStateNames.pending || "")
-    }
-    /**
-     * Words for playing techniques (Kante 1.31, KanteTechniqueMark): keys slide, hammer, pull,
-     * slap, pop, ghost, dead (1.32, a dead note). An app sets its translations once, like
-     * noteStateNames.
-     */
-    property var techniqueNames: ({
-        slide: "Slide", hammer: "Hammer-on", pull: "Pull-off", slap: "Slap", pop: "Pop", ghost: "Ghost Note",
-        dead: "Dead Note"
-    })
-    /** Name of a technique key; "" for an unknown key. */
-    function techniqueName(key) {
-        var n = techniqueNames && techniqueNames[key]
-        return n !== undefined ? String(n) : ""
-    }
-    /** Words for how a technique was played (1.31): played, other, unheard. */
-    property var techniqueResultNames: ({
-        played: "Technik gespielt", other: "Andere Technik", unheard: "Technik nicht gehört"
-    })
-    /** Name of a technique result; "" for none or an unknown one. */
-    function techniqueResultName(r) {
-        var n = techniqueResultNames && techniqueResultNames[r]
-        return n !== undefined ? String(n) : ""
-    }
-    /**
-     * Screen-reader text of technique results (1.31): "Technik gespielt 3, Andere Technik 1"
-     * from counts by result; "" when there are none.
-     */
-    function techniqueCountsText(counts) {
-        var parts = []
-        ;["played", "other", "unheard"].forEach(function (r) {
-            if (counts && counts[r]) {
-                parts.push(techniqueResultName(r) + " " + counts[r])
-            }
-        })
-        return parts.join(", ")
-    }
-    /**
-     * Rehearsal marks (Kante 1.50): the part names of one bar as one label. A name or a list
-     * of names; blanks and repeats are left out, the rest joined with " · ":
-     *   "Intro"                 "Intro"
-     *   ["Refrain", "B"]        "Refrain · B"
-     *   undefined, [], [""]     ""
-     */
-    function rehearsalText(names) {
-        if (names === undefined || names === null) {
-            return ""
-        }
-        // A list from QML or C++ is not always a JS Array: test for a length.
-        const list = typeof names === "string" || names.length === undefined ? [names] : names
-        const out = []
-        for (let i = 0; i < list.length; i++) {
-            const n = list[i] === undefined || list[i] === null ? "" : String(list[i]).trim()
-            if (n !== "" && out.indexOf(n) < 0) {
-                out.push(n)
-            }
-        }
-        return out.join(" \u00b7 ")
-    }
-    /** A rehearsal mark for screen readers (1.50), %1 the label: "Teil Refrain · B". An app translates it once. */
-    property string partText: "Teil %1"
+    /** The words of the note views (KanteNoteWords); an app sets its translations here, once. */
+    readonly property KanteNoteWords noteWords: KanteNoteWords { id: words }
+    property alias noteStateNames: words.noteStateNames
+    property alias centsUnit: words.centsUnit
+    property alias techniqueNames: words.techniqueNames
+    property alias techniqueResultNames: words.techniqueResultNames
+    property alias partText: words.partText
+    function centsText(cents) { return words.centsText(cents) }
+    function noteStateName(state) { return words.noteStateName(state) }
+    function techniqueName(key) { return words.techniqueName(key) }
+    function techniqueResultName(r) { return words.techniqueResultName(r) }
+    function techniqueCountsText(counts) { return words.techniqueCountsText(counts) }
+    function rehearsalText(names) { return words.rehearsalText(names) }
     /**
      * String colours (Kante 1.28), one per string, string 0 = the lowest, kept apart from the
      * note state colours. Presets (`stringPalettes`): "kante" six roles that differ in hue
@@ -667,17 +580,9 @@ QtObject {
     /** Overshoot of the snap easing (Easing.OutBack), a small mechanical settle. */
     readonly property real snapOvershoot: 1.5
 
-    /**
-     * Axis step of the charts: 1, 2, 2.5, 5 or 10 times a power of ten, at least `raw`
-     * (0.7 -> 1, 2.2 -> 2.5, 31 -> 50). 1 when `raw` is not above 0.
-     */
+    /** Axis step of the charts (`KanteAxisMath.niceStep`), kept here for the apps. */
     function niceStep(raw) {
-        if (!(raw > 0)) {
-            return 1
-        }
-        const p10 = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10))
-        const f = raw / p10
-        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p10
+        return KanteAxisMath.niceStep(raw)
     }
 
     function relLum(c) {

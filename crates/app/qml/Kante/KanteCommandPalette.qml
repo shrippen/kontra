@@ -23,7 +23,7 @@ import "."
  *              `triggered(fallback.id)`; `query` still holds the typed text after the close.
  *              The app binds `text` to it ("Search for “" + query + "”"); `spoken` names it.
  *              `icon` is ignored: the palette has no icon column.
- *   placeholderText, emptyText, accessibleName   the app's words (German defaults)
+ *   placeholderText, emptyText, accessibleName   the app's words
  *   query      the text in the field; entries the matches in order, current the index of the
  *              highlighted one in `entries` (-1 for none)
  *
@@ -39,9 +39,9 @@ QQC2.Popup {
     id: cmd
 
     property var commands: []
-    property string placeholderText: "Befehl suchen …"
-    property string emptyText: "Keine Treffer"
-    property string accessibleName: "Befehle"
+    property string placeholderText: qsTr("Search commands …")
+    property string emptyText: qsTr("No matches")
+    property string accessibleName: qsTr("Commands")
     property var fallback: null
 
     readonly property string query: field.text

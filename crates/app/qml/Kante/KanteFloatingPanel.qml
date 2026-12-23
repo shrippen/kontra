@@ -25,8 +25,8 @@ Item {
 
     property string title: ""
     property bool collapsed: false
-    property string collapseText: "Einklappen"
-    property string expandText: "Ausklappen"
+    property string collapseText: qsTr("Collapse")
+    property string expandText: qsTr("Expand")
     default property alias content: body.data
 
     readonly property real headerHeight: KanteStyle.heightMedium

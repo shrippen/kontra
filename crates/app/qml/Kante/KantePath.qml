@@ -35,11 +35,11 @@ Column {
     id: path
 
     property var model: []
-    property string lockedText: "gesperrt"
-    property string doneText: "erledigt"
-    property string reviewText: "Wiederholung"
-    property string currentText: "aktuell"
-    property string openText: "offen"
+    property string lockedText: qsTr("locked")
+    property string doneText: qsTr("done")
+    property string reviewText: qsTr("review")
+    property string currentText: qsTr("current")
+    property string openText: qsTr("open")
 
     /** Join the bars of the nodes into one line. */
     property bool connected: false
