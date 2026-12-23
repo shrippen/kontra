@@ -233,7 +233,7 @@ Kirigami.Page {
                         clipText: texts.t("level.clip")
                         title: texts.t("level.title")
                         accessibleName: texts.t("level.name")
-                        // Lower, the key pushes level and advice off the page; the tool tip still says it.
+                        // Lower, the page scrolls: without the key it is shorter; the tool tip still says it.
                         showLegend: page.height >= KanteStyle.unit(460)
                     }
                     LevelAdvice {
