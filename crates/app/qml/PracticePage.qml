@@ -972,8 +972,8 @@ Kirigami.Page {
                 loopEnd: ctl.loopEnd
             }
             TabStaff {
-                id: tabStaff; objectName: "tabStaff"
-                anchors.fill: parent
+                id: tabStaff
+                objectName: "tabStaff"; anchors.fill: parent
                 presentScale: page.presentScale
                 densestBar: page.densestBar
                 noteWidth: page.tabNoteWidth
