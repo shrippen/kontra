@@ -338,9 +338,9 @@ impl Core {
             .unwrap_or_default()
     }
 
-    /// A piece's title (setlist, loaded piece): as the library shows it; without an entry a
+    /// A setlist piece's title: as the library shows it; without an entry a
     /// bundled exercise as in the plan, else the file name.
-    pub(crate) fn piece_title(&self, path: &Path) -> String {
+    fn piece_title(&self, path: &Path) -> String {
         if let Some(entry) = self.library.entry(path) {
             return self.library_title(entry);
         }
