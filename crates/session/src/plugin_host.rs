@@ -145,6 +145,12 @@ pub fn crashed(marker: &Path) -> Option<(PathBuf, String)> {
     host::crashed_plugin(marker)
 }
 
+/// The plugins (file, name) that ran in a Kontra that did not end, noted next to `marker`;
+/// forgets them. Those of a Kontra that still runs are left out.
+pub fn take_running(marker: &Path) -> Vec<(PathBuf, String)> {
+    host::take_running(marker)
+}
+
 /// Forgets the crash at `marker`.
 pub fn clear_crash(marker: &Path) {
     host::clear_crash_marker(marker)

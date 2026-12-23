@@ -20,6 +20,7 @@
 //! A processor must be dropped before its handle: the handle's drop closes the instance.
 
 use super::editor::{EditorShown, FrameMaker};
+use super::running::Running;
 use super::{coalesce, LoadedPlugin, ParamInfo, PluginError, PluginFormat, PluginProcessor};
 use std::collections::HashMap;
 use std::fmt;
@@ -53,7 +54,8 @@ pub struct PluginSetup {
     pub sample_rate: f64,
     pub max_block: u32,
     /// Written before the plugin's code runs and removed after: a marker left behind means the
-    /// program died in there (`crashed_plugin`).
+    /// program died in there (`crashed_plugin`). While an instance is open, a list next to it
+    /// names the plugin (`take_running`).
     pub crash_marker: Option<PathBuf>,
 }
 
@@ -377,20 +379,21 @@ impl Slot {
 /// The loop of the plugin thread.
 fn run(inbox: Receiver<Command>) {
     let mut slots: HashMap<u64, Slot> = HashMap::new();
+    let mut running = Running::default();
     loop {
         match inbox.recv_timeout(TICK) {
             Ok(Command::Settle { reply }) => {
                 // Closes that the work before sent (a load nobody waited for) come after this.
                 while let Ok(command) = inbox.try_recv() {
-                    survive(|| handle(command, &mut slots));
+                    survive(|| handle(command, &mut slots, &mut running));
                 }
                 let _ = reply.send(());
             }
-            Ok(command) => survive(|| handle(command, &mut slots)),
+            Ok(command) => survive(|| handle(command, &mut slots, &mut running)),
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
         }
-        idle_all(&mut slots);
+        idle_all(&mut slots, &mut running);
         collect_changes(&mut slots);
     }
 }
@@ -402,7 +405,7 @@ fn survive(work: impl FnOnce()) {
 }
 
 /// One tick for every instance; an instance whose tick panics is closed.
-fn idle_all(slots: &mut HashMap<u64, Slot>) {
+fn idle_all(slots: &mut HashMap<u64, Slot>, running: &mut Running) {
     let mut broken = Vec::new();
     for (&id, slot) in slots.iter_mut() {
         let ticked = panic::catch_unwind(AssertUnwindSafe(|| {
@@ -415,10 +418,11 @@ fn idle_all(slots: &mut HashMap<u64, Slot>) {
     }
     for id in broken {
         slots.remove(&id);
+        running.remove(id);
     }
 }
 
-fn handle(command: Command, slots: &mut HashMap<u64, Slot>) {
+fn handle(command: Command, slots: &mut HashMap<u64, Slot>, running: &mut Running) {
     match command {
         Command::Load {
             id,
@@ -427,7 +431,7 @@ fn handle(command: Command, slots: &mut HashMap<u64, Slot>) {
             handle_commands,
             reply,
         } => {
-            let loaded = guarded(&setup, || open(&setup));
+            let loaded = guarded(&setup, || open_noted(id, &setup, running));
             let result = loaded.map(|mut opened| {
                 let editor = EditorShown::default();
                 let texts = Texts::default();
@@ -488,12 +492,7 @@ fn handle(command: Command, slots: &mut HashMap<u64, Slot>) {
                 }
             }
         }
-        Command::Close { plugin } => {
-            // The editor goes before the instance: the plugin lets go of its window first.
-            if let Some(mut slot) = slots.remove(&plugin) {
-                slot.plugin.close_editor();
-            }
-        }
+        Command::Close { plugin } => close(plugin, slots, running),
         Command::OpenEditor {
             plugin,
             title,
@@ -515,6 +514,15 @@ fn handle(command: Command, slots: &mut HashMap<u64, Slot>) {
             }
         }
     }
+}
+
+fn close(instance: u64, slots: &mut HashMap<u64, Slot>, running: &mut Running) {
+    // The editor goes before the instance: the plugin lets go of its window first.
+    if let Some(mut slot) = slots.remove(&instance) {
+        slot.plugin.close_editor();
+    }
+    // Only once the instance is gone: its end is its code too.
+    running.remove(instance);
 }
 
 /// A plugin opened on this thread.
@@ -547,6 +555,20 @@ fn open(setup: &PluginSetup) -> Result<Opened, PluginError> {
         latency_samples: latency,
         applied,
     })
+}
+
+/// As `open`, and notes the instance as running: before the load's marker goes and before any
+/// audio.
+fn open_noted(
+    instance: u64,
+    setup: &PluginSetup,
+    running: &mut Running,
+) -> Result<Opened, PluginError> {
+    let opened = open(setup)?;
+    if let Some(marker) = &setup.crash_marker {
+        running.add(instance, marker, &setup.path, &setup.id);
+    }
+    Ok(opened)
 }
 
 fn describe(setup: &PluginSetup) -> Result<PluginDescription, PluginError> {

@@ -48,13 +48,18 @@ fn gain_file() -> PathBuf {
 /// A core whose last scan found the gain plugin.
 fn core_with_plugin(name: &str) -> Core {
     let mut core = Core::new(&temp_dir(name), QaOptions::default());
+    find_gain(&mut core);
+    core
+}
+
+/// Gives `core` a last scan that found the gain plugin.
+fn find_gain(core: &mut Core) {
     let plugins = probe_here(PluginFormat::Clap, &gain_file()).expect("probe");
     core.plugins.set_report(ScanReport {
         plugins,
         broken: Vec::new(),
         categories_read: true,
     });
-    core
 }
 
 fn effects(core: &Core) -> Value {
@@ -390,6 +395,104 @@ fn a_plugin_that_took_kontra_down_stays_off() {
     core.edit_effects("on", 0, "", 1.0);
     assert!(core.settings().monitor_chain.slots()[0].on);
     assert_eq!(effects(&core)["slots"][0]["problem"], "");
+}
+
+/// The data folder the child process of `plugins_running_at_a_crash_are_off` dies in.
+const CRASH_DIR: &str = "KONTRA_TEST_CRASH_DIR";
+
+/// Adds the plugin the last scan of `core` found and plays the tuner through it, until the
+/// plugin has processed audio.
+fn play_plugin(core: &mut Core) {
+    let take = core.data_dir.join("take.wav");
+    kontra_session::write_mono_wav(&take, &vec![0.0; 48_000], 48_000).unwrap();
+    core.qa.input_file = Some(take);
+    core.update_settings(|s| s.monitor = true);
+    add_plugin(core, "plugin:0");
+    core.start_tuner().unwrap();
+
+    // The test plugin answers this gain with its own change: it runs.
+    let trigger = (TRIGGER_GAIN / GAIN_MAX) as f32;
+    core.edit_effects("set", 0, GAIN_PARAM, f64::from(trigger));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while core.settings().plugins[0].params[0].value != REPORTED_GAIN {
+        assert!(std::time::Instant::now() < deadline, "the plugin never ran");
+        let _ = core.poll_effects();
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+/// Whether a list of running plugins lies in `dir`.
+fn lists_running_plugins(dir: &Path) -> bool {
+    let entries = std::fs::read_dir(dir).unwrap();
+    entries.flatten().any(|e| {
+        e.file_name()
+            .to_string_lossy()
+            .starts_with("plugin-running")
+    })
+}
+
+/// LH-EIN-20: a plugin that took Kontra down while playing came back switched on, only a crash
+/// while loading was noted. Every plugin that ran is off: nothing tells which one it was.
+#[test]
+fn plugins_running_at_a_crash_are_off() {
+    // The child: plays two plugins and dies, as by a crash in the audio thread.
+    if let Some(dir) = std::env::var_os(CRASH_DIR) {
+        let mut core = Core::new(Path::new(&dir), QaOptions::default());
+        find_gain(&mut core);
+        add_plugin(&mut core, "plugin:0");
+        play_plugin(&mut core);
+        std::process::abort();
+    }
+
+    let dir = temp_dir("fx-plugin-running-crash");
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "tests::fx_plugins::plugins_running_at_a_crash_are_off",
+        ])
+        .env(CRASH_DIR, &dir)
+        .status()
+        .unwrap();
+    assert!(!status.success(), "the child did not die");
+
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("en".into()));
+    let on: Vec<bool> = core
+        .settings()
+        .monitor_chain
+        .slots()
+        .iter()
+        .map(|s| s.on)
+        .collect();
+    assert_eq!(on, [false, false], "switched off");
+    let problem = effects(&core)["slots"][0]["problem"].to_string();
+    assert!(problem.contains("ended unexpectedly"), "{problem}");
+    assert!(!lists_running_plugins(&dir), "taken note of once");
+    let again = Core::new(&dir, QaOptions::default());
+    assert!(!again.settings().monitor_chain.slots()[0].on);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A second Kontra on the same data folder is no crash of the first; a clean end leaves no
+/// plugin noted, nor does removing one.
+#[test]
+fn running_plugins_of_a_live_kontra_stay_on() {
+    let mut core = core_with_plugin("fx-plugin-running-twice");
+    play_plugin(&mut core);
+    let dir = core.data_dir.clone();
+    assert!(lists_running_plugins(&dir), "noted while it runs");
+
+    let second = Core::new(&dir, QaOptions::default());
+    assert!(second.settings().monitor_chain.slots()[0].on);
+    drop(second);
+    assert!(lists_running_plugins(&dir), "the first one's note stays");
+
+    core.stop_tuner();
+    drop(core);
+    assert!(!lists_running_plugins(&dir), "ended cleanly");
+    let again = Core::new(&dir, QaOptions::default());
+    assert!(again.settings().monitor_chain.slots()[0].on);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// A marker that names another plugin changes nothing.
