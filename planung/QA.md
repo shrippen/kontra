@@ -87,10 +87,10 @@ nennt Kontra die Abhilfe (ab- und anstecken oder `systemctl --user restart wirep
 4. Mitgelieferte Übung durchspielen; Sicherung von einem Linux-Rechner laden; Kontra schließen und wieder öffnen.
 5. Mit einer älteren Version als der in `versions.json` (oder `--update-answer`): die Startseite zeigt den Hinweis mit Link; „×“ blendet ihn aus, der Schalter „Nach neuen Versionen suchen“ in den Einstellungen schaltet die Anfrage ab. Ohne Netz kein Hinweis und keine Verzögerung.
 6. Kontra entfernen (Einstellungen > Apps oder Startmenü).
-Erwartet: eine Warnung von SmartScreen ist bekannt (Signierung zurückgestellt), keine Frage nach Adminrechten; das Interface steht mit seinem
+Erwartet: eine Warnung von SmartScreen ist bekannt (Signierung zurückgestellt, abweichend von P8 „ohne Warnung“), keine Frage nach Adminrechten; das Interface steht mit seinem
 Windows-Namen in der Liste; Latenz mit ASIO ≤ 20 ms (LH-NF-01), mit WASAPI gemessen und genannt; Daten in
 `%APPDATA%\Kontra`, nach dem Neustart alles wie verlassen; die Sicherung bringt Stücke und Fortschritt; nach dem
-Entfernen bleibt nur der Datenordner; der Hinweis erscheint nur bei einer neueren Version. Bis Win5: in der KVM-Maschine des Eigentümers mit dem Paket aus der CI.
+Entfernen bleibt nur der Datenordner; der Hinweis erscheint nur bei einer neueren Version. Vor dem Release: mit dem Paket aus der CI statt von der Landing Page.
 
 ## B. Spielen und Üben
 

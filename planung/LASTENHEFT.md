@@ -38,7 +38,7 @@ Andere Instrumente werden nach 1.0 in einem eigenen Lastenheft-Nachtrag beschrie
 - **Kann:** gern, wenn Zeit ist.
 - Anforderungen tragen IDs `LH-<Bereich>-<Nr>`. IDs werden nie neu vergeben; gestrichene Anforderungen bleiben mit „entfällt“ stehen.
 - **Phase** bezieht sich auf die Roadmap im Konzept: 0 Machbarkeit, 1 MVP (0.1), 2 Lernen, 3 Inhalte, 4 Bass komplett (1.0).
-- **Personas** P1 bis P7 aus [`PERSONAS.md`](PERSONAS.md).
+- **Personas** P1 bis P8 aus [`PERSONAS.md`](PERSONAS.md).
 
 ---
 
@@ -50,7 +50,7 @@ Andere Instrumente werden nach 1.0 in einem eigenen Lastenheft-Nachtrag beschrie
 2. Eigene Lieder (Guitar Pro, MIDI-Datei) mit Backing Track durchspielen, ohne Bewertung oder mit Bewertung.
 3. Schwierige Stellen gezielt üben: loopen, verlangsamen, schrittweise beschleunigen.
 4. Rückmeldung zu Tonhöhe und Timing pro Note, zuverlässig auch auf der tiefen B-Saite und auf bundlosen Bässen.
-5. Läuft offline, ohne Konto, unter Linux mit KDE Plasma; als Flatpak installierbar.
+5. Läuft offline, ohne Konto, unter Linux mit KDE Plasma (Hauptsystem) als Flatpak und unter Windows (Eigentümer, 23.12.2026; LH-NF-17).
 
 ### 2.2 Kann-Ziele (bis 1.0)
 
@@ -61,8 +61,7 @@ Andere Instrumente werden nach 1.0 in einem eigenen Lastenheft-Nachtrag beschrie
 - Andere Instrumente als Bass; mehrstimmige Erkennung über Audio.
 - Online-Konten, Cloud-Sync, Song-Shop, Streaming-Dienste, Multiplayer übers Netz.
 - Mitgelieferte lizenzierte Songs; Import von Rocksmith-CDLC (`.psarc`).
-- macOS, Android (nach 1.0). Windows gehört zu 0.1 (Eigentümer, 23.12.2026; LH-NF-17), Linux bleibt das
-  Hauptsystem.
+- macOS, Android (nach 1.0).
 - 3D-Highway (nach 1.0).
 
 ---
