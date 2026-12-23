@@ -5,7 +5,7 @@ import Kante
 
 // A new piece from a style (LH-BIB-14): style, difficulty, key, length and a variant. The same
 // choices always give the same piece; "Another variant" takes the next seed, so a piece that
-// does not please can be swapped for a sibling.
+// does not please can be swapped for a sibling. It opens with the choices of the last piece made.
 KanteDialog {
     id: dialog
 
@@ -35,6 +35,18 @@ KanteDialog {
     size: KanteDialog.Size.Small
     title: texts.t("library.gen.title")
     standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+    // The core keeps the choice of the last piece made; a cancelled change is dropped here.
+    onAboutToShow: {
+        var last = JSON.parse(ctl.choicesJson()).piece
+        style = styles.indexOf(last.style)
+        level = levels.indexOf(last.level)
+        key = last.key
+        length = lengths.indexOf(last.length)
+        variant = 0
+        // A click on a segment ends its binding: without this it went on showing that choice.
+        levelChoice.currentIndex = Qt.binding(function() { return dialog.level })
+        lengthChoice.currentIndex = Qt.binding(function() { return dialog.length })
+    }
     acceptText: texts.t("library.gen.make")
     onAccepted: {
         if (ctl.generatePiece(styles[style], levels[level], key, tempoBpm, variant, lengths[length])) {
@@ -82,6 +94,8 @@ KanteDialog {
             Layout.fillWidth: true
             title: dialog.texts.t("exercises.level")
             KanteSegmented {
+                id: levelChoice
+                objectName: "levelChoice"
                 Accessible.name: dialog.texts.t("exercises.level")
                 model: dialog.levels.map(function(l) { return dialog.texts.t("exercises.level." + l) })
                 currentIndex: dialog.level
@@ -103,6 +117,8 @@ KanteDialog {
             Layout.fillWidth: true
             title: dialog.texts.t("library.gen.length")
             KanteSegmented {
+                id: lengthChoice
+                objectName: "lengthChoice"
                 Accessible.name: dialog.texts.t("library.gen.length")
                 model: dialog.lengths.map(function(l) { return dialog.texts.t("library.gen.length." + l) })
                 currentIndex: dialog.length

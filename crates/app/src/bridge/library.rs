@@ -311,7 +311,7 @@ impl qobject::Controller {
         ) else {
             return false;
         };
-        match self.as_mut().core().generate_exercise(&spec) {
+        match self.as_mut().core().generate_chosen_piece(&spec) {
             Ok(path) => self.as_mut().open_file(&q(&path.to_string_lossy())),
             Err(e) => {
                 self.as_mut().show_error(&e);

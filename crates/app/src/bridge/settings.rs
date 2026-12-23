@@ -5,8 +5,8 @@ use core::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
 use kontra_appcore::{
-    Bass, Choice, Core, InstrumentChoice, Motion, PlayMarks, Pocket, StringColors, Style,
-    TuningPreset, View, Window,
+    Bass, Choice, InstrumentChoice, Motion, PlayMarks, Pocket, StringColors, Style, TuningPreset,
+    View, Window,
 };
 
 impl qobject::Controller {
@@ -71,9 +71,10 @@ impl qobject::Controller {
         picked
     }
 
-    /// The keys of every fixed choice, for the lists of the settings and the practice page.
+    /// The keys of every fixed choice, for the lists of the settings and the practice page,
+    /// and the last "new piece" choice.
     pub(super) fn choices_json(&self) -> QString {
-        q(&Core::choices_json())
+        q(&self.rust().core.choices_with_piece())
     }
 
     pub(super) fn change_style(mut self: Pin<&mut Self>, style: &QString) {

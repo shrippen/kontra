@@ -179,7 +179,7 @@ an der Trefferquote.
 3. Thomas: einen Ordner auf einem langsamen oder nicht eingehängten Laufwerk verknüpfen, dann abziehen.
 4. Lea: nur „Übungen“ und „Alle Stücke“; Suche nach einem Wort aus dem Titel.
 5. Sam (P7): Baum, Spaltenköpfe, Gruppenüberschriften, „Stücke hinzufügen ▾“ (Pfeile, Enter, Esc) und die Zeilenmenüs „…“ nur mit Tastatur und Screenreader, 200 %; in schmalem Fenster steht die Quelle als Auswahlfeld statt des Baums.
-6. Jens: „Stücke hinzufügen ▾“ → „Neues Stück generieren …“: Stil, Schwierigkeit, Tonart, Länge „Lang“, „Andere Variante“ zweimal (Variante 2), „Generieren“; das Stück öffnet, steht danach unter „Generiert“. Dieselben Einstellungen erzeugen dasselbe Stück.
+6. Jens: „Stücke hinzufügen ▾“ → „Neues Stück generieren …“: Stil, Schwierigkeit, Tonart, Länge „Lang“, „Andere Variante“ zweimal (Variante 2), „Generieren“; das Stück öffnet, steht danach unter „Generiert“. Dieselben Einstellungen erzeugen dasselbe Stück. Beim nächsten Öffnen, auch nach einem Neustart, stehen Stil bis Länge wie beim letzten „Generieren“, die Variante wieder auf 0.
 7. Jens: eine Datei und einen Ordner aus dem Dateimanager auf die Bibliothek ziehen: die Fläche „Loslassen zum Hinzufügen“ erscheint, die Datei öffnet (mehrere gehen in die Bibliothek), der Ordner steht im Baum. „Download …“ öffnet die Suche im Netz als Dialog (J-B6), „Datei öffnen …“ den Dateidialog.
 8. Lea: eine Setliste im Baum wählen: Stücke in Reihenfolge, verschieben, entfernen, hinzufügen, löschen (zweistufig); „+ Neue Setliste“ legt eine an und zeigt sie.
 9. Jens: an einem Stück „…“ → „Umbenennen“, Namen tippen, Enter; das Stück suchen, die Datei erneut importieren, Kontra neu starten; dann erneut umbenennen, mit Esc abbrechen; zuletzt das Feld leeren, Enter.
