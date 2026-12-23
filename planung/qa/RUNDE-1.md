@@ -48,7 +48,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 ### Q1-03 Haken für Ausgelassenes
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T1, T2.
 - **Getan:** „Latenz“ ohne Messung mit „Weiter“ verlassen; eine Lektion mit unbeantworteter
-  Prüffrage über „Fertig“ verlassen.
+  Prüffrage über „Fertig“ verlassen (beim Nachprüfen, nicht von Lea).
 - **Gesehen:** „Latenz“ mit grünem Haken und „Alles bereit.“; die Lektion gilt als gelernt.
 - **Erwartet:** Ein Haken heißt „geschafft“.
 - **Beleg:** lea/004, 009, 016; nach4/003 bis 006.
