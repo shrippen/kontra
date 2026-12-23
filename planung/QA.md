@@ -55,7 +55,7 @@ Erwartet: Anweisung in Worten („etwas höher drehen“) und Symbol; Erfolg pro
 2. Nach vier Klicks Vorzähler acht Anschläge mit +40 ms Versatz einspeisen.
 3. Modus „Durchlauf“, pünktlich gespielte Aufnahme einspeisen.
 4. PipeWire-Quantum auf 2048 setzen, Kontra neu starten.
-Erwartet: gemessene Latenz ≈ 40 ms angezeigt, daneben „auf den Klick gemessen, enthält deine Neigung“; danach Bewertung pünktlich (±5 ms); bei Quantum 2048 Hinweis mit Wert und Anleitung. Während der Messung zählt die Seite mit („Vorzähler 3“, „Schlag 4 von 8“).
+Erwartet: gemessene Latenz ≈ 40 ms angezeigt, daneben „auf den Klick gemessen, enthält deine Neigung (früh oder spät)“; danach Bewertung pünktlich (±5 ms); bei Quantum 2048 Hinweis mit Wert und Anleitung. Während der Messung zählt die Seite mit („Vorzähler 3“, „Schlag 4 von 8“).
 5. (P2 Jens, Interface) „Mit Kabel messen“: Kabel vom Kopfhörer-Ausgang in den Eingang; die Töne kommen 20 ms später zurück.
 6. Bass wieder einstecken, „Auf den Klick spielen“, jeder Anschlag 15 ms vor dem Klick.
 7. Ziel „Auf den Punkt“, ein Lied mit derselben Neigung; dann Ziel „Frei“.
