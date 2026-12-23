@@ -154,6 +154,9 @@ RowLayout {
             }
             Row {
                 visible: practice.hasChordSymbols && chordTip.entry !== null
+                // Keeps its room when a low window shows no staff: `shownView` depends on it.
+                opacity: practice.shownView === "tab" ? 0 : 1
+                enabled: opacity > 0
                 spacing: KanteStyle.unit(4)
                 QQC2.Label {
                     anchors.verticalCenter: parent.verticalCenter

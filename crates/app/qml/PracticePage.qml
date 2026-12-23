@@ -29,8 +29,8 @@ Kirigami.Page {
         }
         return found
     }
-    // Chord symbols stand over the notation only.
-    readonly property bool hasChordSymbols: (ctl.view === "notation" || shownView === "combined") && bars.some(function(b) { return b.chord })
+    // Chord symbols stand over the notation only. Not `shownView`: their line takes room it depends on.
+    readonly property bool hasChordSymbols: (ctl.view === "notation" || ctl.view === "combined") && bars.some(function(b) { return b.chord })
     property var bars: JSON.parse(ctl.barsJson)
     // The notation view: the same notes as written for bass, rests, key signature.
     property var staff: JSON.parse(ctl.staffJson)

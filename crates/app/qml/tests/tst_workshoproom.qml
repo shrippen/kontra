@@ -161,6 +161,27 @@ Item {
             compare(findChild(high, "tabStaff").visible, false)
         }
 
+        // Review #398: the line that explains chord symbols came and went with the staff, which
+        // changed the room that decides about the staff: the window froze at some heights.
+        function test_combinedSettlesAtEveryHeight_data() {
+            return [{ tag: "play, wide", mode: "play", width: 1100 },
+                    { tag: "workshop, wide", mode: "workshop", width: 1100 },
+                    { tag: "play, narrow", mode: "play", width: 720 }]
+        }
+        function test_combinedSettlesAtEveryHeight(data) {
+            var bars = root.ctl.barsJson
+            root.ctl.barsJson = JSON.stringify([
+                { time: 0, number: 1, chord: "Am" }, { time: 2, number: 2 },
+                { time: 4, number: 3 }, { time: 6, number: 4 }])
+            root.ctl.mode = data.mode
+            for (var height = 600; height <= 900; height += 10) {
+                var page = pageAt(data.width, height, "combined")
+                verify(["tab", "combined"].indexOf(page.shownView) >= 0)
+            }
+            root.ctl.mode = "workshop"
+            root.ctl.barsJson = bars
+        }
+
         // Side by side the meter keeps its width whatever the advice says, and no advice is cut
         // (review #398: 207 to 442 px, the laptop's advice without its end).
         function test_adviceFitsBesideTheMeter_data() {
