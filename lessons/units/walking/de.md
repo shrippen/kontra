@@ -17,7 +17,7 @@ Walking Bass über Dm7, G7 und Cmaj7.
 ::: practice bundled=27 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=beat-one
 Was spielst du im Walking Bass meist auf der 1?
 - [x] den Grundton des Akkords
 - [ ] die Septime

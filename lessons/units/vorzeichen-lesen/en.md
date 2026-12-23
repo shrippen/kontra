@@ -17,7 +17,7 @@ F major, one flat at the start. View "Notation".
 ::: practice bundled=14 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=how-long
 How long does an accidental before a single note hold?
 - [ ] only for that note
 - [x] until the end of the bar

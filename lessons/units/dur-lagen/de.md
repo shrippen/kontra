@@ -24,7 +24,7 @@ G-Dur in dieser Lage, dann D-Dur mit derselben Form: Grundton am fünften Bund d
 ::: practice bundled=116 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=root-finger
 Mit welchem Finger greifst du in dieser Form den Grundton?
 - [ ] Zeigefinger
 - [x] Mittelfinger

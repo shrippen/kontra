@@ -19,7 +19,7 @@ Zupf eine leere Saite und lies das Stimmgerät ab.
 - Eine Saite nach der anderen, danach noch einmal alle prüfen.
 
 ## Prüfen
-::: question
+::: question id=too-low
 Die A-Saite klingt zu tief. Was tust du?
 - [x] Die Saite straffer drehen, bis das Stimmgerät A zeigt.
 - [ ] Die Saite lockern.

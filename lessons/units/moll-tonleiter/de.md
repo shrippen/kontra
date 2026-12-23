@@ -23,7 +23,7 @@ A-Moll, auf und ab.
 ::: practice bundled=17 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=relative-major
 Welche Dur-Tonart hat dieselben Töne wie A-Moll?
 - [x] C-Dur
 - [ ] A-Dur

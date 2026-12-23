@@ -22,7 +22,7 @@ Triads over I-IV-V in G: root, third, fifth for each chord.
 ::: practice bundled=57 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=major-notes
 Which notes make a major triad?
 - [x] root, major third, fifth
 - [ ] root, minor third, fifth

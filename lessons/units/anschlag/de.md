@@ -23,7 +23,7 @@ Viertel auf der leeren A-Saite zum Schlagzeug. Hier zählt nur, wann du anschlä
 ::: practice bundled=2 speeds="70 85 100" goal=timing
 
 ## Prüfen
-::: question
+::: question id=finger-rest
 Wohin geht der Finger nach dem Anschlag?
 - [ ] Vom Bass weg nach oben.
 - [x] Er bleibt auf der nächsttieferen Saite liegen.

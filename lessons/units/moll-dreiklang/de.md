@@ -18,7 +18,7 @@ Dreiklänge über eine Moll-Kadenz in A-Moll.
 ::: practice bundled=58 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=a-minor
 Welcher Ton macht aus A-Dur A-Moll?
 - [ ] E wird zu E♭
 - [x] C♯ wird zu C

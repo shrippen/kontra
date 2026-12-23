@@ -24,13 +24,13 @@ Arpeggios over I-V-vi-IV in D: Dmaj7, A7, Bm7, Gmaj7.
 ::: practice bundled=67 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=slash-bass
 What does the bass play over C/E?
 - [ ] C
 - [x] E
 - [ ] G
 :::
-::: question
+::: question id=minor-seventh
 What does Dm7 mean?
 - [x] D minor with a minor seventh
 - [ ] D major with a major seventh

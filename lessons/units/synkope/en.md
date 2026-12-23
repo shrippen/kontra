@@ -19,7 +19,7 @@ Tresillo over I-V-vi-IV in A. Slowly at first, until the notes between the beats
 ::: practice bundled=72 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=place
 Where does syncopation lie?
 - [ ] always on 1
 - [x] between the beats, for example on the "and"

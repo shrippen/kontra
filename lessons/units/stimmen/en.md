@@ -19,7 +19,7 @@ Pluck an open string and read the tuner.
 - One string after the other, then check all of them once more.
 
 ## Check
-::: question
+::: question id=too-low
 The A string sounds too low. What do you do?
 - [x] Tighten the string until the tuner shows A.
 - [ ] Loosen the string.

@@ -26,7 +26,7 @@ Then staccato: every note is an eighth, followed by an eighth rest. Relax the fr
 ::: practice bundled=151 speeds="60 75 90"
 
 ## Check
-::: question
+::: question id=fretting-hand
 How does the fretting hand stop a fretted note?
 - [x] It relaxes but stays on the string.
 - [ ] It pulls the finger away quickly.

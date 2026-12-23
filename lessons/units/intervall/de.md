@@ -17,7 +17,7 @@ Septime (7), Oktave (8). Sekunde, Terz, Sexte und Septime gibt es groß und klei
 auseinander; Quarte, Quinte und Oktave heißen rein.
 
 ## Prüfen
-::: question
+::: question id=measures
 Was misst ein Intervall?
 - [ ] Wie laut zwei Töne sind.
 - [x] Den Abstand zweier Töne in Halbtönen.

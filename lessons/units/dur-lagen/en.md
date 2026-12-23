@@ -23,7 +23,7 @@ G major in this position, then D major with the same shape: root at the fifth fr
 ::: practice bundled=116 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=root-finger
 Which finger frets the root in this shape?
 - [ ] index finger
 - [x] middle finger

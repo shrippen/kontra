@@ -29,13 +29,13 @@ Ein Groove mit Pausen auf dem tiefen E. Hier zählt nur, wann du anschlägst, ni
 ::: practice bundled=46 speeds="70 85 100" goal=timing
 
 ## Prüfen
-::: question
+::: question id=half-note
 Wie viele Schläge dauert eine halbe Note?
 - [ ] einen
 - [x] zwei
 - [ ] vier
 :::
-::: question
+::: question id=rest
 Was tust du in einer Pause?
 - [ ] Den letzten Ton weiterklingen lassen.
 - [x] Weiterzählen, ohne zu spielen.

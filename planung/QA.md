@@ -412,14 +412,17 @@ Zeile per Tab und Umschalt+Tab erreichbar. Eine Auswahl ohne Begriff (Funk) zeig
 **J-G3 Wiederholen** · Persona: P1 Lea · Phase 2 · LH-LRN-10
 1. Prüffragen von Kapitel 1, eine falsch.
 2. Drei Tage später (Datum fortgeschrieben) die Startseite öffnen.
+3. Mit Antworten aus einem Stand ohne Fragen-Kennungen starten (`learning.json` mit Schlüsseln „Lektion/Seite/Block“).
 Erwartet: fällige Fragen stehen auf der Startseite (Karte „Wiederholen“, Seite „Wiederholen“ fragt sie einzeln ab, mit
 der Lektion, aus der sie stammen); die falsche kommt früher (nach einem Tag, richtige nach drei); „Kann ich schon“ (Lernen,
-je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Test:
+je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Die alten Antworten
+bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lektion (#433). Test:
 `tests/journeys/g3_review.rs`.
 
 **J-G4 Eigene Lektion** · Persona: P4 Thomas · Phase 3 · LH-LRN-11
 1. Lektion nach der Formatbeschreibung schreiben, in Kontra öffnen, am Beamer (1280×720) zeigen.
-Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt.
+Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt, auch eine fehlende oder doppelte
+Fragen-Kennung.
 
 **J-G5 Kurs nachladen** · Personas: P2 Jens, P7 Sam · Phase 4 · LH-LRN-14
 1. Jens: Kurs-Adresse eines Anbieters eingeben oder die heruntergeladene `.kontrakurs` öffnen (Lernen → „Kurs
@@ -430,6 +433,8 @@ Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt.
 Erwartet: Kurs erscheint neben dem Bass-Kurs; Video mit Untertiteln, Text darunter lesbar; ohne Netz bleibt ein
 heruntergeladener Kurs nutzbar, ein Stream-Video sagt, dass es Netz braucht; der Lernstand gemeinsamer Lektionen gilt.
 Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhanden: 1)“, „schon da“ oder „ältere“); Entfernen fragt erst; danach lernt Jens den Bass-Kurs, nach dem erneuten Hinzufügen steht sein Lernstand wieder da.
+Ein schon hinzugefügter Kurs ohne Fragen-Kennungen fehlt nicht still: Beim Start nennt ein Hinweis Datei, Zeile und
+Paket.
 
 **J-G6 Kurs bauen** · Persona: P4 Thomas · Phase 4 · LH-LRN-15
 1. In der Kurswerkstatt einen Kurs anlegen, zwei Lektionen schreiben (eine mit Fehler im Format), Vorschau ansehen.
@@ -438,7 +443,7 @@ Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhan
 4. Lernen → „Kursordner live öffnen …“ mit dem ungepackten Ordner, eine Lektion öffnen und ihre Übung kurz spielen; im
    Editor ihren Text ändern und speichern, dann einen Fehler hineinschreiben und speichern; „Ordner schließen“
    (LH-LRN-21).
-Erwartet: Fehler mit Datei und Zeile; die Vorschau sieht aus wie in Kontra; das Paket lädt ohne Befund. Die geänderte
+Erwartet: Fehler mit Datei und Zeile (auch eine Frage ohne oder mit doppelter Kennung); die Vorschau sieht aus wie in Kontra; das Paket lädt ohne Befund. Die geänderte
 Lektion erscheint nach dem Speichern ohne Packen (binnen einer Sekunde); der Fehler steht mit Datei und Zeile über der
 Lektion, die letzte lesbare Fassung bleibt sichtbar; gesehene Seiten, Antworten und Läufe der Übung werden im Live-Ordner
 nicht gespeichert (Fortschritt bleibt leer); nach dem Schließen gilt wieder der hinzugefügte Kurs.

@@ -14,6 +14,8 @@
 //! :::
 //! ```
 
+mod id;
+
 use super::tones::tones;
 use super::{
     Block, Chapter, Course, Doc, ExerciseRef, Goal, Lang, LessonError, Page, Practice, Question,
@@ -22,7 +24,7 @@ use super::{
 use crate::exercise::Breath;
 use kontra_model::read_note;
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const TITLE: &str = "# ";
 const PAGE: &str = "## ";
@@ -48,6 +50,7 @@ const PRACTICE_KEYS: &[&str] = &[
 ];
 const VIDEO_KEYS: &[&str] = &["src", "subtitles"];
 const VARIANT_KEYS: &[&str] = &["for"];
+const QUESTION_KEYS: &[&str] = &["id"];
 
 /// Header of a unit file.
 #[derive(Debug, Default)]
@@ -241,6 +244,8 @@ struct Reader<'a> {
     file: &'a str,
     lines: Vec<&'a str>,
     pos: usize,
+    /// Question ids seen so far.
+    ids: BTreeSet<String>,
 }
 
 impl<'a> Reader<'a> {
@@ -249,6 +254,7 @@ impl<'a> Reader<'a> {
             file,
             lines: text.lines().collect(),
             pos: 0,
+            ids: BTreeSet::new(),
         }
     }
 
@@ -386,15 +392,7 @@ impl<'a> Reader<'a> {
     /// One ":::" block; `rest` is its name and attributes, `line` its line number.
     fn directive(&mut self, rest: &str, line: usize) -> Result<Block, LessonError> {
         let (name, attrs) = rest.split_once(' ').unwrap_or((rest, ""));
-        let keys: &[&str] = match name {
-            "figure" => FIGURE_KEYS,
-            "listen" => LISTEN_KEYS,
-            "try" => TRY_KEYS,
-            "practice" => PRACTICE_KEYS,
-            "video" => VIDEO_KEYS,
-            "variant" => VARIANT_KEYS,
-            _ => &[],
-        };
+        let keys = keys_of(name);
         let attrs = attributes(attrs)
             .and_then(|a| only(a, keys))
             .map_err(|r| self.err_at(line, &r))?;
@@ -447,13 +445,13 @@ impl<'a> Reader<'a> {
                 }
                 Ok(Block::Hint(spans))
             }
-            "question" => self.question(line),
+            "question" => self.identified(&attrs, line),
             _ => Err(self.err_at(line, &format!("unknown block {name}"))),
         }
     }
 
     /// A question body: prompt lines, then options "- [x] right" and "- [ ] wrong", then ":::".
-    fn question(&mut self, line: usize) -> Result<Block, LessonError> {
+    fn question(&mut self, id: String, line: usize) -> Result<Block, LessonError> {
         let mut prompt = Vec::new();
         let mut options = Vec::new();
         let mut answer = None;
@@ -510,10 +508,25 @@ impl<'a> Reader<'a> {
             return Err(self.err_at(line, "a question needs a prompt and two options"));
         }
         Ok(Block::Question(Question {
+            id,
             prompt,
             options,
             answer,
         }))
+    }
+}
+
+/// The attributes block `name` takes.
+fn keys_of(name: &str) -> &'static [&'static str] {
+    match name {
+        "figure" => FIGURE_KEYS,
+        "listen" => LISTEN_KEYS,
+        "try" => TRY_KEYS,
+        "practice" => PRACTICE_KEYS,
+        "video" => VIDEO_KEYS,
+        "variant" => VARIANT_KEYS,
+        "question" => QUESTION_KEYS,
+        _ => &[],
     }
 }
 
@@ -781,7 +794,7 @@ Am Bass:
 :::
 
 ## Prüfen
-::: question
+::: question id=q
 Wie viele Halbtöne hat die kleine Septime?
 - [ ] 9
 - [x] 10
@@ -903,7 +916,7 @@ Wie viele Halbtöne hat die kleine Septime?
         let markup = "# T\nid: t\n\n## P\nein **offenes Wort\n";
         assert_eq!(unit("u/de.md", markup).unwrap_err().line, 5);
 
-        let two = "# T\nid: t\n## P\n::: question\nQ?\n- [x] a\n- [x] b\n:::\n";
+        let two = "# T\nid: t\n## P\n::: question id=q\nQ?\n- [x] a\n- [x] b\n:::\n";
         assert_eq!(unit("u/de.md", two).unwrap_err().line, 7);
         // Review #122: a hint box shows plain text; a link in it could not be followed.
         let link = "# T\nid: t\n## P\n::: hint\nSiehe [[bund]].\n:::\n";
@@ -934,14 +947,14 @@ Wie viele Halbtöne hat die kleine Septime?
     /// Review #119: a question without its ":::" swallowed the next page as prompt text.
     #[test]
     fn a_question_ends_before_the_next_page() {
-        let open = "# T\nid: t\n\n## P\n::: question\nQ?\n- [x] a\n- [ ] b\n\n## Q\nText.\n";
+        let open = "# T\nid: t\n\n## P\n::: question id=q\nQ?\n- [x] a\n- [ ] b\n\n## Q\nText.\n";
         let e = unit("u/de.md", open).unwrap_err();
         assert_eq!(
             (e.line, e.reason.as_str()),
             (10, "question not closed with :::")
         );
 
-        let late = "# T\nid: t\n\n## P\n::: question\nQ?\n- [x] a\n- [ ] b\nmehr\n:::\n";
+        let late = "# T\nid: t\n\n## P\n::: question id=q\nQ?\n- [x] a\n- [ ] b\nmehr\n:::\n";
         let e = unit("u/de.md", late).unwrap_err();
         assert_eq!(
             (e.line, e.reason.as_str()),

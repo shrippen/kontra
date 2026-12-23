@@ -20,7 +20,7 @@ Now E and the fifth B.
 ::: try root=E steps="0 7"
 
 ## Check
-::: question
+::: question id=fourth-steps
 How many semitones does a fourth have?
 - [ ] four
 - [x] five

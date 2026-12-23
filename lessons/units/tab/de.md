@@ -21,7 +21,7 @@ Spiel auf der E-Saite 0, 3, 5.
 ::: try root=E steps="0 3 5" string=E
 
 ## Prüfen
-::: question
+::: question id=zero
 Was bedeutet die 0 auf der untersten Linie?
 - [x] Die tiefste Saite leer anschlagen.
 - [ ] Nicht spielen.

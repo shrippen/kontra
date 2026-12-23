@@ -9,6 +9,7 @@
 //! ```
 
 mod learned;
+mod upgrade;
 use crate::bundled::plan_number;
 use crate::{ear, exercise, unix_now, Core, Language, PieceVariety};
 use kontra_session::lesson::{Block, Doc, ExerciseRef, Lang, Practice, Span, Tones};
@@ -202,7 +203,8 @@ impl Core {
         let open: Vec<Value> = QuestionRef::all(&key, &doc)
             .iter()
             .filter(|q| !state.settled(q))
-            .map(|q| json!({ "page": q.page, "block": q.block }))
+            .filter_map(|q| q.at(&doc))
+            .map(|(page, block)| json!({ "page": page, "block": block }))
             .collect();
         json!({
             "id": unit.id,
@@ -388,7 +390,7 @@ impl Core {
         };
         let answer = if right { Answer::Right } else { Answer::Wrong };
         let key = learning.state_key(unit);
-        state.answer(&QuestionRef::new(&key, page, block), answer, now);
+        state.answer(&QuestionRef::new(&key, &question.id), answer, now);
         if let Some(doc) = learning.doc(&unit.texts, self.learn_lang()) {
             state.finish(&key, &doc, now);
         }
@@ -435,15 +437,12 @@ impl Core {
                     .unit(id)
                     .filter(|u| learning.fits(&u.scope) && learning.state_key(u) == q.unit)?;
                 let doc = learning.doc(&unit.texts, lang)?;
-                let block = doc.pages.get(q.page)?.blocks.get(q.block)?;
-                let Block::Question(_) = block else {
-                    return None;
-                };
+                let (page, block) = q.at(&doc)?;
                 Some(json!({
                     "lesson": { "id": unit.id, "title": doc.title },
-                    "page": q.page,
-                    "block": q.block,
-                    "question": self.block_json(block),
+                    "page": page,
+                    "block": block,
+                    "question": self.block_json(&doc.pages[page].blocks[block]),
                 }))
             })
             .collect()
@@ -537,11 +536,12 @@ impl Core {
             let key = learning.state_key(unit);
 
             for at in QuestionRef::all(&key, &doc) {
+                let (page, block) = at.at(&doc).unwrap_or_default();
                 let question = json!({
                     "lesson": { "id": unit.id, "title": doc.title },
-                    "page": at.page,
-                    "block": at.block,
-                    "question": self.block_json(&doc.pages[at.page].blocks[at.block]),
+                    "page": page,
+                    "block": block,
+                    "question": self.block_json(&doc.pages[page].blocks[block]),
                 });
                 questions.push((at, question));
             }

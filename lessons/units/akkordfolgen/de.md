@@ -25,7 +25,7 @@ Viertel über I-V-vi-IV in G.
 ::: practice bundled=49 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=minor-degrees
 Welche Stufen sind in Dur Moll-Akkorde?
 - [ ] I, IV und V
 - [x] ii, iii und vi

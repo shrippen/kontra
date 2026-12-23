@@ -16,7 +16,7 @@ Dead Notes auf einem Akkord in A. Kontra bewertet hier den Zeitpunkt; der Klick 
 ::: practice bundled=61 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=tab-sign
 Wie steht eine Dead Note im Tab?
 - [ ] als 0
 - [x] als x

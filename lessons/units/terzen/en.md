@@ -18,13 +18,13 @@ Now A and the minor third C.
 ::: try root=A steps="0 3"
 
 ## Check
-::: question
+::: question id=minor-steps
 How many semitones does a minor third have?
 - [ ] two
 - [x] three
 - [ ] four
 :::
-::: question
+::: question id=major-sound
 Which third sounds major?
 - [x] the major one
 - [ ] the minor one

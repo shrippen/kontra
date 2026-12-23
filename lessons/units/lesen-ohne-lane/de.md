@@ -15,7 +15,7 @@ C-Dur zügiger, nur aus den Noten.
 ::: practice bundled=13 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=look-ahead
 Wohin schaust du beim Lesen am besten?
 - [ ] auf die Note, die gerade klingt
 - [x] einen Takt voraus

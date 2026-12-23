@@ -23,7 +23,7 @@ Grundton und Quinte auf einem Akkord in A, dann über I-IV-V in D.
 ::: practice bundled=53 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=fifth-steps
 Wie viele Halbtöne liegt die Quinte über dem Grundton?
 - [ ] fünf
 - [x] sieben

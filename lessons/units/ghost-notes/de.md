@@ -16,7 +16,7 @@ Ghost Notes auf einem Akkord in E.
 ::: practice bundled=44 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=sound
 Wie klingt eine Ghost Note?
 - [ ] lauter als die anderen Töne
 - [x] sehr leise und kurz

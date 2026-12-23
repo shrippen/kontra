@@ -22,13 +22,13 @@ Erst Moll-Pentatonik in A, dann Dur-Pentatonik in G.
 ::: practice bundled=51 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=note-count
 Wie viele Töne hat eine Pentatonik?
 - [x] fünf
 - [ ] sechs
 - [ ] sieben
 :::
-::: question
+::: question id=left-out
 Was fehlt der Moll-Pentatonik gegenüber der Moll-Tonleiter?
 - [ ] Grundton und Quinte
 - [x] die 2 und die b6

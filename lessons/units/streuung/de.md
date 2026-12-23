@@ -17,7 +17,7 @@ Achtel über I-IV-V in E, das Tempo steigt von 80 auf 110 BPM. Halt die Streuung
 ::: practice bundled=78 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=small-spread
 Was bedeutet eine kleine Streuung?
 - [ ] dass du genau auf dem Schlag spielst
 - [x] dass deine Töne gleichmäßig sitzen

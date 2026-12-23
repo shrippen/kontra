@@ -98,7 +98,8 @@ Durchläufe kommen dazu) oder ersetzt alles. Ungültige Dateien ändern nichts.
 
 Ein Kurs eines Anbieters zum Hinzufügen (LH-LRN-14): ein Zip, entpackt der Ordner, den der Autor bearbeitet.
 MIME-Typ: `application/x-kontrakurs`; Kontra öffnet ihn mit der Vorschau, nichts wird ohne Bestätigung hinzugefügt.
-Lektionsformat wie die mitgelieferten Kurse (`lessons/README.md`).
+Lektionsformat wie die mitgelieferten Kurse (`lessons/README.md`). Jede Prüffrage braucht eine Kennung
+(`::: question id=…`); ein Kurs ohne wird nicht geladen, Kontra nennt Datei und Zeile.
 
 ```text
 kurs.kontrakurs

@@ -96,6 +96,22 @@ impl CourseStore {
         packs
     }
 
+    /// The added courses `load` leaves out, with why: a damaged file, or one made for another
+    /// version of the lesson format.
+    pub fn unread(&self) -> Vec<(PathBuf, CourseError)> {
+        let Ok(entries) = fs::read_dir(&self.dir) else {
+            return Vec::new();
+        };
+        let mut unread: Vec<(PathBuf, CourseError)> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT))
+            .filter_map(|p| Some((p.clone(), CoursePack::open(&p).err()?.into())))
+            .collect();
+        unread.sort_by(|a, b| a.0.cmp(&b.0));
+        unread
+    }
+
     /// Reads the package at `path` and what does not fit, before anything is added.
     pub fn preview(path: &Path) -> Result<(CoursePack, Vec<String>), CourseError> {
         let pack = CoursePack::open(path)?;

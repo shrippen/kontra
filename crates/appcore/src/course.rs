@@ -243,7 +243,7 @@ impl Core {
             .unwrap_or_default()
     }
 
-    fn course_error(&self, e: &CourseError) -> String {
+    pub(crate) fn course_error(&self, e: &CourseError) -> String {
         match e {
             CourseError::Problems(p) => {
                 self.tr("courses.problems", &[("count", p.len().to_string())])

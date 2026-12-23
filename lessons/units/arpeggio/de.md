@@ -19,7 +19,7 @@ Dreiklänge über I-V-vi-IV in F, jeder Akkord als Arpeggio.
 ::: practice bundled=68 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=meaning
 Was ist ein Arpeggio?
 - [ ] ein Akkord, dessen Töne gleichzeitig klingen
 - [x] die Töne eines Akkords nacheinander

@@ -15,7 +15,7 @@ Offbeat groove over I-V-vi-IV in C.
 ::: practice bundled=92 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=first-step
 How is it best to start on a new chord progression?
 - [x] with the roots only
 - [ ] with passing notes

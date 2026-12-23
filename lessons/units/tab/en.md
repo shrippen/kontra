@@ -21,7 +21,7 @@ On the E string, play 0, 3, 5.
 ::: try root=E steps="0 3 5" string=E
 
 ## Check
-::: question
+::: question id=zero
 What does the 0 on the bottom line mean?
 - [x] Pluck the lowest string open.
 - [ ] Do not play.

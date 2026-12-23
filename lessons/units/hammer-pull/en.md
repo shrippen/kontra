@@ -15,7 +15,7 @@ Pluck A, B by hammer-on, A by pull-off.
 ::: try root=A steps="0 2 0" string=E
 
 ## Check
-::: question
+::: question id=pull-off
 What does a pull-off do?
 - [ ] a higher note without plucking
 - [x] a lower note without plucking

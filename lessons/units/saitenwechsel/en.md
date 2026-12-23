@@ -22,7 +22,7 @@ Root and fifth over a 12-bar blues in A: two strings in turn.
 ::: practice bundled=64 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=thumb
 What does the thumb do while you play the A string?
 - [ ] It stays on the pickup.
 - [x] It rests on the E string and mutes it.
