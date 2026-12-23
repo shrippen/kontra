@@ -105,7 +105,7 @@ FocusScope {
                 height: row.height
                 color: chosen ? KanteStyle.accentColor : (hover.hovered ? KanteStyle.cardColor : KanteStyle.backgroundColor)
                 border.width: KanteStyle.borderWidth
-                border.color: chosen ? KanteStyle.accentColor : KanteStyle.frameColor
+                border.color: chosen ? KanteStyle.accentColor : KanteStyle.controlFrameColor
                 Behavior on color { ColorAnimation { duration: KanteStyle.durationFast } }
 
                 Column {
@@ -125,7 +125,8 @@ FocusScope {
                         width: Math.min(implicitWidth, cell.width - KanteStyle.unit(6))
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
-                        text: picker.nameOf(cell.level)
+                        text: KanteStyle.caps(picker.nameOf(cell.level), font)
+                        Accessible.name: picker.nameOf(cell.level)
                         font: picker.tight ? picker.tightFont : KanteStyle.labelFont()
                         color: cell.chosen ? cell.ink : KanteStyle.mutedTextColor
                     }
