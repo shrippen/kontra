@@ -32,7 +32,7 @@ crates/cli/src/korpus.rs	measure	length=86
 crates/cli/src/korpus.rs	run	ccn=21 length=87
 crates/cli/src/live.rs	practice	ccn=17 length=93
 crates/cli/src/main.rs	main	ccn=16
-crates/content/src/build.rs	arrangement	length=87
+crates/content/src/build.rs	arrangement	length=91
 crates/content/src/exercise.rs	-	lines=2447
 crates/content/src/exercise.rs	hits	ccn=16 length=81
 crates/content/src/exercise.rs	key	ccn=20
@@ -45,7 +45,7 @@ crates/content/src/exercise/piece_render.rs	render_checked	ccn=19 length=127
 crates/content/src/exercise/piece_render.rs	segment_tones	ccn=17
 crates/content/src/exercise/plan.rs	bundled_specs	length=193
 crates/content/src/exercise/song.rs	built	length=138
-crates/content/src/gp/binary.rs	-	lines=904
+crates/content/src/gp/binary.rs	-	lines=912
 crates/content/src/gp/binary.rs	bar_head	ccn=32
 crates/content/src/gp/binary.rs	beat	ccn=29
 crates/content/src/gp/binary.rs	beat_effects	ccn=19
@@ -66,12 +66,12 @@ crates/content/src/lesson/parse.rs	question	ccn=19
 crates/content/src/lib.rs	import_bytes	ccn=16
 crates/content/src/midi.rs	parse	ccn=24 length=123 nesting=5
 crates/content/src/mscx.rs	voice	ccn=23 length=81
-crates/content/src/musicxml.rs	-	lines=832
+crates/content/src/musicxml.rs	-	lines=842
 crates/content/src/musicxml.rs	chord_suffix	ccn=25
 crates/content/src/musicxml.rs	measure	ccn=28 length=104
 crates/content/src/tab.rs	solve	nesting=5
 crates/content/src/xml.rs	parse	ccn=21
-crates/content/tests/common/mod.rs	-	lines=995
+crates/content/tests/common/mod.rs	-	lines=997
 crates/content/tests/common/mod.rs	gp5	ccn=24 length=118
 crates/content/tests/common/mod.rs	musicxml	length=230
 crates/content/tests/common/mod.rs	write_beat	ccn=16

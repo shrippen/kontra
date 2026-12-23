@@ -72,6 +72,10 @@ pub(crate) fn arrangement(score: &Score, index: usize) -> Result<Arrangement, Im
             note.techniques = raw.techniques.clone();
             notes.push((note, raw.legato));
         }
+        for (sounds, written) in part.swung.get(source).into_iter().flatten() {
+            let at = |offset: &u64| tick.saturating_add(*offset);
+            arrangement.swung.push((at(sounds), at(written)));
+        }
         for raw in drum_parts
             .iter()
             .filter_map(|p| p.bars.get(source))

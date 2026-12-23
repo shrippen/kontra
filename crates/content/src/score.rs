@@ -9,6 +9,7 @@
 //! .mscx/z ─┘
 //! ```
 
+use crate::swing::Swing;
 use kontra_model::{Feel, Judging, Pitch, Technique, TimeSignature};
 
 /// How a note connects to its neighbour on the same string without a new attack.
@@ -114,6 +115,8 @@ pub(crate) struct BarHead {
     pub(crate) tempos: Vec<(u64, f64)>,
     /// Key change at this bar in concert pitch (fifths, -7..=7); `None` keeps the previous key.
     pub(crate) key: Option<i8>,
+    /// How written eighths or sixteenths swing in this bar; `None` = straight.
+    pub(crate) swing: Option<Swing>,
 }
 
 impl BarHead {
@@ -129,6 +132,7 @@ impl BarHead {
             jumps: Vec::new(),
             tempos: Vec::new(),
             key: None,
+            swing: None,
         }
     }
 
@@ -168,6 +172,8 @@ pub(crate) struct Part {
     pub(crate) bass_hint: bool,
     /// Notes per bar, indexed like `Score::bars`; may be shorter.
     pub(crate) bars: Vec<Vec<RawNote>>,
+    /// Per bar the ticks that swing moved, as (sounds, written); empty without swing.
+    pub(crate) swung: Vec<Vec<(u64, u64)>>,
 }
 
 impl Part {
@@ -180,6 +186,7 @@ impl Part {
             percussion: false,
             bass_hint: false,
             bars: Vec::new(),
+            swung: Vec::new(),
         }
     }
 
@@ -210,7 +217,7 @@ pub(crate) struct Score {
     pub(crate) parts: Vec<Part>,
     /// Kontra's own exercises may be judged by time only (`TIMING_TEXT`).
     pub(crate) judging: Judging,
-    /// Kontra's own exercises may swing (`SHUFFLE_TEXT`).
+    /// Kontra's own exercises (`SHUFFLE_TEXT`) and swung scores (`swing`) may shuffle.
     pub(crate) feel: Feel,
 }
 

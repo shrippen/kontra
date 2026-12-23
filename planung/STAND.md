@@ -258,7 +258,6 @@ Stand unter Windows:
 Offen sonst:
 - Am Scarlett: Gain von Eingang 2 zurück (Aufnahme 9.11.: 1957 Samples in 10 s auf Vollaussteuerung);
   Direktmonitor aus, wenn „Bass hören“ an ist. J-A5 Schritt 6 und J-F3 Schritt 3 am Gerät spielen.
-- L11 (Shuffle aus importierten Dateien) ist eine Entwurfsfrage: Swing nur in der Zeit oder auch im Notenbild.
 - Mehrere Worktrees dürfen sich kein `CARGO_TARGET_DIR` teilen, wenn sie gleichzeitig bauen (10.11.: veraltete
   Artefakte, „cannot find function“).
 - PR-Agent scheiterte in dieser Nacht in jeder Runde („Failed to review PR“, je etwa 14 Minuten); alle Reviews

@@ -190,6 +190,9 @@ pub struct Arrangement {
     /// response, LH-LRN-19): their notes are played, not expected.
     #[serde(default)]
     pub calls: Vec<(u64, u64)>,
+    /// Off-beats that swing: (tick they sound at, tick they are written at), sorted.
+    #[serde(default)]
+    pub swung: Vec<(u64, u64)>,
 }
 
 impl Arrangement {
@@ -206,7 +209,15 @@ impl Arrangement {
             judging: Judging::default(),
             feel: Feel::default(),
             calls: Vec::new(),
+            swung: Vec::new(),
         }
+    }
+
+    /// Where the score writes what sounds at `tick`: a swung off-beat stands on its eighth.
+    pub fn written_tick(&self, tick: u64) -> u64 {
+        self.swung
+            .binary_search_by_key(&tick, |(sounds, _)| *sounds)
+            .map_or(tick, |i| self.swung[i].1)
     }
 
     /// True if `tick` lies in a call (LH-LRN-19): Kontra plays, nothing is judged.
