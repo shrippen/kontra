@@ -6,7 +6,7 @@ Eine Regel, die eine Prüfung bekommt, wandert hier von „Review“ nach oben.
 
 ```text
 commit ─► commit-msg (Regeln 1–6) ─► push ─► pre-push (Nachrichten, make check-lite)
-                                           └► CI: Nachrichten des Pushs, make check, Korpus, App
+                                           └► CI: Nachrichten, die nicht in main sind (auf main: keine), make check, Korpus, App
 ```
 
 ## Maschinell geprüft

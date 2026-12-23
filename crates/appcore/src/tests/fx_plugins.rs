@@ -12,6 +12,8 @@ const GAIN_MAX: f64 = 4.0;
 /// The test plugin's trigger and answer (`GAIN_TRIGGER`, `GAIN_REPORTED` in its crate).
 const TRIGGER_GAIN: f64 = 3.5;
 const REPORTED_GAIN: f64 = 0.5;
+/// The gain the test plugin is slow to close with (`GAIN_SLOW_CLOSE`).
+const SLOW_CLOSE_GAIN: f64 = 3.125;
 
 /// The built CLAP gain plugin as `<name>.clap` in the target folder (the host recognises plugin
 /// files by that extension).
@@ -48,13 +50,18 @@ fn gain_file() -> PathBuf {
 /// A core whose last scan found the gain plugin.
 fn core_with_plugin(name: &str) -> Core {
     let mut core = Core::new(&temp_dir(name), QaOptions::default());
+    find_gain(&mut core);
+    core
+}
+
+/// Gives `core` a last scan that found the gain plugin.
+fn find_gain(core: &mut Core) {
     let plugins = probe_here(PluginFormat::Clap, &gain_file()).expect("probe");
     core.plugins.set_report(ScanReport {
         plugins,
         broken: Vec::new(),
         categories_read: true,
     });
-    core
 }
 
 fn effects(core: &Core) -> Value {
@@ -390,6 +397,135 @@ fn a_plugin_that_took_kontra_down_stays_off() {
     core.edit_effects("on", 0, "", 1.0);
     assert!(core.settings().monitor_chain.slots()[0].on);
     assert_eq!(effects(&core)["slots"][0]["problem"], "");
+}
+
+/// The data folder of a test that runs a second time as a process of its own.
+const CHILD_DIR: &str = "KONTRA_TEST_CHILD_DIR";
+
+/// Runs the test `name` of this file again, as a process of its own on the data folder `dir`.
+fn run_child(name: &str, dir: &Path) -> std::process::ExitStatus {
+    std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &format!("tests::fx_plugins::{name}")])
+        .env(CHILD_DIR, dir)
+        .status()
+        .unwrap()
+}
+
+/// Adds the plugin the last scan of `core` found and plays the tuner through it, until the
+/// plugin has processed audio.
+fn play_plugin(core: &mut Core) {
+    let take = core.data_dir.join("take.wav");
+    kontra_session::write_mono_wav(&take, &vec![0.0; 48_000], 48_000).unwrap();
+    core.qa.input_file = Some(take);
+    core.update_settings(|s| s.monitor = true);
+    add_plugin(core, "plugin:0");
+    core.start_tuner().unwrap();
+
+    // The test plugin answers this gain with its own change: it runs.
+    let trigger = (TRIGGER_GAIN / GAIN_MAX) as f32;
+    core.edit_effects("set", 0, GAIN_PARAM, f64::from(trigger));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while core.settings().plugins[0].params[0].value != REPORTED_GAIN {
+        assert!(std::time::Instant::now() < deadline, "the plugin never ran");
+        let _ = core.poll_effects();
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+/// Whether a list of running plugins lies in `dir`.
+fn lists_running_plugins(dir: &Path) -> bool {
+    let entries = std::fs::read_dir(dir).unwrap();
+    entries.flatten().any(|e| {
+        e.file_name()
+            .to_string_lossy()
+            .starts_with("plugin-running")
+    })
+}
+
+/// LH-EIN-20: a plugin that took Kontra down while playing came back switched on, only a crash
+/// while loading was noted. Every plugin that ran is off: nothing tells which one it was.
+#[test]
+fn plugins_running_at_a_crash_are_off() {
+    // The child: plays two plugins and dies, as by a crash in the audio thread.
+    if let Some(dir) = std::env::var_os(CHILD_DIR) {
+        let mut core = Core::new(Path::new(&dir), QaOptions::default());
+        find_gain(&mut core);
+        add_plugin(&mut core, "plugin:0");
+        play_plugin(&mut core);
+        std::process::abort();
+    }
+
+    let dir = temp_dir("fx-plugin-running-crash");
+    let status = run_child("plugins_running_at_a_crash_are_off", &dir);
+    assert!(!status.success(), "the child did not die");
+
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("en".into()));
+    let on: Vec<bool> = core
+        .settings()
+        .monitor_chain
+        .slots()
+        .iter()
+        .map(|s| s.on)
+        .collect();
+    assert_eq!(on, [false, false], "switched off");
+    let problem = effects(&core)["slots"][0]["problem"].to_string();
+    assert!(problem.contains("ended unexpectedly"), "{problem}");
+    assert!(!lists_running_plugins(&dir), "taken note of once");
+    let again = Core::new(&dir, QaOptions::default());
+    assert!(!again.settings().monitor_chain.slots()[0].on);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A second Kontra on the same data folder is no crash of the first; a clean end leaves no
+/// plugin noted, nor does removing one.
+#[test]
+fn running_plugins_of_a_live_kontra_stay_on() {
+    let mut core = core_with_plugin("fx-plugin-running-twice");
+    play_plugin(&mut core);
+    let dir = core.data_dir.clone();
+    assert!(lists_running_plugins(&dir), "noted while it runs");
+
+    let second = Core::new(&dir, QaOptions::default());
+    assert!(second.settings().monitor_chain.slots()[0].on);
+    drop(second);
+    assert!(lists_running_plugins(&dir), "the first one's note stays");
+
+    core.stop_tuner();
+    drop(core);
+    assert!(!lists_running_plugins(&dir), "ended cleanly");
+    let again = Core::new(&dir, QaOptions::default());
+    assert!(again.settings().monitor_chain.slots()[0].on);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #436: a plugin slower to close than Kontra waits at its end left its list behind, so
+/// every start switched it off.
+#[test]
+fn a_slow_close_at_the_end_blames_nobody() {
+    // The child: a whole run of Kontra, whose program ends while the plugin still closes.
+    if let Some(dir) = std::env::var_os(CHILD_DIR) {
+        let mut core = Core::new(Path::new(&dir), QaOptions::default());
+        find_gain(&mut core);
+        play_plugin(&mut core);
+        core.edit_effects("set", 0, GAIN_PARAM, SLOW_CLOSE_GAIN / GAIN_MAX);
+        // Until a block brought the value to the plugin.
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        core.stop_tuner();
+        let start = std::time::Instant::now();
+        drop(core);
+        let waited = start.elapsed().as_secs_f64();
+        assert!((2.0..3.0).contains(&waited), "the end took {waited} s");
+        return;
+    }
+
+    let dir = temp_dir("fx-plugin-slow-close");
+    let status = run_child("a_slow_close_at_the_end_blames_nobody", &dir);
+    assert!(status.success(), "the child failed");
+
+    let core = Core::new(&dir, QaOptions::default());
+    assert!(core.settings().monitor_chain.slots()[0].on, "switched off");
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// A marker that names another plugin changes nothing.

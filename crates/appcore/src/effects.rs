@@ -15,7 +15,7 @@
 mod presets;
 pub use presets::ChainPreset;
 
-use crate::fx_plugins::{self, found_at, param_key, param_mut, PLUGIN_KEY};
+use crate::fx_plugins::{self, found_at, param_key, param_mut, Crash, PLUGIN_KEY};
 use crate::{Core, Settings};
 use kontra_model::{EffectKind, PluginSpec, SlotSpec, CHAIN_SLOTS};
 use kontra_session::plugin_host::{PluginError, PluginFormat};
@@ -277,8 +277,12 @@ impl Core {
         let hint = format!("{} · {}", spec.vendor, shown.unwrap_or_default());
         let problem = if !spec.path.exists() {
             self.tr("fx.plugin.gone", &[])
-        } else if self.plugins.crashed.contains(&spec.id) {
-            self.tr("fx.plugin.crashed", &[])
+        } else if let Some(crash) = self.plugins.crashed.get(&spec.id) {
+            let key = match crash {
+                Crash::Loading => "fx.plugin.crashed",
+                Crash::Running => "fx.plugin.stopped",
+            };
+            self.tr(key, &[])
         } else if let Some(problem) = self.plugins.problems.get(spec.id) {
             self.tr(
                 "fx.plugin.failed",
