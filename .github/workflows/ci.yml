@@ -257,8 +257,9 @@ jobs:
           test -d "$CPAL_ASIO_DIR"
           cargo clean -p asio-sys
           cargo clippy -p kontra-drivers --features asio --all-targets -- -D warnings
-          cargo test -p kontra-drivers --features asio
-      # Win5: the two downloads of a release, built on every push so they can be tried before a
+          # The two gain crates build the plugins its tests load.
+          cargo test -p kontra-drivers -p kontra-clap-gain -p kontra-vst3-gain --features kontra-drivers/asio
+      # Win5: the downloads of a release, built on every push so they can be tried before a
       # tag: the Inno Setup installer and the portable ZIP. Released only by release.yml.
       - name: Installer and ZIP
         run: scripts/installer-windows.sh dist/Kontra dist/release
