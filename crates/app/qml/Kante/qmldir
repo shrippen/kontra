@@ -97,8 +97,10 @@ KantePageDots 1.0 KantePageDots.qml
 KantePageTitle 1.0 KantePageTitle.qml
 KantePath 1.0 KantePath.qml
 KantePickedFrame 1.0 KantePickedFrame.qml
+KantePictureTile 1.0 KantePictureTile.qml
 KantePill 1.0 KantePill.qml
 KantePitchCurve 1.0 KantePitchCurve.qml
+KantePixelSprite 1.0 KantePixelSprite.qml
 KantePolygon 1.0 KantePolygon.qml
 KantePopover 1.0 KantePopover.qml
 KantePopupSkin 1.0 KantePopupSkin.qml
@@ -128,6 +130,7 @@ KanteSkeleton 1.0 KanteSkeleton.qml
 KanteSliderSkin 1.0 KanteSliderSkin.qml
 KanteSongMap 1.0 KanteSongMap.qml
 KanteSparkline 1.0 KanteSparkline.qml
+KanteSpeechBubble 1.0 KanteSpeechBubble.qml
 KanteSpinBox 1.0 KanteSpinBox.qml
 KanteSplitHandle 1.0 KanteSplitHandle.qml
 KanteStaffFrame 1.0 KanteStaffFrame.qml

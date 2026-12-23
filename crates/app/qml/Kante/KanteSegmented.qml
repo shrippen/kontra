@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import "."
 
@@ -55,12 +56,13 @@ FocusScope {
     }
 
     // Dimmed when disabled, on the parts (like the other controls): `opacity` stays the app's.
-    Rectangle {
+    KanteCard.Box {
+        id: frame
         anchors.fill: parent
         opacity: seg.enabled ? 1 : 0.5
-        color: KanteStyle.sunkenColor
-        border.width: 1
-        border.color: seg.activeFocus ? KanteStyle.focusColor : KanteStyle.frameColor
+        fill: KanteStyle.sunkenColor
+        lineWidth: 1
+        line: seg.activeFocus ? KanteStyle.focusColor : KanteStyle.frameColor
     }
 
     Row {
@@ -83,8 +85,28 @@ FocusScope {
                     : (off ? KanteStyle.disabledTextColor : (hover.hovered ? KanteStyle.strongTextColor : KanteStyle.mutedTextColor))
                 width: content.implicitWidth + KanteStyle.unit(String(modelData).length === 0 ? 20 : 28)
                 height: parent.height
-                color: current ? KanteStyle.accentColor : (hover.hovered && !off ? KanteStyle.cardColor : "transparent")
-                Behavior on color { ColorAnimation { duration: KanteStyle.durationFast } }
+                property color fill: current ? KanteStyle.accentColor : (hover.hovered && !off ? KanteStyle.cardColor : "transparent")
+                color: frame.stepped ? "transparent" : fill
+                Behavior on fill { ColorAnimation { duration: KanteStyle.durationFast } }
+
+                // Stepped: this segment's part of the frame's inside, so an end fill follows the stairs.
+                // `shade.parent`, not `item`: in a Loader that name is the loaded item.
+                Loader {
+                    id: shade
+                    active: frame.stepped
+                    sourceComponent: Shape {
+                        antialiasing: false
+                        layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
+                        ShapePath {
+                            fillColor: shade.parent.fill
+                            strokeWidth: -1
+                            PathPolyline {
+                                path: KanteOutline.slice(seg.width, seg.height, 1, KanteStyle.chamferSmall,
+                                                         shade.parent.x, shade.parent.width)
+                            }
+                        }
+                    }
+                }
 
                 RowLayout {
                     id: content

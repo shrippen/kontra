@@ -38,6 +38,36 @@ Item {
         Behavior on y { NumberAnimation { duration: KanteStyle.duration; easing.type: Easing.OutCubic } }
     }
 
+    // The box of a control (field, segment, chip, message, step): a plain Rectangle, stepped with
+    // `KanteStyle.corners` Stepped (not in System). Set `fill` and `line`, not color and border.
+    component Box: Rectangle {
+        id: box
+
+        property color fill: "transparent"
+        property color line: "transparent"
+        property int lineWidth: 0
+        readonly property bool stepped: KanteOutline.stepped(KanteStyle.chamferSmall, 0)
+        /** How far the stairs reach along each edge, for bars between them; 0 if square. */
+        readonly property real reach: KanteOutline.reach(width, height, KanteStyle.chamferSmall)
+
+        color: stepped ? "transparent" : fill
+        border.width: stepped ? 0 : lineWidth
+        border.color: line
+
+        Loader {
+            anchors.fill: parent
+            active: box.stepped
+            sourceComponent: KantePolygon {
+                fillColor: box.fill
+                strokeColor: box.line
+                strokeWidth: box.lineWidth
+                cutTopRight: KanteStyle.chamferSmall
+                // As the card: the software renderer would draw past a scroll area's clip.
+                layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
+            }
+        }
+    }
+
     HoverHandler {
         id: hover
         enabled: card.interactive

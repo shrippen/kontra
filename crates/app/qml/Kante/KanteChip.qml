@@ -84,12 +84,12 @@ Item {
         }
     }
 
-    Rectangle {
+    KanteCard.Box {
         anchors.fill: parent
         visible: !chip.compact
-        color: chip.checked ? chip.chipColor : (hover.hovered && chip.interactive ? KanteStyle.tint1Color : "transparent")
-        border.width: 1
-        border.color: chip.edge
+        fill: chip.checked ? chip.chipColor : (hover.hovered && chip.interactive ? KanteStyle.tint1Color : "transparent")
+        lineWidth: 1
+        line: chip.edge
     }
     // Compact: the colour square alone, framed so dark colours stay visible.
     Rectangle {
@@ -99,13 +99,12 @@ Item {
         border.width: chip.nearGround || chip.checked ? 1 : 0
         border.color: chip.checked ? KanteStyle.strongTextColor : KanteStyle.frameColor
     }
-    Rectangle {
+    KanteCard.Box {
         anchors.fill: parent
         anchors.margins: -3
         visible: chip.activeFocus
-        color: "transparent"
-        border.width: 2
-        border.color: KanteStyle.focusColor
+        lineWidth: 2
+        line: KanteStyle.focusColor
     }
 
     RowLayout {

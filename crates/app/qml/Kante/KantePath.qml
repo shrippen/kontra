@@ -186,7 +186,7 @@ Column {
                     visible: node.badge.length > 0
                     status: KantePill.State.Review
                     text: node.badge
-                    Accessible.ignored: true
+                    decorative: true
                 }
             }
             // Under the texts, the full width of the node: the node's buttons.

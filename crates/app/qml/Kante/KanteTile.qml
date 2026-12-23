@@ -68,7 +68,8 @@ FocusScope {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: [tile.name, tile.figure].filter(part => part !== "").join(", ")
-    Accessible.onPressAction: tile.clicked()
+    // Qt sends the action to a disabled item too.
+    Accessible.onPressAction: if (tile.enabled) { tile.clicked() }
 
     Keys.onReturnPressed: clicked()
     Keys.onEnterPressed: clicked()

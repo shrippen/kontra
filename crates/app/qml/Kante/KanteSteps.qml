@@ -4,6 +4,8 @@ import "."
 
 /**
  * Steps of a process (a wizard): `model` is a list of labels, `current` the active index.
+ * With `KanteStyle.corners` Stepped a step and its frames are stepped, the bar ends between
+ * the stairs; the sign stays square, as a check box.
  * Every state has a shape besides its colour (Kante 1.27, WCAG 1.4.1), as `.steps` on the web:
  *
  *   done      green bar, a filled square with a check mark instead of the number
@@ -193,7 +195,8 @@ Item {
 
                 activeFocusOnTab: steps.clickable
                 function choose() {
-                    if (steps.clickable) {
+                    // Qt sends the press action to a disabled item too.
+                    if (steps.clickable && steps.enabled) {
                         steps.activated(index)
                     }
                 }
@@ -206,7 +209,7 @@ Item {
                 Accessible.name: steps.stepText.arg(index + 1).arg(steps.model ? steps.model.length : 0) + ": " + modelData
                                  + ", " + (now && stateKey !== "current" ? stateWord("current") + ", " : "") + stateWord(stateKey)
 
-                Rectangle { anchors.fill: parent; color: KanteStyle.cardColor }
+                KanteCard.Box { id: face; anchors.fill: parent; fill: KanteStyle.cardColor }
                 Connections {
                     target: steps
                     function on_PulseChanged() {
@@ -216,19 +219,20 @@ Item {
                     }
                 }
                 // The current step: a 2 px outline around the whole step.
-                Rectangle {
+                KanteCard.Box {
                     anchors.fill: parent
                     visible: step.now
-                    color: "transparent"
-                    border.width: 2
-                    border.color: step.failed ? KanteStyle.negativeTextColor : KanteStyle.accentTextColor
+                    lineWidth: 2
+                    line: step.failed ? KanteStyle.negativeTextColor : KanteStyle.accentTextColor
                 }
                 // Bar: 4 px done or skipped, 6 px current, 2 px upcoming; on top, vertical at the left.
                 Rectangle {
                     objectName: "stepBar"
                     readonly property real thickness: KanteStyle.unit(step.now ? 6 : (step.passed || step.reachedStep || step.failed ? 4 : 2))
-                    width: steps._vertical ? thickness : parent.width
-                    height: steps._vertical ? parent.height : thickness
+                    x: steps._vertical ? 0 : face.reach
+                    y: steps._vertical ? face.reach : 0
+                    width: steps._vertical ? thickness : parent.width - 2 * face.reach
+                    height: steps._vertical ? parent.height - 2 * face.reach : thickness
                     color: step.failed ? KanteStyle.negativeTextColor : step.done ? KanteStyle.positiveTextColor
                          : (step.now ? KanteStyle.accentColor : (step.skippedStep ? KanteStyle.mutedTextColor : KanteStyle.frameColor))
                 }
@@ -264,12 +268,11 @@ Item {
                 // Clickable: a frame under the pointer, brackets for keyboard focus.
                 Item {
                     anchors.fill: parent
-                    Rectangle {
+                    KanteCard.Box {
                         anchors.fill: parent
                         visible: steps.clickable && hover.hovered && !step.now
-                        color: "transparent"
-                        border.width: 2
-                        border.color: KanteStyle.frameColor
+                        lineWidth: 2
+                        line: KanteStyle.frameColor
                     }
                     KanteBrackets {
                         anchors.fill: parent
@@ -277,14 +280,13 @@ Item {
                     }
                 }
                 // `celebrate`: a halo in the positive colour that comes and goes once.
-                Rectangle {
+                KanteCard.Box {
                     id: halo
                     z: 1
                     anchors.fill: parent
                     anchors.margins: -KanteStyle.unit(4)
-                    color: "transparent"
-                    border.width: 3
-                    border.color: KanteStyle.positiveTextColor
+                    lineWidth: 3
+                    line: KanteStyle.positiveTextColor
                     opacity: 0
                     SequentialAnimation on opacity {
                         id: pulse

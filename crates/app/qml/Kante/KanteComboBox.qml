@@ -6,7 +6,7 @@ import "."
  * Combo box (Kante 1.27): a QtQuick.Controls ComboBox with KanteFieldSkin and a Kante list,
  * so neither the box nor its open list stays light on a dark Kante page.
  *   System       the platform's combo box; the rows are the style's ItemDelegate.
- *   Kante        square sunken box with a 2 px bottom edge (cyan on focus, red when
+ *   Kante        sunken box with a 2 px bottom edge (cyan on focus, red when
  *                `invalid`), the value in the Kante text colour and a drawn arrow; the
  *                list opens on a cut card with a cyan bar (KantePopupSkin), the row under
  *                the pointer or the keyboard on the cyan tint with a 3 px cyan edge (not

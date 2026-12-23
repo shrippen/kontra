@@ -8,7 +8,8 @@ import "."
  * edge and a light tint. A head line in small mono capitals carries who and when; items
  * put into `head` (chips, a button) wrap on a line under it, on the speaker's side.
  * Children go under the text (chips,
- * a row of versions). Place several in a ListView or ColumnLayout with the full width;
+ * a row of versions). With `KanteStyle.corners` Stepped the surface steps and the bar ends
+ * between the stairs. Place several in a ListView or ColumnLayout with the full width;
  * `ownIndent` keeps your messages off the left edge. `System` draws a centred line with
  * the time between rules, for events in the thread ("3 files got a new version"); its
  * children sit centred under the text.
@@ -52,14 +53,16 @@ Item {
         implicitHeight: content.implicitHeight + KanteStyle.unit(22)
         height: implicitHeight
 
-        Rectangle {
+        KanteCard.Box {
+            id: surface
             anchors.fill: parent
-            color: msg.own ? KanteStyle.tint1Color : KanteStyle.cardColor
+            fill: msg.own ? KanteStyle.tint1Color : KanteStyle.cardColor
             radius: KanteStyle.active ? 0 : KanteStyle.unit(4)
         }
         Rectangle {
             width: msg.barWidth
-            height: parent.height
+            y: surface.reach
+            height: parent.height - 2 * surface.reach
             anchors.left: msg.own ? undefined : parent.left
             anchors.right: msg.own ? parent.right : undefined
             color: msg.own ? KanteStyle.accentColor : KanteStyle.infoColor
