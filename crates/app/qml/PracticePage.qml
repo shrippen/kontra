@@ -1178,8 +1178,8 @@ Kirigami.Page {
                 onCountInToggled: ctl.changeCountIn(!ctl.countIn)
                 minSpeed: 0.25
                 maxSpeed: 1.5
-                // Seconds as they pass at this tempo, not those of the piece at 100 % (QA Q1-10).
-                position: ctl.position / ctl.speed; duration: ctl.duration / ctl.speed
+                position: ctl.position / ctl.speed  // Seconds as they pass at this tempo (QA Q1-10).
+                duration: ctl.duration / ctl.speed
                 onPlayToggled: ctl.togglePlay()
                 onRewind: ctl.rewind()
                 onSpeedChangeRequested: function(speed) { ctl.changeSpeed(speed) }

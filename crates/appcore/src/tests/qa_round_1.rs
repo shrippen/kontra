@@ -192,6 +192,11 @@ fn a_slapped_dead_note_is_damped() {
     assert_eq!(notes[0]["technique"], "slap");
     assert_eq!(notes[0]["damped"], true);
     assert_eq!(notes[1]["damped"], false);
+
+    // The exercises damp a ghost note as well (review of #410).
+    let notes = &mut core.loaded.as_mut().unwrap().arrangement.notes;
+    notes[0].techniques = vec![Technique::Ghost];
+    assert_eq!(parse(&core.notes_json())[0]["damped"], true);
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -213,5 +218,34 @@ fn progress_names_the_lessons_learned() {
     );
     assert_eq!(lessons[0]["lessons"], json!(["Der Bass und seine Teile"]));
     assert_eq!(lessons.as_array().map(Vec::len), Some(1));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-09, review of #411: with a second course added and chosen, the lessons of the first were
+/// gone from the progress page.
+#[test]
+fn progress_names_every_course() {
+    use kontra_session::lesson::{new_course, pack, Author};
+    let dir = temp_dir("lessons-courses");
+    let author = Author {
+        provider: "Studio Weber".into(),
+        license: "CC-BY-4.0".into(),
+    };
+    new_course(&dir.join("src"), "weber", &author).unwrap();
+    let file = dir.join("weber.kontrakurs");
+    std::fs::write(&file, pack(&dir.join("src")).unwrap()).unwrap();
+
+    let mut core = Core::new(&dir.join("data"), QaOptions::default());
+    learn_lesson(&mut core, "bass-teile");
+    assert_eq!(parse(&core.progress_json())["lessons"][0]["course"], "");
+    assert_eq!(core.course_add(&file), "");
+    let first = parse(&core.progress_json())["lessons"].clone();
+    assert_eq!(first.as_array().map(Vec::len), Some(1));
+    assert_eq!(first[0]["course"], core.course_title("bass"));
+
+    learn_lesson(&mut core, "weber.start");
+    let both = parse(&core.progress_json())["lessons"].clone();
+    assert_eq!(both.as_array().map(Vec::len), Some(2));
+    assert_eq!(both[1]["course"], core.course_title("weber.kurs"));
     let _ = std::fs::remove_dir_all(dir);
 }

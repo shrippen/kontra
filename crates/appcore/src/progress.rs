@@ -378,28 +378,6 @@ impl Core {
         json!({ "pieces": pieces, "runs": runs, "lessons": self.lessons_learned() }).to_string()
     }
 
-    /// Chapters with a finished lesson, in course order: `[{number, title, done, total,
-    /// lessons: [title]}]`; a finished lesson is progress before the first run (QA Q1-09).
-    fn lessons_learned(&self) -> Vec<serde_json::Value> {
-        let course: serde_json::Value = self.learn_json().parse().unwrap_or_default();
-        let chapters = course["chapters"].as_array().into_iter().flatten();
-        chapters
-            .enumerate()
-            .filter(|(_, chapter)| chapter["done"] != 0)
-            .map(|(i, chapter)| {
-                let units = chapter["units"].as_array().into_iter().flatten();
-                let titles = units.filter(|u| u["done"] == true).map(|u| &u["title"]);
-                json!({
-                    "number": i + 1,
-                    "title": chapter["title"],
-                    "done": chapter["done"],
-                    "total": chapter["total"],
-                    "lessons": titles.collect::<Vec<_>>(),
-                })
-            })
-            .collect()
-    }
-
     pub(crate) fn progress_store(&self) -> ProgressStore {
         ProgressStore::new(&self.data_dir.join("progress"))
     }

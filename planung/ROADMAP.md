@@ -1085,7 +1085,7 @@ P1 Lea, drei Aufgaben: Bericht in [`qa/RUNDE-1.md`](qa/RUNDE-1.md). Zehn Funde, 
   (Q1-07); „Anhören“ geht vor dem ersten Versuch (Q1-08). Neu `pub`: `QuestionRef::all`, `LearnState::finish`,
   `LearnState::settled`; geändert: `LearnState::see`. `pub(crate)`: `CountIn::covers`, `EARLY_START_S`, `percent`,
   `Core::fewer_notes`. Neues Bauteil `SummaryDetails.qml`.
-- [x] Behoben (#411): „Fortschritt“ nennt gelernte Lektionen je Kapitel, auch vor dem ersten Lauf (Q1-09); die Zeit
+- [x] Behoben (#411): „Fortschritt“ nennt gelernte Lektionen je Kapitel und Kurs, auch vor dem ersten Lauf (Q1-09); die Zeit
   in der Wiedergabeleiste zählt echte Sekunden beim gewählten Tempo (Q1-10); die Namen im Timing-Diagramm stehen
   über den Balken (Q1-11, Kante #314).
 

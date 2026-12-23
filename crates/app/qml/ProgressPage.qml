@@ -99,7 +99,7 @@ Kirigami.ScrollablePage {
                     QQC2.Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: texts.t("learn.chapter", modelData)
+                        text: (modelData.course ? modelData.course + " · " : "") + texts.t("learn.chapter", modelData)
                         color: KanteStyle.strongTextColor
                         font.bold: true
                     }

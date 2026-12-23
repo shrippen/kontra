@@ -5,6 +5,9 @@ use kontra_model::{Arrangement, Technique};
 use kontra_session::technique_signs;
 use serde_json::json;
 
+/// Techniques for which the fretting hand damps the string, also at "0".
+const DAMPED: [Technique; 2] = [Technique::Muted, Technique::Ghost];
+
 impl Core {
     /// Notes for the views: time and duration in seconds, string/fret, beats, midi.
     pub fn notes_json(&self) -> String {
@@ -36,8 +39,8 @@ impl Core {
                     // Kante's technique sign (LH-BEW-06); a slide shows where it starts.
                     "technique": techniques.get(&i).map_or("", |t| technique_key(*t)),
                     "techniqueResult": "",
-                    // A dead note, also under another sign: the fretting hand touches the string.
-                    "damped": n.techniques.contains(&Technique::Muted),
+                    // Dead or ghost, also under another sign: the fretting hand touches the string.
+                    "damped": n.techniques.iter().any(|t| DAMPED.contains(t)),
                 })
             })
             .collect();

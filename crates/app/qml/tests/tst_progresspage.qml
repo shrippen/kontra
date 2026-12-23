@@ -34,11 +34,13 @@ Item {
 
         function test_lessonsShowBeforeTheFirstRun() {
             root.progress = { pieces: [], runs: [],
-                              lessons: [{ number: 1, title: "Start", done: 2, total: 5, lessons: ["Parts", "Tuning"] }] }
+                              lessons: [{ course: "", number: 1, title: "Start", done: 2, total: 5, lessons: ["Parts", "Tuning"] },
+                                        { course: "Weber", number: 1, title: "Groove", done: 1, total: 3, lessons: ["Pulse"] }] }
             const page = createTemporaryObject(pageComponent, root)
             const shown = texts(page.flickable.contentItem)
             verify(shown.indexOf("learn.chapter Start") >= 0, shown)
             verify(shown.indexOf("Parts, Tuning") >= 0, shown)
+            verify(shown.indexOf("Weber · learn.chapter Groove") >= 0, shown)
         }
 
         function test_noLessonNoHeading() {
