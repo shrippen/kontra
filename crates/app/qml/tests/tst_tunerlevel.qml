@@ -8,10 +8,16 @@ Item {
     width: 1100
     height: 720
 
+    // The German texts: they wrap and take the height the app gives them.
     readonly property QtObject texts: QtObject {
-        // The German advice: it wraps and takes the height the app gives it.
         property var german: ({})
-        function t(key) { return key.startsWith("advice.") ? german[key] || key : key }
+        function t(key, args) {
+            let text = german[key] || key
+            for (const name in (args || {})) {
+                text = text.replace("{" + name + "}", args[name])
+            }
+            return text
+        }
     }
     readonly property QtObject ctl: QtObject {
         property string tuningJson: JSON.stringify([{ name: "E", midi: 28 }, { name: "A", midi: 33 },
@@ -21,26 +27,31 @@ Item {
         property real tunerCents: 0
         property bool tunerActive: false
         property bool loaded: false
-        property real peakDb: -12
-        property real rmsDb: -40
+        property real peakDb: -48
+        property real rmsDb: -55
         property bool clipped: false
-        property string levelState: "good"
-        property bool suggestLaptop: false
-        property string inputState: "idle"
-        property string inputDetail: ""
+        // Quiet for seconds on a connected input: every line the advice can show at once.
+        property string levelState: "quiet"
+        property bool suggestLaptop: true
+        property string inputState: "connected"
+        property string inputDetail: "Scarlett Solo USB Analog Stereo"
         property string connection: "interface"
         function startTuner() { tunerActive = true }
         function stopTuner() { tunerActive = false }
         function changeConnection(c) {}
     }
     function applicationWindow() { return root }
-    function readingPad(pageWidth) { return 0 }
+    // As Main.qml: at least 16 on each side.
+    function readingPad(pageWidth) { return Math.max(KanteStyle.unit(16), (pageWidth - KanteStyle.unit(1040)) / 2) }
     function show(name) {}
 
-    Loader {
-        id: loader
-        anchors.fill: parent
-        source: Qt.resolvedUrl("../TunerPage.qml")
+    Component {
+        id: tunerPage
+        Loader {
+            width: root.width
+            height: root.height
+            source: Qt.resolvedUrl("../TunerPage.qml")
+        }
     }
 
     TestCase {
@@ -54,24 +65,62 @@ Item {
             root.texts.german = JSON.parse(request.responseText)
         }
 
-        function test_levelMarksAreNamed() {
+        function open(width, height) {
+            root.width = width
+            root.height = height
+            const loader = createTemporaryObject(tunerPage, root)
             verify(loader.item !== null, "TunerPage loads")
-            const legend = findChild(loader.item, "levelLegend")
+            waitForRendering(loader.item)
+            return loader.item
+        }
+
+        function test_levelMarksAreNamed() {
+            const legend = findChild(open(1100, 720), "levelLegend")
             verify(legend !== null && legend.visible, "no legend under the level meter")
         }
 
-        // With the key the meter is taller: in a window of this height, level and advice in one
-        // column ran out of the page.
-        function test_levelStaysOnPage() {
-            root.width = 640
-            root.height = 560
-            root.ctl.levelState = "quiet"
-            root.ctl.suggestLaptop = true
-            const meter = findChild(loader.item, "levelLegend").parent
-            waitForRendering(loader.item)
-            tryVerify(function() {
-                return meter.parent.mapToItem(loader.item, 0, meter.parent.height).y <= loader.item.height
-            }, 1000, "level and advice end below the page")
+        // In very low windows the key pushed level and advice further out; the tool tip says it there.
+        function test_legendNeedsRoom_data() {
+            return [{ tag: "480x396", height: 396, legend: false }, { tag: "480x440", height: 440, legend: false },
+                    { tag: "480x460", height: 460, legend: true }]
+        }
+        function test_legendNeedsRoom(row) {
+            const page = open(480, row.height)
+            const legend = findChild(page, "levelLegend")
+            compare(legend.visible, row.legend)
+            if (!row.legend) {
+                return
+            }
+            wait(50)
+            for (const part of Array.from(legend.parent.parent.parent.children)) {
+                verify(part.mapToItem(page, 0, part.height).y <= page.height, "below the page")
+            }
+        }
+
+        function test_levelStaysOnPage_data() {
+            const rows = []
+            for (const width of [480, 640, 1100]) {
+                for (const height of [560, 600, 620, 639, 640, 680]) {
+                    rows.push({ tag: width + "x" + height, width: width, height: height })
+                }
+            }
+            // A long device name wraps the input line once more.
+            rows.push({ tag: "480x640 long name", width: 480, height: 640,
+                        input: "Family 17h/19h HD Audio Controller Analog Stereo (Built-in Audio)" })
+            return rows
+        }
+
+        // With the key the meter is taller: level and advice in one column ran out of the page.
+        // In two columns the tuner beside them must fit as well.
+        function test_levelStaysOnPage(row) {
+            root.ctl.inputDetail = row.input || "Scarlett Solo USB Analog Stereo"
+            const page = open(row.width, row.height)
+            const column = findChild(page, "levelLegend").parent.parent
+            wait(50)
+            for (const part of Array.from(column.parent.children)) {
+                const over = part.mapToItem(page, 0, part.height).y - page.height
+                verify(over <= 0, (part === column ? "level and advice end " : "the tuner ends ") + over + " px below the page")
+            }
         }
     }
 }
