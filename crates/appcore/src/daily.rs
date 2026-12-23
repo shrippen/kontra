@@ -118,11 +118,13 @@ fn plan(parts: Parts) -> Vec<Step> {
         });
     }
 
-    // No lesson left: the next exercise, unless it is in the round already.
+    // No lesson left: the next exercise, unless it is in the round already as a whole.
     let closing = parts.lesson.or_else(|| {
-        parts
-            .exercise
-            .filter(|e| middle.iter().all(|m| m.path != e.path))
+        parts.exercise.filter(|e| {
+            middle
+                .iter()
+                .all(|m| m.kind == Kind::Passage || m.path != e.path)
+        })
     });
 
     let mut steps = vec![parts.quiz];
@@ -348,6 +350,24 @@ mod tests {
         );
     }
 
+    /// A spot out of the exercise that is due next is one bar: the whole exercise still closes.
+    #[test]
+    fn a_spot_of_the_next_exercise_keeps_the_exercise() {
+        let steps = plan(Parts {
+            lesson: None,
+            spots: vec![step(Kind::Passage, "exercise")],
+            ..parts()
+        });
+        assert_eq!(
+            told(&steps),
+            [
+                (Kind::Quiz, "", 2),
+                (Kind::Passage, "exercise", 2),
+                (Kind::Exercise, "exercise", 6),
+            ]
+        );
+    }
+
     #[test]
     fn nothing_left_keeps_ten_minutes() {
         let steps = plan(Parts {
@@ -386,7 +406,7 @@ mod tests {
         assert!(summary.starts_with("Quiz · Lektion: "), "{summary}");
     }
 
-    /// Due passages, played through the real home data.
+    /// A due passage of the start page, as `home_json` lists it.
     #[test]
     fn a_due_passage_is_a_step() {
         let home = json!({

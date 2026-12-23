@@ -340,8 +340,9 @@ keiner Einstellungsdatei oder Sicherung zu finden; „Löschen“ setzt den Zust
 3. Aylin, nach einigen Tagen mit schweren Takten: dieselbe Karte; am Ende „Beenden“.
 4. Dasselbe bei 1280×720 mit Schrift 150 % und 200 %.
 Erwartet: Die Karte nennt die Schritte („Quiz · 2 Stellen · Lektion: …“); ohne Fortschritt Quiz und erste Lektion; die
-Zeile sagt „Tagesübung 2 von 4 · <Schritt>“, führt auf die jeweilige Seite und bricht nie nach Zeit ab; beim letzten
-Schritt nur „Beenden“; „Beenden“ lässt die Seite stehen. Automatisch geprüft in `daily.rs` und `tst_daily.qml`.
+Zeile sagt „Tagesübung 2 von 4 · <Schritt> · etwa 2 min“, führt auf die jeweilige Seite und bricht nie nach Zeit ab; beim letzten
+Schritt nur „Beenden“; „Beenden“ lässt die Seite stehen. „Weiter“ hält an, was noch spielt, und schließt eine offene
+Auswertung; mit der Tastatur schließt Esc sie zuerst. Automatisch geprüft in `daily.rs` und `tst_daily.qml`.
 
 ## D. Inhalte teilen (ab Phase 3)
 

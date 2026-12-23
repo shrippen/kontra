@@ -22,6 +22,8 @@ QtObject {
     function take(json) {
         round = json === "" ? null : JSON.parse(json)
         if (running) {
+            // A loop never ends by itself; it played on under the next step.
+            ctl.pause()
             open(round.step)
         }
     }

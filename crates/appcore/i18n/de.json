@@ -1162,7 +1162,7 @@
   "daily.lesson": "Lektion: {title}",
   "daily.exercise": "Übung: {title}",
   "daily.piece": "Stück: {title}",
-  "daily.line": "Tagesübung {at} von {count} · {title}",
+  "daily.line": "Tagesübung {at} von {count} · {title} · etwa {minutes} min",
   "daily.next": "Weiter",
   "daily.stop": "Beenden",
   "review.title": "Wiederholen",

@@ -12,7 +12,7 @@ Item {
 
     property var opened: []
     readonly property var steps: [
-        { kind: "quiz" },
+        { kind: "quiz", title: "Quiz", minutes: 2 },
         { kind: "passage", path: "/a.gp", bar: 3, due: true },
         { kind: "passage", path: "/b.gp", bar: 5, due: false },
         { kind: "piece", path: "/c.gp" },
@@ -22,6 +22,7 @@ Item {
     QtObject {
         id: fakeCtl
         property int at: 0
+        function pause() { root.opened.push("pause") }
         function daily(action) {
             at = action === "start" ? 1 : action === "next" && at > 0 ? at + 1 : 0
             if (at === 0 || at > root.steps.length) {
@@ -76,8 +77,9 @@ Item {
             for (var i = 1; i < root.steps.length; i++) {
                 round.next()
             }
-            compare(root.opened, ["show quiz", "repeat /a.gp 3", "practise /b.gp 5", "open /c.gp",
-                                  "lesson septime"])
+            // Each step ends what still plays: a loop went on under the lesson (review #399).
+            compare(root.opened, ["pause", "show quiz", "pause", "repeat /a.gp 3", "pause", "practise /b.gp 5",
+                                  "pause", "open /c.gp", "pause", "lesson septime"])
             compare(round.last, true)
             round.next()
             compare(round.running, false)
@@ -92,6 +94,8 @@ Item {
             var next = findChild(bar, "dailyNext")
             var stop = findChild(bar, "dailyStop")
             compare(next.Accessible.name, "daily.next")
+            var label = findChild(bar, "dailyLine")
+            compare(label.text, 'daily.line {"at":1,"count":5,"title":"Quiz","minutes":2}')
             mouseClick(next)
             compare(round.round.at, 2)
             for (var i = 2; i < root.steps.length; i++) {

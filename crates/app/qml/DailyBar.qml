@@ -22,11 +22,13 @@ Rectangle {
         spacing: KanteStyle.unit(8)
 
         QQC2.Label {
+            objectName: "dailyLine"
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             color: KanteStyle.strongTextColor
             text: bar.visible ? bar.texts.t("daily.line", { at: bar.daily.round.at, count: bar.daily.round.count,
-                                                              title: bar.daily.round.step.title }) : ""
+                                                              title: bar.daily.round.step.title,
+                                                              minutes: bar.daily.round.step.minutes }) : ""
             Accessible.name: text
         }
         KanteButton {

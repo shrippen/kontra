@@ -1162,7 +1162,7 @@
   "daily.lesson": "Lesson: {title}",
   "daily.exercise": "Exercise: {title}",
   "daily.piece": "Piece: {title}",
-  "daily.line": "Daily practice {at} of {count} · {title}",
+  "daily.line": "Daily practice {at} of {count} · {title} · about {minutes} min",
   "daily.next": "Next",
   "daily.stop": "End",
   "review.title": "Review",
