@@ -44,7 +44,11 @@ Item {
         when: windowShown
 
         function chapters(item) {
-            var n = item.text === "learn.chapter" ? 1 : 0
+            // A label carries its text twice (Kante 1.86: capitals drawn apart).
+            if (item.text === "learn.chapter") {
+                return 1
+            }
+            var n = 0
             for (var i = 0; i < item.children.length; ++i) {
                 n += chapters(item.children[i])
             }

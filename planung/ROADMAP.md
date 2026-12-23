@@ -848,7 +848,15 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [ ] M2 echte MIDI-Aufnahmen von Akkorden; Audio hört höchstens zwei Töne.
 - [ ] M3 Filter für blinde Akkordkandidaten, sobald es sie gibt.
 - [ ] M4 nach 1.0: Vorlagen je Bass lernen, echte Doppelgriffe, Oktaven.
-- [ ] E8 Brummen-Abzug bei Spiel ohne Pause über 8 s (Weiterlernen unter Noten).
+- [x] E8 Brummen-Abzug bei Spiel ohne Pause über 8 s: gemessen, nicht umgebaut (23.12.). Synthetische Linie ohne Pause auf
+  Brummen −40 dBFS, übriges Brummen gegen das ursprüngliche nach 6–8 s: stabiles Netz −45 dB, Drift 1 mHz/s −13, 3 mHz/s
+  −4, 10 mHz/s +3. Länger abziehen (`HOLD_S` groß) macht es bei 3 mHz/s nach 12 s lauter statt leiser. Weiterlernen unter
+  Noten (Prototyp außerhalb von Kontra: Phasenregelung über 1–3 s, nur Blöcke nahe am Modell) hält bei Tönen von 1,2 s
+  bis 3 mHz/s (−5 bis −44 dB); bei Achteln ab 1 mHz/s fällt es aus dem Tritt und fügt bis 6 dB hinzu: Anschläge streuen
+  in die Netzlinien stärker, als das Brummen laut ist. 8 s bleiben; danach greift die F3-Regel.
+- [ ] L12 Feste Kennung je Prüffrage (Review #401): Antworten hängen an Seiten- und Blocknummer (`QuestionRef`); eine später
+  eingefügte Seite verliert oder vertauscht sie. Ändert das Lektionsformat (69 Fragen je Sprache) und braucht eine
+  Migration: Entscheidung des Eigentümers. Bis dahin keine Seite vor einer Frage einfügen.
 - [ ] W3 Prüfung sieht nicht in selbst gezeichnete Flächen (Lane, Noten, Griffbrett) und keinen abgeschnittenen Text
       in Labels; läuft nur lokal (kein AT-SPI in der CI).
 - [x] W6 flatpak-builder-lint (Lauf 42750329419, 10.11.): ein Fehler, eine Warnung; beide mit Runde 18 behoben
@@ -1200,6 +1208,9 @@ im GUI-Thread: Neuauslegungen je Bild und das Auflisten der Audiogeräte.
   Schatten, Fokusring und Symbol erst bei Bedarf: 2000 Knöpfe 4,0 → 3,6 s CPU (#348). Weiter offen: Übungen
   210–260, Griffbrett 160–190 ms (davon 58 ms `startTuner` im GUI-Thread, qa-session mit Datei als Eingang; am
   Scarlett messen), Start 120–140 ms.
+  23.12. (release, qa-session, Load um 2, Stand mit #401, Klick bis letztes Bild des Wechsels, je 6): Griffbrett 131–181
+  (das erste Mal 225), Stimmgerät 134–154 ms. Den Eingang erst nach dem ersten Bild öffnen brachte nichts Messbares
+  (129–162 und 118–146 ms, dafür ein Bild über 25 ms je Wechsel), nicht übernommen. Offen nur noch am Scarlett.
 - Nicht gemessen: am echten System mit PipeWire; Kontra mit sichtbarem Fenster.
 
 ### QA-Runde 28.10.2026 (J-B5 und J-F1 erneut, nach Runde 16)
