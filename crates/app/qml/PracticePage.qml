@@ -262,8 +262,18 @@ Kirigami.Page {
     readonly property bool narrow: width < KanteStyle.unit(1000)
     // Half a laptop screen (beside a video or a tab): one column, no fretboard (QA 13.10.).
     readonly property bool slim: width < KanteStyle.unit(700)
-    // Low page: the workshop's extra rows make it low earlier (QA 14.11., J-C12: lane 60 px at 792).
-    readonly property bool compact: height < KanteStyle.unit(ctl.mode === "workshop" ? 820 : 560)
+    // Low page: the workshop's extra rows make it low earlier (QA 14.11., J-C12: lane 60 px at 792),
+    // so do two staffs above each other, more where the settings wrap (review #401).
+    readonly property int lowBelow: {
+        const workshop = ctl.mode === "workshop"
+        if (ctl.view !== "combined") {
+            return workshop ? 820 : 560
+        }
+        return (workshop ? 900 : 790) + (narrow ? 90 : 0)
+    }
+    readonly property bool compact: height < KanteStyle.unit(lowBelow)
+    // Too low even then: the tablature stays alone.
+    readonly property bool staffLeftOut: combinedLoader.item !== null && !combinedLoader.item.staffFits
     // Room for the fretboard under the notes: not in the keys view, a slim or low window.
     readonly property bool fretboardRoom: ctl.view !== "keys" && !slim && !compact
     // A low window (QA 28.10., P4 at 1280×720, 150 %): transpose, timing aim and density stay
@@ -461,7 +471,8 @@ Kirigami.Page {
             // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
             KanteComboBox {
                 visible: page.viewsAsList
-                width: KanteStyle.unit(200)
+                // Low: "more settings" fits beside it, one row more for the notes (review #408).
+                width: KanteStyle.unit(page.lean ? 140 : 200)
                 Accessible.name: texts.t("view.title")
                 model: page.views.map(function(v) { return texts.t("view." + v) })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
@@ -1033,8 +1044,17 @@ Kirigami.Page {
                     visible: ctl.view === "combined"
                     spacing: KanteStyle.unit(8)
                     readonly property var views: [combinedBass, combinedTab]
+                    // Staff space that one line of the tablature leaves (not its height: that follows
+                    // `staffFits`); below the smallest space the staff lay on it.
+                    readonly property real tabLine: combinedTab.lineUnits * combinedTab.baseLs
+                    readonly property bool parts: page.bars.some(function(b) { return b.section !== undefined && b.section !== "" })
+                    readonly property real staffUnits: (combinedBass.hasChords ? 16.5 : 14.5) + (parts ? 0.5 : 0)
+                    readonly property real room: height - spacing - (parts ? KanteStyle.unit(18) : 0)
+                    readonly property real spaceLeft: (room - tabLine) / staffUnits
+                    readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
+                        visible: combined.staffFits
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -1042,9 +1062,7 @@ Kirigami.Page {
                         // which follows its size.
                         // In a low window the tablature keeps its height, the staff takes the rest (S12).
                         staffSpace: Math.min(KanteStyle.unit(10) * page.presentScale,
-                                             (combined.height - combined.spacing) / 2 / (hasChords ? 16.5 : 14.5),
-                                             (combined.height - combined.spacing - combinedTab.implicitHeight)
-                                             / (hasChords ? 16.5 : 14.5))
+                                             combined.room / 2 / combined.staffUnits, combined.spaceLeft)
                         // The same bars as the tablature below, so each bar sits over its tab.
                         barsPerSystem: combinedTab.perSystem
                         alignTo: combinedTab
@@ -1065,7 +1083,9 @@ Kirigami.Page {
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.minimumHeight: implicitHeight
+                        // Alone it takes the room there is, however low, with all its strings.
+                        fill: !combined.staffFits
+                        Layout.minimumHeight: fill ? 0 : implicitHeight
                         lineSpacing: KanteStyle.unit(14) * page.presentScale
                         // A low window keeps the level below (S12): the staff above shows the rhythm.
                         rhythm: !page.compact

@@ -135,6 +135,7 @@
   "level.midi": "Eingang: MIDI-Keyboard. Kontra liest die Tasten, einen Pegel gibt es hier nicht.",
   "practice.unfold": "Mehr Einstellungen",
   "practice.fold": "Weniger Einstellungen",
+  "practice.staff.low": "Für die Noten ist das Fenster zu niedrig.",
   "practice.empty.title": "Noch kein Stück geöffnet",
   "practice.empty.text": "Nimm eine Übung aus dem Plan oder öffne ein Stück aus der Bibliothek (Guitar Pro, MIDI, MusicXML).",
   "practice.empty.exercises": "Zu den Übungen",

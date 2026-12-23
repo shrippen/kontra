@@ -19,6 +19,7 @@ Item {
     readonly property QtObject texts: QtObject {
         function t(key) { return key }
     }
+    readonly property var fourStrings: ["E", "A", "D", "G"]
     readonly property QtObject ctl: QtObject {
         property string mode: "song"
         property string view: "combined"
@@ -29,7 +30,7 @@ Item {
         property string barsJson: JSON.stringify(root.barsShown)
         property string notesJson: JSON.stringify(root.notesShown)
         property string staffJson: JSON.stringify({ notes: root.notesShown, rests: [], keyFifths: 3, chords: [] })
-        property string stringNamesJson: JSON.stringify(["E", "A", "D", "G"])
+        property string stringNamesJson: JSON.stringify(root.fourStrings)
         function choicesJson() {
             return JSON.stringify({ mode: ["song"], view: ["combined"], pocket: ["free"] })
         }
@@ -60,6 +61,50 @@ Item {
                 const bar = Math.floor(note.time / 2)
                 compare(tab.xOf(note.time, bar), bass.xOf(note.time, bar), "time " + note.time)
             }
+        }
+
+        // A low window (P4: 1280x720 at 150 %, review #401): the staff stopped shrinking and lay on
+        // the tablature. Where both do not fit, the tablature stays and a line says why.
+        function test_staffNeverLiesOnTheTab_data() {
+            return [{ tag: "P4", mode: "song", width: 853, height: 480, staff: false },
+                    { tag: "P4 workshop", mode: "workshop", width: 853, height: 600, staff: false },
+                    { tag: "folded", mode: "song", width: 853, height: 760, staff: true },
+                    { tag: "narrow, unfolded", mode: "song", width: 853, height: 880, staff: true },
+                    { tag: "wide, unfolded", mode: "song", width: 1150, height: 790, staff: true },
+                    { tag: "workshop, folded", mode: "workshop", width: 1150, height: 899, staff: true },
+                    { tag: "workshop, unfolded", mode: "workshop", width: 1150, height: 900, staff: true },
+                    { tag: "narrow workshop", mode: "workshop", width: 853, height: 990, staff: true },
+                    { tag: "parts", mode: "song", width: 1150, height: 880, staff: true, section: "Refrain" },
+                    { tag: "parts, workshop", mode: "workshop", width: 1150, height: 1000, staff: true, section: "Refrain" },
+                    { tag: "parts, five strings", mode: "workshop", width: 853, height: 640, staff: false,
+                      section: "Refrain", strings: ["B", "E", "A", "D", "G"] }]
+        }
+        function test_staffNeverLiesOnTheTab(row) {
+            root.ctl.mode = row.mode
+            root.ctl.stringNamesJson = JSON.stringify(row.strings || root.fourStrings)
+            if (row.section) {
+                root.ctl.barsJson = JSON.stringify(root.barsShown.map(b => Object.assign({}, b, { section: row.section })))
+            }
+            const page = createTemporaryObject(pageComponent, root, { width: row.width, height: row.height })
+            tryVerify(function() { return page.noteViews.length === 4 })
+            const bass = page.noteViews[2]
+            const tab = page.noteViews[3]
+            waitForRendering(page)
+            compare(bass.visible, row.staff)
+            compare(page.staffLeftOut, !row.staff)
+            verify(tab.visible)
+            // All its strings within the room for the notes. At P4's 480 px the page here, with rows the
+            // app hides, leaves none: that case tells only that the staff is gone.
+            const room = tab.parent.height - tab.y
+            verify(room === 0 || tab.systemHeight <= room + 0.5, "the tab needs " + tab.systemHeight + " of " + room)
+            if (bass.visible) {
+                verify(bass.y + bass.implicitHeight <= tab.y, "staff ends at " + (bass.y + bass.implicitHeight))
+            }
+        }
+        function cleanup() {
+            root.ctl.mode = "song"
+            root.ctl.stringNamesJson = JSON.stringify(root.fourStrings)
+            root.ctl.barsJson = JSON.stringify(root.barsShown)
         }
     }
 }
