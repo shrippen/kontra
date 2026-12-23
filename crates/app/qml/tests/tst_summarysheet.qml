@@ -227,7 +227,8 @@ Item {
             root.ctl.summaryJson = JSON.stringify(summary)
             var button = showing(sheet, "window.text")
             verify(button !== null)
-            compare(button.emphasis, KanteButton.Emphasis.Primary)
+            // One leading button: "Again".
+            compare(button.emphasis, KanteButton.Emphasis.Normal)
 
             var practised = []
             var take = function(from, to) { practised = [from, to] }
@@ -235,10 +236,6 @@ Item {
             button.clicked()
             sheet.practiceBars.disconnect(take)
             compare(practised, [4, 7])
-
-            summary.next = { path: "/x/next.mid", level: "L1", title: "Next" }
-            root.ctl.summaryJson = JSON.stringify(summary)
-            compare(showing(sheet, "window.text").emphasis, KanteButton.Emphasis.Normal)
         }
 
         // J-B3: dragging over bars 5–8 of the song map practises them (LH-FOR-06).

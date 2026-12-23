@@ -283,12 +283,11 @@ KanteCard {
             text: texts.t("summary.hardest")
             visible: sheet.summary && sheet.summary.hardestBars.length > 0
         }
-        // The densest stretch of misses in one click (ROADMAP F2); leads unless "next" does.
+        // The densest stretch of misses in one click (ROADMAP F2); "Again" leads.
         KanteButton {
             id: hardestWindow
             readonly property var bars: sheet.summary ? sheet.summary.hardestWindow : null
             visible: !!bars
-            emphasis: nextCard.upcoming ? KanteButton.Emphasis.Normal : KanteButton.Emphasis.Primary
             text: bars ? bars.text : ""
             onClicked: sheet.practiceBars(bars.from, bars.to)
         }

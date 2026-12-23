@@ -161,11 +161,7 @@ Win1 Rust-Kern ─► Win2 Audio/MIDI ─► Win3 Qt-App ─► Win4 Pfade/Diens
   - Lizenzliste erledigt (22.12., erster Punkt der nächsten Zeile): Das Windows-Paket hat eine eigene Liste
     (`licences-windows.json`), die GPLv3, ASIO-SDK und FFmpeg nennt; `ASIO.txt` nennt SDK 2.3.4 (Version aus #392).
     Die SDK-Datei liegt jeder Veröffentlichung bei, die CI prüft den ASIO-Teil mit Clippy und Tests (Eigentümer, 22.12.).
-  - **Offen aus dem Review von #247:** Die Lizenzliste im Programm (LH-NF-11) nennt im Windows-Paket weder GPLv3
-    noch das ASIO-SDK (sie entsteht für Linux ohne Feature). Die CI prüft den ASIO-Code nur im Release-Build des
-    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). Das SDK steht seit
-    22.12. fest auf 2.3.4 (`scripts/package-windows.sh`); offen: die Version in `ASIO.txt` nennen. Unter
-    Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
+  - **Offen aus dem Review von #247:** Unter Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
     und Xruns dort messen.
   - **Offen:** Latenz „mit Kabel messen“ (braucht ein Kabel vom Ausgang in den Eingang); MIDI über WinMM mit einem
     Gerät; Ein- und Ausgang auf verschiedenen ASIO-Treibern oder ASIO mit WASAPI gemischt (ein ASIO-Treiber zur
