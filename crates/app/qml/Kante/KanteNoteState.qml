@@ -118,7 +118,7 @@ QtObject {
     function shownTechniqueResult(i, revision) {
         return hidden ? "" : techniqueResultOf(i)
     }
-    /** "Technik gespielt 3, Andere Technik 1" over all notes (screen readers); "" when hidden. */
+    /** "Technique played 3, Other technique 1" over all notes (screen readers); "" when hidden. */
     function techniqueSummary(revision) {
         return hidden ? "" : KanteStyle.techniqueCountsText(techniqueCounts)
     }

@@ -119,7 +119,7 @@ Erwartet: Lied wartet ohne Zeitdruck; falscher Ton wird freundlich angezeigt (we
    Karte, Pfeile, Umschalt+Pfeile, Eingabe).
 Erwartet: Die Liedkarte zeigt je Takt die Treffer der letzten Durchläufe als Höhe, der Tooltip und der Screenreader die
 Zahl („Takt 5: 75 % im letzten Durchlauf (3 von 4 Noten)“), nie gespielte Takte gestrichelt statt null; beim Spielen
-ist sie weg, ihr Platz bleibt (die Noten springen beim Start nicht); Ziehen über Takt 5–8 setzt die Schleife 5–8 (aus der Auswertung in der Werkstatt). Die Auswertung nennt, wie viele Noten auf einer anderen Saite als in der Tab lagen (bei bundlosem oder 5-saitigem Profil „nicht unterstützt“), die Noten bleiben Treffer; sie fragt „Die A-Saite klingt etwa 15 Cent zu hoch – nachstimmen?“, „Zum Stimmgerät“ öffnet das Stimmgerät; Bereich und Tempo stimmen; Backing Track bei 60 % ohne metallischen Klang; Steigerung sichtbar; jede Funktion per Tastenkürzel; jeder Durchgang beginnt mit neutralen Noten, sobald die Schleife von vorn beginnt (keine Marken des vorigen vor der Spiellinie); der Vorzähler zählt groß über den Noten mit, bis das Stück beginnt, ohne „Kein Signal“; „Nochmal“ in der Auswertung startet denselben Lauf; ohne gewählten Bereich endet die Schleife der Werkstatt beim Wechsel in einen anderen Modus.
+ist sie weg, ihr Platz bleibt (die Noten springen beim Start nicht); Ziehen über Takt 5–8 setzt die Schleife 5–8 (aus der Auswertung in der Werkstatt). Die Auswertung nennt, wie viele Noten auf einer anderen Saite als in der Tab lagen (bei bundlosem oder 5-saitigem Profil „nicht unterstützt“), die Noten bleiben Treffer; sie fragt „Die A-Saite klingt etwa 15 Cent zu hoch – nachstimmen?“, „Zum Stimmgerät“ öffnet das Stimmgerät; Bereich und Tempo stimmen; Backing Track bei 60 % ohne metallischen Klang; die Zeitanzeige zählt echte Sekunden, Stelle und Gesamtdauer richten sich nach dem Tempo (Q1-10); Steigerung sichtbar; jede Funktion per Tastenkürzel; jeder Durchgang beginnt mit neutralen Noten, sobald die Schleife von vorn beginnt (keine Marken des vorigen vor der Spiellinie); der Vorzähler zählt groß über den Noten mit, bis das Stück beginnt, ohne „Kein Signal“; „Nochmal“ in der Auswertung startet denselben Lauf; ohne gewählten Bereich endet die Schleife der Werkstatt beim Wechsel in einen anderen Modus.
 
 **J-B4 Bundlos und tief** ⚙ · Persona: P3 Mira · Phase 1 · LH-TUN-01, LH-BEW-01, -02, -05, -12, LH-NF-03, LH-ANZ-03
 1. Instrument „5 Saiten, bundlos“ anlegen.
@@ -194,7 +194,7 @@ Erwartet: die Bibliothek öffnet mit „Meine Stücke“ (auch wenn sie nur in e
    Summe der Balken ist die Zahl darüber); jedes mit einem Klick erreichbar. Nach einer Nacht zeigt „Wiederholen“ die zwei
    Takte, die in den letzten drei Tagen am häufigsten am schwersten waren; ein Klick öffnet den Takt in der Werkstatt.
 3. Fortschrittsansicht öffnen.
-Erwartet: Übungszeit und Verbesserung sichtbar; Formulierungen ermutigend, keine Rangliste; ohne Suchen weiterüben.
+Erwartet: Übungszeit und Verbesserung sichtbar, gelernte Lektionen je Kapitel auch ohne Lauf und aus allen Kursen (Q1-09); Formulierungen ermutigend, keine Rangliste; ohne Suchen weiterüben.
 Vor dem ersten Lauf steht auf der Startseite statt „0 min · 0“ ein Satz, der zum ersten Durchlauf einlädt; danach zählen
 Minuten und Durchläufe beim Öffnen hoch (nicht bei „weniger Bewegung“), und die Auswertung zählt ihre Trefferquote hoch.
 Liegt eine Übung nach dem Lauf über 90 %, bietet die Auswertung die nächste im Plan an; die Übungsliste zeigt sie mit

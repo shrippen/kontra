@@ -11,8 +11,8 @@ Item {
     id: bar
 
     property int count: 0
-    property string countLabel: "ausgewählt"
-    property string clearText: "Aufheben"
+    property string countLabel: qsTr("selected")
+    property string clearText: qsTr("Deselect")
     default property alias actions: actionRow.data
     signal clearRequested()
 

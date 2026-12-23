@@ -63,10 +63,12 @@ Item {
     property bool names: true
     /** Fill of a pending note (and of every note in Quiet marks). */
     property color noteColor: KanteStyle.infoColor
-    property string accessibleName: "Notenspur"
+    property string accessibleName: qsTr("Note lane")
     property int marks: KanteKeyLane.Marks.Full
     property bool showCents: true
     readonly property int stateRevision: noteState.revision
+
+    KanteBarTimes { id: barTimes }
 
     // The states of the notes, apart from `notes` (see KanteNoteState).
     KanteNoteState {
@@ -123,7 +125,7 @@ Item {
     readonly property bool hasSections: sectionList.some(function (o) { return o.text !== "" })
     /** The part being played (1.50): changes only when the bar does, not every frame. */
     readonly property int currentBarIndex: hasSections ? barIndexAt(position) : -1
-    readonly property string currentPart: currentBarIndex >= 0 && sectionList[currentBarIndex] ? sectionList[currentBarIndex].part : ""
+    readonly property string currentPart: barTimes.partOf(sectionList, currentBarIndex)
 
     // ── Geometry: time runs upwards from the play line ───────────────
     readonly property real playY: Math.round(height * (1 - Math.max(0, Math.min(1, playLine))))
@@ -180,38 +182,19 @@ Item {
         }
         return parts.join(", ")
     }
-    /**
-     * Rehearsal marks by bar (1.50), as KanteTabLane: [{text, part}], part the mark in
-     * effect (this bar's or the last one before it).
-     */
+    /** Rehearsal marks by bar (1.50): [{text, next, part}], see KanteBarTimes.marks. */
     function sectionsOf(list) {
-        const out = []
-        for (let i = 0; list && i < list.length; i++) {
-            const o = list[i]
-            const text = typeof o === "object" && o !== null ? KanteStyle.rehearsalText(o.section) : ""
-            out.push({ text: text, part: text !== "" ? text : (i > 0 ? out[i - 1].part : "") })
-        }
-        return out
+        return barTimes.marks(list)
     }
     /** Index of the last bar that starts at or before t, -1 before the first. */
     function barIndexAt(t) {
-        let a = 0, b = bars ? bars.length : 0
-        while (a < b) {
-            const m = (a + b) >> 1
-            if (barTime(bars[m]) <= t + 1e-6) {
-                a = m + 1
-            } else {
-                b = m
-            }
-        }
-        return a - 1
+        return barTimes.lastAtOrBefore(bars, t)
     }
     function barLabel(o, i) {
-        var n = typeof o === "object" && o !== null ? o.number : undefined
-        return n === undefined || n === null || String(n) === "" ? String(i + 1) : String(n)
+        return barTimes.labelOf(o, i)
     }
     function barTime(b) {
-        return typeof b === "object" && b !== null ? Number(b.time) : Number(b)
+        return barTimes.timeOf(b)
     }
 
     TextMetrics {

@@ -72,7 +72,7 @@ import "."
  * and a gap); a cell without data is the page ground with that frame and `emptyText`. A cell with label "" still says its value
  * (the word of its level in `legendLabels`, else the number) to screen readers. The number takes the ink that reads best on
  * its fill (inkOf); where none reaches 4.5:1 (the middle of the scale), it sits on a small
- * plate of the ground. The cells are drawn in one Canvas, not an item each (a grid of 1000
+ * plate of the ground. The cells are drawn in one Canvas (KanteHeatPlan), not an item each (a grid of 1000
  * cells is 178 items, not 7197): one item holds the focus, the ring and its tooltip,
  * one the hover tooltip, one per row speaks to screen readers. The focus ring is two lines: the focus colour outside the cell, against
  * the ground, and the ink of the fill inside its edge, so it shows on every level, the full
@@ -107,7 +107,7 @@ FocusScope {
     /** Texts of the legend keys by level (index 0..4); default the value of each level. */
     property var legendLabels: []
     /** Legend entry for cells without data; "" leaves it out. */
-    property string noDataText: "Keine Daten"
+    property string noDataText: qsTr("No data")
     property bool interactive: true
     /** Smallest side of a cell; a cell grows to fit its text (and with `fillWidth` to fill the width). */
     property real cellSize: KanteStyle.unit(30)
@@ -541,61 +541,6 @@ FocusScope {
         }
         return names.join("; ")
     }
-    /** A font as the canvas takes it. */
-    function _font(f) {
-        const size = f.pixelSize > 0 ? f.pixelSize + "px" : f.pointSize + "pt"
-        return (f.bold ? "bold " : "") + size + " \"" + f.family + "\""
-    }
-    /** Draws the cells in view; `origin` is where the first cell stands in the canvas. */
-    function _paintCells(ctx, origin, width, height) {
-        ctx.reset()
-        ctx.font = _font(valueFont)
-        ctx.textAlign = "center"
-        ctx.textBaseline = "alphabetic"
-        for (let r = 0; r < rowCount; r++) {
-            const y = origin.y + _cellY(r)
-            if (y + cellSide < 0 || y > height) {
-                continue
-            }
-            for (let c = 0; c < columnCount; c++) {
-                const x = origin.x + _cellX(c)
-                if (x + cellWidth >= 0 && x <= width) {
-                    _paintCell(ctx, x, y, r, c)
-                }
-            }
-        }
-    }
-    /** One cell: fill, frame, then the number on its plate. */
-    function _paintCell(ctx, x, y, r, c) {
-        if (!showEmpty && isEmpty(r, c)) {
-            return
-        }
-        const level = levelAt(r, c)
-        const look = _looks[level + 1]
-        // A frame lies inside the edge and the fill inside the frame, as a Rectangle's border.
-        const b = look.framed ? KanteStyle.borderWidth : 0
-        if (level >= 0) {
-            ctx.fillStyle = look.color
-            ctx.fillRect(x + b, y + b, cellWidth - 2 * b, cellSide - 2 * b)
-        }
-        if (look.framed) {
-            ctx.strokeStyle = KanteStyle.frameColor
-            ctx.lineWidth = b
-            ctx.strokeRect(x + b / 2, y + b / 2, cellWidth - b, cellSide - b)
-        }
-        const text = _texts[r][c]
-        if (!showValues || text === "") {
-            return
-        }
-        const top = y + (cellSide - valueMetrics.height) / 2
-        if (look.plate) {
-            const plateWidth = Math.ceil(valueMetrics.advanceWidth(text)) + KanteStyle.unit(4)
-            ctx.fillStyle = KanteStyle.backgroundColor
-            ctx.fillRect(x + (cellWidth - plateWidth) / 2, top, plateWidth, valueMetrics.height)
-        }
-        ctx.fillStyle = look.ink
-        ctx.fillText(text, x + cellWidth / 2, top + valueMetrics.ascent)
-    }
     /** Moves the focus to a cell, clamped to the grid. */
     function moveTo(r, c) {
         const rr = Math.max(0, Math.min(rowCount - 1, r))
@@ -890,7 +835,6 @@ FocusScope {
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: grid.scrolling
                     clip: grid.scrolling
-                    QQC2.ScrollBar.horizontal: bar
 
                     onWidthChanged: Qt.callLater(grid.keepInView)
                     onContentWidthChanged: Qt.callLater(grid.keepInView)
@@ -898,14 +842,20 @@ FocusScope {
                     // The cells' fills, frames, plates and numbers in one Canvas the size of the
                     // view, below the content: it paints the cells in view only, shifted by the
                     // scroll, so a wide grid never needs a texture as wide as its cells.
-                    Canvas {
+                    KanteHeatPlan {
                         id: canvas
                         objectName: "kanteHeatCanvas"
                         parent: view
                         z: -1
                         width: view.width
                         height: view.height
-                        onPaint: grid._paintCells(getContext("2d"), cellArea.mapToItem(canvas, 0, 0), width, height)
+                        source: grid
+                        area: cellArea
+                        xOf: grid._cellX
+                        yOf: grid._cellY
+                        texts: grid._texts
+                        looks: grid._looks
+                        metrics: valueMetrics
                     }
 
                     Column {
@@ -1104,13 +1054,12 @@ FocusScope {
                     }
                 }
                 // Where the view stands while the cells scroll.
-                QQC2.ScrollBar {
-                    id: bar
+                KanteScrollBar {
                     objectName: "kanteHeatScrollBar"
                     width: view.width
-                    orientation: Qt.Horizontal
+                    height: KanteStyle.unit(10)
                     visible: grid.scrolling
-                    policy: QQC2.ScrollBar.AlwaysOn
+                    sideways: view
                 }
             }
         }

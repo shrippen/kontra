@@ -21,7 +21,7 @@ Item {
     id: timeline
 
     property var entries: []
-    property var dayNames: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+    property var dayNames: [qsTr("MO"), qsTr("TU"), qsTr("WE"), qsTr("TH"), qsTr("FR"), qsTr("SA"), qsTr("SU")]
     property real spanFrom: 0
     property real spanTo: 24
     property real tickStep: 6

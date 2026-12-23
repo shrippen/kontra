@@ -375,7 +375,7 @@ impl Core {
             .flat_map(|p| p.runs.iter())
             .map(|r| json!({ "unix": r.finished_unix, "s": r.practice_s }))
             .collect();
-        json!({ "pieces": pieces, "runs": runs }).to_string()
+        json!({ "pieces": pieces, "runs": runs, "lessons": self.lessons_learned() }).to_string()
     }
 
     pub(crate) fn progress_store(&self) -> ProgressStore {

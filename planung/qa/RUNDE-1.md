@@ -33,7 +33,7 @@ Zahl, die anderswo anders lautet, und zwei verschiedene Ratschläge.
 
 Bilder: Lea = `runde-1/lea/shot-<nr>.png`, Nachprüfung = `runde-1/nach*/shot-<nr>.png`, unter
 `~/.cache/claude/kontra-qa/` in der Cloud-Sitzung. Status: Q1-01 und Q1-03 bis Q1-08 vom
-Eigentümer am 23.12.2026 gewählt und behoben (#410), Q1-09 bis Q1-11 offen.
+Eigentümer am 23.12.2026 gewählt und behoben (#410), Q1-09 bis Q1-11 danach (#411).
 Q1-02 steht unter „Nicht bestätigt“.
 
 ### Q1-01 Mitzupfen beim Einzählen zählt als Treffer
@@ -113,6 +113,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Erwartet:** Dort steht, was sie geschafft hat.
 - **Beleg:** lea/019, nach4/007. **Nachgeprüft:** ja.
 - **Einordnung:** Die Seite zählt nur Übungsläufe; der Stand der Lektionen steht unter „Lernen“.
+- **Status:** behoben (#411).
 
 ### Q1-10 Zeit zählt nicht in echten Sekunden
 - **Art, Stufe:** unverständlich, niedrig. **Wo:** T3.
@@ -121,6 +122,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Erwartet:** Die Zeit zählt Sekunden.
 - **Beleg:** lea/027, 028; nach5/036, 037. **Nachgeprüft:** ja.
 - **Einordnung:** Absicht oder nicht ist nicht festgehalten: Gezeigt wird die Stelle im Stück bei 100 %.
+- **Status:** behoben (#411).
 
 ### Q1-11 Beschriftungen im Timing-Diagramm überlappen
 - **Art, Stufe:** kosmetisch, niedrig. **Wo:** T3.
@@ -128,6 +130,7 @@ Q1-02 steht unter „Nicht bestätigt“.
 - **Gesehen:** „0“ und „Mittel −5 ms“ kleben aneinander und liegen auf einem Balken, sehr klein.
 - **Erwartet:** Jede Beschriftung ist für sich lesbar.
 - **Beleg:** lea/029, nach/013. **Nachgeprüft:** ja.
+- **Status:** behoben (#411).
 
 ## Nicht bestätigt
 

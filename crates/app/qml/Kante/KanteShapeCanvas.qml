@@ -79,7 +79,7 @@ FocusScope {
     property bool fitOnLoad: true
     property bool captionHalo: false
     /** Name for screen readers. */
-    property string accessibleName: "Plan"
+    property string accessibleName: qsTr("Plan")
 
     signal shapeClicked(string key, real x, real y)
     signal shapeDoubleClicked(string key, real x, real y)

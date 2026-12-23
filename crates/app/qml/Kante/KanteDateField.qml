@@ -21,8 +21,11 @@ FocusScope {
     /** Shown and parsed first (Qt.formatDate), e.g. "dd.MM.yyyy" or "yyyy-MM-dd". */
     property string format: "dd.MM.yyyy"
     property string placeholderText: format.toUpperCase()
-    property var dayNames: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+    property var dayNames: [qsTr("MO"), qsTr("TU"), qsTr("WE"), qsTr("TH"), qsTr("FR"), qsTr("SA"), qsTr("SU")]
     property string todayText: qsTr("Today")
+    /** Screen-reader names of the popup's arrows. */
+    property string previousMonthText: qsTr("previous month")
+    property string nextMonthText: qsTr("next month")
     readonly property bool invalid: input.invalid
     readonly property alias popupOpen: monthPopup.visible
     /** Side of the popup: undefined = below, above when there is no room (true / false force it). */
@@ -225,7 +228,7 @@ FocusScope {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        KanteToolButton { text: "‹"; focusPolicy: Qt.NoFocus; onClicked: monthPopup.step(-1); Accessible.name: "previous month" }
+                        KanteToolButton { text: "‹"; focusPolicy: Qt.NoFocus; onClicked: monthPopup.step(-1); Accessible.name: root.previousMonthText }
                         QQC2.Label {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
@@ -233,7 +236,7 @@ FocusScope {
                             color: KanteStyle.strongTextColor
                             font: KanteStyle.headingFont(Math.round(KanteStyle.defaultFont.pointSize * 1.1))
                         }
-                        KanteToolButton { text: "›"; focusPolicy: Qt.NoFocus; onClicked: monthPopup.step(1); Accessible.name: "next month" }
+                        KanteToolButton { text: "›"; focusPolicy: Qt.NoFocus; onClicked: monthPopup.step(1); Accessible.name: root.nextMonthText }
                     }
                     KanteCalendarGrid {
                         id: grid

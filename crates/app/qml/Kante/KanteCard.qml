@@ -4,7 +4,7 @@ import "."
 
 /**
  * Card surface: filled polygon with the top-right corner cut off and an
- * optional 4 px accent bar along the top edge. With chamfer 0 it is a plain
+ * optional 4 px accent bar along the top edge and down the cut. With chamfer 0 it is a plain
  * rectangle. `chamferBottom` adds the second cut bottom-left (dialogs, install
  * box); `mirrored` swaps left and right. `interactive` makes it a link card: under the pointer the cut opens
  * and the card lifts 3 px (Kante only). With `KanteStyle.corners` Stepped all four corners
@@ -97,7 +97,7 @@ Item {
             }
         }
 
-        // Accent bar, cut with the same corner; without a cut it ends with the card.
+        // Accent bar: along the top and on down the cut; without a cut it ends with the card.
         ShapePath {
             fillColor: card.barColor
             strokeWidth: -1

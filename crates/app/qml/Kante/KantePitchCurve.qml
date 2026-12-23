@@ -24,12 +24,12 @@ Item {
     property int kernel: -1
     property var actual: []
     property int missAt: -1
-    property string targetLabel: "Soll"
-    property string actualLabel: "Du"
-    property string kernelLabel: "Akzentkern"
-    property string flatText: "flach, ohne Abfall"
-    property string fallText: "Abfall nach"
-    property string missText: "abweichend bei"
+    property string targetLabel: qsTr("Target")
+    property string actualLabel: qsTr("You")
+    property string kernelLabel: qsTr("Accent kernel")
+    property string flatText: qsTr("flat, no drop")
+    property string fallText: qsTr("drop after")
+    property string missText: qsTr("differs at")
 
     readonly property real labelWidth: KanteStyle.unit(24)
     readonly property real plotLeft: labelWidth

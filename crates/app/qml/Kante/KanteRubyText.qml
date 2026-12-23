@@ -45,7 +45,7 @@ Flow {
     /** The focused word while the text has focus (interactive), -1 none. */
     property int focusWord: -1
     /** Read after the focused word by screen readers. */
-    property string wordHint: "Eingabe: nachschlagen"
+    property string wordHint: qsTr("Enter: look up")
     readonly property int hoverWord: hover.hovered ? wordAt(hover.point.position.x, hover.point.position.y) : -1
 
     /** A word was clicked, or Enter / Space pressed on it. */

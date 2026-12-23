@@ -123,20 +123,12 @@ Item {
             return 1
         }
         if (valueFormat === KanteBarChart.ValueFormat.Hours && formatter === null) {
-            var hours = [0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 168]
-            for (var i = 0; i < hours.length; i++) {
-                if (hours[i] >= raw) {
-                    return hours[i]
-                }
-            }
-            return Math.ceil(raw / 24) * 24
+            return KanteAxisMath.hourStep(raw)
         }
         if (wholeSteps) {
-            var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10))
-            var f = raw / p
-            return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p)
+            return KanteAxisMath.wholeStep(raw)
         }
-        return KanteStyle.niceStep(raw)
+        return KanteAxisMath.niceStep(raw)
     }
 
     /** A value as the axis shows it: 7.5 -> "7:30" in Hours, "7.5" + unit otherwise. */

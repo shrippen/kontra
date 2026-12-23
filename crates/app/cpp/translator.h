@@ -9,6 +9,10 @@
 // what Kirigami loaded for the system's language. False if the language has no translation.
 bool install_kirigami_translator(rust::Str language);
 
+// Where Kante's translations lie (`kante_de.qm`): its built-in texts are English without them.
+// The next install_kirigami_translator loads the one for its language from there as well.
+void add_kante_words(rust::Str folder);
+
 // The engine whose texts a later language change translates again.
 void translate_engine(QQmlApplicationEngine &engine);
 

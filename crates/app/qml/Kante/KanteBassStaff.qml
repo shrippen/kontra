@@ -33,7 +33,7 @@ import "."
  *              list ["Refrain", "B"] → "Refrain · B"), a rehearsal mark
  *              (KanteRehearsalMark) on top of the line, cut short before the next mark;
  *              with sections the staff moves down by their row. Screen readers hear the
- *              part of the current bar ("Teil Refrain · B", KanteStyle.partText)
+ *              part of the current bar ("Part Refrain · B", KanteStyle.partText)
  *   chords     (1.27) [{time, text}]: chord symbols at a time in seconds, above the staff
  *              over the note at that time; with the chords of `bars`, sorted by time.
  *              "#" shows as ♯, a "b" after a note letter or before a digit as ♭
@@ -85,14 +85,14 @@ Item {
     /** Distance of two staff lines. */
     property real staffSpace: KanteStyle.unit(10)
     property real minBarWidth: staffSpace * 18
-    property string accessibleName: "Noten, Bassschlüssel"
-    property string barText: "Takt %1 von %2"
+    property string accessibleName: qsTr("Notes, bass clef")
+    property string barText: qsTr("Bar %1 of %2")
     /** The chord at the position in the screen-reader description; %1 the symbol. */
-    property string chordText: "Akkord %1"
-    /** Note names for screen readers (C D E F G A B; German: H for B), and the accidental words. */
-    property var letterNames: ["C", "D", "E", "F", "G", "A", "H"]
-    property string sharpText: "is"
-    property string flatText: "es"
+    property string chordText: qsTr("Chord %1")
+    /** Note names for screen readers (C D E F G A B; in German H for B) and the accidental signs (German "is", "es"). */
+    property var letterNames: ["C", "D", "E", "F", "G", "A", qsTr("B", "note name")]
+    property string sharpText: qsTr("♯")
+    property string flatText: qsTr("♭")
     /**
      * How note states show (Kante 1.24): Full (state colour and sign), Quiet (notes in the
      * text colour, small muted signs that tell the state by shape: Kontra's play mode),
@@ -118,7 +118,7 @@ Item {
     function techniqueResultOf(i) {
         return noteState.techniqueResultOf(i)
     }
-    /** "Technik gespielt 3, Andere Technik 1" over all notes (screen readers). Depends on stateRevision. */
+    /** "Technique played 3, Other technique 1" over all notes (screen readers). Depends on stateRevision. */
     function techniqueSummary(revision) {
         return noteState.techniqueSummary(revision)
     }
@@ -245,7 +245,7 @@ Item {
     Accessible.name: accessibleName
     Accessible.description: {
         let d = barText.arg(barList.length ? barList[currentBar].number : 1).arg(barList.length)
-        const part = barList.length ? barList[currentBar].part : ""
+        const part = frame.times.partOf(barList, currentBar)
         if (part !== "") {
             d += ", " + KanteStyle.partText.arg(part)
         }
@@ -387,7 +387,7 @@ Item {
         }
         // The part in effect: this bar's section or the last one before it (1.50).
         for (let p = 0; p < out.length; p++) {
-            out[p].part = out[p].section !== "" ? out[p].section : (p > 0 ? out[p - 1].part : "")
+            out[p].part = frame.times.partAt(out, p, out[p].section)
         }
         return frame.joinedEnd(out, list ? list.length : 0, ns, rs, lastEnd)
     }
@@ -838,18 +838,9 @@ Item {
         interactive: false
         currentIndex: -1
         model: frame.lineModel
-        add: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: KanteStyle.duration }
-        }
-        remove: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "opacity"; to: 0; duration: KanteStyle.durationFast }
-        }
-        displaced: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "y"; duration: KanteStyle.duration; easing.type: Easing.OutCubic }
-        }
+        add: frame.lineAdd
+        remove: frame.lineRemove
+        displaced: frame.lineDisplaced
         delegate: Item {
             id: line
             required property int lineIndex

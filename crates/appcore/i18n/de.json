@@ -360,6 +360,7 @@
   "progress.week.none": "Diese Woche noch nicht geübt. Zehn Minuten reichen für den Anfang.",
   "progress.days": "Übungszeit der letzten 14 Tage",
   "progress.pieces": "Stücke",
+  "progress.lessons": "Gelernte Lektionen",
   "progress.speed": "bis {percent} % Tempo sicher",
   "progress.runs": "{n} Läufe",
   "nav.progress": "Fortschritt",

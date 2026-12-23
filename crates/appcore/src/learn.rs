@@ -8,6 +8,7 @@
 //!     ──lesson_exercise(…)──▶ bundled file or generated one ──▶ openFile, changeSpeed
 //! ```
 
+mod learned;
 use crate::bundled::plan_number;
 use crate::{ear, exercise, unix_now, Core, Language, PieceVariety};
 use kontra_session::lesson::{Block, Doc, ExerciseRef, Lang, Practice, Span, Tones};

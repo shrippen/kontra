@@ -5,9 +5,11 @@
 #include <QLibrary>
 #include <QPointer>
 #include <QStandardPaths>
+#include <QStringList>
 #include <QTranslator>
 
 #include <string>
+#include <utility>
 
 namespace {
 // Gives every text back as it is written in the source, which is English. Kirigami loads its
@@ -39,6 +41,28 @@ const char *const SOURCE_LANGUAGE = "en";
 
 // The translator installed last; a new language replaces it.
 QTranslator *current = nullptr;
+
+// Kante's own texts: folders with its translations, and the one in use (none for English).
+QStringList kante_folders;
+QTranslator *kante_words = nullptr;
+
+void install_kante_words(const QString &lang)
+{
+    if (kante_words != nullptr) {
+        QCoreApplication::removeTranslator(kante_words);
+        delete kante_words;
+        kante_words = nullptr;
+    }
+    for (const auto &folder : std::as_const(kante_folders)) {
+        auto *words = new QTranslator(QCoreApplication::instance());
+        if (words->load(QStringLiteral("kante_") + lang, folder)) {
+            kante_words = words;
+            QCoreApplication::installTranslator(words);
+            return;
+        }
+        delete words;
+    }
+}
 
 // Keeps `current` in front. Qt asks the translator installed last first, and Kirigami's
 // libraries install their own for the system's language whenever one of them loads (with the
@@ -94,6 +118,11 @@ QTranslator *catalog_of(const QString &lang)
 }
 }
 
+void add_kante_words(rust::Str folder)
+{
+    kante_folders << QString::fromUtf8(folder.data(), static_cast<qsizetype>(folder.size()));
+}
+
 void translate_engine(QQmlApplicationEngine &app_engine)
 {
     engine = &app_engine;
@@ -113,6 +142,7 @@ bool install_kirigami_translator(rust::Str language)
         QCoreApplication::instance()->installEventFilter(watcher);
     }
     const auto lang = QString::fromUtf8(language.data(), static_cast<qsizetype>(language.size()));
+    install_kante_words(lang);
     current = lang == QLatin1String(SOURCE_LANGUAGE) ? source_texts() : catalog_of(lang);
     if (current != nullptr) {
         QCoreApplication::installTranslator(current);

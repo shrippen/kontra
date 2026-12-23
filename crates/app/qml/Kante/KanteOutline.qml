@@ -81,14 +81,26 @@ QtObject {
             .map(p => Qt.point(Math.max(0, Math.min(width, p.x - from)), p.y - inset))
     }
 
-    /** A card's accent bar: the top `barHeight` px of its outline. */
+    /**
+     * A card's accent bar. Stepped: the top `barHeight` px of its outline. Cut: along the top and
+     * on down the slant, equally thick; without a cut it ends with the card.
+     *
+     *   ━━━━━━━╲
+     *            ╲
+     */
     function bar(w, h, barHeight, cutTopRight, cutBottomLeft) {
         if (stepped(cutTopRight, cutBottomLeft)) {
             return points(w, h, 0, cutTopRight, cutBottomLeft, KanteOutline.Stepped.All)
                 .map(p => Qt.point(p.x, Math.min(p.y, barHeight)))
         }
-        return [Qt.point(0, 0), Qt.point(w - cutTopRight, 0),
-                Qt.point(Math.min(w, w - cutTopRight + barHeight), barHeight),
+        if (cutTopRight <= 0) {
+            return [Qt.point(0, 0), Qt.point(w, 0), Qt.point(w, barHeight), Qt.point(0, barHeight), Qt.point(0, 0)]
+        }
+
+        // Measured along the edges, a slant of 45° makes the bar's thickness longer by √2.
+        return [Qt.point(0, 0), Qt.point(w - cutTopRight, 0), Qt.point(w, cutTopRight),
+                Qt.point(w, cutTopRight + barHeight * Math.SQRT2),
+                Qt.point(w - cutTopRight - barHeight * (Math.SQRT2 - 1), barHeight),
                 Qt.point(0, barHeight), Qt.point(0, 0)]
     }
 }

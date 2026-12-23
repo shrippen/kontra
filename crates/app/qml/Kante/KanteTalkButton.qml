@@ -19,7 +19,7 @@ import "."
  *
  *   KanteTalkButton { talkState: session.state; level: mic.level; onTalkStarted: mic.start() }
  */
-Item {
+KanteTalkBase {
     id: talk
 
     enum State {
@@ -34,25 +34,7 @@ Item {
         Toggle
     }
 
-    property int talkState: KanteTalkButton.State.Ready
-    property int mode: KanteTalkButton.Mode.Hold
-    /** Input level 0..1 while listening. */
-    property real level: 0
     property int segments: 6
-    /** Words per state (an app sets its translations). */
-    property var titles: ["Sprechen", "Hört zu", "Denkt nach", "Spricht", "Kein Mikrofon"]
-    property var hints: ["Leertaste halten", "Loslassen zum Senden", "", "Tippen zum Unterbrechen", "Einstellungen öffnen"]
-    /** Overrides the second line of the current state (e.g. "1,2 s" while thinking). */
-    property string hint: ""
-
-    signal talkStarted()
-    signal talkEnded()
-    signal interruptRequested()
-    signal errorActionRequested()
-
-    readonly property bool listening: talkState === KanteTalkButton.State.Listening
-    readonly property string title: titles[talkState] || ""
-    readonly property string hintText: hint.length > 0 ? hint : (talkState === KanteTalkButton.State.Ready && mode === KanteTalkButton.Mode.Toggle ? "Leertaste" : (hints[talkState] || ""))
     readonly property real cut: KanteStyle.active ? KanteStyle.unit(10) : 0
     readonly property color fill: listening ? KanteStyle.accentColor : KanteStyle.cardColor
     readonly property color ink: listening ? KanteStyle.accentForegroundColor : KanteStyle.strongTextColor
@@ -69,39 +51,8 @@ Item {
     implicitWidth: Math.max(KanteStyle.unit(240), row.implicitWidth + KanteStyle.unit(40))
     implicitHeight: Math.max(KanteStyle.heightLarge, row.implicitHeight + KanteStyle.unit(12))
 
-    activeFocusOnTab: true
-    Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: hintText
-    Accessible.onPressAction: talk.click()
-
-    function press() {
-        if (talkState === KanteTalkButton.State.Ready) {
-            talkStarted()
-        } else if (talkState === KanteTalkButton.State.Listening && mode === KanteTalkButton.Mode.Toggle) {
-            talkEnded()
-        } else if (talkState === KanteTalkButton.State.Speaking) {
-            interruptRequested()
-        } else if (talkState === KanteTalkButton.State.Error) {
-            errorActionRequested()
-        }
-    }
-    function release() {
-        if (talkState === KanteTalkButton.State.Listening && mode === KanteTalkButton.Mode.Hold) talkEnded()
-    }
-    /** One activation without holding (Enter, a screen reader's press): toggles in both modes. */
-    function click() {
-        if (talkState === KanteTalkButton.State.Listening) talkEnded()
-        else press()
-    }
-
-    Keys.onPressed: event => {
-        if (event.key === Qt.Key_Space && !event.isAutoRepeat) { talk.press(); event.accepted = true }
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { talk.click(); event.accepted = true }
-    }
-    Keys.onReleased: event => {
-        if (event.key === Qt.Key_Space && !event.isAutoRepeat) { talk.release(); event.accepted = true }
-    }
 
     KantePolygon {
         anchors.fill: parent
@@ -175,12 +126,7 @@ Item {
                     strokeWidth: -1
                     fillColor: talk.markColor
                     PathSvg {
-                        path: {
-                            var s = markBox.width
-                            return talk.talkState === KanteTalkButton.State.Thinking
-                                ? "M " + s / 2 + " 0 L " + s + " " + s / 2 + " L " + s / 2 + " " + s + " L 0 " + s / 2 + " Z"
-                                : "M " + s / 2 + " 0 L " + s + " " + s + " L 0 " + s + " Z"
-                        }
+                        path: talk.markPath(markBox.width)
                     }
                 }
             }
@@ -219,16 +165,4 @@ Item {
             }
         }
     }
-
-    TapHandler {
-        onPressedChanged: {
-            if (pressed) {
-                talk.forceActiveFocus(Qt.MouseFocusReason)
-                talk.press()
-            } else {
-                talk.release()
-            }
-        }
-    }
-    HoverHandler { cursorShape: talk.talkState === KanteTalkButton.State.Thinking ? Qt.ArrowCursor : Qt.PointingHandCursor }
 }

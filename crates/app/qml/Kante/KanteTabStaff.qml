@@ -41,7 +41,7 @@ import "."
  *                a list ["Refrain", "B"] → "Refrain · B"), a rehearsal mark
  *                (KanteRehearsalMark) above the bar, cut short before the next mark on the
  *                line. With sections the staff moves down by their row; screen readers hear
- *                the part of the current bar ("Teil Refrain · B", KanteStyle.partText)
+ *                the part of the current bar ("Part Refrain · B", KanteStyle.partText)
  *   position     the current time in seconds
  *   barsPerSystem  bars per line, 0 = as many as fit (`minBarWidth` each)
  *   systems      lines shown
@@ -100,11 +100,11 @@ Item {
     property real minBarWidth: KanteStyle.unit(200)
     /** Ground behind the fret numbers (they interrupt the string line). */
     property color groundColor: KanteStyle.backgroundColor
-    property string accessibleName: "Tabulatur"
+    property string accessibleName: qsTr("Tablature")
     /** Text of the bar in the screen-reader description; %1 bar, %2 of. */
-    property string barText: "Takt %1 von %2"
+    property string barText: qsTr("Bar %1 of %2")
     /** Text of a bar's endings in the screen-reader description (1.28); %1 e.g. "1, 2". */
-    property string endingText: "Volta %1"
+    property string endingText: qsTr("Volta %1")
     /**
      * How note states show (Kante 1.24): Full (state colour and sign), Quiet (notes in the
      * text colour, small muted signs that tell the state by shape: Kontra's play mode),
@@ -130,7 +130,7 @@ Item {
     function techniqueResultOf(i) {
         return noteState.techniqueResultOf(i)
     }
-    /** "Technik gespielt 3, Andere Technik 1" over all notes (screen readers). Depends on stateRevision. */
+    /** "Technique played 3, Other technique 1" over all notes (screen readers). Depends on stateRevision. */
     function techniqueSummary(revision) {
         return noteState.techniqueSummary(revision)
     }
@@ -293,8 +293,9 @@ Item {
     Accessible.description: {
         let d = barText.arg(barList.length ? barList[currentBar].number : 1).arg(barList.length)
         const cb = barList[currentBar]
-        if (cb && cb.part !== "") {
-            d += ", " + KanteStyle.partText.arg(cb.part)
+        const part = frame.times.partOf(barList, currentBar)
+        if (part !== "") {
+            d += ", " + KanteStyle.partText.arg(part)
         }
         if (cb && cb.endings.length > 0) {
             d += ", " + endingText.arg(cb.endings.join(", "))
@@ -355,7 +356,7 @@ Item {
         }
         // The part in effect: this bar's section or the last one before it (1.50).
         for (let p = 0; p < out.length; p++) {
-            out[p].part = out[p].section !== "" ? out[p].section : (p > 0 ? out[p - 1].part : "")
+            out[p].part = frame.times.partAt(out, p, out[p].section)
         }
         for (var j = 0; j < out.length; j++) {
             if (j + 1 < out.length) {
@@ -654,18 +655,9 @@ Item {
         interactive: false
         currentIndex: -1
         model: frame.lineModel
-        add: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: KanteStyle.duration }
-        }
-        remove: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "opacity"; to: 0; duration: KanteStyle.durationFast }
-        }
-        displaced: Transition {
-            enabled: KanteStyle.animate && staff.grown
-            NumberAnimation { property: "y"; duration: KanteStyle.duration; easing.type: Easing.OutCubic }
-        }
+        add: frame.lineAdd
+        remove: frame.lineRemove
+        displaced: frame.lineDisplaced
         delegate: Item {
             id: line
             required property int lineIndex

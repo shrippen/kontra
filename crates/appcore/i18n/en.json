@@ -360,6 +360,7 @@
   "progress.week.none": "No practice yet this week. Ten minutes is enough to start.",
   "progress.days": "Practice time, last 14 days",
   "progress.pieces": "Pieces",
+  "progress.lessons": "Lessons learned",
   "progress.speed": "steady up to {percent} % tempo",
   "progress.runs": "{n} runs",
   "nav.progress": "Progress",

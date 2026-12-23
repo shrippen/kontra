@@ -18,7 +18,7 @@ ColumnLayout {
     property real min: 0
     property real max: 100
     property string unit: ""
-    property string addText: "Bereich hinzufügen"
+    property string addText: qsTr("Add range")
     property int minBands: 1
     property bool pick: false
     property int picking: -1
