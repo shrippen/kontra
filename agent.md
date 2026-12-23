@@ -22,8 +22,8 @@ Audio über cpal. Erkennung, Time-Stretch, Notensatz und Import sind eigene Impl
 Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
 
 ## Konventionen
-- Alles privat; `pub` (auch `pub(crate)`) nur, wo das Design es braucht. Jede neue Schnittstelle im PR nennen
-  und in der nächsten Runde zur Freigabe vorlegen (Eigentümer, 23.12.2026).
+- Alles privat; `pub` (auch `pub(crate)`) nur, wo das Design es braucht. Keine Rückfrage vor dem Merge; jede
+  neue Schnittstelle im PR nennen und in der nächsten Runde zur Freigabe vorlegen (Eigentümer, 23.12.2026).
 - Rust (stable), cargo fmt, clippy ohne Warnungen. `make check` vor jedem Commit
   (Tests, Erkennungs-Tests gegen `testdata/korpus/`, Token-Prüfung, cargo-deny).
 - Kein `unsafe` außerhalb von `drivers/` und der cxx-qt-Brücke; jedes `unsafe` mit Kommentar, warum es sicher ist.

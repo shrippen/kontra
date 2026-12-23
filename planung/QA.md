@@ -80,14 +80,14 @@ Eingangsliste; Block 128 Frames (`kontra-cli check --steps loopback`). Mit ALSA 
 Schritt 4 bleibt das Interface wählbar und vorgewählt (über ALSA, in `devices` markiert); beim Start des Eingangs
 nennt Kontra die Abhilfe (ab- und anstecken oder `systemctl --user restart wireplumber`). In Schritt 5 ist der Bass auf beiden Seiten zu hören, auch nach dem Leerlauf (das Interface bleibt wach), im Stimmgerät und nach dem Stimmgerät wieder, ohne Lücke beim Wechsel (Runde 20). Laufen Ein- und Ausgang mit verschiedenen Abtastraten, bleibt der Bass stumm und Kontra nennt den Grund, beim Öffnen des Stimmgeräts und beim Einschalten von „Bass hören“ darin je einmal. In Schritt 6 sagt Kontra beim Einschalten, dass es keinen Eingang hört, und nennt die Einstellungen; der Regler holt die Meldung nicht zurück, und das Laptop-Mikrofon wird nicht geöffnet. In Schritt 7 fragt Kontra einmal, ob ein Instrument oder ein Mikrofon am Gerät hängt (beide Knöpfe per Tab erreichbar); „Instrument“ macht es zur Vorwahl bei „Automatisch“, aber nur, wenn kein anderes Interface steckt (ein Scarlett steht davor), „Mikrofon“ nicht; das Gerät fragt danach nie wieder, auch nicht nach dem Neustart. Die Einstellungen zeigen für das Gerät eine Zeile mit der Wahl (ohne Antwort keine Seite gewählt); die Wahl wirkt sofort (bei „Automatisch“ springt der Eingang auf das Gerät, wenn es „Instrument“ ist und kein anderes Interface steckt), eine offene Frage zu dem Gerät verschwindet, und die Wahl bleibt nach dem Neustart.
 
-**J-A6 Windows: installieren und erster Ton** · Persona: P8 Noah · nach Phase 1 (Win5, Win6) · LH-NF-17
+**J-A6 Windows: installieren und erster Ton** · Persona: P8 Noah · Phase 1 (Win5, Win6) · LH-NF-17
 1. Windows 11 ohne Adminkonto, Benutzerordner mit Leerzeichen und Umlaut, Skalierung 150 %; Interface mit ASIO-Treiber am USB.
 2. Installer (`Kontra-<Version>-windows-setup.exe`) von der Landing Page laden und starten (Installation für den Benutzer, ohne Adminabfrage); Kontra aus dem Startmenü öffnen. Dazu einmal das portable ZIP entpacken und `bin\kontra.exe` starten.
 3. Einrichtung: Interface wählen (ASIO, danach WASAPI), Pegel, Stimmgerät, Latenz „mit Kabel messen“.
 4. Mitgelieferte Übung durchspielen; Sicherung von einem Linux-Rechner laden; Kontra schließen und wieder öffnen.
 5. Mit einer älteren Version als der in `versions.json` (oder `--update-answer`): die Startseite zeigt den Hinweis mit Link; „×“ blendet ihn aus, der Schalter „Nach neuen Versionen suchen“ in den Einstellungen schaltet die Anfrage ab. Ohne Netz kein Hinweis und keine Verzögerung.
 6. Kontra entfernen (Einstellungen > Apps oder Startmenü).
-Erwartet: keine Warnung von SmartScreen (signiert), keine Frage nach Adminrechten; das Interface steht mit seinem
+Erwartet: eine Warnung von SmartScreen ist bekannt (Signierung zurückgestellt), keine Frage nach Adminrechten; das Interface steht mit seinem
 Windows-Namen in der Liste; Latenz mit ASIO ≤ 20 ms (LH-NF-01), mit WASAPI gemessen und genannt; Daten in
 `%APPDATA%\Kontra`, nach dem Neustart alles wie verlassen; die Sicherung bringt Stücke und Fortschritt; nach dem
 Entfernen bleibt nur der Datenordner; der Hinweis erscheint nur bei einer neueren Version. Bis Win5: in der KVM-Maschine des Eigentümers mit dem Paket aus der CI.
