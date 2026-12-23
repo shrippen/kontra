@@ -182,3 +182,23 @@ fn a_package_opened_again_says_the_name() {
     assert!(said.contains(NAME), "{said}");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Review #405: the dialog offers the title as shown, its key in the player's notation;
+/// confirmed unchanged it is no name of the player's.
+#[test]
+fn the_shown_title_is_no_name() {
+    let dir = temp_dir("rename-unchanged");
+    // Where generated pieces arrive: only their key is written anew.
+    let piece = dir.join("packages").join("Pop").join("pop.mid");
+    std::fs::create_dir_all(piece.parent().unwrap()).unwrap();
+    std::fs::copy(demo(), &piece).unwrap();
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.open(&piece).unwrap();
+    core.library.entry_mut(&piece).unwrap().title = "Stück Pop in Bb (80 BPM)".into();
+    let shown = title(&core);
+    assert_ne!(shown, "Stück Pop in Bb (80 BPM)");
+
+    core.rename_piece(&piece, &shown);
+    assert_eq!(core.library.entry(&piece).unwrap().name, None);
+    let _ = std::fs::remove_dir_all(dir);
+}

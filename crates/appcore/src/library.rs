@@ -148,10 +148,15 @@ impl Core {
             return;
         }
         let name = name.trim();
-        let Some(entry) = self.library.entry_mut(path) else {
+        let Some(entry) = self.library.entry(path) else {
             return;
         };
-        entry.name = (!name.is_empty() && name != entry.title).then(|| name.to_string());
+        // The dialog offers the title as shown, its key in the player's notation.
+        let shown = self.printed_title(path, &entry.title);
+        let own = !name.is_empty() && name != entry.title && name != shown;
+        if let Some(entry) = self.library.entry_mut(path) {
+            entry.name = own.then(|| name.to_string());
+        }
         self.save_library();
     }
 

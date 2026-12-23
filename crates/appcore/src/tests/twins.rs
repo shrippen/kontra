@@ -313,3 +313,24 @@ fn a_copy_shows_once_its_twin_is_gone() {
     assert_eq!(paths(&core, "all"), [copy.to_string_lossy()]);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Review #405: an exercise cannot be renamed, so a copy the player named keeps its entry.
+#[test]
+fn a_named_copy_of_an_exercise_stays() {
+    let dir = temp_dir("twin-named");
+    let mut core = Core::new(&dir, QaOptions::default());
+    let exercise = core.bundled_files().remove(0);
+    let copy = dir.join("groove.mid");
+    std::fs::copy(&exercise, &copy).unwrap();
+    core.open(&copy).unwrap();
+    core.rename_piece(&copy, "Mein Groove");
+    core.open(&exercise).unwrap();
+    core.open(&demo()).unwrap();
+
+    join_twins(&mut core);
+
+    let kept = core.library.entry(&copy).and_then(|e| e.name.as_deref());
+    assert_eq!(kept, Some("Mein Groove"));
+    assert!(core.library.entry(&exercise).is_some());
+    let _ = std::fs::remove_dir_all(dir);
+}

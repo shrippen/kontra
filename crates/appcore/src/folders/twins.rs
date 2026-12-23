@@ -136,7 +136,12 @@ impl Core {
         let mut joined = false;
         let mut kept: Vec<RecentEntry> = Vec::new();
         for entry in entries {
-            let Some(keep) = kept.iter_mut().find(|k| self.library.same_piece(k, &entry)) else {
+            // An exercise cannot be renamed: a copy with the player's name stays beside it.
+            let one = |k: &&mut RecentEntry| {
+                let name_lost = entry.name.is_some() && self.is_bundled(&k.path);
+                !name_lost && self.library.same_piece(k, &entry)
+            };
+            let Some(keep) = kept.iter_mut().find(one) else {
                 kept.push(entry);
                 continue;
             };
