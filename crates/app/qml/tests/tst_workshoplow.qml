@@ -19,6 +19,7 @@ Item {
         property string mode: "workshop"
         property string view: "combined"
         property bool call: false
+        property bool playing: false
         function choicesJson() {
             return JSON.stringify({
                 mode: ["play", "song", "wait", "workshop"],
@@ -46,6 +47,37 @@ Item {
             var page = createTemporaryObject(pageComponent, root)
             verify(page, "page created")
             return page
+        }
+
+        function cleanup() { root.ctl.playing = false }
+
+        function named(item, name) {
+            if (item.Accessible.name === name || item.text === name) {
+                return item
+            }
+            for (const child of item.children) {
+                const found = named(child, name)
+                if (found) {
+                    return found
+                }
+            }
+            return null
+        }
+
+        // J-D1, step 4: the singer wants it higher in the middle of the song (review #400: the
+        // control was locked while playing). Folding stays possible, too.
+        function test_transposeWhilePlaying() {
+            const page = pageIn("song")
+            root.ctl.playing = true
+            const field = named(page, "transpose.title")
+            verify(field !== null)
+            verify(field.enabled, "transpose")
+            verify(!named(page, "pocket.title").enabled, "the timing aim rests")
+        }
+        function test_foldWhilePlaying() {
+            const page = pageIn("workshop")
+            root.ctl.playing = true
+            verify(named(page, "practice.unfold").enabled)
         }
 
         function test_workshopIsLowAt792() {

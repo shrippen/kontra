@@ -19,6 +19,8 @@ const PAGES: &[&str] = &[
     "qml/SettingsPage.qml",
     "qml/CalibrationBeat.qml",
     "qml/CountInBeat.qml",
+    "qml/BetweenRuns.qml",
+    "qml/TaskPrompt.qml",
     "qml/SummarySheet.qml",
     "qml/SummaryLayer.qml",
     "qml/Texts.qml",

@@ -61,6 +61,28 @@ Item {
             return null
         }
 
+        function texts(item) {
+            let found = item.visible && item.text && item.font ? [item] : []
+            for (const child of item.children) {
+                found = found.concat(texts(child))
+            }
+            return found
+        }
+
+        // Read with the bass in hand (owner 22.12.): the task was as small as every other
+        // line, between hints and settings.
+        function test_task_is_the_largest_text() {
+            tryVerify(function() { return loader.status === Loader.Ready })
+            const task = findChild(loader.item, "task")
+            verify(task !== null, "task")
+            const size = task.fontInfo.pixelSize
+            for (const other of texts(loader.item)) {
+                if (other !== task && other.fontInfo) {
+                    verify(other.fontInfo.pixelSize * 1.5 < size, other.text + ": " + other.fontInfo.pixelSize + " against " + size)
+                }
+            }
+        }
+
         function test_wrong_note_shows_at_once() {
             tryVerify(function() { return loader.status === Loader.Ready })
             var heat = grid(loader.item)

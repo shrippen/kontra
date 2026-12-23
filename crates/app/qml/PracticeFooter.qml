@@ -84,19 +84,33 @@ RowLayout {
             fit: LevelAdvice.Fit.Steady
             onUseLaptopJack: ctl.changeConnection("laptop")
         }
-        // Room for two rows of pills at any time; the shift and the finger come and go.
-        Flow {
+        // Two rows at any time: where the hand is and the finger, then the next shift. Each has
+        // its own place, so nothing jumps while they come and go.
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: positionPill.implicitHeight * 2 + spacing
-            clip: true
+            Layout.fillHeight: false
             spacing: KanteStyle.unit(8)
             visible: practice.fretboardRoom
-            KantePill {
-                id: positionPill
-                visible: practice.handPosition > 0
-                status: KantePill.State.Off
-                text: texts.t("fretboard.position", { position: practice.handPosition })
-                Accessible.name: text
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: positionPill.implicitHeight
+                KantePill {
+                    id: positionPill
+                    visible: practice.handPosition > 0
+                    status: KantePill.State.Off
+                    text: texts.t("fretboard.position", { position: practice.handPosition })
+                    Accessible.name: text
+                }
+                QQC2.Label {
+                    objectName: "finger"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideRight
+                    text: practice.nextNote !== null && practice.nextNote.finger > 0
+                        ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
+                    color: KanteStyle.mutedTextColor
+                }
             }
             KantePill {
                 id: shiftPill
@@ -106,11 +120,7 @@ RowLayout {
                 Accessible.name: text
                 onTextChanged: if (text !== "") Accessible.announce(text)
             }
-            QQC2.Label {
-                visible: practice.nextNote !== null && practice.nextNote.finger > 0
-                text: practice.nextNote ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
-                color: KanteStyle.mutedTextColor
-            }
+            Item { Layout.fillHeight: true }
         }
         // The signs of this piece, each with its "?" (LH-LRN-09): lane and notes show them
         // while playing, when a click would come too late.

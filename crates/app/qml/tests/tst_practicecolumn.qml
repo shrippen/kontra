@@ -64,6 +64,22 @@ Item {
             verify(!map.enabled)
         }
 
+        // Controls for between runs fade at "Play"; their place stays (owner 22.12.).
+        function test_controlsRestAtPlay() {
+            call.possible = true
+            waitForRendering(column)
+            const y = notes.y
+            const row = call.children[0]
+            compare(row.opacity, 1)
+            root.ctl.playing = true
+            tryCompare(row, "opacity", 0)
+            verify(!row.enabled)
+            compare(notes.y, y)
+            root.ctl.playing = false
+            tryCompare(row, "opacity", 1)
+            call.possible = false
+        }
+
         function test_notesTakeTheRoom() {
             waitForRendering(column)
             verify(map.visible)
