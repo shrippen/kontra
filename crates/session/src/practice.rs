@@ -8,6 +8,7 @@
 //! ```
 
 use crate::band::{Band, ReactingBand};
+use crate::count_in::CountIn;
 use crate::expected::ExpectedNote;
 use crate::plugin_host::PluginError;
 use crate::session::{Mode, Session, SessionEvent};
@@ -16,7 +17,7 @@ use crate::transport::LoopRange;
 use crate::BackingTrack;
 use crate::Gains;
 use kontra_engine::{Accent, BackingAudio, Clock, Event, Output, Resolution, Sound};
-use kontra_model::{Arrangement, ExpectedStrike, ExpectedTone, Feel, TICKS_PER_QUARTER};
+use kontra_model::{Arrangement, ExpectedStrike, ExpectedTone, Feel};
 use reacting::Reaction;
 use std::collections::{HashMap, HashSet};
 
@@ -28,7 +29,7 @@ const LOOKAHEAD_S: f64 = 0.25;
 const START_LEAD_S: f64 = 0.08;
 const MS_PER_S: f64 = 1000.0;
 /// A shuffle's off-beat: the third triplet, two thirds into the beat.
-const SHUFFLE_OFFBEAT: f64 = 2.0 / 3.0;
+pub(crate) const SHUFFLE_OFFBEAT: f64 = 2.0 / 3.0;
 
 /// What the practice tells the input about the strikes the tab expects (R2).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -69,6 +70,8 @@ impl Default for PracticeOptions {
 #[derive(Debug, Clone, PartialEq)]
 pub enum PracticeEvent {
     Session(SessionEvent),
+    /// The loop began again, before its last notes are judged (`PassComplete` waits for them).
+    Wrapped,
     Level {
         peak_db: f32,
         rms_db: f32,
@@ -109,8 +112,8 @@ pub struct Practice<O: Output> {
     stretched: HashMap<u32, BackingAudio>,
     last_pass: u32,
     was_held: bool,
-    /// Engine time the last count-in ends; its clicks are kept when plans change.
-    count_in_end_s: f64,
+    /// The last count-in; its clicks are kept when plans change.
+    count_in: CountIn,
     /// For the input, until `Live` takes it (`take_told`).
     told: Vec<Told>,
     /// Hears the bass for the drums (LH-WIE-05).
@@ -147,7 +150,7 @@ impl<O: Output> Practice<O> {
             stretched: HashMap::new(),
             last_pass: 0,
             was_held: false,
-            count_in_end_s: 0.0,
+            count_in: CountIn::default(),
             told: Vec::new(),
             band: ReactingBand::default(),
         }
@@ -256,29 +259,21 @@ impl<O: Output> Practice<O> {
     /// Like `play`, but the count-in starts exactly at engine time `count_in_s`; lines up with a
     /// recording that started at a known time (its first sample = first count-in click).
     pub fn play_from(&mut self, count_in_s: f64) {
-        let now = count_in_s;
         let speed = self.session.transport().speed();
-        let beat_s = self.beat_length_s() / speed;
-        let count_in = self.beats_per_bar() * self.options.count_in_bars as usize;
-        let start = now + count_in as f64 * beat_s;
+        let bars = self.options.count_in_bars;
+        let count_in = CountIn::new(self.session.arrangement(), count_in_s, speed, bars);
+        let start = count_in.end_s();
         self.output.clear_from(self.clock.now_s());
         self.unplan();
-        for i in 0..count_in {
-            let accent = if i % self.beats_per_bar().max(1) == 0 {
-                Accent::Downbeat
-            } else {
-                Accent::Beat
-            };
-            let at = now + i as f64 * beat_s;
-            self.output.schedule(at, Sound::Click(accent));
-            if self.session.arrangement().feel == Feel::Shuffle {
-                self.output
-                    .schedule(at + beat_s * SHUFFLE_OFFBEAT, Sound::Click(Accent::Offbeat));
-            }
-        }
-        self.count_in_end_s = start;
+        count_in.schedule(&mut self.output, self.session.arrangement().feel);
+        self.count_in = count_in;
         self.session.play(start);
         self.restart_backing(start);
+    }
+
+    /// The beat of the bar the count-in counts now, from 1; none once the piece runs.
+    pub fn count_in_beat(&self) -> Option<usize> {
+        self.count_in.beat_at(self.clock.now_s())
     }
 
     /// Arrangement position now (seconds at original tempo).
@@ -292,13 +287,14 @@ impl<O: Output> Practice<O> {
 
     /// Jumps to `position_s` and re-plans sounds and backing.
     pub fn seek(&mut self, position_s: f64) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.seek(now, position_s);
         self.reschedule();
     }
 
     pub fn pause(&mut self) {
         let now = self.clock.now_s();
+        self.count_in = CountIn::default();
         self.session.pause(now);
         self.output.clear_from(now);
         self.output.stop_backing(now);
@@ -306,13 +302,13 @@ impl<O: Output> Practice<O> {
     }
 
     pub fn set_speed(&mut self, speed: f64) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.set_speed(now, speed);
         self.reschedule();
     }
 
     pub fn set_loop(&mut self, range: Option<LoopRange>) {
-        let now = self.clock.now_s() + START_LEAD_S;
+        let now = self.next_change_s();
         self.session.set_loop(now, range);
         self.reschedule();
     }
@@ -409,26 +405,35 @@ impl<O: Output> Practice<O> {
         if speed_changed || (self.was_held && !held) {
             self.reschedule();
         }
-        if pass != self.last_pass {
+        let wrapped = pass != self.last_pass;
+        if wrapped {
             self.last_pass = pass;
             self.prune(pass);
         }
         self.was_held = held;
         self.schedule_ahead(now);
-        events.into_iter().map(PracticeEvent::Session).collect()
+        let wrap = wrapped.then_some(PracticeEvent::Wrapped);
+        wrap.into_iter()
+            .chain(events.into_iter().map(PracticeEvent::Session))
+            .collect()
     }
 
     /// Clears everything scheduled from now and plans again (speed, loop, seek changed). A
     /// count-in still running stays: the speed set before `play` is reported on the first tick
     /// after it and cleared all but the first click (owner 24.10.).
     fn reschedule(&mut self) {
-        let now = self.clock.now_s();
-        self.output
-            .clear_from((now + START_LEAD_S).max(self.count_in_end_s));
+        let from = self.next_change_s();
+        self.output.clear_from(from);
         self.unplan();
         if self.session.transport().is_running() {
-            self.restart_backing(now + START_LEAD_S);
+            self.restart_backing(from);
         }
+    }
+
+    /// When a new speed, place or loop can take hold: shortly from now, during the count-in at
+    /// its end. Sooner, the piece would begin under the counted beats.
+    fn next_change_s(&self) -> f64 {
+        (self.clock.now_s() + START_LEAD_S).max(self.count_in.end_s())
     }
 
     fn prune(&mut self, pass: u32) {
@@ -667,23 +672,6 @@ impl<O: Output> Practice<O> {
             _ => Resolution::Standard,
         }
     }
-
-    fn beats_per_bar(&self) -> usize {
-        self.session
-            .arrangement()
-            .bars
-            .first()
-            .map_or(4, |b| usize::from(b.signature.numerator.max(1)))
-    }
-
-    fn beat_length_s(&self) -> f64 {
-        let a = self.session.arrangement();
-        let bar = a.bars.first();
-        let ticks = bar.map_or(TICKS_PER_QUARTER, |b| {
-            b.signature.bar_ticks() / u64::from(b.signature.numerator.max(1))
-        });
-        a.tempo.seconds_at(ticks)
-    }
 }
 
 /// Metronome beats from the bars: one click per numerator unit, accent on the downbeat; a
@@ -722,7 +710,7 @@ fn beats_of(arrangement: &Arrangement) -> Vec<Beat> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kontra_model::{Instrument, Note, Pitch, TempoMap};
+    use kontra_model::{Instrument, Note, Pitch, TempoMap, TICKS_PER_QUARTER};
 
     #[derive(Debug, Default)]
     struct Recorder {

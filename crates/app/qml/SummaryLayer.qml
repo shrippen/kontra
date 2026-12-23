@@ -54,6 +54,16 @@ Item {
             // Closed, the keyboard goes on at play; it stayed on the hidden "close" (QA 28.10., P7).
             returnTo: summaryLayer.returnTo
             behind: summaryLayer.behind
+            // A blind probe repeats as one, everything else in the chosen mode.
+            onAgain: {
+                const probed = summary !== null && summary.probe !== null
+                close()
+                if (probed) {
+                    ctl.startProbe()
+                    return
+                }
+                ctl.togglePlay()
+            }
             onPracticeBar: function(bar) { practiceBars(bar, bar) }
             onPracticeBars: function(from, to) {
                 ctl.changeMode("workshop")

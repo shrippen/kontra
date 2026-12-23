@@ -294,6 +294,7 @@
   "import.large": "sie ist zu groß ({mb} MB)",
   "import.empty": "sie enthält keine Noten",
   "import.long": "das Stück ist zu lang (mehr als {bars} Takte mit Wiederholungen)",
+  "summary.again": "Nochmal",
   "summary.close": "Schließen",
   "summary.practice.bar": "Takt {bar} in der Werkstatt üben",
   "backing.filter": "Audiodateien",

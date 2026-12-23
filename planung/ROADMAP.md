@@ -1031,6 +1031,23 @@ Kontra umsetzen. Jede Idee wird klein als Prototyp gebaut, mit den Personas
       Noten“, unter 60 % „weniger Noten“ – nur als Frage, in den Einstellungen abschaltbar. Die
       Ansichten zeigen nur die verlangten Noten; Fortschritt zählt für das ganze Stück.
 
+## Feinschliff (Eigentümer, 22.12.2026)
+
+Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eigentümer beauftragt.
+
+- [x] Paket 1, Spielfluss: Die Schleife, die die Werkstatt selbst wählt, endet mit ihr (LH-MOD-04, vorher lief der
+  „Durchlauf“ danach in zwei Takten weiter); die Marken gehen, sobald die Schleife von vorn beginnt, nicht erst mit
+  dem Urteil über die letzte Note; der Vorzähler zählt sichtbar (LH-MOD-05); im Vorzähler kein „Kein Signal“;
+  „Nochmal“ in der Auswertung (LH-BEW-03), Abspielen per Taste schließt sie; die Noten springen beim Start nicht mehr
+  um die Höhe der Liedkarte. Neue `pub`: `Core::start_workshop_loop`, `Core::count_in_beat`, `UiEvent::Wrapped`,
+  `Practice::count_in_beat`, `PracticeEvent::Wrapped`, `LevelAdvisor::wait`; `pub(crate)`: `CountIn` (`new`,
+  `end_s`, `schedule`, `beat_at`), `LoopFrom`, `Core::is_past_pass`, `SHUFFLE_OFFBEAT` (vorher privat); Invokable
+  `startWorkshopLoop`, Eigenschaft `countInBeat`, Signal `wrapped`. Tempo, Stelle oder Schleife im Vorzähler ändern:
+  gilt ab dem Beginn des Stücks (vorher begann es unter den gezählten Schlägen). Ein Sprung zurück wertet die Noten
+  dazwischen nicht mehr als ausgelassen.
+- [ ] Paket 2, Lesbarkeit: großer Aufgabentext, ruhige Bedienelemente beim Spielen, Noten über Tab bündig.
+- [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
+
 ## QA-Runden
 
 ### QA-Runde 14.11.2026 (J-B8 Abdämpfen, Nacht)

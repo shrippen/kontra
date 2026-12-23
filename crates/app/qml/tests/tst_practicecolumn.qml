@@ -51,6 +51,19 @@ Item {
         name: "PracticeColumn"
         when: windowShown
 
+        function cleanup() { root.ctl.playing = false }
+
+        // At "Play" the song map went and the notes jumped up by its height.
+        function test_notesStayAtPlay() {
+            waitForRendering(column)
+            const y = notes.y
+            root.ctl.playing = true
+            waitForRendering(column)
+            compare(notes.y, y)
+            compare(map.opacity, 0)
+            verify(!map.enabled)
+        }
+
         function test_notesTakeTheRoom() {
             waitForRendering(column)
             verify(map.visible)

@@ -88,7 +88,13 @@ impl Transport {
 
     pub fn pause(&mut self, real_s: f64) {
         self.running = false;
-        let (position, pass) = self.position_at(real_s);
+        // Before a planned start (the count-in still runs) the piece stands where it would begin.
+        let last = *self.last();
+        let (position, pass) = if last.real_s > real_s {
+            (last.position_s, last.pass)
+        } else {
+            self.position_at(real_s)
+        };
         self.push(Segment {
             real_s,
             position_s: position,
@@ -241,7 +247,12 @@ impl Transport {
         self.running && self.last().rate == 0.0
     }
 
+    /// Adds `segment`; what was planned from its time on (a start after the count-in) no longer
+    /// holds.
     fn push(&mut self, segment: Segment) {
+        while self.last().real_s >= segment.real_s && self.segments.len() > 1 {
+            self.segments.pop_back();
+        }
         if self.segments.len() == HISTORY {
             self.segments.pop_front();
         }
@@ -294,6 +305,29 @@ mod tests {
         assert_eq!(pass, 2);
         // A late event from real time 1.5 belongs to pass 0 at position 3.5.
         assert_eq!(t.position_at(1.5), (3.5, 0));
+    }
+
+    /// Review #394: a loop, place or speed set before a planned start replaces that start. A note
+    /// played a little early was placed before the old one.
+    #[test]
+    fn a_change_replaces_the_planned_start() {
+        let early = |change: fn(&mut Transport)| {
+            let mut t = Transport::new(10.0);
+            t.play(2.0);
+            change(&mut t);
+            t.position_at(1.9).0
+        };
+        let range = |t: &mut Transport| {
+            let start_s = 4.0;
+            let end_s = 6.0;
+            t.set_loop(2.0, Some(LoopRange { start_s, end_s }));
+        };
+
+        assert!((early(|_| ()) + 0.1).abs() < 1e-9);
+        assert!((early(range) - 3.9).abs() < 1e-9);
+        assert!((early(|t| t.seek(2.0, 5.0)) - 4.9).abs() < 1e-9);
+        assert!((early(|t| t.set_speed(2.0, 0.5)) + 0.05).abs() < 1e-9);
+        assert_eq!(early(|t| t.pause(1.0)), 0.0);
     }
 
     #[test]
