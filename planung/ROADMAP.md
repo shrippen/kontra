@@ -160,8 +160,8 @@ Win1 Rust-Kern ─► Win2 Audio/MIDI ─► Win3 Qt-App ─► Win4 Pfade/Diens
     es läuft, nicht wie gut. Messung auf echtem Windows steht aus.
   - **Offen aus dem Review von #247:** Die Lizenzliste im Programm (LH-NF-11) nennt im Windows-Paket weder GPLv3
     noch das ASIO-SDK (sie entsteht für Linux ohne Feature). Die CI prüft den ASIO-Code nur im Release-Build des
-    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). `asio-sys` lädt beim Bauen die
-    jeweils neueste SDK-Version von Steinberg: Version festhalten (`CPAL_ASIO_DIR`) und in `ASIO.txt` nennen. Unter
+    Pakets, ohne Clippy und Tests (Änderung an `ci.yml`: Bestätigung des Eigentümers). Das SDK steht seit
+    22.12. fest auf 2.3.4 (`scripts/package-windows.sh`); offen: die Version in `ASIO.txt` nennen. Unter
     Linux nehmen ALSA-Geräte mit i16 oder i32 jetzt den Wandlungsweg (vorher ließen sie sich nicht öffnen): Latenz
     und Xruns dort messen.
   - **Offen:** Latenz „mit Kabel messen“ (braucht ein Kabel vom Ausgang in den Eingang); MIDI über WinMM mit einem
