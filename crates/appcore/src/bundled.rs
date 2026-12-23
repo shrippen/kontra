@@ -498,7 +498,7 @@ impl Core {
 }
 
 /// A bundled exercise sits above the workshop's target band (80–90 %, round 5).
-const MASTERED_RATE: f64 = 0.9;
+pub(crate) const MASTERED_RATE: f64 = 0.9;
 /// Goal key of the exercises that train stopping the string (`exercise::Description::goal`).
 const MUTING_GOAL: &str = "rests";
 /// Share of the judged ends that must stop in time for a muting exercise to sit.

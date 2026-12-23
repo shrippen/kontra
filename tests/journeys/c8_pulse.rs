@@ -11,8 +11,9 @@ use std::time::Duration;
 
 /// Marker of an exercise judged by time only (`exercise::TIMING_TEXT` in kontra-content).
 const TIMING: &str = "kontra:timing";
-const OPEN_E: [u8; 4] = [28; 4];
-const OPEN_A: [u8; 4] = [33; 4];
+// Eight notes: a spread is told from 8 hits (LH-BEW-09).
+const OPEN_E: [u8; 8] = [28; 8];
+const OPEN_A: [u8; 8] = [33; 8];
 
 #[test]
 fn open_string_counts_the_attack() {
@@ -23,9 +24,10 @@ fn open_string_counts_the_attack() {
     let timing = profile.dir.join("puls.mid");
     write_marked(&timing, "Puls", &OPEN_E, &[TIMING]);
     let (judged, spread) = play(&profile, &timing, &take);
-    assert_eq!(judged, ["hit"; 4]);
+    assert_eq!(judged, ["hit"; 8]);
     // The summary names the spread the frets wait for (I4).
     assert!(spread.contains("±25 ms"), "{spread}");
+    assert!(spread.contains("90 %"), "{spread}");
 
     let normal = profile.dir.join("normal.mid");
     write_midi(&normal, "Puls", &OPEN_E);
@@ -76,7 +78,7 @@ fn play(
     core.open(score).unwrap();
     core.set_mode(PracticeMode::Play);
     core.play();
-    let events = run_until(&mut core, Duration::from_secs(8), |e| {
+    let events = run_until(&mut core, Duration::from_secs(10), |e| {
         matches!(e, UiEvent::Finished { .. })
     });
     core.stop_live();

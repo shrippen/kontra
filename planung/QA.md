@@ -202,12 +202,12 @@ Häkchen.
 
 **J-C2 Timing-Tendenz** ⚙ · Persona: P3 Mira · Phase 1 · LH-BEW-03, LH-BEW-08, LH-BEW-09, LH-EIN-14, LH-FOR-02
 1. Auf der Übungsseite „Timing: Laid-back“ wählen, Hilfe dazu lesen.
-2. Aufnahme mit konstanter Tendenz „18 ms zu früh“ im Modus „Durchlauf“.
+2. Aufnahme mit konstanter Tendenz „18 ms zu früh“ im Modus „Durchlauf“: 16 Noten, jede vierte falsch, jede siebte ausgelassen (10 Treffer).
 3. Auswertung lesen.
 Erwartet: Histogramm mit Achse und Legende; Tendenz in Worten („meist 18 ms zu früh“); zum Ziel ein Satz in Worten
 („Ziel laid-back (10 bis 30 ms dahinter): verfehlt, 28 ms vor dem Zielbereich“), nicht nur Farbe.
-Unter der Trefferquote genau eine Beobachtung mit dem nächsten Schritt („3 von 8 Noten saßen noch nicht. Langsamer üben …“);
-nach einem kurzen Lauf (unter 8 Noten) keine, ebenso unter 8 Treffern ohne andere Aussage.
+Unter der Trefferquote genau eine Beobachtung mit dem nächsten Schritt („6 von 16 Noten saßen noch nicht. Langsamer üben …“);
+nach einem kurzen Lauf (unter 8 Noten) keine, ebenso unter 8 Treffern ohne andere Aussage. Unter 8 Treffern auch keine Tendenz, kein Zielsatz und kein Mittel im Diagramm, sondern „Für eine Aussage zum Timing braucht es 8 Treffer …“ (Q1-12). Rät die Auswertung zu weniger Noten, startet „Mit weniger Noten“ darunter den Lauf neu, ohne dass das Angebot danach noch einmal erscheint (Q1-17).
 4. Ziel auf „Frei“, Aufnahme mit konstanter Tendenz „25 ms zu spät“.
 Erwartet: in derselben Beobachtung der Zusatz „… kann auch die gemessene Latenz nicht mehr stimmen“ mit Knopf „Neu
 kalibrieren“, der zur Kalibrierung in den Einstellungen führt; keine Korrektur ohne Zutun. Mit Ziel laid-back kein
@@ -256,7 +256,7 @@ kommt nach einem Tag wieder (Runde 19).
 3. Sam: dieselbe Übung am Mikrofon.
 4. Lea: „Übung erzeugen“, Groove Achtel über I-IV-V, Bewertung „Nur Timing“; dann dieselbe mit „Ton und Timing“.
 Erwartet: Das Ziel sagt, dass nur der Anschlag zählt; jeder Ton zur rechten Zeit trifft, welcher Ton auch klingt; der
-späte zählt als spät; die Streuung in ms steht in der Auswertung, mit dem Ziel „Bünde ab ±25 ms“; erst mit kleiner Streuung
+späte zählt als spät; die Streuung in ms steht in der Auswertung (ab 8 Treffern), mit dem Ziel „Bünde kommen unter ±25 ms und ab 90 % Treffern dazu“; erst mit kleiner Streuung
 bietet die Auswertung die nächste Übung an. Die nächste Übung mit Bünden bewertet wieder den Ton.
 Titel „…, nur Timing“ / „…, timing only“; die zweite erzeugte Übung überschreibt die erste nicht, jede hat eigenen
 Fortschritt; „Bewertung“ steht nur bei der Art „Groove“.
@@ -406,7 +406,7 @@ erste nicht erreichte hervorgehoben; nach einem Lauf über der Schwelle rückt d
 3. Jens: Walking-Übung II-V-I in der Ansicht „Noten“; unter dem Griffbrett „Akkordsymbol ?“; ein Stück mit Techniken
    zeigt dort seine Zeichen (h Hammer-on ?, sl Slide ? …).
 Erwartet: Eintrag kurz mit Abbildung und Verweis auf die Lektion; zurück an dieselbe Stelle (auch gescrollt), nichts
-verstellt, der Fokus wieder auf dem „?“ oder Link, der den Eintrag öffnete; in der Übungsliste bleibt danach jede
+verstellt, der Fokus wieder auf dem „?“ oder Link, der den Eintrag öffnete; aus der Auswertung sind danach auch die Details noch offen (Q1-16); in der Übungsliste bleibt danach jede
 Zeile per Tab und Umschalt+Tab erreichbar. Eine Auswahl ohne Begriff (Funk) zeigt kein „?“; „Akkordsymbol“ nur, wo Akkordsymbole stehen (Noten).
 
 **J-G3 Wiederholen** · Persona: P1 Lea · Phase 2 · LH-LRN-10

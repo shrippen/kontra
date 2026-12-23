@@ -1,6 +1,7 @@
 //! Findings of QA round 1 (`planung/qa/RUNDE-1.md`).
 
 use super::*;
+use kontra_session::lesson::Goal;
 use serde_json::Value;
 
 /// Four of 32 notes hit, as Lea played her first exercise.
@@ -248,4 +249,176 @@ fn progress_names_every_course() {
     assert_eq!(both.as_array().map(Vec::len), Some(2));
     assert_eq!(both[1]["course"], core.course_title("weber.kurs"));
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Five of 32 notes hit, all dead on: what Lea's second run measured.
+fn five_of_32(core: &Core) -> kontra_session::Summary {
+    let mut s = four_of_32(core);
+    s.hits = 5;
+    s.missed = 27;
+    s.hit_rate = 5.0 / 32.0;
+    s.mean_offset_ms = Some(0.0);
+    s.spread_ms = Some(0.0);
+    s
+}
+
+/// The first bundled exercise, a groove judged by time only, opened.
+fn at_the_first_groove(name: &str) -> (Core, PathBuf) {
+    let (mut core, dir) = at_the_demo(name);
+    let levels = parse(&core.bundled_json());
+    let first = levels[0]["items"][0]["path"].as_str().unwrap().to_string();
+    core.open(Path::new(&first)).unwrap();
+    (core, dir)
+}
+
+/// Q1-12: five hits read "on time, spread ±0 ms, frets come below ±25 ms".
+#[test]
+fn few_hits_tell_no_timing() {
+    let (mut core, dir) = at_the_first_groove("few-hits");
+    core.update_settings(|s| s.pocket = kontra_session::Pocket::OnBeat);
+    let s = five_of_32(&core);
+
+    let v = parse(&core.summary_json(&s, &[], &[]));
+    let run = kontra_session::run_from(&s, 60.0, 1.0, "song", None, 1);
+    assert_eq!(
+        json!([
+            v["tendencyText"],
+            v["spreadText"],
+            v["pocketText"],
+            v["meanOffsetMs"],
+            run.spread_ms
+        ]),
+        json!([
+            "Für eine Aussage zum Timing braucht es 8 Treffer, in diesem Lauf: 5.",
+            "",
+            "",
+            null,
+            null
+        ])
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-12: the frets also wait for the hits, which the aim did not say.
+#[test]
+fn the_fret_aim_names_the_hits() {
+    let (core, dir) = at_the_first_groove("fret-aim");
+    let mut s = five_of_32(&core);
+    s.hits = 8;
+    s.spread_ms = Some(31.0);
+
+    let v = parse(&core.summary_json(&s, &[], &[]));
+    assert_eq!(
+        v["spreadText"],
+        "Streuung ±31 ms · Bünde kommen unter ±25 ms und ab 90 % Treffern dazu"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-17: fewer notes came only after "close", past the highlighted "again".
+#[test]
+fn fewer_notes_needs_no_close() {
+    let (mut core, dir) = at_the_demo("fewer-button");
+    let observation =
+        |core: &Core| parse(&core.summary_json(&four_of_32(core), &[], &[]))["observation"].clone();
+    assert_eq!(
+        observation(&core),
+        json!({
+            "solid": false,
+            "fewer": true,
+            "text": "28 von 32 Noten saßen noch nicht. Mit weniger Noten wird es leichter."
+        })
+    );
+
+    core.update_settings(|s| s.adaptive = false);
+    assert_eq!(observation(&core)["fewer"], false);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-12, review of the fix: from five hits the lesson's goal line was gone without a word.
+#[test]
+fn few_hits_miss_the_timing_goal() {
+    let (mut core, dir) = at_the_first_groove("few-goal");
+    let path = core.loaded_path().unwrap().to_path_buf();
+    core.set_lesson_goal(&path, Goal::Timing { ms: 25 });
+    let mut s = five_of_32(&core);
+    let goal = |core: &Core, s: &_| parse(&core.summary_json(s, &[], &[]))["goal"].clone();
+    assert_eq!(
+        goal(&core, &s),
+        json!({
+            "met": false,
+            "text": "Ziel ±25 ms: dafür braucht es 8 Treffer, in diesem Lauf: 5."
+        })
+    );
+
+    // Without a hit there is nothing to say, as before.
+    s.hits = 0;
+    s.spread_ms = None;
+    assert_eq!(goal(&core, &s), Value::Null);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-12: a spread is told from 8 hits, and a groove judged by time or a lesson's timing goal
+/// waits for it. Each must have the notes to get there, or nobody gets past it.
+#[test]
+fn every_timing_aim_can_be_met() {
+    let (mut core, dir) = at_the_demo("enough-notes");
+    let timed = kontra_session::exercise::bundled_specs()
+        .into_iter()
+        .filter(|(_, spec)| spec.judging == Judging::TimeOnly)
+        .count();
+    let (mut grooves, mut goals) = (0, 0);
+    let mut short = Vec::new();
+    let mut check = |core: &Core, path: &Path| {
+        let notes = core.arrangement().unwrap().notes.len();
+        let hits = (notes as f64 * crate::bundled::MASTERED_RATE).ceil() as u32;
+        if hits < kontra_session::OBSERVE_MIN_HITS {
+            short.push(format!("{}: {notes} notes", path.display()));
+        }
+    };
+
+    for path in core.bundled_files() {
+        core.open(&path).unwrap();
+        if core.arrangement().unwrap().judging == Judging::TimeOnly {
+            grooves += 1;
+            check(&core, &path);
+        }
+    }
+    // Opened as the lesson does, so its goal is set.
+    for (id, at) in lesson_steps(&core) {
+        let path = match at {
+            Some((page, block)) => core.lesson_exercise(&id, page, block),
+            None => core.finale_exercise(&id),
+        };
+        let Ok(path) = path else {
+            continue;
+        };
+        core.open(&path).unwrap();
+        if matches!(core.loaded_goal_of_lesson(), Some(Goal::Timing { .. })) {
+            goals += 1;
+            check(&core, &path);
+        }
+    }
+    assert!(timed > 0 && grooves == timed, "{grooves} of {timed}");
+    assert!(goals > 0);
+    assert!(short.is_empty(), "{short:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Every block of the course's lessons as (lesson, page and block), and every chapter's finale
+/// as (chapter, none).
+fn lesson_steps(core: &Core) -> Vec<(String, Option<(usize, usize)>)> {
+    let mut steps = Vec::new();
+    for chapter in parse(&core.learn_json())["chapters"].as_array().unwrap() {
+        steps.push((chapter["id"].as_str().unwrap().to_string(), None));
+        for unit in chapter["units"].as_array().unwrap() {
+            let id = unit["id"].as_str().unwrap();
+            let lesson = parse(&core.lesson_json(id));
+            for (p, page) in lesson["pages"].as_array().unwrap().iter().enumerate() {
+                let blocks = page["blocks"].as_array().unwrap();
+                steps.extend((0..blocks.len()).map(|b| (id.to_string(), Some((p, b)))));
+            }
+        }
+    }
+    steps
 }

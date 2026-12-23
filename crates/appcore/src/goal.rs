@@ -7,7 +7,7 @@
 use crate::summary::percent;
 use crate::Core;
 use kontra_session::lesson::Goal;
-use kontra_session::Summary;
+use kontra_session::{Summary, OBSERVE_MIN_HITS};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -47,8 +47,12 @@ impl Core {
                 (format!("{want} %"), format!("{} %", percent(share)), met)
             }
             Some(Goal::Timing { ms }) => {
-                let Some(spread) = s.spread_ms else {
+                // Without a hit nothing was measured.
+                if s.spread_ms.is_none() {
                     return Value::Null;
+                }
+                let Some(spread) = s.told_spread_ms() else {
+                    return self.few_hits_goal(ms, s.hits);
                 };
                 // As the summary shows it: whole ms.
                 let met = spread.round() <= f64::from(ms);
@@ -62,5 +66,18 @@ impl Core {
         };
         let text = self.tr(key, &[("target", target), ("reached", reached)]);
         json!({ "text": text, "met": met })
+    }
+
+    /// A timing goal not reached for want of hits, and why (LH-BEW-09).
+    fn few_hits_goal(&self, ms: u16, hits: u32) -> Value {
+        let text = self.tr(
+            "summary.goal.few",
+            &[
+                ("target", format!("±{ms} ms")),
+                ("min", OBSERVE_MIN_HITS.to_string()),
+                ("hits", hits.to_string()),
+            ],
+        );
+        json!({ "text": text, "met": false })
     }
 }

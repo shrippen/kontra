@@ -6,7 +6,10 @@ use crate::common::{piece, render, run_until, write_midi, Profile};
 use kontra_appcore::{Choice, Pocket, PracticeMode, UiEvent};
 use std::time::Duration;
 
-const LINE: [u8; 8] = [28, 31, 33, 35, 36, 35, 33, 31];
+// Long enough that the hits left after the mistakes carry a tendency (LH-BEW-09: 8).
+const LINE: [u8; 16] = [
+    28, 31, 33, 35, 36, 35, 33, 31, 28, 31, 33, 35, 36, 35, 33, 31,
+];
 
 #[test]
 fn summary_shows_tendency_and_counts() {
@@ -26,7 +29,7 @@ fn summary_shows_tendency_and_counts() {
     core.open(&score).unwrap();
     core.set_mode(PracticeMode::Song);
     core.play();
-    let events = run_until(&mut core, Duration::from_secs(12), |e| {
+    let events = run_until(&mut core, Duration::from_secs(16), |e| {
         matches!(e, UiEvent::Finished { .. })
     });
     let summary = events
@@ -38,8 +41,11 @@ fn summary_shows_tendency_and_counts() {
         .expect("finished");
     let s: serde_json::Value = serde_json::from_str(&summary).unwrap();
 
-    // 8 notes: every 4th wrong (2), every 7th missed (1) → 5 hits, 62.5 % (a half goes up).
-    assert_eq!(s["countsText"], "5 von 8 · 2 falsch · 1 ausgelassen", "{s}");
+    // 16 notes: every 4th wrong (4), every 7th missed (2) → 10 hits, 62.5 % (a half goes up).
+    assert_eq!(
+        s["countsText"], "10 von 16 · 4 falsch · 2 ausgelassen",
+        "{s}"
+    );
     assert_eq!(s["hitRateText"], "63 % getroffen", "{s}");
     let tendency = s["tendencyText"].as_str().unwrap();
     assert!(
@@ -67,13 +73,13 @@ fn summary_shows_tendency_and_counts() {
         .iter()
         .filter_map(|c| c.as_u64())
         .sum();
-    assert_eq!(counts, 5, "histogram holds the hits: {s}");
+    assert_eq!(counts, 10, "histogram holds the hits: {s}");
     assert!(!s["hardestBars"].as_array().unwrap().is_empty());
 
-    // One observation (LH-BEW-09): 3 of 8 notes not sitting outweigh the timing.
+    // One observation (LH-BEW-09): 6 of 16 notes not sitting outweigh the timing.
     assert_eq!(
         s["observation"]["text"],
-        "3 von 8 Noten saßen noch nicht. Langsamer üben bringt jetzt am meisten.",
+        "6 von 16 Noten saßen noch nicht. Langsamer üben bringt jetzt am meisten.",
         "{s}"
     );
 
@@ -104,7 +110,7 @@ fn late_take_asks_to_recalibrate() {
         core.open(&score).unwrap();
         core.set_mode(PracticeMode::Song);
         core.play();
-        let events = run_until(&mut core, Duration::from_secs(12), |e| {
+        let events = run_until(&mut core, Duration::from_secs(16), |e| {
             matches!(e, UiEvent::Finished { .. })
         });
         core.stop_live();
