@@ -86,7 +86,7 @@
 {"name": "serde_core", "version": "1.0.229", "license": "MIT OR Apache-2.0"},
 {"name": "serde_derive", "version": "1.0.229", "license": "MIT OR Apache-2.0"},
 {"name": "serde_derive_internals", "version": "0.30.0", "license": "MIT OR Apache-2.0"},
-{"name": "serde_json", "version": "1.0.151", "license": "MIT OR Apache-2.0"},
+{"name": "serde_json", "version": "1.0.157", "license": "MIT OR Apache-2.0"},
 {"name": "simd-adler32", "version": "0.3.10", "license": "MIT"},
 {"name": "slice-ring-buffer", "version": "0.3.4", "license": "MIT/Apache-2.0"},
 {"name": "smallvec", "version": "1.16.3", "license": "MIT OR Apache-2.0"},
