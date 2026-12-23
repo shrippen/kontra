@@ -2,7 +2,11 @@
 //! before the loop, where the player gets in unjudged (LH-BEW-03).
 
 use super::{Session, MS_PER_S};
+use crate::expected::ExpectedNote;
 use kontra_model::DetectedNote;
+
+/// The lead's first note may lie this much before the computed beat.
+const ROUNDING_S: f64 = 1e-6;
 
 impl Session {
     /// The position and pass `note` belongs to, heard at `position` in `pass`.
@@ -15,11 +19,13 @@ impl Session {
         let (from_s, end_s) = (looped.from_s(), looped.end_s);
 
         // Just before a loop wraps, a note with nothing to match in this pass is the next pass's
-        // first note played early (QA P2: it was "extra" plus a "missed" first note).
+        // first note played early (QA P2: it was "extra" plus a "missed" first note), or the
+        // lead's (review #404).
         let wrapped = from_s - (end_s - position);
         if end_s - position <= window
             && !self.matcher.has_candidate(pass, position, window, range)
-            && self.matcher.has_candidate(pass + 1, wrapped, window, range)
+            && (self.matcher.has_candidate(pass + 1, wrapped, window, range)
+                || self.starts_lead(position, wrapped))
         {
             return (wrapped, pass + 1);
         }
@@ -51,6 +57,23 @@ impl Session {
             && !self
                 .matcher
                 .has_candidate(pass, position, self.window_s(), range)
+    }
+
+    /// True for a note just before the wrap that belongs to the lead, `wrapped` there: the tab
+    /// has a note there too, or none is near where it was heard. (Near a judged note it may be
+    /// a better detection of that one, `take_over`.)
+    fn starts_lead(&self, position: f64, wrapped: f64) -> bool {
+        let Some(looped) = self.transport.loop_range().filter(|l| l.lead_s > 0.0) else {
+            return false;
+        };
+        let window = self.window_s();
+        let near = |at: f64, from_s: f64, to_s: f64| {
+            let of_part = |e: &&ExpectedNote| e.position_s >= from_s && e.position_s < to_s;
+            let mut part = self.matcher.expected().iter().filter(of_part);
+            part.any(|e| (e.position_s - at).abs() <= window)
+        };
+        near(wrapped, looped.from_s() - ROUNDING_S, looped.start_s)
+            || !near(position, looped.start_s, looped.end_s)
     }
 
     fn window_s(&self) -> f64 {

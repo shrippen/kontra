@@ -715,6 +715,8 @@ fn beats_of(arrangement: &Arrangement) -> Vec<Beat> {
 
 #[cfg(test)]
 mod tests {
+    mod lead;
+
     use super::*;
     use kontra_model::{Instrument, Note, Pitch, TempoMap};
 

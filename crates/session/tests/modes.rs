@@ -671,3 +671,46 @@ fn lead_beat_is_played_but_not_judged() {
         .count();
     assert_eq!(judged, 12);
 }
+
+/// Review #404: the lead's note played a little early falls before the wrap and was an extra
+/// note of the pass that ends there.
+#[test]
+fn early_note_of_the_lead_is_no_extra() {
+    let range = LoopRange {
+        lead_s: 0.5,
+        ..LoopRange::new(2.0, 4.0)
+    };
+    for early_s in [0.04, 0.02, 0.005, 0.0, -0.02] {
+        // Along with the tab (43) and the player's own upbeat.
+        for midi in [43.0, 40.0] {
+            let mut s = Session::new(riff(), Mode::Play, ScoreSettings::default());
+            s.set_loop(0.0, Some(range));
+            s.play(0.0);
+            let mut notes: Vec<DetectedNote> = [28.0, 33.0, 38.0, 43.0]
+                .iter()
+                .enumerate()
+                .map(|(i, midi)| played(i as f64 * 0.5, *midi))
+                .collect();
+            notes.push(played(2.0 - early_s, midi));
+            let events = run(&mut s, &notes, 2.4);
+            let extras = events
+                .iter()
+                .filter(|e| matches!(e, SessionEvent::Result(r) if matches!(r.outcome, Outcome::Extra { .. })))
+                .count();
+            assert_eq!(extras, 0, "{midi} played {early_s} s early");
+        }
+    }
+}
+
+/// Review #404: after a pickup of one beat the lead reaches the piece's start; the first round
+/// still begins on the loop.
+#[test]
+fn first_round_begins_on_the_loop() {
+    let mut s = Session::new(riff(), Mode::Play, ScoreSettings::default());
+    let range = LoopRange {
+        lead_s: 0.5,
+        ..LoopRange::new(0.5, 2.0)
+    };
+    s.set_loop(0.0, Some(range));
+    assert_eq!(s.transport().position_at(0.0), (0.5, 0));
+}

@@ -141,14 +141,15 @@ impl Transport {
         }
     }
 
-    /// Sets or clears the loop; a position outside the new loop jumps to its start.
+    /// Sets or clears the loop; a position outside the new loop, its lead included,
+    /// jumps to its start.
     pub fn set_loop(&mut self, real_s: f64, range: Option<LoopRange>) {
         self.looping = range.filter(|r| r.end_s > r.start_s);
         let Some(range) = self.looping else {
             return;
         };
         let (position, _) = self.position_at(real_s);
-        if position < range.from_s() || position >= range.end_s {
+        if position < range.start_s || position >= range.end_s {
             self.seek(real_s, range.start_s);
         }
     }
