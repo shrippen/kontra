@@ -61,5 +61,36 @@ Item {
                 compare(tab.xOf(note.time, bar), bass.xOf(note.time, bar), "time " + note.time)
             }
         }
+
+        // A low window (P4: 1280x720 at 150 %, review #401): the staff stopped shrinking and lay on
+        // the tablature. Where both do not fit, the tablature stays and a line says why.
+        function test_staffNeverLiesOnTheTab_data() {
+            return [{ tag: "P4", mode: "song", width: 853, height: 480, staff: false },
+                    { tag: "P4 workshop", mode: "workshop", width: 853, height: 600, staff: false },
+                    { tag: "folded", mode: "song", width: 853, height: 760, staff: true },
+                    { tag: "narrow, unfolded", mode: "song", width: 853, height: 880, staff: true },
+                    { tag: "wide, unfolded", mode: "song", width: 1150, height: 790, staff: true },
+                    { tag: "workshop, folded", mode: "workshop", width: 1150, height: 899, staff: true },
+                    { tag: "workshop, unfolded", mode: "workshop", width: 1150, height: 900, staff: true },
+                    { tag: "narrow workshop", mode: "workshop", width: 853, height: 990, staff: true }]
+        }
+        function test_staffNeverLiesOnTheTab(row) {
+            root.ctl.mode = row.mode
+            const page = createTemporaryObject(pageComponent, root, { width: row.width, height: row.height })
+            tryVerify(function() { return page.noteViews.length === 4 })
+            const bass = page.noteViews[2]
+            const tab = page.noteViews[3]
+            waitForRendering(page)
+            compare(bass.visible, row.staff)
+            compare(page.staffLeftOut, !row.staff)
+            verify(tab.visible)
+            // All its strings within the room for the notes, except where the mock leaves none.
+            const room = tab.parent.height - tab.y
+            verify(room === 0 || tab.systemHeight <= room + 0.5, "the tab needs " + tab.systemHeight + " of " + room)
+            if (bass.visible) {
+                verify(bass.y + bass.implicitHeight <= tab.y, "staff ends at " + (bass.y + bass.implicitHeight))
+            }
+        }
+        function cleanup() { root.ctl.mode = "song" }
     }
 }

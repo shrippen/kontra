@@ -2,7 +2,7 @@
 # never grow; a raised or new entry needs its reason in the PR. Rewrite with --update.
 # Lines: exclude<TAB>glob | path<TAB>function or - for the file<TAB>metric=value ...
 exclude	crates/app/qml/Kante/*
-crates/app/qml/PracticePage.qml	-	lines=1214
+crates/app/qml/PracticePage.qml	-	lines=1237
 crates/app/src/args.rs	parse	ccn=37
 crates/app/src/bridge.rs	-	lines=1576
 crates/app/src/bridge.rs	apply	ccn=29 length=125
