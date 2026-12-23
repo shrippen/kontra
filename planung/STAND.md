@@ -30,8 +30,8 @@ Offen:
   am Scarlett (Latenz, Xruns, Hörprobe J-A5 Schritt 5). Nachts messen (Runde 22/23 freigegeben), Werte in den PR,
   Abschlussrunde, mergen. Worktree `~/.cache/claude/kontra-wt/ear-bass` ist entfernt; Branch `ear-bass` auf Gitea.
 - QA-Runde mit allen Personas (Skill `qa-personas`): Die Tester starten aus einer Sitzung in `~/Hacking/eigene`
-  (Eigentümer muss sie starten). Höchstens drei Personas je Runde; zuerst Probelauf mit P1 und drei Aufgaben. P8 nur
-  in der Windows-VM, Freigabe offen. Fenster mindestens 1296×792: `--size 1366x800`.
+  (Eigentümer muss sie starten). Höchstens drei Personas je Runde. Probelauf mit P1:
+  `planung/qa/RUNDE-1.md`, Auswahl offen. P8 nur in der Windows-VM, Freigabe offen. Fenster mindestens 1296×792: `--size 1366x800`.
 - Fund 10, Rest: 29 Korpus-Werkzeuge der CLI (`ENGINE_NAMES_PASSED_ON`) kapseln; Engine-Typen in Signaturen
   (`Rig::player/clock/poll`, `Practice<O: Output>`, `recent_scores` mit `RecentFile` aus drivers), die der
   Schichtentest nicht sieht.
