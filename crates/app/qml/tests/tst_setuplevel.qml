@@ -51,6 +51,7 @@ Item {
         function finishSetup() {}
         function changeSimpleView(on) {}
         function learnJson() { return "{}" }
+        function termJson(topic) { return "" }
     }
     function show(name) {}
     function applicationWindow() { return root }

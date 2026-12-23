@@ -362,3 +362,10 @@ How widely your notes scatter around their average placement, in milliseconds. S
 id: form
 lesson: form
 The parts of a piece and their order: verse, chorus, bridge.
+
+## Cent
+id: cent
+for: strings
+lesson: stimmen
+How the tuner measures how far off a note is, short “ct”: 100 ct are a [[halbton|half step]].
+“−12 ct” means a little too low, “+12 ct” a little too high, 0 ct is spot on.

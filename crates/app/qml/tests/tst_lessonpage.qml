@@ -84,6 +84,14 @@ Item {
             return null
         }
 
+        // Every fretboard on the page that is shown, from top to bottom.
+        function fretboards(item) {
+            const own = item.markers !== undefined && item.visible ? [item] : []
+            return Array.from(item.children || []).reduce(function(all, child) {
+                return all.concat(fretboards(child))
+            }, own)
+        }
+
         function pageAt(step) {
             const win = createTemporaryObject(windowComponent, root)
             const page = win.pageStack.currentItem
@@ -109,6 +117,23 @@ Item {
             listen.click()
             compare(page.ctl.prompts, 1)
             compare(page.earBlock, 1)
+        }
+
+        // QA Q1-14: the answer marked every place of the pitch, not the one the lesson asks for.
+        function test_solvedMarksOnlyTheAskedPlace() {
+            const page = pageAt(root.tryPage)
+            buttons(page.flickable.contentItem, "learn.try")[1].click()
+            const solved = JSON.parse(root.earRound(true))
+            solved.positions = [0, 5, 10].map(function(fret, string) {
+                return { string: string, fret: fret, role: "current" }
+            })
+            page.ctl.earState = JSON.stringify(solved)
+            const boards = fretboards(page.flickable.contentItem)
+            compare(boards.length, 2)
+            compare(boards[1].markers.length, 1)
+            compare(boards[1].markers[0].fret, 0)
+            compare(boards[1].markers[0].role, "current")
+            compare(boards[0].markers[0].role, "scale")
         }
 
         // QA Q1-07: "done" pushed the second task over the edge.

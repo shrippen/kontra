@@ -355,6 +355,11 @@ pub mod qobject {
         #[cxx_name = "loadedGoal"]
         fn loaded_goal(self: &Self) -> QString;
 
+        /// The "?" at that goal, a topic of `termJson` ("" for other pieces).
+        #[qinvokable]
+        #[cxx_name = "loadedGoalTopic"]
+        fn loaded_goal_topic(self: &Self) -> QString;
+
         /// Sets the loop's "start" or "end" to the bar at the current position (LH-MOD-07).
         #[qinvokable]
         #[cxx_name = "loopEdge"]
@@ -1330,6 +1335,10 @@ impl qobject::Controller {
 
     fn loaded_goal(&self) -> QString {
         q(&self.rust().core.loaded_goal())
+    }
+
+    fn loaded_goal_topic(&self) -> QString {
+        q(&self.rust().core.loaded_goal_topic())
     }
 
     fn show_error(mut self: Pin<&mut Self>, text: &str) {

@@ -24,9 +24,8 @@ const REVIEW_MAX: usize = 10;
 /// Link target prefix of a glossary term in lesson HTML: `<a href="term:septime">`.
 const TERM_LINK: &str = "term:";
 
-/// Places outside the lessons with a glossary term behind their "?" (LH-LRN-09): generator
-/// choices (`kind.`, `scale.`, `progression.`, `rhythm.`, `style.`), exercise goals (`goal.`),
-/// technique signs (`technique.`, as `technique_key`) and figures of the evaluation (`summary.`).
+/// "?" outside the lessons (LH-LRN-09): generator choices (`kind.`, `scale.`, `progression.`,
+/// `rhythm.`, `style.`), `goal.`, `technique.` (as `technique_key`), `summary.` and `tuner.`.
 const TOPIC_TERMS: &[(&str, &str)] = &[
     ("kind.scale", "tonleiter"),
     ("kind.arpeggio", "arpeggio"),
@@ -91,6 +90,7 @@ const TOPIC_TERMS: &[(&str, &str)] = &[
     ("lane.chord", "akkordsymbol"),
     ("summary.pocket", "pocket"),
     ("summary.spread", "streuung"),
+    ("tuner.cents", "cent"),
 ];
 
 impl Core {

@@ -363,3 +363,10 @@ Wie weit deine Töne um ihr mittleres Timing verteilt sind, in Millisekunden. Kl
 id: form
 lesson: form
 Die Teile eines Stücks und ihre Reihenfolge: Strophe, Refrain, Bridge.
+
+## Cent
+id: cent
+for: strings
+lesson: stimmen
+So misst das Stimmgerät, wie weit ein Ton daneben liegt, kurz „ct“: 100 ct sind ein [[halbton|Halbton]].
+„−12 ct“ heißt etwas zu tief, „+12 ct“ etwas zu hoch, 0 ct ist genau richtig.

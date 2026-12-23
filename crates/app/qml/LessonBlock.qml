@@ -91,11 +91,11 @@ ColumnLayout {
         stringNames: block.stringNames
         frets: 12
         lowStringOnTop: block.ctl.lowStringOnTop
-        // The heard notes once the question is solved, else the tones to show.
-        markers: (block.round && block.round.solved) ? block.round.positions
-            : (block.modelData.positions || []).map(function(p) {
-                return { string: p.string, fret: p.fret, role: "scale", label: p.label }
-            })
+        // The asked places only, not every place of the pitch; coloured as solved once they are.
+        markers: (block.modelData.positions || []).map(function(p) {
+            var solved = block.round && block.round.solved
+            return { string: p.string, fret: p.fret, role: solved ? "current" : "scale", label: p.label }
+        })
         accessibleName: block.texts.t("fretboard.name")
         markerText: block.texts.t("fretboard.marker")
     }
