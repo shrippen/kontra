@@ -69,6 +69,8 @@ pub struct GpBar {
     pub marker: Option<String>,
     /// Key change at this bar (fifths).
     pub key: Option<i8>,
+    /// 0 = none, 1 = eighths, 2 = sixteenths.
+    pub triplet_feel: u8,
     pub beats: Vec<GpBeat>,
 }
 
@@ -206,7 +208,7 @@ pub fn gp5(song: &GpSong) -> Vec<u8> {
             o.zeros(4); // beams
         }
         o.u8(0); // no alternate ending: placeholder
-        o.u8(0); // triplet feel
+        o.u8(head.triplet_feel);
     }
 
     for (i, track) in song.tracks.iter().enumerate() {

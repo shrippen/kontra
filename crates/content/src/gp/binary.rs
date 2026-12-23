@@ -13,6 +13,7 @@ use crate::error::ImportError;
 use crate::score::{
     self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Until, DEFAULT_BPM, WHOLE_TICKS,
 };
+use crate::swing::Swing;
 use kontra_model::{Pitch, Technique, TimeSignature};
 
 // Harmonic kinds of GP4 and GP5. Pinch and semi harmonics sound where the pick touches the
@@ -67,7 +68,11 @@ const NOTE_DEAD: u8 = 3;
 pub(crate) fn parse(data: &[u8]) -> Result<Score, ImportError> {
     let mut reader = Reader::new(data);
     let version = version(&mut reader)?;
-    let mut parser = Parser { r: reader, version };
+    let mut parser = Parser {
+        r: reader,
+        version,
+        swing: None,
+    };
     parser.song()
 }
 
@@ -120,6 +125,8 @@ enum Harmonic {
 struct Parser<'a> {
     r: Reader<'a>,
     version: Version,
+    /// Triplet feel of the whole song (GP3 and GP4; GP5 names it per bar).
+    swing: Option<Swing>,
 }
 
 impl Parser<'_> {
@@ -127,7 +134,7 @@ impl Parser<'_> {
         let mut score = Score::new();
         self.info(&mut score)?;
         if self.version < Version::V500 {
-            self.r.skip(1)?; // global triplet feel
+            self.swing = Swing::guitar_pro(self.r.u8()?);
         }
         if self.version >= Version::V4 {
             self.lyrics()?;
@@ -263,6 +270,7 @@ impl Parser<'_> {
             numerator,
             denominator,
         });
+        head.swing = self.swing;
         head.repeat_open = flags & 0x04 != 0;
         if flags & 0x08 != 0 {
             let value = i32::from(self.r.i8()?);
@@ -304,7 +312,7 @@ impl Parser<'_> {
         if flags & 0x10 == 0 {
             self.r.skip(1)?;
         }
-        self.r.skip(1)?; // triplet feel
+        head.swing = Swing::guitar_pro(self.r.u8()?);
         Ok(head)
     }
 

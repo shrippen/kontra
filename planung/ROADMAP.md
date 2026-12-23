@@ -643,8 +643,8 @@ Rückmeldung und Lernen:
   und Erreichtes, `none` zeigt „Ausprobiert“ statt einer Prozentzahl. Die Lektionen mit Grooves „nur Timing“ haben
   `goal=timing` (±25 ms wie I4).
 - [x] L11 Shuffle-Klick (LH-WIE-04): Shuffle-Grooves und „Stück Shuffle“ klicken auf 1. und 3. Triole (3. leiser),
-  auch im Einzähler. Offen: Shuffle-Angaben importierter Dateien (Guitar Pro „Triplet Feel“, MusicXML `<swing>`)
-  werden nicht gelesen; dort stehen die Noten gerade, die Bewertung erwartete sie dann ebenfalls gerade.
+  auch im Einzähler. Swing-Angaben importierter Dateien gelten (siehe LH-WIE-04): Die Noten klingen und zählen
+  geswingt, das Notenbild zeigt sie wie geschrieben.
 
 Erkennung und Messung:
 - [x] A5 `korpus confusion`: Verwechslung nach Intervall und Register. IDMT (29.10., ±80 ms): C1–B1 90,8 % richtig
@@ -843,7 +843,8 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
 - [x] A3 Pausenfenster auch ohne Pausen im Rhythmus des Beispiels: `rests=4:2` in der Lektion.
 - [x] L1 Ein Lauf, der eine geplante Stelle wieder unter die schwersten bringt, zählt als nicht bestanden (Runde 19):
       der Abstand springt auf 1 Tag zurück; bestanden wird weiter nur durch eine Probe (`spacing`, `due_passages`).
-- [ ] L11 Shuffle-Angaben importierter Dateien lesen (Guitar Pro „Triplet Feel“, MusicXML `<swing>`).
+- [x] L11 Shuffle-Angaben importierter Dateien lesen (22.12., `content/src/swing.rs`): Guitar Pro „Triplet Feel“ (3–8, auch
+      punktiert und schottisch), MusicXML `<swing>`, MuseScore (Stil und Text). Synthetische Dateien geprüft, keine echten.
 - [ ] M2 echte MIDI-Aufnahmen von Akkorden; Audio hört höchstens zwei Töne.
 - [ ] M3 Filter für blinde Akkordkandidaten, sobald es sie gibt.
 - [ ] M4 nach 1.0: Vorlagen je Bass lernen, echte Doppelgriffe, Oktaven.
