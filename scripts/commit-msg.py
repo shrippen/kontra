@@ -2,7 +2,7 @@
 """Commit message rules 1-6 of RULES.md (W4), for the commit-msg hook and the CI.
 
     scripts/commit-msg.py FILE          check one message (the hook: .git/COMMIT_EDITMSG)
-    scripts/commit-msg.py --range A..B  check every commit in A..B but merges (CI, pre-push)
+    scripts/commit-msg.py --range A..B  check the commits of A..B not on origin/main (CI, pre-push)
     scripts/commit-msg.py --self-test   check the checker
 
 Errors fail, warnings only print. Rule 7 (what and why) needs a reader, the review checks it.
@@ -14,9 +14,13 @@ of a common verb ("Added", "Fixes") fail.
     Body wrapped at 72 characters, says  <- rule 6
     what and why.
 """
+import contextlib
+import io
+import os
 import re
 import subprocess
 import sys
+import tempfile
 
 SUBJECT_SOFT = 50
 SUBJECT_HARD = 72
@@ -33,6 +37,8 @@ VERB_FORMS = re.compile(r"^(Add|Fix|Update|Remove|Change|Move|Rename|Use|Make|Sh
 UNWRAPPABLE = re.compile(r"^(\s{2,}|\t|>)|^\S+$|https?://")
 COMMENT = "#"
 SCISSORS = "# ------------------------ >8 ------------------------"
+# What the CI fetches and a clone has: the commits of main as merged.
+MAIN = "refs/remotes/origin/main"
 
 
 def lines_of(message):
@@ -94,12 +100,20 @@ def report(name, message):
     return not errors
 
 
-def check_range(span):
-    """Every non-merge commit in `span` (git rev-list syntax)."""
-    shas = subprocess.check_output(["git", "rev-list", "--no-merges", span], text=True).split()
+def check_range(span, repo=None):
+    """Every non-merge commit in `span` (git rev-list syntax) that is not on main yet: a branch
+    that brings in main, or an old base, must not fail on commits it cannot change."""
+    rev_list = ["git", "rev-list", "--no-merges", span]
+    # The remote's main only: a commit on a local main may not have been checked anywhere.
+    known = subprocess.run(["git", "rev-parse", "--verify", "-q", MAIN], capture_output=True,
+                           cwd=repo)
+    if known.returncode == 0:
+        rev_list += ["--not", MAIN]
+    shas = subprocess.check_output(rev_list, text=True, cwd=repo).split()
     ok = True
     for sha in shas:
-        message = subprocess.check_output(["git", "log", "-1", "--format=%B", sha], text=True)
+        message = subprocess.check_output(["git", "log", "-1", "--format=%B", sha], text=True,
+                                          cwd=repo)
         ok = report(sha[:9], message) and ok
     return ok
 
@@ -131,7 +145,48 @@ def self_test():
             failed += 1
             print(f"FAIL {message[:40]!r}: {errors} {warnings}", file=sys.stderr)
     print(f"{len(cases) - failed} of {len(cases)} passed")
-    return failed == 0
+    return range_test() and failed == 0
+
+
+def range_test():
+    r"""A branch that brings in main: main's commits are not the branch's to fix.
+
+        main    A ─── B "bad."          (origin/main)
+                 \     \
+        branch    C ──── M ─── D "bad."  <- only D fails
+    """
+    with tempfile.TemporaryDirectory() as repo:
+        def git(*args):
+            settings = ["user.name=Test", "user.email=test@example.org", "commit.gpgsign=false",
+                        f"core.hooksPath={os.devnull}"]
+            options = [part for setting in settings for part in ("-c", setting)]
+            return subprocess.check_output(["git", *options, *args], text=True, cwd=repo).strip()
+
+        def commit(subject):
+            git("commit", "-q", "--allow-empty", "-m", subject)
+
+        git("init", "-q", "-b", "main")
+        commit("Start")
+        git("checkout", "-q", "-b", "branch")
+        commit("Add the feature")
+        pushed = git("rev-parse", "HEAD")
+        git("checkout", "-q", "main")
+        commit("lowercase on main.")
+        git("update-ref", "refs/remotes/origin/main", "main")
+        git("checkout", "-q", "branch")
+        git("merge", "-q", "--no-ff", "-m", "Merge main", "main")
+
+        failed = []
+        with contextlib.redirect_stderr(io.StringIO()):
+            if not check_range(f"{pushed}..HEAD", repo):
+                failed.append("a commit of main was checked")
+            commit("lowercase on the branch.")
+            if check_range(f"{pushed}..HEAD", repo):
+                failed.append("a commit of the branch was not checked")
+        for reason in failed:
+            print(f"FAIL --range: {reason}", file=sys.stderr)
+        print(f"--range: {'passed' if not failed else 'failed'}")
+        return not failed
 
 
 def main(argv):
