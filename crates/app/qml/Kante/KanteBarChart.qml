@@ -137,8 +137,7 @@ Item {
             return formatter(v)
         }
         if (valueFormat === KanteBarChart.ValueFormat.Hours) {
-            var total = Math.round(v * 60)
-            return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0") + unit
+            return KanteTimeMath.hoursMinutes(v) + unit
         }
         return Math.round(v * 100) / 100 + unit
     }
@@ -518,7 +517,7 @@ Item {
     }
 
     // Read-out box: label, the parts (stacked: bottom part last, as drawn) and the total.
-    Rectangle {
+    KanteReadout {
         id: box
         readonly property real cx: chart.padLeft + (chart.hoverIndex + 0.5) * chart.columnWidth
         readonly property var parts: chart.partsOf(chart.hoverIndex)
@@ -529,53 +528,34 @@ Item {
                 : Math.min(chart.width - width, cx + chart.columnWidth * 0.3 + KanteStyle.unit(6))
         y: chart.compact ? -height - KanteStyle.unit(4) : KanteStyle.unit(4)
         z: 2
-        width: lines.implicitWidth + KanteStyle.unit(16)
-        height: lines.implicitHeight + KanteStyle.unit(10)
-        color: Qt.alpha(KanteStyle.dialogColor, 0.92)
-        border.width: 1
-        border.color: KanteStyle.frameColor
-        Column {
-            id: lines
-            x: KanteStyle.unit(8)
-            y: KanteStyle.unit(5)
-            KanteText {
-                visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
-                text: visible ? chart.labels[chart.hoverIndex] : ""
-                color: KanteStyle.mutedTextColor
-                font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85, false)
+
+        KanteReadout.Caption {
+            visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
+            text: visible ? chart.labels[chart.hoverIndex] : ""
+        }
+        Repeater {
+            model: box.visible ? box.parts.length : 0
+            // A square in the part's colour says which part a line is.
+            delegate: KanteReadout.Line {
+                required property int index
+                readonly property int part: box.parts.length - 1 - index
+                readonly property string name: chart.partNames && part < chart.partNames.length ? chart.partNames[part] : ""
+                readonly property bool strong: !box.stacked || chart.hoverPart === part
+                // Empty parts of a stack are not listed ("Ops 0:00" says nothing).
+                visible: !box.stacked || box.parts[part] !== 0
+                swatch: box.stacked ? chart.partColor(part)
+                      : (chart.hoverIndex === chart.highlight ? KanteStyle.accentColor : KanteStyle.dataColor(chart.series))
+                value: (name !== "" ? name + "  " : "") + chart.format(box.parts[part])
+                valueColor: strong ? KanteStyle.strongTextColor : KanteStyle.textColor
+                valueFont: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, strong)
             }
-            Repeater {
-                model: box.visible ? box.parts.length : 0
-                // The text keeps the text colour (a part colour can be unreadable on the box);
-                // a square in the part's colour says which part a line is.
-                delegate: Row {
-                    required property int index
-                    readonly property int part: box.parts.length - 1 - index
-                    readonly property string name: chart.partNames && part < chart.partNames.length ? chart.partNames[part] : ""
-                    // Empty parts of a stack are not listed ("Ops 0:00" says nothing).
-                    visible: !box.stacked || box.parts[part] !== 0
-                    spacing: KanteStyle.unit(5)
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: KanteStyle.unit(8)
-                        height: width
-                        color: box.stacked ? chart.partColor(part)
-                             : (chart.hoverIndex === chart.highlight ? KanteStyle.accentColor : KanteStyle.dataColor(chart.series))
-                    }
-                    KanteText {
-                        text: (parent.name !== "" ? parent.name + "  " : "") + chart.format(box.parts[parent.part])
-                        color: !box.stacked || chart.hoverPart === parent.part ? KanteStyle.strongTextColor : KanteStyle.textColor
-                        font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, !box.stacked || chart.hoverPart === parent.part)
-                    }
-                }
-            }
-            KanteText {
-                // Only with two or more non-empty parts: one part would repeat its own value.
-                visible: box.stacked && box.parts.filter(function (v) { return v !== 0 }).length > 1
-                text: "Σ " + chart.format(chart.totalOf(chart.hoverIndex))
-                color: KanteStyle.strongTextColor
-                font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
-            }
+        }
+        KanteText {
+            // Only with two or more non-empty parts: one part would repeat its own value.
+            visible: box.stacked && box.parts.filter(function (v) { return v !== 0 }).length > 1
+            text: "Σ " + chart.format(chart.totalOf(chart.hoverIndex))
+            color: KanteStyle.strongTextColor
+            font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
         }
     }
 }

@@ -14,7 +14,7 @@ Standard tuning is E A D G; a five-string adds a low B string.
 ## With the tuner
 Pluck an open string and read the tuner.
 ::: tuner
-- Too low: turn the tuner so the string gets tighter.
+- Too low: turn the tuner (peg) so the string gets tighter.
 - Too high: loosen a little first, then come up to the note from below. The tuning holds longer that way.
 - One string after the other, then check all of them once more.
 

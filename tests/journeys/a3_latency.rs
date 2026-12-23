@@ -60,7 +60,7 @@ fn calibrated_latency_makes_late_notes_on_time() {
     );
     assert_eq!(
         core.latency_note(),
-        "auf den Klick gemessen, enthält deine Neigung",
+        "auf den Klick gemessen, enthält deine Neigung (früh oder spät)",
         "without a cable the value holds the lean (R4)"
     );
 

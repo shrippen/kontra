@@ -14,7 +14,7 @@ Die übliche Stimmung ist E A D G; ein Fünfsaiter hat zusätzlich eine tiefe H-
 ## Mit dem Stimmgerät
 Zupf eine leere Saite und lies das Stimmgerät ab.
 ::: tuner
-- Zu tief: die Mechanik so drehen, dass die Saite straffer wird.
+- Zu tief: die Mechanik (Wirbel) so drehen, dass die Saite straffer wird.
 - Zu hoch: erst etwas lockern, dann von unten an den Ton heran. So hält die Stimmung länger.
 - Eine Saite nach der anderen, danach noch einmal alle prüfen.
 

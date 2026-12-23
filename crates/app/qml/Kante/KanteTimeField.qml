@@ -142,68 +142,46 @@ FocusScope {
     onMinuteChanged: refresh()
     onTwelveHourChanged: refresh()
 
-    // The button sits inside the field's right end; the text keeps clear of it.
-    Item {
+    KanteTextFieldWithPopup {
+        id: input
         anchors.fill: parent
-
-        KanteTextField {
-            id: input
-            anchors.fill: parent
-            rightPadding: button.width + KanteStyle.unit(6)
-            focus: true
-            text: root.textOf(root.hour, root.minute)
-            placeholderText: root.placeholderText
-            inputMethodHints: Qt.ImhTime | Qt.ImhNoPredictiveText
-            font.family: KanteStyle.monoFamily
-            onAccepted: root.commit()
-            onActiveFocusChanged: {
-                if (!activeFocus) {
-                    root.commit()
-                }
-            }
-            Keys.onDownPressed: hourPopup.open()
-            // The field keeps the focus, so the popup never sees Escape itself.
-            Keys.onEscapePressed: function (event) {
-                event.accepted = hourPopup.visible
-                hourPopup.close()
+        focus: true
+        popup: hourPopup
+        text: root.textOf(root.hour, root.minute)
+        placeholderText: root.placeholderText
+        inputMethodHints: Qt.ImhTime | Qt.ImhNoPredictiveText
+        font.family: KanteStyle.monoFamily
+        onAccepted: root.commit()
+        onActiveFocusChanged: {
+            if (!activeFocus) {
+                root.commit()
             }
         }
-        KanteToolButton {
-            id: button
-            anchors.right: parent.right
-            anchors.rightMargin: KanteStyle.unit(2)
-            anchors.verticalCenter: parent.verticalCenter
-            height: Math.max(KanteStyle.unit(20), input.height - KanteStyle.unit(4))
-            width: height
-            padding: 0
-            display: QQC2.AbstractButton.IconOnly
-            focusPolicy: Qt.NoFocus
-            Accessible.name: root.placeholderText
-            onClicked: hourPopup.visible ? hourPopup.close() : hourPopup.open()
+        onOpenByKey: popup.open()
+        onOpenByButton: popup.open()
 
-            // Clock glyph (an icon, so round): ring and two hands.
-            Shape {
-                id: glyph
-                readonly property real r: KanteStyle.unit(6.5)
-                anchors.centerIn: parent
-                width: r * 2
-                height: r * 2
-                antialiasing: true
-                ShapePath {
-                    strokeColor: KanteStyle.textColor
-                    strokeWidth: Math.max(1, KanteStyle.unit(1.5))
-                    fillColor: "transparent"
-                    PathAngleArc { centerX: glyph.r; centerY: glyph.r; radiusX: glyph.r - 1; radiusY: glyph.r - 1; startAngle: 0; sweepAngle: 360 }
-                }
-                ShapePath {
-                    strokeColor: KanteStyle.accentTextColor
-                    strokeWidth: Math.max(1, KanteStyle.unit(1.5))
-                    fillColor: "transparent"
-                    capStyle: ShapePath.FlatCap
-                    startX: glyph.r; startY: glyph.r * 0.45
-                    PathLine { x: glyph.r; y: glyph.r }
-                    PathLine { x: glyph.r * 1.45; y: glyph.r }
-                }
+        // Clock glyph (an icon, so round): ring and two hands.
+        mark: Shape {
+            id: glyph
+            readonly property real r: KanteStyle.unit(6.5)
+            anchors.centerIn: parent
+            width: r * 2
+            height: r * 2
+            antialiasing: true
+            ShapePath {
+                strokeColor: KanteStyle.textColor
+                strokeWidth: Math.max(1, KanteStyle.unit(1.5))
+                fillColor: "transparent"
+                PathAngleArc { centerX: glyph.r; centerY: glyph.r; radiusX: glyph.r - 1; radiusY: glyph.r - 1; startAngle: 0; sweepAngle: 360 }
+            }
+            ShapePath {
+                strokeColor: KanteStyle.accentTextColor
+                strokeWidth: Math.max(1, KanteStyle.unit(1.5))
+                fillColor: "transparent"
+                capStyle: ShapePath.FlatCap
+                startX: glyph.r; startY: glyph.r * 0.45
+                PathLine { x: glyph.r; y: glyph.r }
+                PathLine { x: glyph.r * 1.45; y: glyph.r }
             }
         }
     }
@@ -234,8 +212,7 @@ FocusScope {
         id: hourPopup
         objectName: "popup"
         // Inside the window: shifted left at the right edge, above the field at the bottom.
-        readonly property var place: visible ? KanteStyle.popupPlace(root, width, implicitHeight, root.popupAbove)
-                                             : ({ x: 0, y: root.height + KanteStyle.unit(2), above: false })
+        readonly property var place: input.placeOf(hourPopup, root.popupAbove)
         x: place.x
         y: place.y
         padding: KanteStyle.unit(12)

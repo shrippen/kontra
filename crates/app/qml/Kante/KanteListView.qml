@@ -31,7 +31,7 @@ ListView {
 
     function refresh() {
         Qt.callLater(function () {
-            view.shown = view.contentHeight > view.height + 0.5
+            view.shown = bar.overflows
         })
     }
 
@@ -43,6 +43,7 @@ ListView {
     Component.onCompleted: refresh()
 
     KanteScrollBar {
+        id: bar
         parent: view
         z: 1
         visible: view.scrollable
@@ -53,16 +54,16 @@ ListView {
         anchors.topMargin: view.barTop
         anchors.bottom: parent.bottom
         width: view.barWidth
-        viewHeight: view.height
-        contentHeight: view.contentHeight
+        viewLength: view.height
+        contentLength: view.contentHeight
         position: view.contentY - view.originY
 
         onDragTo: function (y) {
-            view.contentY = view.originY + Math.max(0, Math.min(maxY, y))
+            view.contentY = view.originY + bounded(y)
         }
         onPage: function (direction) {
-            const y = view.contentY - view.originY + direction * view.height * 0.9
-            view.contentY = view.originY + Math.max(0, Math.min(maxY, y))
+            const y = view.contentY - view.originY + direction * pageStep
+            view.contentY = view.originY + bounded(y)
         }
     }
 }

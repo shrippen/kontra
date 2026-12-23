@@ -53,8 +53,7 @@ Item {
     }
     /** 7.5 -> "7:30". */
     function hoursText(h) {
-        var total = Math.round(h * 60)
-        return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0")
+        return KanteTimeMath.hoursMinutes(h)
     }
     /** Sum of the day's entries in hours. */
     function dayTotal(day) {
@@ -200,7 +199,7 @@ Item {
     }
 
     // Read-out of the entry under the pointer: beside the block, below it in the upper rows.
-    Rectangle {
+    KanteReadout {
         id: box
         readonly property var entry: timeline.hoverIndex >= 0 && timeline.hoverIndex < timeline.entries.length
                                      ? timeline.entries[timeline.hoverIndex] : null
@@ -212,39 +211,20 @@ Item {
         y: entry ? (below ? timeline.rowY(entry.day) + timeline.rowHeight + KanteStyle.unit(2)
                           : timeline.rowY(entry.day) - height - KanteStyle.unit(2)) : 0
         z: 2
-        width: lines.implicitWidth + KanteStyle.unit(16)
-        height: lines.implicitHeight + KanteStyle.unit(10)
-        color: Qt.alpha(KanteStyle.dialogColor, 0.92)
-        border.width: 1
-        border.color: KanteStyle.frameColor
-        Column {
-            id: lines
-            x: KanteStyle.unit(8)
-            y: KanteStyle.unit(5)
-            Row {
-                spacing: KanteStyle.unit(5)
-                visible: !!(box.entry && box.entry.title)
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: KanteStyle.unit(8)
-                    height: width
-                    color: box.entry && box.entry.color !== undefined && box.entry.color !== ""
-                           ? box.entry.color : KanteStyle.entityFallbackColor
-                }
-                KanteText {
-                    text: box.entry ? (box.entry.title || "") : ""
-                    color: KanteStyle.strongTextColor
-                    font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
-                }
-            }
-            KanteText {
-                text: box.entry
-                      ? timeline.hoursText(box.entry.start) + "–" + timeline.hoursText(box.entry.end)
-                        + "  " + timeline.hoursText(Math.max(0, box.entry.end - box.entry.start))
-                      : ""
-                color: KanteStyle.textColor
-                font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.9, false)
-            }
+
+        KanteReadout.Line {
+            visible: !!(box.entry && box.entry.title)
+            swatch: box.entry && box.entry.color !== undefined && box.entry.color !== ""
+                    ? box.entry.color : KanteStyle.entityFallbackColor
+            value: box.entry ? (box.entry.title || "") : ""
+        }
+        KanteText {
+            text: box.entry
+                  ? timeline.hoursText(box.entry.start) + "–" + timeline.hoursText(box.entry.end)
+                    + "  " + timeline.hoursText(Math.max(0, box.entry.end - box.entry.start))
+                  : ""
+            color: KanteStyle.textColor
+            font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.9, false)
         }
     }
 }

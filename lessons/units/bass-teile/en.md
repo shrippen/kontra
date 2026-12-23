@@ -19,12 +19,12 @@ string without pressing it down and you hear the [[leersaite|open string]].
 - Your **neck** has no frets, often just markers. Where you press, your finger alone decides the note.
 :::
 ::: variant for=e-bass
-- On the **headstock** you tune the strings with the tuners.
+- On the **headstock** you tune the strings with the tuners (pegs).
 - In the **body** the pickups take up the sound; the cable goes into the jack.
 :::
 ::: variant for=double-bass
 - The **fingerboard** has no frets; where you press, your finger alone decides the note.
-- In the **scroll** you tune the strings with the tuners.
+- In the **scroll** you tune the strings with the tuners (pegs).
 - The large **body** sounds by itself; Kontra hears it through a microphone.
 :::
 
@@ -43,6 +43,7 @@ Kontra cannot see how you hold the bass. Check once in a mirror or film yourself
 
 ## Try it
 Pluck the thickest string without pressing it down. That is the low E.
+The number in **E1** or **G2** says how high the note sounds, not which fret or string.
 ::: try root=E steps="0" string=E
 Now the thinnest string, the G.
 ::: try root=E steps="15" string=G

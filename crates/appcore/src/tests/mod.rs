@@ -22,6 +22,7 @@ mod note_list;
 mod piece_choice;
 mod playback;
 mod qa_round_1;
+mod qa_round_1_words;
 mod rename;
 mod save;
 mod settings;

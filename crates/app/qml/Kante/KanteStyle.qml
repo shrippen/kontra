@@ -574,11 +574,11 @@ QtObject {
     // "animations" setting; without platform animations (durations 0) nothing moves.
     property bool motion: true
     readonly property bool animate: active && motion && Kirigami.Units.longDuration > 0
-    readonly property int durationFast: animate ? 120 : 0
-    readonly property int duration: animate ? 200 : 0
-    readonly property int durationSlow: animate ? 450 : 0
+    readonly property int durationFast: animate ? KantePalette.motionFast : 0
+    readonly property int duration: animate ? KantePalette.motionBase : 0
+    readonly property int durationSlow: animate ? KantePalette.motionSlow : 0
     /** Overshoot of the snap easing (Easing.OutBack), a small mechanical settle. */
-    readonly property real snapOvershoot: 1.5
+    readonly property real snapOvershoot: KantePalette.motionOvershoot
 
     /** Axis step of the charts (`KanteAxisMath.niceStep`), kept here for the apps. */
     function niceStep(raw) {
