@@ -70,6 +70,12 @@ const PAGES: &[&str] = &[
     "qml/TabCover.qml",
     "qml/LlmSettings.qml",
     "qml/KeysGroup.qml",
+    "qml/KeysList.qml",
+    "qml/CacheSettings.qml",
+    "qml/AboutSettings.qml",
+    "qml/KeysDialog.qml",
+    "qml/BassParts.qml",
+    "qml/WeekBars.qml",
     "qml/PieceWish.qml",
 ];
 

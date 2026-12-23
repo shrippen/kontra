@@ -4,9 +4,14 @@ for: strings
 terms: leersaite
 
 ## Was du in der Hand hast
+::: variant for=e-bass
+::: parts
+:::
 Ein Bass hat meist vier **Saiten**. Von der dicksten zur dünnsten heißen sie E, A, D und G. Zupfst du eine Saite,
 ohne zu greifen, klingt die [[leersaite|leere Saite]].
+::: variant for=double-bass
 ::: figure root=E steps="0 5 10 15" labels="E A D G"
+:::
 ::: variant for=fretted
 - Am **Hals** sitzen die Metallstäbchen, die [[bund|Bünde]]. Greifst du hinter einem Bund, wird der Ton höher.
 :::

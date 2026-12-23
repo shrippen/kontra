@@ -426,6 +426,17 @@ Kirigami.Page {
                 QQC2.ToolTip.visible: hovered
                 TextMetrics { id: mixerWords; font: mixerButton.font; text: mixerButton.text }
             }
+            KanteToolButton {
+                visible: !page.presenting && !page.simple
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredHeight: KanteStyle.heightMedium
+                text: "?"
+                focusPolicy: Qt.StrongFocus
+                Accessible.name: texts.t("keys.title")
+                QQC2.ToolTip.text: texts.t("keys.open")
+                QQC2.ToolTip.visible: hovered
+                onClicked: applicationWindow().showKeys()
+            }
         }
 
         // How to play and what to see: modes, then views (a list where five do not fit).

@@ -4,7 +4,7 @@ import QtQuick.Controls as QQC2
 import Kante
 
 // One block of a lesson or glossary entry (`Core::block_json`): text, list, hint, figure on the
-// fretboard, "listen" and "try it" through ear training, practice at a chosen speed, a question,
+// fretboard, the bass with its parts, "listen" and "try it" through ear training, practice at a chosen speed, a question,
 // the tuner, a video with subtitles. Term links (`term:<id>`) go out as `term(id)`; the page decides.
 ColumnLayout {
     id: block
@@ -59,6 +59,19 @@ ColumnLayout {
         kind: KanteCallout.Kind.Info
         autoHide: false
         text: block.kindName === "hint" ? block.modelData.text : ""
+    }
+
+    // The bass with its parts named; small enough to leave the page its text.
+    Loader {
+        Layout.fillWidth: true
+        Layout.maximumWidth: KanteStyle.unit(680)
+        active: block.kindName === "parts"
+        visible: active
+        sourceComponent: BassParts {
+            texts: block.texts
+            strings: block.stringNames.length
+            fretless: block.ctl.fretless
+        }
     }
 
     // Tones: their names, and where they lie on a string instrument.

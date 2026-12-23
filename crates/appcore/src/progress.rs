@@ -10,6 +10,36 @@ use kontra_session::{
 use serde_json::json;
 use std::path::Path;
 
+/// Number of the local day a time falls in.
+fn local_day(unix: u64, utc_offset_s: i32) -> i64 {
+    i64::try_from(unix)
+        .unwrap_or(i64::MAX)
+        .saturating_add(i64::from(utc_offset_s))
+        .div_euclid(SECONDS_PER_DAY as i64)
+}
+
+/// A run of the last `WEEK_DAYS` local days, today included: the week starts at midnight, so its
+/// sum is that of its days.
+fn in_week(finished_unix: u64, now: u64, utc_offset_s: i32) -> bool {
+    let age = local_day(now, utc_offset_s) - local_day(finished_unix, utc_offset_s);
+    age < WEEK_DAYS as i64
+}
+
+/// Practice minutes of the last `WEEK_DAYS` local days, today last. Example: ten minutes
+/// yesterday → [0, 0, 0, 0, 0, 10, 0].
+fn minutes_per_day(runs: &[Run], now: u64, utc_offset_s: i32) -> Vec<f64> {
+    let today = local_day(now, utc_offset_s);
+    let mut days = vec![0.0; WEEK_DAYS as usize];
+    for run in runs {
+        let age = today - local_day(run.finished_unix, utc_offset_s);
+        let slot = usize::try_from(WEEK_DAYS as i64 - 1 - age).ok();
+        if let Some(minutes) = slot.and_then(|i| days.get_mut(i)) {
+            *minutes += run.practice_s / 60.0;
+        }
+    }
+    days
+}
+
 impl Core {
     /// Progress over all pieces (LH-FOR-01): per piece best result, best tempo and time, and
     /// every run's time stamp and length so the view can sum days in local time.
@@ -36,8 +66,9 @@ impl Core {
     /// the next lesson (LH-LRN-07) and the practice of the last seven days.
     /// `{"last": {path, title, artist, best, practiceMin} | null,
     ///   "next": {title, path, best, level} | null, "lesson": {id, title} | null, "review": due,
-    ///   "repeat": [{path, title, bar}], "streak": days, "week": {minutes, runs}, "totalRuns": n}`.
-    /// `utc_offset_s`: the local time zone, for the days of the streak.
+    ///   "repeat": [{path, title, bar}], "streak": days, "week": {minutes, runs, days}, "totalRuns": n}`;
+    /// `week.days`: minutes per local day, oldest first, today last.
+    /// `utc_offset_s`: the local time zone, for the days of the streak and the week.
     pub fn home_json(&self, utc_offset_s: i32) -> String {
         self.home_in(unix_now(), utc_offset_s)
     }
@@ -67,13 +98,12 @@ impl Core {
 
         let next = self.next_exercise(None);
 
-        let since = now.saturating_sub(WEEK_DAYS * SECONDS_PER_DAY);
         let all = store.all();
         let total_runs: usize = all.iter().map(|p| p.runs.len()).sum();
         let week: Vec<_> = all
             .into_iter()
             .flat_map(|p| p.runs)
-            .filter(|r| r.finished_unix > since)
+            .filter(|r| in_week(r.finished_unix, now, utc_offset_s))
             .collect();
         let minutes = week.iter().map(|r| r.practice_s).sum::<f64>() / 60.0;
         let repeat = self.due_passages(&store, now);
@@ -86,7 +116,11 @@ impl Core {
             "probe": self.probe_offer(&store, now),
             "lesson": self.next_lesson(),
             "review": self.review_count(now),
-            "week": { "minutes": minutes, "runs": week.len() },
+            "week": {
+                "minutes": minutes,
+                "runs": week.len(),
+                "days": minutes_per_day(&week, now, utc_offset_s),
+            },
             "totalRuns": total_runs,
         })
         .to_string()
@@ -229,12 +263,7 @@ impl Core {
         if !self.settings.streak {
             return 0;
         }
-        let day = |unix: u64| {
-            i64::try_from(unix)
-                .unwrap_or(i64::MAX)
-                .saturating_add(i64::from(utc_offset_s))
-                .div_euclid(SECONDS_PER_DAY as i64)
-        };
+        let day = |unix: u64| local_day(unix, utc_offset_s);
         let days: Vec<i64> = store
             .all()
             .iter()
@@ -577,3 +606,41 @@ const PASS_HIT_RATE: f64 = 0.8;
 
 /// Speeds are stored in 5 % steps; float noise must not fail a pass at the target tempo.
 const SPEED_EPS: f64 = 1e-6;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A run seven days ago, later in the day than now, is within 168 hours but on no bar: the
+    /// sum above the bars must not count it (review #401).
+    #[test]
+    fn the_week_is_seven_local_days() {
+        let now = 100 * SECONDS_PER_DAY + 12 * 3_600;
+
+        assert!(in_week(now - 6 * SECONDS_PER_DAY, now, 0));
+        assert!(!in_week(now - 7 * SECONDS_PER_DAY + 6 * 3_600, now, 0));
+    }
+
+    /// Two runs yesterday, one today by local time (the clock says yesterday in UTC).
+    #[test]
+    fn minutes_fall_on_local_days() {
+        let now = 100 * SECONDS_PER_DAY;
+        let run = |finished_unix| Run {
+            finished_unix,
+            practice_s: 300.0,
+            speed: 1.0,
+            hit_rate: 1.0,
+            mode: "song".into(),
+            section: None,
+            hardest_bars: Vec::new(),
+            hesitant_bars: Vec::new(),
+            spread_ms: None,
+            muted_in_time: None,
+            bars: Vec::new(),
+        };
+        let runs = [run(now - 5_000), run(now - 6_000), run(now - 1_000)];
+        let days = minutes_per_day(&runs, now, 3_600);
+
+        assert_eq!(days, [0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 5.0]);
+    }
+}

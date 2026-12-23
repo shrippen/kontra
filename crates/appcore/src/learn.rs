@@ -734,7 +734,7 @@ impl Core {
 
     /// One block for QML, by `kind`: text `{html}`, hint `{text}`, list `{items: [html]}`, figure/listen/
     /// try `{notes, positions: [{string, fret, label}]}`, practice `{title, speeds}`, question
-    /// `{html, options: [text], answer}`, tuner, video `{src, subtitles}` (`lesson_json` adds
+    /// `{html, options: [text], answer}`, tuner, parts, video `{src, subtitles}` (`lesson_json` adds
     /// the cues).
     fn block_json(&self, block: &Block) -> Value {
         match block {
@@ -758,6 +758,7 @@ impl Core {
                         "answer": q.answer })
             }
             Block::Tuner => json!({ "kind": "tuner" }),
+            Block::Parts => json!({ "kind": "parts" }),
             Block::Video { src, subtitles } => {
                 json!({ "kind": "video", "src": src, "subtitles": subtitles })
             }

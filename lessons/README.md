@@ -60,6 +60,7 @@ Die **Septime** liegt einen *Ganzton* unter der [[oktave|Oktave]].
 | `rests=4:2` (in `practice` mit `kind`) | Luft zwischen Phrasen: alle 4 Takte sind die letzten 2 Schläge frei (der erste Schlag des Takts bleibt: höchstens 4 im 5/4, 3 im 4/4, 2 im 3/4, 6/8 und 7/8), auch wenn der Rhythmus keine Pause hat; das Beispiel pausiert dort. Mit `judging=open` zählt die Auswertung diese Pausen, außer einer ganz am Ende des Stücks; eine Phrase soll deshalb kürzer als das Stück sein |
 | `goal=hits target=80` (in `practice`) | Prüfkriterium der Übung: `hits` (Trefferquote, %), `technique` (Techniken wie notiert, %), `timing` (Streuung höchstens ± ms) oder `none` (reine Anleitung, keine Zahl); ohne Angabe `hits` 80 %, `timing` ohne `target` ±25 ms. Die Auswertung sagt „Ziel 80 %, erreicht 72 %“ |
 | `::: tuner` | das Stimmgerät |
+| `::: parts` | Bild eines E-Basses mit den Namen seiner Teile (in `::: variant for=e-bass`) |
 | `::: hint` … `:::` | Hinweis-Kasten (nur Klartext: keine Begriffe, kein Fett oder Kursiv) |
 | `::: variant for=e-bass` … `:::` | Blöcke nur für diese Stufe |
 | `::: question` … `:::` | Frage: Zeilen Frage, dann `- [x] richtig` und `- [ ] falsch` |

@@ -852,6 +852,9 @@ Kleinigkeiten aus den Reviews, W9, L3, W3 und E5 jetzt; der Rest steht hier:
   Noten (Prototyp außerhalb von Kontra: Phasenregelung über 1–3 s, nur Blöcke nahe am Modell) hält bei Tönen von 1,2 s
   bis 3 mHz/s (−5 bis −44 dB); bei Achteln ab 1 mHz/s fällt es aus dem Tritt und fügt bis 6 dB hinzu: Anschläge streuen
   in die Netzlinien stärker, als das Brummen laut ist. 8 s bleiben; danach greift die F3-Regel.
+- [ ] Aus dem Review #401 (Bestand, auch in `main`; noch nicht nachgestellt): „Noten + Tab“ in niedrigen Fenstern, bei
+  853×480 (P4) liegen die Noten auf der G-Saite, bei 853×560 ist die Tab unten abgeschnitten (J-F1). Seitenleiste mit
+  Qt-Stil „Fusion“ und heller Systempalette: helle Schrift auf Weiß; prüfen, ob das unter Windows auftritt.
 - [ ] L12 Feste Kennung je Prüffrage (Review #401): Antworten hängen an Seiten- und Blocknummer (`QuestionRef`); eine später
   eingefügte Seite verliert oder vertauscht sie. Ändert das Lektionsformat (69 Fragen je Sprache) und braucht eine
   Migration: Entscheidung des Eigentümers. Bis dahin keine Seite vor einer Frage einfügen.
@@ -1060,7 +1063,12 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
   Transponieren bleibt bedienbar (J-D1); Noten und Tab stehen bündig (LH-ANZ-04, Kante `alignTo`); Finger und Lage springen nicht (LH-ANZ-05); Stimmgerät mit großem
   Tonnamen, der erreichte Pegelbereich hervorgehoben (LH-TUN-01, LH-EIN-03, Kante). Neue Bauteile
   `BetweenRuns.qml`, `TaskPrompt.qml`.
-- [ ] Paket 3, Seiten: Bibliothek, Lektionen, Start, Einstellungen.
+- [x] Paket 3, Seiten: Die Bibliothek öffnet mit „Meine Stücke“ (LH-BIB-17); „Weiter“ steht in jedem Schritt einer
+  Lektion an derselben Stelle, die erste Lektion zeigt einen E-Bass mit benannten Teilen (LH-LRN-07, LH-LRN-08);
+  Startseite mit Balken je Tag und einem Satz zu heute (LH-ALL-06); „?“ zeigt die Tastenkürzel auf jeder Seite
+  (LH-NF-07); Einstellungen: elf statt zwölf Reiter, alle sichtbar, untere Gruppen entstehen nach dem ersten Bild
+  (rund 120 ms früher). Neu `pub`: `lesson::Block::Parts` (Lektionsblock `::: parts`). Neue Bauteile
+  `BassParts.qml`, `WeekBars.qml`, `KeysList.qml`, `KeysDialog.qml`, `CacheSettings.qml`, `AboutSettings.qml`.
 
 ## QA-Runden
 

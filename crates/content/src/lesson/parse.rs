@@ -412,6 +412,7 @@ impl<'a> Reader<'a> {
             })),
             "practice" => Ok(Block::Practice(practice(&attrs).map_err(bad)?)),
             "tuner" => Ok(Block::Tuner),
+            "parts" => Ok(Block::Parts),
             "video" => Ok(Block::Video {
                 src: attrs
                     .get("src")

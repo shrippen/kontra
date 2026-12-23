@@ -13,8 +13,10 @@ Item {
 
     // A library with one piece; `empty` leaves the chosen source without rows.
     property bool empty: false
+    // Pieces of the player's own.
+    property int own: 0
     readonly property var counts: ({
-        all: 1, recent: 0,
+        own: root.own, all: 1, recent: 0,
         origins: { exercise: 1, generated: 0, download: 0, imported: 0, folder: 0 },
         folders: [{ path: "/m/Gone", name: "Gone", count: 0, missing: true, cutOff: false,
                     children: [] }],
@@ -39,6 +41,7 @@ Item {
                 property string recentJson: "[]"
                 property string setlistsJson: "[]"
                 property int libraryRevision: 0
+                property int found: root.own
                 property string trackChoicesJson: "[]"
                 property bool qaRun: true
                 property bool loaded: false
@@ -46,7 +49,9 @@ Item {
                 property string songSearchJson: ""
                 function openFilter() { return "*.zzz *.yyy" }
                 function libraryJson(source, sort, group, query) {
-                    return JSON.stringify({ counts: root.counts, rows: root.empty ? [] : [root.row],
+                    // As in the app, only the revision tells of what a folder scan found.
+                    const rows = root.empty ? [] : source === "own" ? [root.row, root.row] : [root.row]
+                    return JSON.stringify({ counts: Object.assign({}, root.counts, { own: found }), rows: rows,
                                            groups: [] })
                 }
                 property int rescans: 0
@@ -64,6 +69,33 @@ Item {
 
         function headingOf(page) {
             return findChild(page, "libraryHeading")
+        }
+
+        // Owner 22.12.: the player's pieces were lost among 150 exercises. Without any, all.
+        function test_opensWithTheOwnPieces() {
+            root.own = 3
+            compare(createTemporaryObject(windowComponent, root).pageStack.currentItem.source, "own")
+            root.own = 0
+            compare(createTemporaryObject(windowComponent, root).pageStack.currentItem.source, "all")
+        }
+
+        // Review #401: a linked folder is read after the page shows; its pieces open the page, too,
+        // unless the player has chosen meanwhile.
+        function test_ownPiecesFoundLater() {
+            root.empty = false
+            const page = createTemporaryObject(windowComponent, root).pageStack.currentItem
+            compare(page.source, "all")
+            root.own = 2
+            tryCompare(page, "source", "own")
+            tryVerify(function() { return page.view.rows.length === 2 }, 1000, "the rows follow the source")
+            root.own = 0
+
+            const chosen = createTemporaryObject(windowComponent, root).pageStack.currentItem
+            chosen.pick("all")
+            root.own = 2
+            wait(50)
+            compare(chosen.source, "all")
+            root.own = 0
         }
 
         // QA 13.11.: without the table nothing in the column took the height, and the layout
