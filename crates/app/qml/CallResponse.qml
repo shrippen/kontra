@@ -4,7 +4,7 @@ import QtQuick.Controls as QQC2
 import Kante
 
 // Call and response (LH-LRN-19): the switch for a piece with chords, and while the tab is
-// hidden why it is (the player answers by ear; it shows after two failed tries).
+// hidden why it is (the player answers by ear; a call shows it after two failed tries at it).
 ColumnLayout {
     id: callResponse
 
@@ -43,7 +43,7 @@ ColumnLayout {
 
     KanteCallout {
         Layout.fillWidth: true
-        visible: callResponse.ctl.callHidden
+        visible: callResponse.ctl.callHidden !== "[]"
         kind: KanteCallout.Kind.Info
         autoHide: false
         title: callResponse.texts.t("call.listen")

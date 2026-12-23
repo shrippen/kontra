@@ -227,6 +227,11 @@ impl<O: Output> Practice<O> {
     }
 
     pub fn set_options(&mut self, options: PracticeOptions) {
+        // In a track that moved, the softer calls (LH-LRN-19) lie elsewhere.
+        let calls = !self.session.arrangement().calls.is_empty();
+        if calls && options.backing_offset_s != self.options.backing_offset_s {
+            self.stretched.clear();
+        }
         self.options = options;
         self.reschedule();
     }
@@ -651,7 +656,9 @@ impl<O: Output> Practice<O> {
             return Some(audio.clone());
         }
         let track = self.backing.as_ref()?;
-        let audio = track.interleaved(speed, self.stretch_resolution());
+        let offset_s = self.options.backing_offset_s;
+        let calls = crate::call::backing_spans(self.session.arrangement(), offset_s, speed);
+        let audio = track.interleaved(speed, self.stretch_resolution(), &calls);
         self.stretched.insert(key, audio.clone());
         Some(audio)
     }

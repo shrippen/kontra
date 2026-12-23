@@ -1,5 +1,6 @@
 //! A backing track for the output: decoded, at the device rate, stereo. Owns the engine's.
 
+use crate::call::CALL_BACKING_GAIN;
 use crate::EngineError;
 use kontra_engine as engine;
 use kontra_model::BeatGrid;
@@ -33,13 +34,19 @@ impl BackingTrack {
         BackingTrack(self.0.with_bass_of(&original.0))
     }
 
-    /// Interleaved at `speed` (pitch kept), ready for `Output::play_backing`.
+    /// Interleaved at `speed` (pitch kept), ready for `Output::play_backing`; softer while
+    /// Kontra calls: `calls` as (from, to) in seconds of the audio as it plays.
     pub(crate) fn interleaved(
         &self,
         speed: f64,
         resolution: engine::Resolution,
+        calls: &[(f64, f64)],
     ) -> engine::BackingAudio {
-        self.0.interleaved(speed, resolution)
+        if calls.is_empty() {
+            return self.0.interleaved(speed, resolution);
+        }
+        self.0
+            .interleaved_softer(speed, resolution, calls, CALL_BACKING_GAIN)
     }
 }
 

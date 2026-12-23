@@ -6,6 +6,10 @@ use kontra_dsp::resample;
 pub use kontra_stretch::Resolution;
 use std::path::Path;
 
+const STEREO: usize = 2;
+/// How long the backing takes to get softer and louder again (no click, no jump).
+const FADE_S: f64 = 0.05;
+
 /// Stereo backing audio at `sample_rate` (mono files are duplicated, extra channels dropped).
 #[derive(Debug, Clone, PartialEq)]
 pub struct BackingTrack {
@@ -66,6 +70,11 @@ impl BackingTrack {
     /// with the removed bass as two more channels, stretched together so they stay in step.
     /// `resolution` picks the stretch window; `Fine` for basses tuned below E1.
     pub fn interleaved(&self, speed: f64, resolution: Resolution) -> BackingAudio {
+        self.audio(self.stretched(speed, resolution))
+    }
+
+    /// All channels frame by frame at `speed`.
+    fn stretched(&self, speed: f64, resolution: Resolution) -> Vec<f32> {
         let mut channels = vec![self.left.clone(), self.right.clone()];
         channels.extend(self.bass.iter().flatten().cloned());
         let stretched = if (speed - 1.0).abs() < 1e-6 {
@@ -78,9 +87,41 @@ impl BackingTrack {
         for i in 0..frames {
             out.extend(stretched.iter().map(|c| c.get(i).copied().unwrap_or(0.0)));
         }
+        out
+    }
+
+    /// Like `interleaved`, softer by `gain` within `spans` (from, to; seconds of the audio as it
+    /// plays), faded over `FADE_S` inside them. The spans must not overlap.
+    pub fn interleaved_softer(
+        &self,
+        speed: f64,
+        resolution: Resolution,
+        spans: &[(f64, f64)],
+        gain: f32,
+    ) -> BackingAudio {
+        let channels = STEREO + self.bass.iter().flatten().count();
+        let mut samples = self.stretched(speed, resolution);
+        let rate = f64::from(self.sample_rate);
+        let fade = (FADE_S * rate).max(1.0);
+        for (from, to) in spans {
+            let (from, to) = ((from * rate).max(0.0), (to * rate).max(0.0));
+            let frames = samples.chunks_exact_mut(channels).enumerate();
+            let inside = frames
+                .skip(from as usize)
+                .take((to - from).max(0.0) as usize);
+            for (i, frame) in inside {
+                let edge = (i as f64 - from).min(to - i as f64) / fade;
+                let level = 1.0 + (gain - 1.0) * edge.clamp(0.0, 1.0) as f32;
+                frame.iter_mut().for_each(|s| *s *= level);
+            }
+        }
+        self.audio(samples)
+    }
+
+    fn audio(&self, samples: Vec<f32>) -> BackingAudio {
         match self.bass {
-            Some(_) => BackingAudio::with_bass(out),
-            None => BackingAudio::stereo(out),
+            Some(_) => BackingAudio::with_bass(samples),
+            None => BackingAudio::stereo(samples),
         }
     }
 }
@@ -110,5 +151,21 @@ mod tests {
         let mut frames = [0.1, 0.1, bass, bass].repeat(3);
         frames.extend([0.1, 0.1, -0.1, -0.1]);
         assert_eq!(audio, BackingAudio::with_bass(frames));
+    }
+
+    // LH-LRN-19: the band steps back while Kontra calls. 1000 Hz, softer from 0.2 to 0.4 s.
+    #[test]
+    fn softer_within_the_spans_with_a_fade() {
+        let song = track(vec![0.8; 600]);
+        let mut plain = song.stretched(1.0, Resolution::default());
+        let audio = song.interleaved_softer(1.0, Resolution::default(), &[(0.2, 0.4)], 0.5);
+
+        let fade = (FADE_S * 1000.0) as usize;
+        for (i, frame) in plain.as_chunks_mut::<STEREO>().0.iter_mut().enumerate() {
+            let edge = i.saturating_sub(200).min(400usize.saturating_sub(i));
+            let level = 1.0 - 0.5 * (edge as f32 / fade as f32).min(1.0);
+            frame.iter_mut().for_each(|s| *s *= level);
+        }
+        assert_eq!(audio, BackingAudio::stereo(plain));
     }
 }

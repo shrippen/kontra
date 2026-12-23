@@ -67,6 +67,7 @@ const PAGES: &[&str] = &[
     "qml/UpdateNotice.qml",
     "qml/SongMap.qml",
     "qml/CallResponse.qml",
+    "qml/TabCover.qml",
     "qml/LlmSettings.qml",
     "qml/KeysGroup.qml",
     "qml/PieceWish.qml",

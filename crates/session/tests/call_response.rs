@@ -5,7 +5,7 @@ use kontra_model::{
     Arrangement, Chord, DetectedNote, InputSource, Instrument, Marker, MarkerKind, Note, Pitch,
     TempoMap, TICKS_PER_QUARTER,
 };
-use kontra_session::{call_and_response, Mode, ScoreSettings, Session};
+use kontra_session::{answer_rates, call_and_response, Mode, ScoreSettings, Session};
 
 const BAR: u64 = 4 * TICKS_PER_QUARTER;
 const FIFTH: u8 = 7;
@@ -95,4 +95,34 @@ fn the_answer_is_judged_and_the_call_never() {
     session.update(end + 1.0);
     let s = session.summary();
     assert_eq!((s.judged, s.hits, s.extra), (8, 8, 0), "{s:?}");
+}
+
+/// Two calls: the player answers the first, misses the second. Each has its own rate, so its
+/// failed tries count for it alone.
+#[test]
+fn each_answer_has_its_own_rate() {
+    let mut line = groove(true);
+    for beat in 20..32u64 {
+        let at = beat * TICKS_PER_QUARTER;
+        line.notes.push(Note::new(at, TICKS_PER_QUARTER, Pitch(33)));
+    }
+    line.normalize();
+    let a = call_and_response(&line).unwrap();
+    assert_eq!(a.calls.len(), 2);
+
+    let mut session = Session::new(a.clone(), Mode::Song, ScoreSettings::default());
+    session.play(0.0);
+    let second = a.calls[1].0;
+    for n in a.notes.iter().filter(|n| n.start_ticks < second) {
+        let onset = a.tempo.seconds_at(n.start_ticks) + 0.01;
+        session.update(onset);
+        session.on_note(&heard(onset, n.pitch.0));
+    }
+    // Half the piece: the second answer has not been judged yet.
+    session.update(a.tempo.seconds_at(second) + 0.1);
+    assert_eq!(answer_rates(&session, 0), [Some(1.0), None]);
+
+    session.update(a.duration_s() + 1.0);
+    assert_eq!(answer_rates(&session, 0), [Some(1.0), Some(0.0)]);
+    assert_eq!(answer_rates(&session, 1), [None, None], "no second pass");
 }

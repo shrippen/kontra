@@ -9,8 +9,10 @@
 //!         | call        | answer      | call        | answer      |
 //!         | Kontra      | player      | Kontra      | player      |
 //! drums   | softer      | full        | softer      | full        |
+//! track   | softer      | full        | softer      | full        |
 //! ```
 
+use crate::{NoteResult, Session};
 use kontra_model::{Arrangement, Chord, MarkerKind, Note, Pitch};
 
 /// Bars of a call; the answer takes as many.
@@ -21,6 +23,8 @@ const PITCH_CLASSES: u8 = 12;
 /// Drums while Kontra calls: softer, so the call stands out.
 const CALL_DRUM_VELOCITY: f32 = 0.5;
 const FULL_VELOCITY: f32 = 1.0;
+/// A backing track while Kontra calls: as much softer as the drums.
+pub(crate) const CALL_BACKING_GAIN: f32 = 0.5;
 /// Without a tuning: the lowest string of a four-string bass.
 const E1: u8 = 28;
 
@@ -60,6 +64,54 @@ pub fn call_and_response(arrangement: &Arrangement) -> Option<Arrangement> {
     out.normalize();
     kontra_content::assign_tab(&mut out);
     Some(out)
+}
+
+/// Hits among the judged notes of each call's answer in `pass` (0..=1), one per call; `None`
+/// if none was judged. A loop over part of an answer counts that part.
+pub fn answer_rates(session: &Session, pass: u32) -> Vec<Option<f64>> {
+    let arrangement = session.arrangement();
+    let in_pass: Vec<NoteResult> = session
+        .results()
+        .iter()
+        .filter(|r| r.pass == pass)
+        .copied()
+        .collect();
+    let judged = crate::summary::final_per_note(&in_pass);
+
+    (0..arrangement.calls.len())
+        .map(|call| {
+            let (from, to) = answer_ticks(arrangement, call);
+            let inside = |r: &&NoteResult| {
+                r.note
+                    .and_then(|i| arrangement.notes.get(i))
+                    .is_some_and(|n| (from..to).contains(&n.start_ticks))
+            };
+            let count = judged.iter().filter(inside).count();
+            let hits = judged.iter().filter(inside).filter(|r| r.is_hit()).count();
+            (count > 0).then(|| hits as f64 / count as f64)
+        })
+        .collect()
+}
+
+/// Ticks (from, to) of the answer to call `call`: from the call's end to the next call.
+fn answer_ticks(arrangement: &Arrangement, call: usize) -> (u64, u64) {
+    let calls = &arrangement.calls;
+    let end = calls
+        .get(call + 1)
+        .map_or(u64::MAX, |(next_from, _)| *next_from);
+    (calls[call].1, end)
+}
+
+/// The calls as times (from, to) in the backing track at `speed`, which starts `offset_s`
+/// before the piece.
+pub(crate) fn backing_spans(
+    arrangement: &Arrangement,
+    offset_s: f64,
+    speed: f64,
+) -> Vec<(f64, f64)> {
+    let at = |tick| (arrangement.tempo.seconds_at(tick) + offset_s) / speed;
+    let calls = arrangement.calls.iter();
+    calls.map(|(from, to)| (at(*from), at(*to))).collect()
 }
 
 /// Velocity of a drum stroke at `tick`: softer during a call.
@@ -147,4 +199,21 @@ fn chord_at(arrangement: &Arrangement, tick: u64) -> Option<Chord> {
         .filter(|m| m.kind == MarkerKind::Chord && m.tick <= tick)
         .filter_map(|m| Chord::parse(&m.name))
         .next_back()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kontra_model::{Instrument, TempoMap, TICKS_PER_QUARTER};
+
+    /// The track starts 1 s before the piece and plays at half speed: the call from 4 s to 8 s
+    /// lies from 10 s to 18 s.
+    #[test]
+    fn calls_lie_later_in_a_slow_track_with_a_lead_in() {
+        let mut a = Arrangement::new("Calls", Instrument::default_bass());
+        a.tempo = TempoMap::constant(120.0);
+        let bar = 4 * TICKS_PER_QUARTER;
+        a.calls = vec![(2 * bar, 4 * bar)];
+        assert_eq!(backing_spans(&a, 1.0, 0.5), [(10.0, 18.0)]);
+    }
 }
