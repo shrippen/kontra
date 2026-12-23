@@ -205,7 +205,7 @@
   "setup.level.hint": "Spiel ein paar Töne. Die Anschläge sollten im Bereich „gut“ liegen; das Stimmgerät zeigt, ob die Saite stimmt.",
   "setup.latency.hint": "Optional, aber genauer: Kontra misst, wie lange der Ton vom Anschlag bis zur Anzeige braucht.",
   "setup.done.hint": "Alles bereit.",
-  "setup.done.hint.skipped": "Du kannst loslegen. Ausgelassen: {steps}. Das geht später in den Einstellungen.",
+  "setup.done.hint.skipped": "Du kannst loslegen. Ausgelassen: {steps}. Das geht später mit dem Einrichtungsassistenten in den Einstellungen.",
   "settings.simple": "Einfache Ansicht",
   "settings.simple.hint": "Die Übungsseite zeigt nur Modus, Ansicht, Tempo und das Ziel der Übung. Transponieren, Timing-Ziel, Notendichte, Bausteine, Backing und Präsentation bleiben weg.",
   "settings.streak": "Übungsserie zeigen",

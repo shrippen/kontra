@@ -200,7 +200,7 @@ impl Core {
             .unwrap_or_default();
         let open: Vec<Value> = QuestionRef::all(&key, &doc)
             .iter()
-            .filter(|q| !state.answered(q))
+            .filter(|q| !state.settled(q))
             .map(|q| json!({ "page": q.page, "block": q.block }))
             .collect();
         json!({

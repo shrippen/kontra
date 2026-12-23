@@ -86,3 +86,65 @@ fn an_open_question_keeps_the_lesson() {
     assert_eq!(lesson["open"], serde_json::json!([]));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Q1-05, review of #410: the report said 12 % beside 13 % on the progress page.
+#[test]
+fn the_report_rounds_as_the_page() {
+    let (core, dir) = at_the_demo("report-percent");
+    let run = kontra_session::Run {
+        spread_ms: None,
+        muted_in_time: None,
+        bars: Vec::new(),
+        finished_unix: 1_791_504_000,
+        practice_s: 60.0,
+        speed: 0.625,
+        hit_rate: 4.0 / 32.0,
+        mode: "song".into(),
+        section: None,
+        hardest_bars: Vec::new(),
+        hesitant_bars: Vec::new(),
+    };
+    core.progress_store()
+        .record(core.arrangement().unwrap(), run)
+        .unwrap();
+    let id = parse(&core.progress_json())["pieces"][0]["songId"].clone();
+    let file = dir.join("report.html");
+    core.export_report(id.as_str().unwrap(), &file).unwrap();
+
+    let html = std::fs::read_to_string(&file).unwrap();
+    assert!(html.contains("<b>13 %</b>"), "facts");
+    assert!(html.contains("<td>63 %</td><td>13 %</td>"), "table");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-03, review of #410: a lesson learned before answers counted has no open question.
+#[test]
+fn a_learned_lesson_stays_learned() {
+    let dir = temp_dir("learned-before");
+    let mut core = Core::new(&dir, QaOptions::default());
+    learn_lesson(&mut core, "septime");
+    let file = dir.join("learning.json");
+    let mut state = parse(&std::fs::read_to_string(&file).unwrap());
+    state["questions"] = json!({});
+    std::fs::write(&file, state.to_string()).unwrap();
+
+    let core = Core::new(&dir, QaOptions::default());
+    let lesson = parse(&core.lesson_json("septime"));
+    assert_eq!(lesson["done"], true);
+    assert_eq!(lesson["open"], json!([]));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-03, review of #410: level and tuning are not in the settings, the assistant is.
+#[test]
+fn left_out_steps_name_the_assistant() {
+    let dir = temp_dir("left-out");
+    let mut core = Core::new(&dir, QaOptions::default());
+    for language in ["de", "en"] {
+        core.update_settings(|s| s.language = Some(language.into()));
+        let hint = core.tr("setup.done.hint.skipped", &[]).to_lowercase();
+        let assistant = core.tr("settings.setup", &[]).to_lowercase();
+        assert!(hint.contains(&assistant), "{hint}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

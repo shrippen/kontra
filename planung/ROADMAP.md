@@ -1083,7 +1083,7 @@ P1 Lea, drei Aufgaben: Bericht in [`qa/RUNDE-1.md`](qa/RUNDE-1.md). Zehn Funde, 
   Ergebnis und einem Rat, der Rest hinter „Genauer ansehen“ (Q1-04); halbe Prozent überall aufgerundet (Q1-05); bei leerer Saite
   steht, was „0“ heißt, statt einer Lage (Q1-06); die nächste Aufgabe einer Lektion rückt ins Bild, `Bild ab` rollt erst
   (Q1-07); „Anhören“ geht vor dem ersten Versuch (Q1-08). Neu `pub`: `QuestionRef::all`, `LearnState::finish`,
-  `LearnState::answered`; geändert: `LearnState::see`. `pub(crate)`: `CountIn::covers`, `EARLY_START_S`, `percent`,
+  `LearnState::settled`; geändert: `LearnState::see`. `pub(crate)`: `CountIn::covers`, `EARLY_START_S`, `percent`,
   `Core::fewer_notes`. Neues Bauteil `SummaryDetails.qml`.
 - [ ] Offen: Q1-09, Q1-10, Q1-11.
 

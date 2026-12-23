@@ -121,9 +121,12 @@ RowLayout {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
-                    // Beginners do not know what "0" asks for (QA Q1-06).
+                    // Beginners do not know what "0" asks for (QA Q1-06). Not on a damped note,
+                    // which the hand has to touch.
+                    readonly property bool damped: practice.nextNote !== null
+                        && ["dead", "ghost"].indexOf(practice.nextNote.technique) >= 0
                     text: practice.nextNote === null ? ""
-                        : practice.nextNote.fret === 0 ? texts.t("fretboard.open")
+                        : practice.nextNote.fret === 0 ? (damped ? "" : texts.t("fretboard.open"))
                         : practice.nextNote.finger > 0 ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
                     color: KanteStyle.mutedTextColor
                 }

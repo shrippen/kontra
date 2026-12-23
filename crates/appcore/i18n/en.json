@@ -205,7 +205,7 @@
   "setup.level.hint": "Play a few notes. The plucks should land in the “good” range; the tuner shows whether the string is in tune.",
   "setup.latency.hint": "Optional but more precise: Kontra measures how long a note takes from the pluck to the screen.",
   "setup.done.hint": "All set.",
-  "setup.done.hint.skipped": "You can start. Left out: {steps}. That can be done later in the settings.",
+  "setup.done.hint.skipped": "You can start. Left out: {steps}. That can be done later with the setup assistant in the settings.",
   "settings.simple": "Simple view",
   "settings.simple.hint": "The practice page shows only mode, view, tempo and the exercise's aim. Transpose, timing aim, note density, building blocks, backing and presentation stay away.",
   "settings.streak": "Show practice streak",

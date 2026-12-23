@@ -301,7 +301,7 @@ impl LearnState {
     /// Finishes the unit with the text `doc` once its last page was seen and none of its
     /// questions is open: a tick means learned, not leafed through (QA Q1-03).
     pub fn finish(&mut self, key: &str, doc: &Doc, now_unix: u64) {
-        let open = QuestionRef::all(key, doc).iter().any(|q| !self.answered(q));
+        let open = QuestionRef::all(key, doc).iter().any(|q| !self.settled(q));
         let Some(unit) = self.units.get_mut(key) else {
             return;
         };
@@ -310,9 +310,10 @@ impl LearnState {
         }
     }
 
-    /// Whether `question` was answered, right or wrong.
-    pub fn answered(&self, question: &QuestionRef) -> bool {
-        self.questions.contains_key(&question.key())
+    /// Whether `question` was answered, right or wrong, or its unit is done without it (known
+    /// already, or learned before answers counted).
+    pub fn settled(&self, question: &QuestionRef) -> bool {
+        self.done(&question.unit) || self.questions.contains_key(&question.key())
     }
 
     pub fn done(&self, key: &str) -> bool {
