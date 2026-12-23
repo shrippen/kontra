@@ -38,6 +38,6 @@ the DLLs beside them in the bin folder) is under the Microsoft Software
 License Terms of Visual Studio:
 https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
 
-All texts are in the folder share\licenses\Kontra of this package.
+All other texts are in the folder share\licenses\Kontra of this package.
 The licences of the Rust libraries inside kontra.exe are listed in
 Kontra under Settings > About.

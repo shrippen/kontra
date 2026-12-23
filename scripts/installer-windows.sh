@@ -6,6 +6,7 @@
 #   scripts/installer-windows.sh [DIST [OUT]]    (defaults dist/Kontra and dist/release)
 #     OUT/Kontra-<version>-windows-setup.exe
 #     OUT/Kontra-<version>-windows-portable.zip
+#     OUT/ASIO-SDK_….zip    the SDK the package was built with: GPLv3 asks for its source
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -58,4 +59,13 @@ fi
 grep -q '/share/licenses/Kontra/GPL-3.0.txt' <<<"$listing"
 grep -q '/share/licenses/Kontra/LGPL-3.0.txt' <<<"$listing"
 grep -q '/share/licenses/Kontra/LGPL-2.1.txt' <<<"$listing"
+
+# The source of the ASIO SDK beside the two (owner, 22.12.2026): Steinberg may take its download
+# away. ASIO.txt names the file; package-windows.sh fetched and checked it.
+sdk="$(grep -o 'ASIO-SDK_[^/ ]*\.zip' packaging/windows/ASIO.txt | head -1)"
+grep -qF "$sdk" scripts/package-windows.sh || {
+    echo "installer-windows: ASIO.txt and package-windows.sh name different SDKs" >&2
+    exit 1
+}
+cp target/asio-sdk/sdk.zip "$OUT/$sdk"
 ls -l "$OUT"

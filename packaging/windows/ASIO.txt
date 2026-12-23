@@ -14,4 +14,5 @@ What that means for this package:
   https://github.com/shrippen/kontra, with the scripts that build this package
   (scripts/package-windows.sh). The ASIO SDK is downloaded from Steinberg while building:
   https://download.steinberg.net/sdk_downloads/ASIO-SDK_2.3.4_2025-10-15.zip
+  Each release of Kontra offers the same file beside this package.
 - Every other build of Kontra (Linux, Flatpak) contains no ASIO code and stays under MIT.
