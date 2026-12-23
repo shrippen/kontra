@@ -1053,6 +1053,11 @@ Durchgang durch alle Seiten und Übergänge; die Funde in drei Paketen, vom Eige
 
 ## QA-Runden
 
+### QA-Runde 1, 23.12.2026 (Probelauf mit Testperson)
+
+P1 Lea, drei Aufgaben: Bericht in [`qa/RUNDE-1.md`](qa/RUNDE-1.md). Zehn Funde, einer hoch (Q1-01); behoben wird,
+was der Eigentümer auswählt.
+
 ### QA-Runde 14.11.2026 (J-B8 Abdämpfen, Nacht)
 
 Als P1 Lea: qa-session (Xvfb 1296×792), Übung 151 „Groove Staccato auf einem Akkord in E“, Modus „Durchlauf“;
