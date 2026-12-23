@@ -18,6 +18,7 @@ use super::{
     Block, Chapter, Course, Doc, ExerciseRef, Goal, Lang, LessonError, Page, Practice, Question,
     Span, Task, Tones,
 };
+use crate::exercise::Breath;
 use kontra_model::read_note;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -41,7 +42,8 @@ const FIGURE_KEYS: &[&str] = &["root", "steps", "labels", "string"];
 const LISTEN_KEYS: &[&str] = &["root", "steps", "labels"];
 const TRY_KEYS: &[&str] = &["root", "steps", "labels", "string", "octave"];
 const PRACTICE_KEYS: &[&str] = &[
-    "bundled", "speeds", "kind", "variant", "rhythm", "key", "bpm", "judging", "goal", "target",
+    "bundled", "speeds", "kind", "variant", "rhythm", "key", "bpm", "judging", "rests", "goal",
+    "target",
 ];
 const VIDEO_KEYS: &[&str] = &["src", "subtitles"];
 const VARIANT_KEYS: &[&str] = &["for"];
@@ -706,10 +708,23 @@ fn tones(attrs: &BTreeMap<String, String>) -> Result<Tones, String> {
 fn practice(attrs: &BTreeMap<String, String>) -> Result<Practice, String> {
     let get = |key: &str| attrs.get(key).cloned().unwrap_or_default();
     let exercise = if let Some(number) = attrs.get("bundled") {
+        if attrs.contains_key("rests") {
+            return Err("rests= needs kind=, not bundled=".to_string());
+        }
         ExerciseRef::Bundled(number.parse().map_err(|_| format!("bundled={number}"))?)
     } else {
         let key = note_class(&get("key")).ok_or("key= missing or unknown")?;
         let bpm = get("bpm");
+        // Only grooves take their meter from the rhythm; every other kind is in 4/4.
+        let meter = if get("kind") == "groove" {
+            get("rhythm")
+        } else {
+            String::new()
+        };
+        let breath = match attrs.get("rests") {
+            Some(text) => Some(Breath::parse(text, &meter).ok_or(format!("rests={text}"))?),
+            None => None,
+        };
         ExerciseRef::Generated {
             kind: attrs
                 .get("kind")
@@ -720,6 +735,7 @@ fn practice(attrs: &BTreeMap<String, String>) -> Result<Practice, String> {
             key,
             bpm: bpm.parse().map_err(|_| format!("bpm={bpm}"))?,
             judging: get("judging"),
+            breath,
         }
     };
     let speeds = match attrs.get("speeds") {
@@ -869,6 +885,36 @@ Wie viele Halbtöne hat die kleine Septime?
                 ..
             }
         ));
+    }
+
+    /// LH-BEW-13: a lesson asks for free beats itself; `rests=4:5` is no part of a bar.
+    #[test]
+    fn a_practice_names_its_free_beats() {
+        let page = |rests: &str| {
+            format!("# T\nid: t\n\n## P\n::: practice kind=groove variant=145 key=A bpm=80 rests={rests}\n")
+        };
+        let doc = unit("u/de.md", &page("4:2")).unwrap().1;
+        let Block::Practice(practice) = &doc.pages[0].blocks[0] else {
+            panic!("{:?}", doc.pages[0].blocks[0]);
+        };
+        let ExerciseRef::Generated { breath, .. } = &practice.exercise else {
+            panic!("{:?}", practice.exercise);
+        };
+        assert_eq!(*breath, Breath::parse("4:2", ""));
+
+        for wrong in ["4:5", "0:2", "4:0", "4"] {
+            let e = unit("u/de.md", &page(wrong)).unwrap_err();
+            assert_eq!((e.line, e.reason), (5, format!("rests={wrong}")));
+        }
+        // Three beats are the whole bar in 3/4 (review #384).
+        assert!(unit("u/de.md", &page("4:3")).is_ok());
+        assert!(unit("u/de.md", &page("4:3 rhythm=34")).is_err());
+        // A walking bass stays in 4/4 whatever rhythm= says.
+        let walking = page("1:4 rhythm=54").replace("groove", "walking");
+        assert!(unit("u/de.md", &walking).is_err());
+
+        let bundled = "# T\nid: t\n\n## P\n::: practice bundled=1 rests=4:2\n";
+        assert_eq!(unit("u/de.md", bundled).unwrap_err().line, 5);
     }
 
     #[test]

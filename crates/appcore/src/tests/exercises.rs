@@ -747,6 +747,7 @@ fn a_piece_s_path_and_title_tell_its_seed_and_length_apart() {
             judging: Judging::PitchAndTime,
             seed: 0,
             length: exercise::Length::Normal,
+            breath: None,
         }
     };
     let path = |seed, length| core.generated_path(&spec(seed, length));
