@@ -11,7 +11,7 @@ Seiten) und #408 (Seitenleiste unter Windows, „Noten + Tab“ in niedrigen Fen
 die Messung am Scarlett.
 
 - QA-Runde 1 (`planung/qa/RUNDE-1.md`, #406): Q1-01 und Q1-03 bis Q1-08 behoben (#410),
-  Q1-09 bis Q1-11 (#NNN).
+  Q1-09 bis Q1-11 (#411).
 - Am Bass und mit echten Dateien prüfen: Swing aus fremden GP3/GP4-Dateien (keine Testdatei), Ruf und Antwort mit
   echter Begleitspur.
 - Eine Stildatei (`.mss`) im `.mscz` wird für Swing nicht gelesen.
