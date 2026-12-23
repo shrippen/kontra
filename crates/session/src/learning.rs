@@ -266,8 +266,9 @@ impl QuestionRef {
     }
 
     fn from_key(key: &str) -> Option<QuestionRef> {
+        // A key by position ("unit/3/0", its lesson not loaded yet) is no question.
         let (unit, id) = key.split_once('/')?;
-        Some(QuestionRef::new(unit, id))
+        (!id.contains('/')).then(|| QuestionRef::new(unit, id))
     }
 }
 

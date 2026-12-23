@@ -83,33 +83,26 @@ impl CourseStore {
 
     /// Every added course that still reads; a broken file is left out, not fatal.
     pub fn load(&self) -> Vec<CoursePack> {
-        let Ok(entries) = fs::read_dir(&self.dir) else {
-            return Vec::new();
-        };
-        let mut packs: Vec<CoursePack> = entries
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT))
-            .filter_map(|p| CoursePack::open(&p).ok())
-            .collect();
-        packs.sort_by(|a, b| a.manifest.id.cmp(&b.manifest.id));
-        packs
+        self.read().0
     }
 
-    /// The added courses `load` leaves out, with why: a damaged file, or one made for another
+    /// As `load`, with the packages left out and why: a damaged file, or one made for another
     /// version of the lesson format.
-    pub fn unread(&self) -> Vec<(PathBuf, CourseError)> {
+    pub fn read(&self) -> (Vec<CoursePack>, Vec<(PathBuf, CourseError)>) {
+        let (mut packs, mut unread) = (Vec::new(), Vec::new());
         let Ok(entries) = fs::read_dir(&self.dir) else {
-            return Vec::new();
+            return (packs, unread);
         };
-        let mut unread: Vec<(PathBuf, CourseError)> = entries
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT))
-            .filter_map(|p| Some((p.clone(), CoursePack::open(&p).err()?.into())))
-            .collect();
+        let paths = entries.flatten().map(|e| e.path());
+        for path in paths.filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT)) {
+            match CoursePack::open(&path) {
+                Ok(pack) => packs.push(pack),
+                Err(e) => unread.push((path, CourseError::from(e))),
+            }
+        }
+        packs.sort_by(|a, b| a.manifest.id.cmp(&b.manifest.id));
         unread.sort_by(|a, b| a.0.cmp(&b.0));
-        unread
+        (packs, unread)
     }
 
     /// Reads the package at `path` and what does not fit, before anything is added.

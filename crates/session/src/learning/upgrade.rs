@@ -1,5 +1,6 @@
 //! Answers from before questions had ids (issue #433) were kept by position, "unit/page/block".
-//! They move to "unit/id" once, read off the lesson as this version has it.
+//! They move to "unit/id", read off the lesson as this version has it, once that lesson is
+//! loaded; until then (a course removed or not reading) they wait as they are.
 
 use super::{LearnState, Learning, QuestionRef};
 use kontra_content::lesson::{self, Block, Lang};
@@ -13,14 +14,16 @@ const KINDS: [InstrumentKind; 4] = [
 ];
 
 impl LearnState {
-    /// Rekeys answers kept by position to their question's id. `None`: there were none. Else
-    /// the lessons (unit ids) of the answers no question was found for, one per answer: those
-    /// are dropped, a guess could give them to another question.
+    /// Rekeys the answers kept by position in `learning`'s lessons to their question's id.
+    /// `None`: nothing changed. Else the lessons (unit ids) of the answers with no question at
+    /// their place, one per answer: those are dropped, a guess could give them to another one.
     pub fn upgrade(&mut self, learning: &Learning) -> Option<Vec<String>> {
+        let loaded = |unit: &str| unit.split('@').next().and_then(|id| learning.unit(id));
         let old: Vec<(String, String, usize, usize)> = self
             .questions
             .keys()
             .filter_map(|key| by_position(key))
+            .filter(|(_, unit, _, _)| loaded(unit).is_some())
             .collect();
         if old.is_empty() {
             return None;
@@ -99,9 +102,10 @@ mod tests {
             "gone/0/0": {"box": 1, "due_unix": 7}}}"#;
         let mut state: LearnState = serde_json::from_str(old).unwrap();
 
-        assert_eq!(
-            state.upgrade(&learning),
-            Some(vec!["gone".into(), "t".into()])
+        assert_eq!(state.upgrade(&learning), Some(vec!["t".into()]));
+        assert!(
+            state.questions.contains_key("gone/0/0"),
+            "not loaded: waits"
         );
         let found = QuestionRef::new("t@e-bass", "press");
         assert_eq!(state.due(7), std::slice::from_ref(&found));

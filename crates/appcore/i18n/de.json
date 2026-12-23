@@ -1216,6 +1216,8 @@
   "courses.newer": "Der Kurs ist für eine neuere Kontra-Version (Format {version}). Aktualisiere Kontra, um ihn hinzuzufügen.",
   "courses.unreadable": "Die Datei ist kein lesbarer Kurs: {reason}",
   "courses.skipped": "Ein hinzugefügter Kurs wird nicht geladen. {reason}\nNeue Fassung beim Anbieter holen oder die Datei löschen: {file}",
+  "courses.skipped.newer": "Ein hinzugefügter Kurs wird nicht geladen: Er ist für eine neuere Kontra-Version (Format {version}). Aktualisiere Kontra.\nDatei: {file}",
+  "courses.skipped.io": "Ein hinzugefügter Kurs wird nicht geladen, die Datei lässt sich nicht lesen. {reason}\nDatei: {file}",
   "courses.confirm": "Hinzufügen",
   "courses.cancel": "Abbrechen",
   "courses.update": "Nach Update suchen",

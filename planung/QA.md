@@ -416,8 +416,9 @@ Zeile per Tab und Umschalt+Tab erreichbar. Eine Auswahl ohne Begriff (Funk) zeig
 Erwartet: fällige Fragen stehen auf der Startseite (Karte „Wiederholen“, Seite „Wiederholen“ fragt sie einzeln ab, mit
 der Lektion, aus der sie stammen); die falsche kommt früher (nach einem Tag, richtige nach drei); „Kann ich schon“ (Lernen,
 je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Die alten Antworten
-bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lektion (#433). Test:
-`tests/journeys/g3_review.rs`.
+bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lektion; die einer nicht geladenen Lektion
+(Kurs entfernt oder ohne Kennungen) warten, bis sie wieder da ist (#433). Tests: `tests/journeys/g3_review.rs`;
+Schritt 3: `old_answers_move_at_the_first_start`.
 
 **J-G4 Eigene Lektion** · Persona: P4 Thomas · Phase 3 · LH-LRN-11
 1. Lektion nach der Formatbeschreibung schreiben, in Kontra öffnen, am Beamer (1280×720) zeigen.
@@ -434,7 +435,7 @@ Erwartet: Kurs erscheint neben dem Bass-Kurs; Video mit Untertiteln, Text darunt
 heruntergeladener Kurs nutzbar, ein Stream-Video sagt, dass es Netz braucht; der Lernstand gemeinsamer Lektionen gilt.
 Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhanden: 1)“, „schon da“ oder „ältere“); Entfernen fragt erst; danach lernt Jens den Bass-Kurs, nach dem erneuten Hinzufügen steht sein Lernstand wieder da.
 Ein schon hinzugefügter Kurs ohne Fragen-Kennungen fehlt nicht still: Beim Start nennt ein Hinweis Datei, Zeile und
-Paket.
+Paket; nach dem Hinzufügen der neuen Fassung stehen seine Antworten wieder bei den Fragen.
 
 **J-G6 Kurs bauen** · Persona: P4 Thomas · Phase 4 · LH-LRN-15
 1. In der Kurswerkstatt einen Kurs anlegen, zwei Lektionen schreiben (eine mit Fehler im Format), Vorschau ansehen.

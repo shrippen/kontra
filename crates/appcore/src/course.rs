@@ -128,6 +128,8 @@ impl Core {
         };
         self.courses = CourseStore::new(&self.data_dir).load();
         self.update_settings(|s| s.course = Some(pack.manifest.course.clone()));
+        // Answers that waited for this course's question ids.
+        self.upgrade_answers();
         String::new()
     }
 
