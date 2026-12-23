@@ -42,12 +42,12 @@ Item {
     readonly property var parts: [
         { key: "tuners", label: 90, at: { x: 90, y: 202 }, above: false },
         { key: "frets", label: 370, at: { x: 370, y: 172 }, above: false },
-        { key: "body", label: 690, at: { x: 740, y: 230 }, above: false },
+        { key: "body", label: 610, at: { x: 660, y: 240 }, above: false },
         { key: "pickups", label: 830, at: { x: 818, y: 178 }, above: false },
         { key: "head", label: 60, at: { x: 60, y: 144 }, above: true },
-        { key: "nut", label: 160, at: { x: 160, y: 132 }, above: true },
+        { key: "nut", label: 240, at: { x: 160, y: 132 }, above: true },
         { key: "neck", label: 430, at: { x: 430, y: 134 }, above: true },
-        { key: "bridge", label: 850, at: { x: 902, y: 122 }, above: true },
+        { key: "bridge", label: 790, at: { x: 902, y: 122 }, above: true },
         { key: "jack", label: 960, at: { x: 946, y: 88 }, above: true }
     ].filter(function(p) { return p.key !== "frets" || !figure.fretless })
     readonly property color line: KanteStyle.mutedTextColor

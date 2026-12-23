@@ -40,7 +40,9 @@ Item {
         }
 
         function test_namesStayApart_data() {
-            return [{ tag: "lesson", width: 760 }, { tag: "narrow", width: 480 }]
+            return [{ tag: "lesson", width: 760 }, { tag: "narrow", width: 480 },
+                    // As tight as 480 px in a wide font (CI: Headstock over Sattel).
+                    { tag: "wide font", width: 380 }]
         }
         function test_namesStayApart(row) {
             const figure = createTemporaryObject(part, root, { width: row.width })
