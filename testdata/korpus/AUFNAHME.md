@@ -11,7 +11,7 @@ mit Annotation als Paar nach `testdata/korpus/local/own/check-<datum>/takes/`, d
 ```sh
 kontra-cli devices                                   # Ein- und Ausgang wählen (id in eckigen Klammern)
 kontra-cli check --input <id> --output <id>          # Loopback, „auf den Klick“, Aufnahmen
-kontra-cli check --steps soak --soak-minutes 60      # Dauertest (LH-NF-04)
+kontra-cli check --input <id> --output <id> --steps soak --soak-minutes 60   # Dauertest (LH-NF-04)
 kontra-cli check --steps stems --song lied.mp3       # Demucs-Zeit (LH-BIB-09)
 kontra-cli check --laptop-jack --takes open-strings,fretted   # dasselbe an der Laptop-Buchse
 ```

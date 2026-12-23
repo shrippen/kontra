@@ -142,7 +142,8 @@ Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
 - Journeys marked ⚙ have an automated test in `tests/journeys/`; keep it in step with the journey.
 - A feature that adds or changes a flow adds or changes its journey in `planung/QA.md`.
 - QA-Personas: höchstens drei je Runde; die Tester starten aus einer Sitzung in `~/Hacking/eigene`; Fenster mindestens
-  1296×792 (`--size 1366x800`); P8 nur in der Windows-VM.
+  1296×792 (`--size 1366x800`), außer Persona oder Journey verlangt weniger (P4: 1280×720); P8 nur unter Windows (VM nach
+  Rückfrage oder echter Rechner).
 - Ergebnis einer QA-Runde nach `planung/qa/RUNDE-<n>.md`; offene Funde in ein Issue.
 
 ## Release
