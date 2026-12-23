@@ -96,32 +96,7 @@ Item {
     // object reports, so one change moves one note.
     KanteNoteState {
         id: noteState
-        onStateSet: function (index, state, cents) {
-            const it = noteRepeater.itemAt(index)
-            if (!it) {
-                return
-            }
-            it.override = state
-            if (!isNaN(cents)) {
-                it.overrideCents = cents
-            }
-        }
-        onTechniqueSet: function (index, result) {
-            const it = noteRepeater.itemAt(index)
-            if (it) {
-                it.techniqueOverride = result
-            }
-        }
-        onReset: {
-            for (let i = 0; i < noteRepeater.count; i++) {
-                const it = noteRepeater.itemAt(i)
-                if (it) {
-                    it.override = ""
-                    it.overrideCents = NaN
-                    it.techniqueOverride = "-"
-                }
-            }
-        }
+        drawnNotes: noteRepeater
     }
     onNotesChanged: noteState.notes = notes
 
@@ -194,42 +169,16 @@ Item {
     Accessible.description: summary(nextIndex, notes, stateRevision)
 
     function firstAtOrAfter(t) {
-        var a = 0, b = notes ? notes.length : 0
-        while (a < b) {
-            var m = (a + b) >> 1
-            if (Number(notes[m].time) < t) {
-                a = m + 1
-            } else {
-                b = m
-            }
-        }
-        return notes && a < notes.length ? a : -1
+        return noteState.firstAtOrAfter(notes, t)
     }
     function nameOf(s) {
         return stringNames && s < stringNames.length ? String(stringNames[s]) : String(s + 1)
     }
     /** Next note and the count per state, for screen readers. */
     function summary(next, list, revision) {
-        var counts = noteState.stateCounts
-        var parts = []
-        if (next >= 0) {
-            var n = list[next]
-            parts.push(KanteStyle.noteStateName("pending") + ": " + nameOf(n.string) + " " + n.fret)
-        }
-        ["hit", "offpitch", "wrong", "missed", "early", "late"].forEach(function (st) {
-            if (counts[st]) {
-                parts.push(KanteStyle.noteStateName(st) + " " + counts[st])
-            }
-        })
-        var t = KanteStyle.techniqueCountsText(noteState.techniqueCounts)
-        if (t !== "") {
-            parts.push(t)
-        }
-        // The part being played comes first (1.50).
-        if (currentPart !== "") {
-            parts.unshift(KanteStyle.partText.arg(currentPart))
-        }
-        return parts.join(", ")
+        const n = next >= 0 ? list[next] : null
+        return noteState.summary(n ? nameOf(n.string) + " " + n.fret : null,
+                                 KanteStyle.techniqueCountsText(noteState.techniqueCounts), currentPart)
     }
     /** Rehearsal marks by bar (1.50): [{text, next, part}], see KanteBarTimes.marks. */
     function sectionsOf(list) {
@@ -335,26 +284,13 @@ Item {
             x: lane.playX - lane.position * lane.pps
             height: plot.height
 
-            // Loop range: a tint with bracket edges ([ and ]), not colour alone.
-            Item {
+            // Loop range.
+            KanteLoopBracket {
                 visible: lane.loopStart >= 0 && lane.loopEnd > lane.loopStart
                 x: lane.loopStart * lane.pps
                 width: (lane.loopEnd - lane.loopStart) * lane.pps
                 y: lane.topPad
                 height: plot.height - lane.topPad
-                Rectangle { anchors.fill: parent; color: KanteStyle.tintHighlightColor }
-                Repeater {
-                    model: 2
-                    delegate: Item {
-                        required property int index
-                        x: index === 0 ? 0 : parent.width - width
-                        width: KanteStyle.unit(8)
-                        height: parent.height
-                        Rectangle { x: parent.index === 0 ? 0 : parent.width - width; width: 2; height: parent.height; color: KanteStyle.focusColor }
-                        Rectangle { width: parent.width; height: 2; color: KanteStyle.focusColor }
-                        Rectangle { y: parent.height - 2; width: parent.width; height: 2; color: KanteStyle.focusColor }
-                    }
-                }
             }
 
             Repeater {
@@ -393,43 +329,19 @@ Item {
             Repeater {
                 id: noteRepeater
                 model: lane.notes ? lane.notes.length : 0
-                delegate: Item {
+                delegate: KanteLaneNote {
                     id: note
                     required property int index
-                    // Set once the note is built: a state changed after that moves its mark (see fresh),
-                    // a mark built with the note (a lane rebuilt, resized) stays still.
-                    property bool live: false
-                    Component.onCompleted: live = true
-                    // The note's content is made asynchronously, later than the note: a state
-                    // changed just now still moves the mark then, an old one does not.
-                    property bool fresh: false
-                    onStChanged: {
-                        if (live) {
-                            fresh = true
-                            freshTimer.restart()
-                        }
-                    }
-                    Timer {
-                        id: freshTimer
-                        interval: KanteStyle.durationSlow
-                        onTriggered: note.fresh = false
-                    }
                     readonly property var n: lane.notes[index] || ({})
                     readonly property real t: Number(n.time) || 0
                     readonly property real d: Math.max(0, Number(n.duration) || 0)
                     readonly property int str: Math.max(0, Math.min(lane.strings - 1, Number(n.string) || 0))
-                    /** Set by setNoteState; "" = the state in `notes`. */
-                    property string override: ""
-                    /** Set by setNoteState with cents; NaN = the cents in `notes`. */
-                    property real overrideCents: NaN
-                    /** Set by setTechniqueResult; "-" = the result in `notes` (1.31). */
-                    property string techniqueOverride: "-"
                     readonly property string technique: n.technique ? String(n.technique) : ""
                     readonly property string techniqueResult: lane.marks === KanteTabLane.Marks.Off ? ""
                         : (techniqueOverride !== "-" ? techniqueOverride : (n.techniqueResult ? String(n.techniqueResult) : ""))
                     readonly property real cents: !isNaN(overrideCents) ? overrideCents
                         : (n.cents !== undefined && n.cents !== null ? Number(n.cents) : NaN)
-                    readonly property string st: lane.marks === KanteTabLane.Marks.Off ? "pending"
+                    st: lane.marks === KanteTabLane.Marks.Off ? "pending"
                         : (override !== "" ? override : (n.state ? String(n.state) : "pending"))
                     readonly property bool full: lane.marks === KanteTabLane.Marks.Full
                     readonly property bool hollow: st === "missed" && full

@@ -322,46 +322,24 @@ Item {
                 y: visible ? chart.pointsOf(values)[chart.hoverIndex].y - height / 2 : 0
             }
         }
-        Rectangle {
+        KanteReadout {
             id: box
             readonly property bool flip: probe.px > chart.width / 2
             x: flip ? probe.px - width - KanteStyle.unit(8) : probe.px + KanteStyle.unit(8)
             y: chart.padTop + KanteStyle.unit(4)
-            width: col.implicitWidth + KanteStyle.unit(16)
-            height: col.implicitHeight + KanteStyle.unit(10)
-            color: Qt.alpha(KanteStyle.dialogColor, 0.92)
-            border.width: 1
-            border.color: KanteStyle.frameColor
-            Column {
-                id: col
-                x: KanteStyle.unit(8)
-                y: KanteStyle.unit(5)
-                KanteText {
-                    visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
-                    text: visible ? chart.labels[chart.hoverIndex] : ""
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85, false)
-                }
-                Repeater {
-                    model: chart.series.length
-                    // Text colour for the value, a square in the series colour beside it.
-                    delegate: Row {
-                        required property int index
-                        readonly property var values: chart.series[index]
-                        visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length
-                        spacing: KanteStyle.unit(5)
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: KanteStyle.unit(8)
-                            height: width
-                            color: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : parent.index)
-                        }
-                        KanteText {
-                            text: parent.visible ? chart.valueText(parent.values[chart.hoverIndex]) : ""
-                            color: KanteStyle.strongTextColor
-                            font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
-                        }
-                    }
+
+            KanteReadout.Caption {
+                visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
+                text: visible ? chart.labels[chart.hoverIndex] : ""
+            }
+            Repeater {
+                model: chart.series.length
+                delegate: KanteReadout.Line {
+                    required property int index
+                    readonly property var values: chart.series[index]
+                    visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length
+                    swatch: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : index)
+                    value: visible ? chart.valueText(values[chart.hoverIndex]) : ""
                 }
             }
         }

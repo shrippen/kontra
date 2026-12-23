@@ -11,6 +11,9 @@ import "."
  *   active             a tone is heard; inactive the needle hides and the name shows "–"
  *   inTuneCents        |cents| up to this is in tune (default 3)
  *   hint               words for the player, e.g. "tune up" (the app knows the string)
+ *   centsEnd           read only (1.87): where the cents text ends, at its middle height, in the
+ *                      gauge's coordinates, e.g. for a "?" beside it. x is that of the widest
+ *                      value ("−50 ct"), so it holds still while tuning
  *
  * In tune shows by shape and text, not colour alone: the in-tune band on the scale,
  * a check mark beside the name, the name framed, and `inTuneText` when `hint` is empty.
@@ -57,6 +60,11 @@ Item {
         (width - KanteStyle.unit(70)) / Math.max(1, nameProbe.advanceWidth(noteName))))
     FontMetrics { id: nameProbe; font: tuner.nameFont }
     FontMetrics { id: hintProbe; font: KanteStyle.labelFont() }
+    FontMetrics { id: centsProbe; font: valueText.font }
+
+    // The end of the cents text; rounded up, as centring puts the text on whole pixels.
+    readonly property point centsEnd: Qt.point(Math.ceil(width / 2 + centsProbe.advanceWidth("−50 ct") / 2),
+        readout.y + valueText.y + valueText.height / 2)
 
     implicitWidth: KanteStyle.unit(340)
     implicitHeight: KanteStyle.unit(250)
@@ -174,6 +182,7 @@ Item {
 
     // Name, deviation, hint
     Column {
+        id: readout
         anchors.horizontalCenter: parent.horizontalCenter
         y: tuner.cy + KanteStyle.unit(10)
         spacing: KanteStyle.unit(2)
@@ -217,6 +226,7 @@ Item {
         }
         KanteText {
             id: valueText
+            objectName: "centsText"
             anchors.horizontalCenter: parent.horizontalCenter
             text: tuner.centsText
             color: tuner.active ? KanteStyle.textColor : KanteStyle.mutedTextColor

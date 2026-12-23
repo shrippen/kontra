@@ -8,7 +8,7 @@ import QtQuick
  * translucent or blurred platform ground shows through.
  */
 QtObject {
-    readonly property string version: "1.15.0"
+    readonly property string version: "1.86.0"
 
     readonly property QtObject dark: QtObject {
         readonly property color text: "#ebdbb2"
@@ -183,6 +183,12 @@ QtObject {
     readonly property real levelEdge: 0.4
     readonly property real levelDone: 0.6
     readonly property real levelDim: 0.5
+
+    // Motion: durations in ms, overshoot of Easing.OutBack.
+    readonly property int motionFast: 120
+    readonly property int motionBase: 200
+    readonly property int motionSlow: 450
+    readonly property real motionOvershoot: 1.5
 
     // Type
     readonly property string headingFamily: "Rajdhani"

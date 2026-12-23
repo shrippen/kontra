@@ -196,15 +196,15 @@ FocusScope {
         }
     }
 
-    // The button sits inside the field's right end; the text keeps clear of it.
+    // The swatch lies over the field.
     Item {
         anchors.fill: parent
 
-        KanteTextField {
+        KanteTextFieldWithPopup {
             id: input
             anchors.fill: parent
-            rightPadding: button.width + KanteStyle.unit(6)
             focus: true
+            popup: listPopup
             kanteFrame: root.kanteFrame
             text: root.keepText ? root.currentText : ""
             placeholderText: root.placeholderText
@@ -231,17 +231,30 @@ FocusScope {
                     root.backspaceOnEmpty()
                 }
             }
-            Keys.onDownPressed: root.move(1)
+            onOpenByKey: root.move(1)
+            onOpenByButton: {
+                root.filtering = false
+                input.forceActiveFocus()
+                root.openList()
+            }
+            onDismissed: root.reset()
             Keys.onUpPressed: root.move(-1)
             Keys.onReturnPressed: function (event) { root.enter(event) }
             Keys.onEnterPressed: function (event) { root.enter(event) }
-            Keys.onEscapePressed: function (event) {
-                if (!listPopup.visible) {
-                    event.accepted = false
-                    return
+
+            // Down chevron: a flat triangle.
+            mark: Shape {
+                anchors.centerIn: parent
+                width: KanteStyle.unit(10)
+                height: KanteStyle.unit(6)
+                ShapePath {
+                    strokeColor: "transparent"
+                    fillColor: KanteStyle.textColor
+                    startX: 0; startY: 0
+                    PathLine { x: KanteStyle.unit(10); y: 0 }
+                    PathLine { x: KanteStyle.unit(5); y: KanteStyle.unit(6) }
+                    PathLine { x: 0; y: 0 }
                 }
-                listPopup.close()
-                root.reset()
             }
         }
         // Entity square of the current entry, left in the field.
@@ -260,42 +273,6 @@ FocusScope {
             value: swatch.x + swatch.width + KanteStyle.unit(7)
             when: swatch.visible
             restoreMode: Binding.RestoreBindingOrValue
-        }
-        KanteToolButton {
-            id: button
-            anchors.right: parent.right
-            anchors.rightMargin: KanteStyle.unit(2)
-            anchors.verticalCenter: parent.verticalCenter
-            height: Math.max(KanteStyle.unit(20), input.height - KanteStyle.unit(4))
-            width: height
-            padding: 0
-            display: QQC2.AbstractButton.IconOnly
-            focusPolicy: Qt.NoFocus
-            Accessible.name: root.placeholderText
-            onClicked: {
-                if (listPopup.visible) {
-                    listPopup.close()
-                    return
-                }
-                root.filtering = false
-                input.forceActiveFocus()
-                root.openList()
-            }
-
-            // Down chevron: a flat triangle.
-            Shape {
-                anchors.centerIn: parent
-                width: KanteStyle.unit(10)
-                height: KanteStyle.unit(6)
-                ShapePath {
-                    strokeColor: "transparent"
-                    fillColor: KanteStyle.textColor
-                    startX: 0; startY: 0
-                    PathLine { x: KanteStyle.unit(10); y: 0 }
-                    PathLine { x: KanteStyle.unit(5); y: KanteStyle.unit(6) }
-                    PathLine { x: 0; y: 0 }
-                }
-            }
         }
     }
 
