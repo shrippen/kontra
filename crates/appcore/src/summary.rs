@@ -560,7 +560,9 @@ impl Core {
         };
         let points = (practised.hit_rate - s.hit_rate) * 100.0;
         let text = if points > PROBE_SAME_POINTS {
-            self.tr("probe.less", &[("points", format!("{points:.0}"))])
+            // Between the rounded figures, as the row above shows them.
+            let shown = (practised.hit_rate * 100.0).round() - (s.hit_rate * 100.0).round();
+            self.tr("probe.less", &[("points", shown.to_string())])
         } else {
             self.tr("probe.holds", &[])
         };

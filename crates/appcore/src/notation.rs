@@ -1,7 +1,7 @@
 //! Notation for the views (LH-ANZ): notes, bars, staff with rests and ties, hand positions.
 
 use crate::{technique_key, Core};
-use kontra_model::Arrangement;
+use kontra_model::{Arrangement, Technique};
 use kontra_session::technique_signs;
 use serde_json::json;
 
@@ -36,6 +36,8 @@ impl Core {
                     // Kante's technique sign (LH-BEW-06); a slide shows where it starts.
                     "technique": techniques.get(&i).map_or("", |t| technique_key(*t)),
                     "techniqueResult": "",
+                    // A dead note, also under another sign: the fretting hand touches the string.
+                    "damped": n.techniques.contains(&Technique::Muted),
                 })
             })
             .collect();

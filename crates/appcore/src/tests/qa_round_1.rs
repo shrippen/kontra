@@ -13,6 +13,23 @@ fn four_of_32(core: &Core) -> kontra_session::Summary {
     s
 }
 
+/// A run with `hits` of eight notes hit, at 62.5 %.
+fn run_of(hits: f64) -> kontra_session::Run {
+    kontra_session::Run {
+        spread_ms: None,
+        muted_in_time: None,
+        bars: Vec::new(),
+        finished_unix: 1_791_504_000,
+        practice_s: 60.0,
+        speed: 0.625,
+        hit_rate: hits / 8.0,
+        mode: "song".into(),
+        section: None,
+        hardest_bars: Vec::new(),
+        hesitant_bars: Vec::new(),
+    }
+}
+
 /// A core in German with the demo open, playing it through.
 fn at_the_demo(name: &str) -> (Core, PathBuf) {
     let dir = temp_dir(name);
@@ -91,21 +108,8 @@ fn an_open_question_keeps_the_lesson() {
 #[test]
 fn the_report_rounds_as_the_page() {
     let (core, dir) = at_the_demo("report-percent");
-    let run = kontra_session::Run {
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
-        finished_unix: 1_791_504_000,
-        practice_s: 60.0,
-        speed: 0.625,
-        hit_rate: 4.0 / 32.0,
-        mode: "song".into(),
-        section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-    };
     core.progress_store()
-        .record(core.arrangement().unwrap(), run)
+        .record(core.arrangement().unwrap(), run_of(1.0))
         .unwrap();
     let id = parse(&core.progress_json())["pieces"][0]["songId"].clone();
     let file = dir.join("report.html");
@@ -146,5 +150,47 @@ fn left_out_steps_name_the_assistant() {
         let assistant = core.tr("settings.setup", &[]).to_lowercase();
         assert!(hint.contains(&assistant), "{hint}");
     }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-05, review of #410: 63 % and 50 %, but "12 points less" between them.
+#[test]
+fn the_probe_counts_the_points_it_shows() {
+    let (mut core, dir) = at_the_demo("probe-points");
+    core.set_loop(1, 2);
+    let run = kontra_session::Run {
+        mode: crate::WORKSHOP_MODE.into(),
+        section: Some(core.loop_seconds()),
+        ..run_of(5.0)
+    };
+    core.progress_store()
+        .record(core.arrangement().unwrap(), run)
+        .unwrap();
+    core.probe = Some(Probe { speed: 1.0 });
+    let mut half = four_of_32(&core);
+    half.hit_rate = 0.5;
+
+    let probe = parse(&core.summary_json(&half, &[], &[]))["probe"].clone();
+    assert_eq!(
+        (&probe["with"], &probe["without"]),
+        (&json!("63 %"), &json!("50 %"))
+    );
+    assert!(
+        probe["text"].as_str().unwrap().starts_with("13 "),
+        "{probe}"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Q1-06, review of #410: a slapped dead note shows the slap sign, but the hand still damps it.
+#[test]
+fn a_slapped_dead_note_is_damped() {
+    let (mut core, dir) = at_the_demo("damped");
+    let notes = &mut core.loaded.as_mut().unwrap().arrangement.notes;
+    notes[0].techniques = vec![Technique::Muted, Technique::Slap];
+    let notes = parse(&core.notes_json());
+    assert_eq!(notes[0]["technique"], "slap");
+    assert_eq!(notes[0]["damped"], true);
+    assert_eq!(notes[1]["damped"], false);
     let _ = std::fs::remove_dir_all(dir);
 }

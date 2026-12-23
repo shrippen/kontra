@@ -129,10 +129,8 @@ Item {
             practice.nextNote = { string: 3, fret: 2, finger: 2, position: 1 }
             compare(finger.text, "fretboard.finger {\"finger\":2}")
             // A damped note stands at "0" as well, but the hand has to touch the string.
-            for (const technique of ["dead", "ghost"]) {
-                practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0, technique: technique }
-                compare(finger.text, "", technique)
-            }
+            practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0, technique: "slap", damped: true }
+            compare(finger.text, "")
         }
 
         function test_steadyBesideFretboard() {
