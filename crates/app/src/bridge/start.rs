@@ -140,7 +140,7 @@ impl Default for ControllerRust {
             adaptive: false,
             reacting_band: false,
             call: false,
-            call_hidden: false,
+            call_hidden: q("[]"),
             simple_view: false,
             streak: false,
             calibrating: false,

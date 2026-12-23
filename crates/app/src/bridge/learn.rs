@@ -15,12 +15,12 @@ impl qobject::Controller {
         self.as_mut().refresh_call();
     }
 
-    /// Whether calls play and the tab is hidden (until two failed tries).
+    /// Whether calls play and where the tab is hidden (until two failed tries at a call).
     pub(super) fn refresh_call(mut self: Pin<&mut Self>) {
         let on = self.as_ref().rust().core.call_on();
-        let hidden = self.as_ref().rust().core.call_hidden();
+        let hidden = self.as_ref().rust().core.call_hidden_json();
         self.as_mut().set_call(on);
-        self.as_mut().set_call_hidden(hidden);
+        self.as_mut().set_call_hidden(q(&hidden));
     }
 
     pub(super) fn learn_json(&self) -> QString {

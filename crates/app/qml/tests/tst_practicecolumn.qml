@@ -20,7 +20,7 @@ Item {
     readonly property QtObject ctl: QtObject {
         property bool playing: false
         property bool call: false
-        property bool callHidden: false
+        property string callHidden: "[]"
         function changeCall(on) {}
         function songMap() {
             return JSON.stringify({ values: [1, 0.5], labels: ["1", "2"], tips: [], loop: null, played: true })
