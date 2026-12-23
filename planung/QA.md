@@ -436,7 +436,7 @@ Erwartet: Kurs erscheint neben dem Bass-Kurs; Video mit Untertiteln, Text darunt
 heruntergeladener Kurs nutzbar, ein Stream-Video sagt, dass es Netz braucht; der Lernstand gemeinsamer Lektionen gilt.
 Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhanden: 1)“, „schon da“ oder „ältere“); Entfernen fragt erst; danach lernt Jens den Bass-Kurs, nach dem erneuten Hinzufügen steht sein Lernstand wieder da.
 Ein schon hinzugefügter Kurs ohne Fragen-Kennungen fehlt nicht still: Beim Start nennt ein Hinweis Datei, Zeile und
-Paket; nach dem Hinzufügen der neuen Fassung stehen seine Antworten wieder bei den Fragen.
+Paket; nach dem Hinzufügen der neuen Fassung stehen seine Antworten wieder bei den Fragen (hat sie vor einer Frage nichts eingefügt; sonst können sie verfallen oder bei einer anderen Frage landen).
 
 **J-G6 Kurs bauen** · Persona: P4 Thomas · Phase 4 · LH-LRN-15
 1. In der Kurswerkstatt einen Kurs anlegen, zwei Lektionen schreiben (eine mit Fehler im Format), Vorschau ansehen.
