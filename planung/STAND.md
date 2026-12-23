@@ -10,7 +10,8 @@ In `main`: #382 (L11, Swing), #383 (L8, Fehlversuche je Ruf), #384 (A3, `rests=4
 Seiten) und #408 (Seitenleiste unter Windows, „Noten + Tab“ in niedrigen Fenstern) auf Gitea. #378 wartet weiter auf
 die Messung am Scarlett.
 
-- QA-Runde 1 (`planung/qa/RUNDE-1.md`, #406): zehn Funde offen, der Eigentümer wählt.
+- QA-Runde 1 (`planung/qa/RUNDE-1.md`, #406): Q1-01 und Q1-03 bis Q1-08 behoben (#410); offen Q1-09 (Fortschritt
+  kennt Lektionen nicht), Q1-10 (Zeit bei 70 %), Q1-11 (Beschriftung im Timing-Diagramm).
 - Am Bass und mit echten Dateien prüfen: Swing aus fremden GP3/GP4-Dateien (keine Testdatei), Ruf und Antwort mit
   echter Begleitspur.
 - Eine Stildatei (`.mss`) im `.mscz` wird für Swing nicht gelesen.
