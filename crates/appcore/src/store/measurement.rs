@@ -55,8 +55,8 @@ impl Settings {
         self.measurements.truncate(MAX_KEPT);
     }
 
-    /// For settings from a backup: what was measured on this computer (`own`) stays and wins
-    /// for its devices; the backup adds those of other devices.
+    /// For settings from a backup: what was measured on this computer (`own`) stays, in use
+    /// and in the list; the backup only adds the kept ones of other devices.
     pub(crate) fn keep_measurements(&mut self, own: &Settings) {
         self.remember();
         let known = |on: &AudioPath| own.measurements.iter().any(|m| m.on == *on);
@@ -65,9 +65,17 @@ impl Settings {
             .extend(theirs.into_iter().filter(|m| !known(&m.on)));
         self.measurements.truncate(MAX_KEPT);
 
-        if let Some(on) = self.measured_on.clone().filter(known) {
-            self.recall(&on);
+        // Never the backup's in use: its latency is at most a start, as typed in.
+        self.forget();
+        if own.measured_on.is_none() {
+            return;
         }
+        self.latency_ms = own.latency_ms;
+        self.latency_from = own.latency_from;
+        self.loopback_ms = own.loopback_ms;
+        self.click_ms = own.click_ms;
+        self.onset_gate_db = own.onset_gate_db;
+        self.measured_on = own.measured_on.clone();
     }
 
     /// Takes the measurement of `on` into use; without one, none is.

@@ -428,3 +428,69 @@ fn signs_whole_ms() {
     assert_eq!(signed_ms(6.0), "+6");
     assert_eq!(signed_ms(0.3), "0");
 }
+
+// Review #439: ids that are not kept (ALSA) are not in the list; a backup must not replace them.
+#[test]
+fn a_backup_leaves_an_unkept_measurement() {
+    let (mut core, dir) = core("backup-alsa");
+    core.qa.input_file = None;
+    core.update_settings(|s| s.output_device = None);
+    core.list_devices_with(card);
+    core.looped(cable(20.0));
+    let backup = dir.join("backup.json");
+    core.export_data(&backup).unwrap();
+    core.looped(cable(25.0));
+
+    core.import_data(&backup, crate::DataImport::Replace)
+        .unwrap();
+    assert_eq!(core.settings.latency_ms, 25.0);
+    assert_eq!(core.settings.loopback_ms, Some(25.0));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A backup from a computer with ALSA: 80 ms by cable, on a card slot.
+fn alsa_backup(core: &Core, dir: &std::path::Path) -> std::path::PathBuf {
+    let file = dir.join("alsa.json");
+    core.export_data(&file).unwrap();
+    let text = std::fs::read_to_string(&file).unwrap();
+    let mut backup: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let settings = &mut backup["settings"];
+    settings["latency_ms"] = 80.0.into();
+    settings["latency_from"] = "Loopback".into();
+    settings["loopback_ms"] = 80.0.into();
+    settings["measured_on"] = serde_json::json!({
+        "input": "alsa:front:CARD=USB,DEV=0",
+        "output": "alsa:front:CARD=USB,DEV=0",
+        "kind": "Line",
+    });
+    settings["measurements"] = serde_json::json!([]);
+    std::fs::write(&file, backup.to_string()).unwrap();
+    file
+}
+
+// Review #439: another computer's unkept measurement is never taken into use.
+#[test]
+fn a_backups_unkept_measurement_is_not_used() {
+    let (mut core, dir) = core("backup-foreign");
+    core.looped(cable(20.0));
+    let backup = alsa_backup(&core, &dir);
+    core.import_data(&backup, crate::DataImport::Replace)
+        .unwrap();
+    assert_eq!(core.settings.latency_ms, 20.0);
+    assert_eq!(core.settings.loopback_ms, Some(20.0));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+// Without an own measurement its value is at most a typed-in start.
+#[test]
+fn a_backups_unkept_value_is_only_a_start() {
+    let (mut core, dir) = core("backup-start");
+    let backup = alsa_backup(&core, &dir);
+    core.import_data(&backup, crate::DataImport::Replace)
+        .unwrap();
+    assert_eq!(core.settings.latency_ms, 80.0);
+    assert_eq!(core.settings.latency_from, LatencyFrom::Manual);
+    assert_eq!(core.settings.loopback_ms, None);
+    assert_eq!(core.settings.measured_on, None);
+    let _ = std::fs::remove_dir_all(dir);
+}
