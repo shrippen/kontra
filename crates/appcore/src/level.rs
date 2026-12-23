@@ -65,6 +65,12 @@ impl LevelAdvisor {
         *self = LevelAdvisor::default();
     }
 
+    /// Nobody plays yet (count-in): "silent" counts from `at_s` on, what is loud stays known.
+    pub fn wait(&mut self, at_s: f64) {
+        self.first_s = Some(at_s);
+        self.quiet_since_s = None;
+    }
+
     /// One reading at `at_s` (any clock that only moves forward).
     pub fn push(&mut self, at_s: f64, peak_db: f32, clipped: bool) {
         self.first_s.get_or_insert(at_s);
@@ -177,6 +183,27 @@ mod tests {
         assert_eq!(a.state(), LevelState::Good);
         feed(&mut a, 3.0, 4.2, -90.0);
         assert_eq!(a.state(), LevelState::Silent);
+    }
+
+    /// The bar of clicks before a piece: nobody plays, "no signal" was wrong there. What is too
+    /// loud already (hum, a clipping input) is told.
+    #[test]
+    fn the_count_in_is_no_silence() {
+        let mut a = LevelAdvisor::default();
+        for i in 0..40 {
+            a.push(f64::from(i) * 0.1, -90.0, false);
+            a.wait(f64::from(i) * 0.1);
+        }
+        assert_eq!(a.state(), LevelState::Waiting);
+
+        feed(&mut a, 4.0, 5.0, -90.0);
+        assert_eq!(a.state(), LevelState::Waiting);
+        feed(&mut a, 5.0, 6.0, -90.0);
+        assert_eq!(a.state(), LevelState::Silent);
+
+        a.push(6.1, -3.0, false);
+        a.wait(6.1);
+        assert_eq!(a.state(), LevelState::Loud);
     }
 
     #[test]

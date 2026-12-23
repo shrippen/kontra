@@ -2,7 +2,7 @@
 //! (moved out of `bridge.rs` to keep it under its line budget, `tests/physical_design.rs`; no
 //! behaviour change).
 
-use super::{q, qobject};
+use super::{q, qobject, NO_BEAT};
 use core::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
@@ -110,6 +110,50 @@ impl qobject::Controller {
         let (start, end) = self.as_ref().rust().core.loop_seconds();
         self.as_mut().set_loop_start(start);
         self.as_mut().set_loop_end(end);
+    }
+
+    pub(super) fn start_workshop_loop(mut self: Pin<&mut Self>) {
+        let position = *self.as_ref().position();
+        if self.as_mut().core().start_workshop_loop(position) {
+            self.as_mut().set_playing(false);
+            self.as_mut().refresh_arrangement();
+        }
+        // A loop there before stays, with its pass count.
+        if self.as_ref().rust().core.loop_seconds().0 != *self.as_ref().loop_start() {
+            self.as_mut().after_loop();
+        }
+    }
+
+    pub(super) fn pass_ended(mut self: Pin<&mut Self>, clean: bool, hit_rate: f64) {
+        let passes = *self.as_ref().passes() + 1;
+        self.as_mut().set_passes(passes);
+        self.as_mut().set_pass_rate(hit_rate);
+        self.as_mut().refresh_call();
+        self.as_mut().pass_complete(clean, hit_rate);
+    }
+
+    /// What a run is at: a probe or not, and the beats the page counts along (the
+    /// calibration's click, a run's count-in).
+    pub(super) fn refresh_run(mut self: Pin<&mut Self>) {
+        let (probing, click, beat) = {
+            let this = self.as_ref();
+            let core = &this.rust().core;
+            let beat = core.count_in_beat().and_then(|b| i32::try_from(b).ok());
+            (
+                core.is_probing(),
+                core.calibration_beat().unwrap_or(NO_BEAT),
+                beat.unwrap_or(0),
+            )
+        };
+        if probing != *self.as_ref().probing() {
+            self.as_mut().set_probing(probing);
+        }
+        if click != *self.as_ref().calibration_beat() {
+            self.as_mut().set_calibration_beat(click);
+        }
+        if beat != *self.as_ref().count_in_beat() {
+            self.as_mut().set_count_in_beat(beat);
+        }
     }
 
     pub(super) fn loop_score_bar(mut self: Pin<&mut Self>, bar: i32) {

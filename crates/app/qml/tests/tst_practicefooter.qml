@@ -18,6 +18,7 @@ Item {
     }
     readonly property QtObject ctl: QtObject {
         property bool playing: false
+        property int countInBeat: 0
         property bool fretboardShown: true
         property bool lowStringOnTop: false
         property bool leftHanded: false
@@ -86,7 +87,8 @@ Item {
             waitForRendering(column)
             var before = notes.height
             var steps = [
-                function() { ctl.playing = true; ctl.inputState = "connected"; ctl.inputDetail = "Scarlett Solo" },
+                function() { ctl.playing = true; ctl.countInBeat = 1 },
+                function() { ctl.countInBeat = 0; ctl.inputState = "connected"; ctl.inputDetail = "Scarlett Solo" },
                 function() { ctl.levelState = "silent" },
                 function() { ctl.levelState = "quiet" },
                 function() { ctl.levelState = "good" },

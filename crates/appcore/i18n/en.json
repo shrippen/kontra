@@ -294,6 +294,7 @@
   "import.large": "it is too large ({mb} MB)",
   "import.empty": "it contains no notes",
   "import.long": "the piece is too long (more than {bars} bars with repeats)",
+  "summary.again": "Play again",
   "summary.close": "Close",
   "summary.practice.bar": "Practise bar {bar} in the workshop",
   "backing.filter": "Audio files",

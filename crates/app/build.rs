@@ -18,6 +18,7 @@ const PAGES: &[&str] = &[
     "qml/TunerPage.qml",
     "qml/SettingsPage.qml",
     "qml/CalibrationBeat.qml",
+    "qml/CountInBeat.qml",
     "qml/SummarySheet.qml",
     "qml/SummaryLayer.qml",
     "qml/Texts.qml",

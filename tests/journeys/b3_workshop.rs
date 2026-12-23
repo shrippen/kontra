@@ -326,3 +326,86 @@ fn song_map_shows_the_run_and_sets_the_loop() {
     assert_eq!(map["loop"], serde_json::json!([4, 7]));
     assert_eq!(core.loop_seconds(), (8.0, 16.0));
 }
+
+/// The workshop takes two bars by itself when none are chosen; a play-through afterwards kept
+/// repeating them. Bars the player chose stay.
+#[test]
+fn the_workshops_own_loop_ends_with_it() {
+    let profile = Profile::new("b3-ownloop");
+    let score = profile.dir.join("strophe.mid");
+    let riff: Vec<u8> = RIFF.iter().copied().cycle().take(32).collect();
+    write_midi(&score, "Strophe", &riff);
+    let mut core = profile.core(None);
+    core.open(&score).unwrap();
+    const NONE: (f64, f64) = (-1.0, -1.0);
+
+    // Outside the workshop nothing is looped.
+    core.start_workshop_loop(5.0);
+    assert_eq!(core.loop_seconds(), NONE);
+
+    // Bar 3 (4.0 s) and the next; at the end of the piece only the last bar.
+    core.set_mode(PracticeMode::Workshop);
+    core.start_workshop_loop(5.0);
+    assert_eq!(core.loop_seconds(), (4.0, 8.0));
+    core.set_mode(PracticeMode::Song);
+    assert_eq!(core.loop_seconds(), NONE);
+    core.set_mode(PracticeMode::Workshop);
+    core.start_workshop_loop(15.0);
+    assert_eq!(core.loop_seconds(), (14.0, 16.0));
+
+    // Chosen, moved or kept: the player's from then on.
+    core.set_loop(1, 2);
+    core.start_workshop_loop(9.0);
+    core.set_mode(PracticeMode::Song);
+    assert_eq!(core.loop_seconds(), (2.0, 6.0));
+    core.clear_loop();
+    core.set_mode(PracticeMode::Workshop);
+    core.start_workshop_loop(0.0);
+    core.save_loop();
+    core.set_mode(PracticeMode::Song);
+    assert_eq!(core.loop_seconds(), (0.0, 4.0));
+}
+
+/// The marks of a pass go when the loop begins again, not when its last note is judged a third
+/// of a second later: until then the notes ahead stood red. A verdict that comes late is not
+/// told, it would mark the note ahead.
+#[test]
+fn a_new_pass_starts_without_old_marks() {
+    let profile = Profile::new("b3-wrap");
+    let take = profile.dir.join("silence.wav");
+    // Nothing is played right: every note of the pass ends as missed.
+    let silence = vec![0.0f32; RATE as usize * 12];
+    kontra_session::write_mono_wav(&take, &silence, RATE).unwrap();
+    let mut core = profile.core(Some(&take));
+    // Eighths and fast: the bar's last note is judged only after the loop began again.
+    core.open(&Core::demo_path()).unwrap();
+    core.set_mode(PracticeMode::Workshop);
+    core.set_loop(0, 0);
+    core.set_speed(1.5);
+    core.play();
+
+    // The bar before the piece is counted along, the piece itself is not.
+    let mut counted = Vec::new();
+    while core.position_s() <= 0.0 {
+        core.tick();
+        counted.extend(core.count_in_beat());
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    counted.dedup();
+    assert_eq!(counted, [1, 2, 3, 4]);
+
+    let events = run_until(&mut core, Duration::from_secs(10), |e| {
+        matches!(e, UiEvent::PassComplete { .. })
+    });
+    assert_eq!(core.count_in_beat(), None);
+    let wrapped = events.iter().position(|e| matches!(e, UiEvent::Wrapped));
+    let wrapped = wrapped.expect("the loop began again");
+    let judged = |events: &[UiEvent]| {
+        let count = events
+            .iter()
+            .filter(|e| matches!(e, UiEvent::Judged { .. }));
+        count.count()
+    };
+    assert!(judged(&events[..wrapped]) > 0);
+    assert_eq!(judged(&events[wrapped..]), 0);
+}
