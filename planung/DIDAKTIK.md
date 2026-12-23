@@ -1,7 +1,7 @@
 # Kontra: Didaktik
 
 Stand: 9. Oktober 2026. Bestandsaufnahme und Thesen. Prototypen folgen nach 0.1 (Entscheidung des Eigentümers).
-Grundlage: [`KONZEPT.md`](KONZEPT.md), [`LASTENHEFT.md`](LASTENHEFT.md), [`PERSONAS.md`](PERSONAS.md), [`ROADMAP.md`](ROADMAP.md) (Abschnitt „Didaktik“), [`QA.md`](QA.md).
+Grundlage: [`KONZEPT.md`](KONZEPT.md), [`LASTENHEFT.md`](LASTENHEFT.md), [`PERSONAS.md`](PERSONAS.md), Issue #429 (Didaktik), [`QA.md`](QA.md).
 
 Zur Beleglage: Die Forschung zu Lern-Apps für Instrumente ist dünn. Vieles in diesem Dokument stammt aus der allgemeinen Motorik-Forschung (Laboraufgaben wie Fingertippen oder Bewegungsbahnen) und wird auf den Bass übertragen. Das ist eine Annahme, kein Befund. Wo eine Aussage nur aus Lehrpraxis, Herstellerangaben oder Foren stammt, steht das dabei.
 

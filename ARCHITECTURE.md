@@ -29,6 +29,18 @@ Every block under `crates/` is one Rust crate.
 | `testdata/`, `lessons/`, `schema/` | Detection corpus, generated exercises, import samples; course texts; JSON Schemas of the file formats. |
 | `packaging/`, `scripts/`, `tools/` | Flatpak and Windows package; QA, release and sync scripts; the structure check. |
 
+Decisions behind the structure:
+- Plugins run inside the Kontra process. A crash is remembered and the plugin is off at the next
+  start (LH-EIN-20; owner, 11.11.2026).
+- One instance per plugin slot serves all players, so changing modes reloads nothing.
+- One audio engine across all modes: modes attach to it instead of opening devices. Only cable
+  inputs stay open (no permanently open microphone). The loopback measurement opens its own
+  devices on purpose: its recording hangs on the first sample (owner, 11.11.2026).
+- `content` reads and writes every archive with the `zip` crate and bounds the sizes (owner,
+  25.10.2026).
+- In the Flatpak, stem separation is greyed out; a later way is, for example, an extension of its
+  own (owner, 12.10.2026).
+
 ## Layers
 ```
 app ─► appcore ─┐

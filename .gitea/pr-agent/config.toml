@@ -36,7 +36,7 @@ Report only findings that matter:
 - Layering: a crate calling past its neighbour below, new `pub`, `unsafe`
   outside drivers and the cxx-qt bridge, `unwrap`/`expect` outside tests.
 - New dependencies without a reason or under a licence agent.md forbids.
-- Missing tests for new behaviour, and docs (LASTENHEFT, ROADMAP, QA,
+- Missing tests for new behaviour, and docs (LASTENHEFT, QA,
   KONZEPT) that the change made wrong.
 - Other breaches of the repository rules (agent.md, RULES.md).
 

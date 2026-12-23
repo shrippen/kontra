@@ -69,5 +69,5 @@ kontra-cli korpus check --real testdata/korpus/local/conv --real testdata/korpus
 Stand 22.12.2026: erste eigene Takes vom 13.10. (8 Takes, 64 Noten, Zahlen in [`QUELLEN.md`](QUELLEN.md)), der Plan
 oben ist sonst offen; eingefroren sind die öffentlichen Sätze unter `conv/`.
 
-Ergebnis und Abweichungen gehören in `planung/ROADMAP.md` (QA-Runde). Unterschreitet ein Satz die Ziele, zuerst einen Test
+Ergebnis und Abweichungen gehören ins Issue (#419). Unterschreitet ein Satz die Ziele, zuerst einen Test
 mit der Aufnahme anlegen (nur lokal), dann die Erkennung verbessern.

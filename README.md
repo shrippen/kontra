@@ -4,7 +4,7 @@ Bass-Trainer für KDE Plasma: hört am echten Bass zu (Klinke, Interface), Tab-L
 Rückmeldung zu Ton und Timing. Lernen oder einfach Lieder spielen. MIT-Lizenz.
 
 Stand: vor 0.1, noch kein Release. Import, Üben, Lektionen, Gehör und Effekte sind gebaut; offen sind
-Prüfungen an echten Geräten ([Roadmap](planung/ROADMAP.md)). Die Erkennung erfüllt die Lastenheft-Ziele auf
+Prüfungen an echten Geräten ([Issues](https://git.arianw.de/shrippen/Kontra/issues)). Die Erkennung erfüllt die Lastenheft-Ziele auf
 synthetischen Aufnahmen, auf echten noch nicht.
 
 ## Bauen
@@ -42,7 +42,7 @@ pipx inject demucs numpy     # Demucs braucht numpy, zieht es aber nicht mit (12
 ```
 
 Gemessen (12.10.2026, Demucs 4.1.0, Song von 4:11): 17 s mit Grafikkarte (RTX 3090), 92 s nur auf dem Prozessor
-(24 Threads).
+(24 Threads). Am 14.10.2026, Song von 4:00: 212 s auf 4 Kernen.
 
 Beim ersten Lauf lädt Demucs sein Modell (rund 80 MB). Danach auf der Übungsseite „Bass der Aufnahme entfernen“
 einschalten; das Ergebnis wird zwischengespeichert. Liegt Demucs außerhalb von `PATH` und `~/.local/bin`, zeigt
@@ -64,5 +64,5 @@ crates/model     gemeinsame Typen
 ## Dokumente
 
 - [Konzept](planung/KONZEPT.md) mit Analyse von Rocksmith und Synthesia und den Entscheidungen
-- [Lastenheft](planung/LASTENHEFT.md) · [Personas](planung/PERSONAS.md) · [QA-Journeys](planung/QA.md) · [Roadmap](planung/ROADMAP.md)
+- [Lastenheft](planung/LASTENHEFT.md) · [Personas](planung/PERSONAS.md) · [QA-Journeys](planung/QA.md) · [Issues](https://git.arianw.de/shrippen/Kontra/issues)
 - [Arbeitsregeln](agent.md)

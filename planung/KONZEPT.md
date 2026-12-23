@@ -340,6 +340,12 @@ Nicht im Umfang: Online-Konten, Song-Shop, Multiplayer übers Netz.
 | Lizenz | **MIT**; nur freizügige Abhängigkeiten, **im Zweifel eigene Implementierung** (Time-Stretch, Tonerkennung, Notensatz, Import) |
 | Plattformen im MVP | **Nur Linux (Flatpak)** |
 | Personas | Alle sieben vorgeschlagenen und P8 für Windows (10.11.2026), siehe [`PERSONAS.md`](PERSONAS.md) |
+| Öffentlichkeit bis 1.0 | Kein Eintrag in der öffentlichen Übersicht (9.10.2026) |
+| Testspieler | Nur der Eigentümer (9.10.2026) |
+| GitHub | Mit 1.0 öffentlich (Push-Mirror von Gitea), der Flatpak-Bau läuft dort; der Gitea-Runner hat keine User-Namespaces (10.10.2026) |
+| Demo-Modus „Studio Weber“ | Nach 0.1 (28.10.2026) |
+| Windows-Installer | Inno Setup und portable ZIP, winget später (10.11.2026) |
+| Code-Signierung | Zurückgestellt (10.11.2026). Wege: Azure Trusted Signing, SignPath Foundation, eigenes Zertifikat |
 
 ---
 

@@ -13,7 +13,7 @@ Bass-Trainer für KDE Plasma (Linux zuerst): hört am echten Bass zu (Klinke, In
 ab Phase 4 Mikrofon und MIDI), Tab-Lane, Tabulatur und Noten laufen mit, Rückmeldung
 zu Ton und Timing. Lernen und einfach Lieder spielen. Bis 1.0 nur Bass.
 Konzept und Entscheidungen: `planung/KONZEPT.md`; Anforderungen: `planung/LASTENHEFT.md`;
-Personas: `planung/PERSONAS.md`; Journeys: `planung/QA.md`; Plan und QA-Runden: `planung/ROADMAP.md`.
+Personas: `planung/PERSONAS.md`; Journeys: `planung/QA.md`; QA-Runden: `planung/qa/`; Plan und Stand: Issues auf Gitea.
 
 Implementierung: Rust (Cargo-Workspace), UI in QML (Kirigami + Kante) über cxx-qt,
 Audio über cpal. Erkennung, Time-Stretch, Notensatz und Import sind eigene Implementierungen. Lizenz MIT.
@@ -128,7 +128,7 @@ Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
 - Exploratory QA follows the user journeys in `planung/QA.md`: play them as the named persona
   (equipment, resolution, scaling, colour filter, input as in `planung/PERSONAS.md`), with a real
   instrument or recordings from `testdata/korpus/`, note friction, illogical behaviour and
-  bugs with evidence, and record the round in `planung/ROADMAP.md`.
+  bugs with evidence, and record the round in `planung/qa/`.
 - Journeys marked ⚙ have an automated test in `tests/journeys/`; keep it in step with the journey.
 - A feature that adds or changes a flow adds or changes its journey in `planung/QA.md`.
 
@@ -153,9 +153,9 @@ is published, so the owner confirms it in words.
 
 - Offene Fragen sammeln und als Runde im Entscheidungs-Artefakt stellen (je Frage Kontext, Optionen, Empfehlung);
   Antworten liegen dort in der Datenbank-Sammlung „antworten“, ein Dokument je Runde. Umgesetzte Entscheidungen
-  kommen ins Lastenheft und in die Roadmap (Abschnitt der jeweiligen Runde).
+  kommen ins Lastenheft und ins Issue.
 - Kontra-PRs merged Claude selbst, wenn `github / test` grün ist und das Review kein **Wichtig** offen lässt (siehe
   Repository (this project) und den Skill `pr-review`). Kante-PRs ebenso: Claude merged sie selbst nach Review, wenn die CI grün ist und kein **Wichtig**
   offen bleibt (Kantes `agent.md`; Eigentümer, Runde 15, 28.10.2026).
 - Jede neue `pub`-Schnittstelle wird in der nächsten Runde zur Freigabe gelistet.
-- Der laufende Arbeitsstand steht in `planung/STAND.md`.
+- Pläne und Stand stehen in Issues auf Gitea.
