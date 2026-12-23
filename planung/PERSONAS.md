@@ -18,7 +18,7 @@ Acht feste Personas für Entwurf, User Journeys ([`QA.md`](QA.md)) und QA. Sie s
 | P5 | Aylin, Keyboarderin | Synth-Bass am MIDI-Keyboard | Basslinien mit der linken Hand spielen | 4 |
 | P6 | Karl, Kontrabassist | Kontrabass vor USB-Mikrofon | Jazz-Standards üben, ohne Technikärger | 4 |
 | P7 | Sam, sehbehindert | E-Bass, Interface, Bildschirmlupe 200 % | Üben trotz Sehschwäche und Farbsehschwäche | 1 |
-| P8 | Noah, spielt unter Windows | E-Bass, Interface mit ASIO-Treiber, Windows 11 | Kontra installieren und spielen wie unter Linux | nach 1 (Windows, LH-NF-17) |
+| P8 | Noah, spielt unter Windows | E-Bass, Interface mit ASIO-Treiber, Windows 11 | Kontra installieren und spielen wie unter Linux | 1 (Windows, LH-NF-17) |
 
 ---
 

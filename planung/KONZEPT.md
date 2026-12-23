@@ -221,7 +221,7 @@ die Session nie einen Audio-Treiber. Rohes Audio- und MIDI-I/O liegt in einer ei
 
 ### 6.2 Stack
 
-Entschieden: **Rust**, **MIT-Lizenz**, **Linux zuerst** (Windows wird seit 10.11.2026 vorbereitet, LH-NF-17), und: **im Zweifel eigene Funktionalität statt fremder Bibliothek.**
+Entschieden: **Rust**, **MIT-Lizenz**, **Linux zuerst** (Windows gehört zu 0.1, LH-NF-17), und: **im Zweifel eigene Funktionalität statt fremder Bibliothek.**
 
 **Abhängigkeitsregel.** Erlaubt sind nur freizügige Lizenzen (MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, CC0) sowie
 SIL OFL für Schriften. Einzige Ausnahme sind Qt und KDE Frameworks (LGPL), dynamisch gelinkt. Keine GPL, kein MPL,
@@ -298,7 +298,7 @@ Die Landing Page (`docs/index.html`) folgt wie bei allen Projekten der zentralen
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
 | **0 Machbarkeit** | cxx-qt mit Kirigami und Kante-QML, Audio-Engine (cpal gegen pipewire-rs), Tuner, Onset + Tonhöhe gegen Testkorpus, eigener Time-Stretch gegen Referenz, Latenz und Xruns messen | Zahlen; Entscheidung je Baustein |
-| **1 MVP** | E-Bass über Klinke/Interface, Guitar-Pro- und MIDI-Datei-Import, **Tab-Lane, Tabulatur und Notenansicht**, Spielen-, Song- und Warte-Modus, Riff-Werkstatt (Loop, Tempo), Backing Track mit Time-Stretch, Stimmgerät, Kalibrierung, Fortschritt lokal | 0.1 als Flatpak |
+| **1 MVP** | E-Bass über Klinke/Interface, Guitar-Pro- und MIDI-Datei-Import, **Tab-Lane, Tabulatur und Notenansicht**, Spielen-, Song- und Warte-Modus, Riff-Werkstatt (Loop, Tempo), Backing Track mit Time-Stretch, Stimmgerät, Kalibrierung, Fortschritt lokal | 0.1 als Flatpak und für Windows |
 | **2 Lernen** | Groove-Modul, Griffbrett-Modul, adaptive Schwierigkeit, MusicXML-Import | 0.2 bis 0.4 |
 | **3 Inhalte** | Eigene Audiodatei koppeln (Beat-Erkennung), `.kontra`-Pakete, mitgelieferte Etüden, Gehör-Modul | 0.5 bis 0.7 |
 | **4 Bass komplett** | Mikrofon-Eingang (Kontrabass), Bass über MIDI, Techniken (Slap/Pop, Slides, Hammer-ons), optionale Stem-Trennung | 0.8 bis 1.0 |
@@ -344,6 +344,7 @@ Nicht im Umfang: Online-Konten, Song-Shop, Multiplayer übers Netz.
 | Testspieler | Nur der Eigentümer (9.10.2026) |
 | GitHub | Mit 1.0 öffentlich (Push-Mirror von Gitea), der Flatpak-Bau läuft dort; der Gitea-Runner hat keine User-Namespaces (10.10.2026) |
 | Demo-Modus „Studio Weber“ | Nach 0.1 (28.10.2026) |
+| Windows in 0.1 | Ja, vollwertig: 0.1 wartet auf die Prüfungen unter Windows (23.12.2026) |
 | Windows-Installer | Inno Setup und portable ZIP, winget später (10.11.2026) |
 | Code-Signierung | Zurückgestellt (10.11.2026). Wege: Azure Trusted Signing, SignPath Foundation, eigenes Zertifikat |
 
