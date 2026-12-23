@@ -7,7 +7,10 @@ use std::time::{Duration, Instant};
 
 /// A copy of the demo piece at `dir/name`.
 fn copy_of_demo(dir: &Path, name: &str) -> PathBuf {
-    let path = dir.join(name);
+    // Part by part: Windows writes the separators of a walked path itself.
+    let path = name
+        .split('/')
+        .fold(dir.to_path_buf(), |p, part| p.join(part));
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::copy(demo(), &path).unwrap();
     path
@@ -173,7 +176,7 @@ fn linked_copies_show_once_and_in_their_folder() {
     join_twins(&mut core);
 
     assert_eq!(paths(&core, "all"), [first.to_string_lossy()]);
-    let folder = format!("folder:{}", dir.join("tabs/b").display());
+    let folder = format!("folder:{}", dir.join("tabs").join("b").display());
     assert_eq!(paths(&core, &folder), [copy.to_string_lossy()]);
     let _ = std::fs::remove_dir_all(dir);
 }
