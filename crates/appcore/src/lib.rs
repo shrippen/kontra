@@ -420,6 +420,9 @@ impl Core {
         };
         core.save_after_start(moved_pieces, &damaged);
         // Measured latencies hold only for the devices they were measured on (LH-EIN-05).
+        if core.settings.input_kind == InputKind::Midi {
+            calibrate::name_midi_port(&mut core.settings, &kontra_session::list_midi_inputs());
+        }
         core.check_audio_path();
         core
     }
@@ -739,8 +742,14 @@ impl Core {
         } else {
             kontra_session::list_midi_inputs()
         };
-        calibrate::forget_on_switch(&before, &mut self.settings, &ports);
+        let switch = calibrate::forget_on_switch(&before, &mut self.settings, &ports);
         self.switch_devices(&before);
+        // The new devices' own measurement, if one is kept (LH-EIN-05).
+        if switch == calibrate::Switch::Other && !self.settings.measurements.is_empty() {
+            let on = self.listed_path();
+            self.settings.recall(&on);
+        }
+        self.settings.remember();
         if let Some(code) = &self.settings.language {
             self.catalog = Catalog::new(Language::from_code(code));
         }

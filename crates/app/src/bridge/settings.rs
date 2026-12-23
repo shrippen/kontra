@@ -154,7 +154,6 @@ impl qobject::Controller {
     }
 
     pub(super) fn refresh_devices(mut self: Pin<&mut Self>) {
-        self.as_mut().refresh_latency_note();
         let midi = self.as_ref().rust().core.midi_port_name();
         self.as_mut().set_midi_port_name(q(&midi));
         let ports = self.as_ref().rust().core.midi_ports_json();
@@ -166,6 +165,7 @@ impl qobject::Controller {
 
     /// The device lists as the core knows them now.
     pub(super) fn show_devices(mut self: Pin<&mut Self>) {
+        self.as_mut().refresh_latency_note();
         let inputs = self.as_ref().rust().core.devices_json(true);
         let outputs = self.as_ref().rust().core.devices_json(false);
         self.as_mut().set_input_devices_json(q(&inputs));
@@ -199,9 +199,11 @@ impl qobject::Controller {
         self.as_mut().refresh_latency_note();
     }
 
-    /// Another device forgets the measurements (review #202): the note follows.
+    /// Other devices bring their own measurement or none (LH-EIN-05): value and note follow.
     pub(super) fn refresh_latency_note(mut self: Pin<&mut Self>) {
-        let note = self.as_ref().rust().core.latency_note();
+        let latency_ms = self.as_ref().rust().core.settings().latency_ms;
+        self.as_mut().set_latency_ms(latency_ms);
+        let note = self.as_ref().rust().core.latency_line();
         self.as_mut().set_latency_note(q(&note));
     }
 
@@ -430,8 +432,7 @@ impl qobject::Controller {
             s.latency_ms = value;
             s.latency_from = kontra_appcore::LatencyFrom::Manual;
         });
-        self.as_mut().set_latency_ms(value);
-        self.as_mut().set_latency_note(QString::default());
+        self.as_mut().refresh_latency_note();
         self.as_mut().set_playing(false);
     }
 
@@ -640,9 +641,7 @@ impl qobject::Controller {
         self.as_mut().set_strictness(q(&s.strictness.key()));
         self.as_mut().set_pocket(q(&s.pocket.key()));
         self.as_mut().set_pitch_cents(s.pitch_cents);
-        self.as_mut().set_latency_ms(s.latency_ms);
-        let note = self.as_ref().rust().core.latency_note();
-        self.as_mut().set_latency_note(q(&note));
+        self.as_mut().refresh_latency_note();
         self.as_mut().set_backing_volume(s.backing_volume);
         self.as_mut().set_metronome_volume(s.metronome_volume);
         self.as_mut().set_tone_volume(s.tone_volume);

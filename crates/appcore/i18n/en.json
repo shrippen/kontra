@@ -117,6 +117,7 @@
   "settings.source.laptop": "Jack straight into the laptop",
   "settings.latency": "Latency",
   "settings.latency.hint": "Subtracted when scoring.",
+  "settings.latency.kept": "{note} · kept for these devices",
   "settings.language": "Language",
   "settings.style": "Style",
   "level.quiet": "too quiet",

@@ -119,6 +119,7 @@ impl Core {
             self.release_standby();
             self.drop_rig();
         }
+        self.check_listed_path();
         Some(UiEvent::InputBack(self.tr("unplug.back", &[])))
     }
 }

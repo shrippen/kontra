@@ -81,7 +81,12 @@ impl Core {
     /// True once new lists came; the pages then read `devices_json` again.
     pub fn devices_poll(&mut self) -> bool {
         self.take_lists();
-        std::mem::take(&mut self.device_lists.new_for_pages)
+        let new = std::mem::take(&mut self.device_lists.new_for_pages);
+        // A device unplugged or back brings its own measurement (LH-EIN-05).
+        if new {
+            self.check_listed_path();
+        }
+        new
     }
 
     /// The inputs of a listing the USB watch has not seen yet.

@@ -117,6 +117,7 @@
   "settings.source.laptop": "Klinke direkt in den Laptop",
   "settings.latency": "Latenz",
   "settings.latency.hint": "Wird bei der Bewertung abgezogen.",
+  "settings.latency.kept": "{note} · für diese Geräte gemerkt",
   "settings.language": "Sprache",
   "settings.style": "Stil",
   "level.quiet": "zu leise",
