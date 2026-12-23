@@ -180,6 +180,14 @@ fn linked_copies_show_once_and_in_their_folder() {
     assert_eq!(paths(&core, "all"), [first.to_string_lossy()]);
     let folder = format!("folder:{}", dir.join("tabs").join("b").display());
     assert_eq!(paths(&core, &folder), [copy.to_string_lossy()]);
+
+    // The numbers beside the sources count what they list.
+    for source in ["own", "all"] {
+        let page = core.library_json(source, "", "", "");
+        let page: Value = serde_json::from_str(&page).unwrap();
+        let listed = page["rows"].as_array().unwrap().len();
+        assert_eq!(page["counts"][source], listed, "{source}");
+    }
     let _ = std::fs::remove_dir_all(dir);
 }
 

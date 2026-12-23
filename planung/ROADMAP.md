@@ -1254,6 +1254,7 @@ Orca nicht genutzt, statt dessen der AT-SPI-Baum.
 - [x] B6 (mittel, beim Spielen behoben #178): Werkstatt bei 200 %: die Regler füllen die Seite, Tab oder Lane nicht zu sehen.
   Vor dem Abspielen (22.12.): „Mehr Einstellungen“ neben der Ansicht (#408), Pegelzeile und Hinweis im niedrigen
   Fenster nebeneinander; bei 1280×720, 150 % haben die Noten mindestens `unit(120)` statt 106 (`tst_workshoproom`).
+- [ ] Während der Tagesübung nimmt ihre Zeile (56 px) den Noten der Werkstatt bei 1280×720, 150 % Platz: 82 statt 138 px.
 - [ ] Extreme Vergrößerung und kleine Auflösungen (Eigentümer, 28.10.): getrennt anschauen, jede Seite und jeder Modus
   bei 200 % und mehr sowie bei kleinen Auflösungen als Screenshot, dazu Ideen je Seite; mit dem Eigentümer
   entscheiden. Stand 22.12.: Screenshots bei 200 % und 1280×720/150 % ausgewertet; B6, Suchfeld der
