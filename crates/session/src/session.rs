@@ -305,7 +305,7 @@ impl Session {
         let range = self.range();
         let speed = self.transport.speed();
         (position, pass) = self.across_wrap(note, position, pass);
-        if self.in_lead(pass, position) {
+        if self.in_lead(position) {
             return;
         }
         // A probe has one pass: playing on past the section is not a second one.

@@ -714,3 +714,21 @@ fn first_round_begins_on_the_loop() {
     s.set_loop(0.0, Some(range));
     assert_eq!(s.transport().position_at(0.0), (0.5, 0));
 }
+
+/// Review #404: an open string sounds just before the loop's first note, both ahead of the beat.
+/// The right note takes the first one's place, with a lead as without (H5).
+#[test]
+fn early_first_note_replaces_a_false_start() {
+    for lead_s in [0.0, 0.5] {
+        let mut s = Session::new(riff(), Mode::Play, ScoreSettings::default());
+        let range = LoopRange {
+            lead_s,
+            ..LoopRange::new(2.0, 4.0)
+        };
+        s.set_loop(0.0, Some(range));
+        s.play(0.2);
+        run(&mut s, &[played(0.15, 33.0), played(0.19, 28.0)], 0.6);
+        let summary = s.summary();
+        assert_eq!((summary.hits, summary.wrong), (1, 0), "lead {lead_s}");
+    }
+}

@@ -2,7 +2,6 @@
 //! before the loop, where the player gets in unjudged (LH-BEW-03).
 
 use super::{Session, MS_PER_S};
-use crate::expected::ExpectedNote;
 use kontra_model::DetectedNote;
 
 /// The lead's first note may lie this much before the computed beat.
@@ -47,16 +46,13 @@ impl Session {
         (position, pass)
     }
 
-    /// True for a note in the loop's lead that is not the first note played early: it is no
-    /// mistake and counts nowhere.
-    pub(super) fn in_lead(&self, pass: u32, position: f64) -> bool {
-        let leads = self.transport.loop_range().is_some_and(|l| l.lead_s > 0.0);
-        let range = self.range();
-        leads
-            && position < range.0
-            && !self
-                .matcher
-                .has_candidate(pass, position, self.window_s(), range)
+    /// True for a note in the loop's lead: it is no mistake and counts nowhere. Near the loop's
+    /// first note it is that one played early, or a better detection of it (`take_over`).
+    pub(super) fn in_lead(&self, position: f64) -> bool {
+        let Some(looped) = self.transport.loop_range().filter(|l| l.lead_s > 0.0) else {
+            return false;
+        };
+        position < looped.start_s && !self.near_note(position, looped.start_s, looped.end_s)
     }
 
     /// True for a note just before the wrap that belongs to the lead, `wrapped` there: the tab
@@ -66,14 +62,17 @@ impl Session {
         let Some(looped) = self.transport.loop_range().filter(|l| l.lead_s > 0.0) else {
             return false;
         };
+        self.near_note(wrapped, looped.from_s() - ROUNDING_S, looped.start_s)
+            || !self.near_note(position, looped.start_s, looped.end_s)
+    }
+
+    /// Whether a note of the tab from `from_s` to `to_s` lies in the window around `at_s`, scored
+    /// or not.
+    fn near_note(&self, at_s: f64, from_s: f64, to_s: f64) -> bool {
         let window = self.window_s();
-        let near = |at: f64, from_s: f64, to_s: f64| {
-            let of_part = |e: &&ExpectedNote| e.position_s >= from_s && e.position_s < to_s;
-            let mut part = self.matcher.expected().iter().filter(of_part);
-            part.any(|e| (e.position_s - at).abs() <= window)
-        };
-        near(wrapped, looped.from_s() - ROUNDING_S, looped.start_s)
-            || !near(position, looped.start_s, looped.end_s)
+        self.matcher.expected().iter().any(|e| {
+            e.position_s >= from_s && e.position_s < to_s && (e.position_s - at_s).abs() <= window
+        })
     }
 
     fn window_s(&self) -> f64 {
