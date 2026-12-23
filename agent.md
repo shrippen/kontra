@@ -110,6 +110,16 @@ Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
 - Tests, die ein Skript schreiben und starten, laufen parallel zu anderen, die Prozesse starten: Ein geforktes Kind hält
   die frische Datei offen, `exec` scheitert mit „Text file busy“ (ETXTBSY, etwa 1 von 40 Läufen). Solche Tests über
   einen gemeinsamen `Mutex` nacheinander laufen lassen (`separator.rs`).
+- Hardware-Prüfungen mit `kontra-cli check` immer mit `--input`/`--output` des Scarletts: Der Standardausgang ist die
+  eingebaute Karte (IEC958).
+- Windows-VM `win` (libvirt): vor Tests den Eigentümer fragen (Arbeitsspeicher); der Stand davor ist der Snapshot
+  `vor-kontra`. Hilfen: `scripts/win-vm/README.md`.
+- Performance messen: Release-Build in der qa-session, Zeitstempel in `Main.show()` (`console.warn`,
+  `QT_FORCE_STDERR_LOGGING=1`, sonst landet die Ausgabe im Journal). Fremde Last verfälscht die Wanduhr; für einzelne
+  Bauteile die CPU-Zeit vieler Erzeugungen messen (`time` um `qmltestrunner`).
+- Screenshot im echten Fenster (`qa-session.sh --run`): erst nach etwa 5 s, sonst ist das Bild schwarz.
+- Windows-Kern lokal prüfen: `KONTRA_WIN_RUST=~/.cache/claude/rust-win scripts/check-windows.sh [build|test]`; die App
+  baut nur auf `windows-latest`.
 
 ## Persona rule
 
@@ -131,6 +141,9 @@ Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
   bugs with evidence, and record the round in `planung/qa/`.
 - Journeys marked ⚙ have an automated test in `tests/journeys/`; keep it in step with the journey.
 - A feature that adds or changes a flow adds or changes its journey in `planung/QA.md`.
+- QA-Personas: höchstens drei je Runde; die Tester starten aus einer Sitzung in `~/Hacking/eigene`; Fenster mindestens
+  1296×792 (`--size 1366x800`); P8 nur in der Windows-VM.
+- Ergebnis einer QA-Runde nach `planung/qa/RUNDE-<n>.md`; offene Funde in ein Issue.
 
 ## Release
 
@@ -151,7 +164,8 @@ is published, so the owner confirms it in words.
 
 ## Entscheidungen mit dem Eigentümer
 
-- Offene Fragen sammeln und als Runde im Entscheidungs-Artefakt stellen (je Frage Kontext, Optionen, Empfehlung);
+- Offene Fragen sammeln und als Runde im Entscheidungs-Artefakt
+  (https://claude.ai/artifact/EsQvZ5epqB3WeBgFEhytpN) stellen (je Frage Kontext, Optionen, Empfehlung);
   Antworten liegen dort in der Datenbank-Sammlung „antworten“, ein Dokument je Runde. Umgesetzte Entscheidungen
   kommen ins Lastenheft und ins Issue.
 - Kontra-PRs merged Claude selbst, wenn `github / test` grün ist und das Review kein **Wichtig** offen lässt (siehe
@@ -159,3 +173,6 @@ is published, so the owner confirms it in words.
   offen bleibt (Kantes `agent.md`; Eigentümer, Runde 15, 28.10.2026).
 - Jede neue `pub`-Schnittstelle wird in der nächsten Runde zur Freigabe gelistet.
 - Pläne und Stand stehen in Issues auf Gitea.
+- Hardware: Claude darf das Scarlett nachts allein nutzen (14.11.2026), auch zusammen mit der eingebauten Karte
+  (26.11.2026), nie mit einem Kabel vom Ausgang in den Eingang. Vor einer Hörprobe mit „Bass hören“ ein
+  Loopback-Kabel ziehen (Rückkopplung).
