@@ -594,7 +594,8 @@ impl Core {
             settings: self.settings.clone(),
             library: self.library.clone(),
             progress: self.progress_store().all(),
-            quiz: save::load(&self.data_dir.join(quiz_stats::FILE)),
+            quiz: Some(save::load(&self.data_dir.join(quiz_stats::FILE))),
+            learning: self.export_learning(),
         };
         save::save(path, &bundle).map_err(|e| self.write_error(&e))?;
         let runs = bundle.progress.iter().map(|p| p.runs.len()).sum::<usize>();
@@ -657,15 +658,8 @@ impl Core {
             merged.runs += data::merge_runs(&mut song, incoming);
             store.save(&song).map_err(|e| self.progress_error(&e))?;
         }
-        let quiz_file = self.data_dir.join(quiz_stats::FILE);
-        let quiz = match how {
-            DataImport::Replace => bundle.quiz,
-            DataImport::Merge => {
-                save::load::<quiz_stats::QuizStats>(&quiz_file).merged(bundle.quiz)
-            }
-        };
-        save::save(&quiz_file, &quiz).map_err(|e| self.write_error(&e))?;
-        self.quiz = None;
+        self.import_quiz(bundle.quiz, how)?;
+        self.import_learning(bundle.learning, how)?;
         self.save_library();
         if how == DataImport::Replace {
             // Strings and reference act at once; a piece gone missing is a notice, not a failure.

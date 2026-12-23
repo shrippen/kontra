@@ -44,9 +44,8 @@ impl LearnState {
                 continue;
             };
             match question_at(&profiles, &unit, page, block) {
-                Some(found) => {
-                    self.questions.entry(found.key()).or_insert(recall);
-                }
+                // A backup may have brought an answer under the id already.
+                Some(found) => self.keep_later(found.key(), recall),
                 None => lost.push(unit.split('@').next().unwrap_or_default().to_string()),
             }
         }
