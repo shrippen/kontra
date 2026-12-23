@@ -51,7 +51,7 @@ Sechzehnteln, Fingersätze fehlen.
 
 Bilder unter `~/.cache/claude/kontra-qa/runde-2/` in der Cloud-Sitzung: `<person>/shot-<nr>.png`,
 Nachprüfung `jenz/`, `nach/mira/`, `nach/thomas/` mit denselben Nummern. Alle Funde sind in einer
-frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen.
+frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#445).
 
 ### Q2-01 Beim Üben eines Abschnitts werden Tabs und Noten winzig
 - **Art, Stufe:** Reibung, hoch. **Wo:** J3, J4, M6, TH5.
@@ -66,7 +66,8 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen.
 
 ### Q2-02 Geschriebenes F♯ steht als G♭ da
 - **Art, Stufe:** Fehler, hoch. **Wo:** M2. LH-BIB-03, LH-ANZ-03.
-- **Gesehen:** In F-Dur: F♯ über C7 und D7 als G♭, C♯ über A7 als D♭ (Takte 4, 8, 13, 14, 15).
+- **Gesehen:** In F-Dur: F♯ über F♯dim7 und D7 als G♭ (Takte 4, 8, 14), C♯ über A7 und C7 als D♭
+  (Takte 13, 15).
 - **Erwartet:** Die Vorzeichen aus der Datei.
 - **Beleg:** mira/014, 017, 019, 037.
 - **Einordnung:** Der Import behält nur die Tonhöhe; das Notenbild rät die Schreibweise neu.
@@ -163,7 +164,8 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen.
 - **Gesehen:** Kein Namensvorschlag; die Datei hieß „Emre - a-Moll Viertel“ ohne `.kontra` und fehlte
   danach beim Öffnen.
 - **Beleg:** thomas/030 bis 033. **Einordnung:** Nur, wenn im Ordnerpfad ein Punkt vorkommt
-  (nachgestellt mit und ohne). Bericht und Datensicherung vermutlich ebenso.
+  (nachgestellt mit und ohne), und im Dateifenster von Qt, das Kontra in Testsitzungen erzwingt. Das
+  Fenster von KDE ist nicht geprüft (#420). Der Bericht schlägt ebenfalls keinen Namen vor.
 
 ### Q2-17 Meldungen bleiben stehen
 - **Art, Stufe:** Reibung, niedrig. **Wo:** J4, TH6.
@@ -172,7 +174,8 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen.
 
 ### Q2-18 „Als Wunsch …“ verwirft die Auswahl
 - **Art, Stufe:** Reibung, niedrig. **Wo:** TH3.
-- **Gesehen:** Ohne Anbieter bleibt nur „Close“; danach ist auch der Generator zu, die Auswahl weg.
+- **Gesehen:** Ohne Anbieter bleiben „Anbieter einrichten …“ und „Close“; danach ist auch der Generator zu,
+  die Auswahl weg.
 - **Beleg:** thomas/018 bis 020.
 
 ### Q2-19 „Backing-Track …“ öffnet im leeren Ordner „Musik“
@@ -209,6 +212,6 @@ Umsortieren der Setliste, Downloads aus dem Netz, zweiter Rechner beim Weitergeb
 ## Vorfälle (Testumgebung)
 
 - Beim Nachspielen stürzte Kontra ab: Klick auf „Documents“ in dem Dateifenster, das Qt selbst
-  mitbringt; der Absturz liegt in Qt (`updateSelectedFile`). Das Fenster kommt nur, wenn das System kein
-  eigenes anbietet, wie in der Testsitzung.
+  mitbringt; der Absturz liegt in Qt (`updateSelectedFile`). Kontra erzwingt
+  dieses Fenster in Testsitzungen; sonst kommt es nur, wenn das System kein eigenes anbietet.
 - Nichts hat die Sitzungen verlassen.
