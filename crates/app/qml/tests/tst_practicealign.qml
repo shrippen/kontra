@@ -27,6 +27,7 @@ Item {
         property bool call: false
         property real position: 0
         property real duration: 8
+        property real speed: 1
         property string barsJson: JSON.stringify(root.barsShown)
         property string notesJson: JSON.stringify(root.notesShown)
         property string staffJson: JSON.stringify({ notes: root.notesShown, rests: [], keyFifths: 3, chords: [] })
@@ -48,6 +49,24 @@ Item {
     TestCase {
         name: "PracticeAlign"
         when: windowShown
+
+        function transportOf(item) {
+            if (item.positionText !== undefined) {
+                return item
+            }
+            return Array.from(item.children).reduce(function(found, child) { return found || transportOf(child) }, null)
+        }
+
+        // QA Q1-10: at 70 % the clock moved 7 s in 10 s.
+        function test_transportCountsRealSeconds() {
+            const page = createTemporaryObject(pageComponent, root)
+            root.ctl.position = 4
+            compare(transportOf(page).positionText, "0:04 / 0:08")
+            root.ctl.speed = 0.5
+            compare(transportOf(page).positionText, "0:08 / 0:16")
+            root.ctl.speed = 1
+            root.ctl.position = 0
+        }
 
         function test_notesStandOverTheirFrets() {
             const page = createTemporaryObject(pageComponent, root)

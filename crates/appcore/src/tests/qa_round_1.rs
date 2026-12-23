@@ -194,3 +194,24 @@ fn a_slapped_dead_note_is_damped() {
     assert_eq!(notes[1]["damped"], false);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Q1-09: after the first lesson the progress page said "no practice runs yet" and nothing else.
+#[test]
+fn progress_names_the_lessons_learned() {
+    let dir = temp_dir("lessons-learned");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("de".into()));
+    assert_eq!(parse(&core.progress_json())["lessons"], json!([]));
+
+    learn_lesson(&mut core, "bass-teile");
+    let lessons = &parse(&core.progress_json())["lessons"];
+    assert_eq!(lessons[0]["number"], 1);
+    assert_eq!(lessons[0]["title"], "Loslegen");
+    assert_eq!(
+        (&lessons[0]["done"], &lessons[0]["total"]),
+        (&json!(1), &json!(5))
+    );
+    assert_eq!(lessons[0]["lessons"], json!(["Der Bass und seine Teile"]));
+    assert_eq!(lessons.as_array().map(Vec::len), Some(1));
+    let _ = std::fs::remove_dir_all(dir);
+}

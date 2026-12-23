@@ -16,7 +16,7 @@ Kirigami.ScrollablePage {
 
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    property var summary: ({ pieces: [], runs: [] })
+    property var summary: ({ pieces: [], runs: [], lessons: [] })
     readonly property int dayCount: 14
     // LH-FOR-04: the piece whose report is being saved.
     property string reportSongId: ""
@@ -79,6 +79,37 @@ Kirigami.ScrollablePage {
             KanteButton {
                 text: texts.t("progress.empty.start")
                 onClicked: applicationWindow().show("exercises")
+            }
+        }
+
+        // Lessons learned, chapter by chapter (QA Q1-09: nothing here after the first lesson).
+        ColumnLayout {
+            objectName: "lessonsLearned"
+            Layout.fillWidth: true
+            visible: page.summary.lessons.length > 0
+            spacing: KanteStyle.unit(8)
+
+            KanteSectionLabel { text: texts.t("progress.lessons") }
+            Repeater {
+                model: page.summary.lessons
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: KanteStyle.unit(2)
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: texts.t("learn.chapter", modelData)
+                        color: KanteStyle.strongTextColor
+                        font.bold: true
+                    }
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: modelData.lessons.join(", ")
+                        color: KanteStyle.textColor
+                    }
+                }
             }
         }
 

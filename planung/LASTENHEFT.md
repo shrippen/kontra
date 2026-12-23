@@ -243,7 +243,7 @@ Spalten: **ID** · **Anforderung** · **Prio** · **Phase** · **Personas** · *
 
 | ID | Anforderung | Prio | Ph. | Personas | Abnahme |
 |---|---|---|---|---|---|
-| LH-FOR-01 | Fortschritt pro Lied und Abschnitt (beste Trefferquote, Tempo, Datum), Übungszeit pro Tag. | Muss | 1 | P1, P2 | Nach Neustart vorhanden. |
+| LH-FOR-01 | Fortschritt pro Lied und Abschnitt (beste Trefferquote, Tempo, Datum), Übungszeit pro Tag, gelernte Lektionen je Kapitel. | Muss | 1 | P1, P2 | Nach Neustart vorhanden. |
 | LH-FOR-02 | Verlauf in der Riff-Werkstatt (Tempo über Zeit) als Diagramm mit Achsen und Legende. | Soll | 2 | P3 | Diagramm zeigt die letzten 30 Tage. |
 | LH-FOR-03 | Daten lokal als offene Dateien (JSON oder SQLite), Export und Import. | Muss | 1 | P4 | Export auf zweitem Rechner importiert: gleicher Stand; Import bietet Ergänzen (vorgewählt) und Ersetzen. |
 | LH-FOR-04 | Fortschritt einer Übung als Bericht exportieren (für Unterricht). | Kann | 3 | P4 | PDF oder HTML mit Datum, Tempo, Trefferquote. |
