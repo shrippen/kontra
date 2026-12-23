@@ -422,3 +422,19 @@ fn chord_answer_names_no_octave() {
     assert!(echo.chars().any(|c| c.is_ascii_digit()), "{echo}");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Review #382: a swung pair of an imported score was drawn as a dotted eighth and a
+/// sixteenth, and the eighth rest in one as a sixteenth rest.
+#[test]
+fn swung_eighths_are_drawn_as_eighths() {
+    let long = Q * 2 / 3;
+    let mut a = arrangement(&[(0, long, 34), (long, Q - long, 34), (Q, long, 34)]);
+    a.swung = vec![(long, Q / 2), (Q + long, Q + Q / 2)];
+    let staff = staff(&a);
+    let beats = |list: &str| -> Vec<f64> {
+        let items = staff[list].as_array().unwrap();
+        items.iter().map(|i| i["beats"].as_f64().unwrap()).collect()
+    };
+    assert_eq!(beats("notes"), [0.5, 0.5, 0.5]);
+    assert_eq!(beats("rests")[0], 0.5);
+}

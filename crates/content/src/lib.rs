@@ -21,6 +21,7 @@ mod package;
 #[cfg(feature = "schema")]
 mod schema;
 mod score;
+mod swing;
 mod tab;
 mod transpose;
 mod unroll;
@@ -326,7 +327,7 @@ pub fn import_file(path: &Path) -> Result<ImportResult, ImportError> {
 
 /// Parses file content of a known kind.
 pub fn import_bytes(data: &[u8], kind: FileKind) -> Result<ImportResult, ImportError> {
-    let score = match kind {
+    let mut score = match kind {
         FileKind::GuitarPro => gp::binary::parse(data)?,
         FileKind::GuitarPro6 => gp::gpx(data)?,
         FileKind::GuitarPro7 => gp::gp7(data)?,
@@ -336,5 +337,6 @@ pub fn import_bytes(data: &[u8], kind: FileKind) -> Result<ImportResult, ImportE
         FileKind::MuseScore => mscx::parse(data)?,
         FileKind::MuseScoreZip => mscx::parse_mscz(data)?,
     };
+    swing::apply(&mut score);
     ImportResult::new(score)
 }

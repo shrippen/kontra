@@ -10,6 +10,7 @@
 use crate::error::ImportError;
 use crate::gp::binary::tuplet_ticks;
 use crate::score::{self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Until, WHOLE_TICKS};
+use crate::swing::Swing;
 use crate::xml::{self, Element};
 use kontra_model::{Pitch, Technique, TimeSignature};
 use std::collections::HashMap;
@@ -193,6 +194,7 @@ fn head(master: &Element) -> Result<BarHead, ImportError> {
         .and_then(|f| f.text().trim().parse::<i32>().ok())
         .and_then(score::key);
 
+    head.swing = master.value("TripletFeel").and_then(Swing::gpif);
     if let Some(section) = master.child("Section") {
         let text = section.value("Text").filter(|t| !t.is_empty());
         let name = text.or_else(|| section.value("Letter").filter(|t| !t.is_empty()));

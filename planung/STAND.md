@@ -1,7 +1,20 @@
 # Arbeitsstand
 
-Übergabe zwischen Sitzungen. Stand: 2026-11-26. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
+Übergabe zwischen Sitzungen. Stand: 2026-12-22. Was erledigt ist, steht in Lastenheft und Roadmap; hier steht
 nur, was offen ist und wo es liegt.
+
+## Übergabe (22.12.2026, aus der Cloud: Reste des Lastenhefts)
+
+Eigentümer: „setze möglichst alles vom lastenheft um“. Offen auf Gitea, warten auf Merge durch den Eigentümer:
+#382 (L11, Swing importierter Partituren), #383 (L8, Fehlversuche je Ruf), #384 (A3, `rests=4:2`). #378 ist auf den
+Stand von `main` gebracht, die Messung am Scarlett fehlt weiter.
+
+- Neue `pub` zur Freigabe: `Arrangement::{swung, written_tick}` (#382); `kontra_session::answer_rates`,
+  `BackingTrack::interleaved_softer`, `Core::call_hidden_json`, `UiEvent::PassComplete.pass`, QML `TabCover`,
+  `callHidden` als JSON (#383); `exercise::Breath` und die Felder `breath` (#384).
+- Am Bass und mit echten Dateien prüfen: Swing aus fremden GP3/GP4-Dateien (keine Testdatei), Ruf und Antwort mit
+  echter Begleitspur.
+- Eine Stildatei (`.mss`) im `.mscz` wird für Swing nicht gelesen.
 
 ## Übergabe (26.11.2026: Runde 23 umgesetzt)
 
@@ -256,7 +269,6 @@ Stand unter Windows:
 Offen sonst:
 - Am Scarlett: Gain von Eingang 2 zurück (Aufnahme 9.11.: 1957 Samples in 10 s auf Vollaussteuerung);
   Direktmonitor aus, wenn „Bass hören“ an ist. J-A5 Schritt 6 und J-F3 Schritt 3 am Gerät spielen.
-- L11 (Shuffle aus importierten Dateien) ist eine Entwurfsfrage: Swing nur in der Zeit oder auch im Notenbild.
 - Mehrere Worktrees dürfen sich kein `CARGO_TARGET_DIR` teilen, wenn sie gleichzeitig bauen (10.11.: veraltete
   Artefakte, „cannot find function“).
 - PR-Agent scheiterte in dieser Nacht in jeder Runde („Failed to review PR“, je etwa 14 Minuten); alle Reviews

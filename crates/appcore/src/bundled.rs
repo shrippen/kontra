@@ -287,6 +287,11 @@ impl Core {
                 &[("name", name), ("key", key), ("bpm", bpm)],
             ),
         };
+        self.told_apart(title, d)
+    }
+
+    /// `title` with what else makes `d` an exercise of its own.
+    fn told_apart(&self, title: String, d: &exercise::Description) -> String {
         // A different length or seed is a different piece (LH-BIB-15): its own file and
         // progress, so both need to show in the title `generated_path` is named after.
         let title = match d.length {
@@ -301,6 +306,13 @@ impl Core {
                 "exercise.title.variant",
                 &[("title", title), ("seed", d.seed.to_string())],
             )
+        };
+        let title = match d.breath {
+            Some(breath) => self.tr(
+                "exercise.title.breath",
+                &[("title", title), ("breath", breath.to_string())],
+            ),
+            None => title,
         };
         // Judged by time only: another exercise with its own file and progress (DIDAKTIK I4).
         match d.judging {
@@ -381,6 +393,7 @@ impl Core {
             judging,
             seed,
             length,
+            breath: None,
         })
     }
 

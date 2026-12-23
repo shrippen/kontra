@@ -26,6 +26,7 @@ pub(crate) use parse::course_schema;
 pub use parse::note_class;
 pub use vtt::{cues, Cue};
 
+use crate::exercise::Breath;
 use kontra_model::InstrumentKind;
 use std::collections::BTreeMap;
 use thiserror::Error;
@@ -158,6 +159,8 @@ pub enum ExerciseRef {
         key: u8,
         bpm: u16,
         judging: String,
+        /// Beats the example leaves free at the end of every phrase: `rests=4:2`.
+        breath: Option<Breath>,
     },
 }
 
