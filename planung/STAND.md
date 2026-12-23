@@ -83,8 +83,6 @@ Offen:
   sonst landet die Ausgabe im Journal), Release-Build in der qa-session, Klicks über xdotool. Die Last anderer
   Sitzungen (Load bis 41) verfälscht die Wanduhr; für einzelne Bauteile die CPU-Zeit vieler Erzeugungen messen
   (`time` um `qmltestrunner`).
-- `crates/app/qml/Kante/.kante-version` sagt `HEAD` statt `main` (Sync aus einem Worktree auf Kantes `origin/main`,
-  #348); der nächste Sync aus einem Checkout auf `main` behebt das.
 - Kante (Bestand): `KanteTableHeader.qml:58` warnt „Cannot read property 'verticalCenter' of null“, wenn sich die
   Spalten ändern (Bibliothek schmal/breit, `tst_librarytable`).
 - Hardware: Claude darf das Scarlett nachts allein nutzen (Runde 22, ohne Kabel vom Ausgang in den Eingang); N5

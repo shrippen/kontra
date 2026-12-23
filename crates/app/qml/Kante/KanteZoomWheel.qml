@@ -169,7 +169,7 @@ T.Control {
                     y: ring.upright ? -height / 2 : 0
                     color: KanteStyle.stageTextColor
                 }
-                Text {
+                KanteText {
                     x: ((ring.upright ? ring.width - KanteStyle.unit(12) : 0) - width) / 2
                     y: ((ring.upright ? 0 : ring.height + KanteStyle.unit(8)) - height) / 2
                     text: ring.format(mark.modelData)

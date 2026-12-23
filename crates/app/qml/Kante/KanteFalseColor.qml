@@ -131,7 +131,7 @@ Item {
             height: label.implicitHeight + 2 * KanteStyle.unit(4)
             color: KanteStyle.stageColor
 
-            Text {
+            KanteText {
                 id: label
 
                 objectName: "kanteFalseColorValue"

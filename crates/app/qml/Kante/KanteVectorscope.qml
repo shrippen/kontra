@@ -165,7 +165,7 @@ Rectangle {
                 border.width: KanteStyle.lineWidth
                 border.color: bar.modelData.color
             }
-            Text {
+            KanteText {
                 x: scope._boxSize / 2 + KanteStyle.unit(2)
                 y: -height / 2
                 text: bar.modelData.name
@@ -206,7 +206,7 @@ Rectangle {
                     PathLine { x: 0; y: 0 }
                 }
             }
-            Text {
+            KanteText {
                 x: scope._boxSize / 2 + KanteStyle.unit(2)
                 y: -height / 2
                 text: own.modelData.name
@@ -216,7 +216,7 @@ Rectangle {
         }
     }
 
-    Text {
+    KanteText {
         x: KanteStyle.unit(8)
         y: KanteStyle.unit(6)
         visible: text !== ""
@@ -224,7 +224,7 @@ Rectangle {
         color: scope._ink
         font: scope._font
     }
-    Text {
+    KanteText {
         objectName: "kanteVectorscopeGain"
         anchors.right: parent.right
         anchors.rightMargin: KanteStyle.unit(8)

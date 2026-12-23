@@ -348,6 +348,22 @@
         <source>Input level</source>
         <translation>Eingangspegel</translation>
     </message>
+    <message>
+        <source>Average</source>
+        <translation>Durchschnitt</translation>
+    </message>
+    <message>
+        <source>Peak, this counts</source>
+        <translation>Spitze, sie zählt</translation>
+    </message>
+    <message>
+        <source>The bar shows the average, the line the peak; the peak counts.</source>
+        <translation>Der Balken zeigt den Durchschnitt, der Strich die Spitze; die Spitze zählt.</translation>
+    </message>
+    <message>
+        <source>%1, %2 by the peak</source>
+        <translation>%1, nach der Spitze %2</translation>
+    </message>
 </context>
 <context>
     <name>KanteNoteWords</name>

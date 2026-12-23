@@ -126,7 +126,7 @@ Item {
         return t.series !== undefined ? KanteStyle.dataColor(t.series) : KanteStyle.accentColor
     }
 
-    Text {
+    KanteText {
         id: captionProbe
         visible: false
         text: "0"
@@ -157,7 +157,7 @@ Item {
     }
     Repeater {
         model: chart.axis && !chart.compact ? 5 : 0
-        delegate: Text {
+        delegate: KanteText {
             required property int index
             x: chart.padLeft - width - KanteStyle.unit(6)
             y: Math.max(chart.padTop, Math.min(chart.padTop + chart.plotHeight - height, chart.padTop + chart.plotHeight - 1 - index * (chart.plotHeight - 1) / 4 - height / 2))
@@ -168,7 +168,7 @@ Item {
     }
 
     // Axis captions: the y title above the labels, x start and end under the plot, the x title below them.
-    Text {
+    KanteText {
         visible: chart.padTop > 0
         x: 0
         y: 0
@@ -176,7 +176,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xStart !== "" && !chart.compact
         x: chart.padLeft
         y: chart.padTop + chart.plotHeight + KanteStyle.unit(4)
@@ -184,7 +184,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xEnd !== "" && !chart.compact
         x: chart.width - width
         y: chart.padTop + chart.plotHeight + KanteStyle.unit(4)
@@ -192,7 +192,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xTitle !== "" && !chart.compact
         x: chart.padLeft + (chart.width - chart.padLeft - width) / 2
         y: chart.height - height
@@ -227,7 +227,7 @@ Item {
                     PathLine { x: chart.width; y: limit.lineY }
                 }
             }
-            Text {
+            KanteText {
                 visible: text !== ""
                 x: chart.width - width
                 // Above the line; below it when the line is at the top and there is no room.
@@ -336,7 +336,7 @@ Item {
                 id: col
                 x: KanteStyle.unit(8)
                 y: KanteStyle.unit(5)
-                Text {
+                KanteText {
                     visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
                     text: visible ? chart.labels[chart.hoverIndex] : ""
                     color: KanteStyle.mutedTextColor
@@ -356,7 +356,7 @@ Item {
                             height: width
                             color: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : parent.index)
                         }
-                        Text {
+                        KanteText {
                             text: parent.visible ? chart.valueText(parent.values[chart.hoverIndex]) : ""
                             color: KanteStyle.strongTextColor
                             font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)

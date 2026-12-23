@@ -201,6 +201,7 @@ Kirigami.ScrollablePage {
                 loudText: texts.t("level.loud")
                 clipText: texts.t("level.clip")
                 accessibleName: texts.t("level.name")
+                showLegend: true
             }
             LevelAdvice {
                 Layout.fillWidth: true

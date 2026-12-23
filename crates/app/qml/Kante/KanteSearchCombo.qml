@@ -339,7 +339,7 @@ FocusScope {
                 height: headHeight + root.rowHeight
 
                 // Section heading: a small label over the first row of its section.
-                Text {
+                KanteText {
                     visible: row.headHeight > 0
                     x: KanteStyle.unit(10)
                     width: parent.width - 2 * x
@@ -376,13 +376,13 @@ FocusScope {
                             Layout.preferredHeight: KanteStyle.unit(10)
                             color: row.isNew ? "transparent" : root.colorAt(row.modelIndex)
                         }
-                        Text {
+                        KanteText {
                             visible: row.isNew
                             text: "+"
                             color: KanteStyle.focusColor
                             font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, true)
                         }
-                        Text {
+                        KanteText {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             text: row.isNew ? root.newText.arg(root.query) : root.textAt(row.modelIndex)

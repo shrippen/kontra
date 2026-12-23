@@ -258,7 +258,7 @@ QQC2.Popup {
                     spacing: KanteStyle.unit(6)
                     opacity: row.usable ? 1 : 0.45
 
-                    Text {
+                    KanteText {
                         Layout.fillWidth: true
                         text: row.header ? "" : row.modelData.command.text
                         color: KanteStyle.textColor
@@ -291,7 +291,7 @@ QQC2.Popup {
             }
         }
 
-        Text {
+        KanteText {
             Layout.fillWidth: true
             Layout.topMargin: KanteStyle.unit(4)
             Layout.bottomMargin: KanteStyle.unit(4)

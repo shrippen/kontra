@@ -256,7 +256,7 @@ Item {
                         checked: true
                         color: KanteStyle.inkOn(KanteStyle.positiveTextColor)
                     }
-                    Text {
+                    KanteText {
                         id: number
                         visible: !step.done
                         anchors.centerIn: parent
@@ -295,7 +295,7 @@ Item {
                         NumberAnimation { to: 0; duration: KanteStyle.duration * 2 }
                     }
                 }
-                Text {
+                KanteText {
                     id: label
                     visible: step.named
                     x: step.labelLeft
@@ -358,14 +358,14 @@ Item {
                 x: KanteStyle.unit(16)
                 y: KanteStyle.unit(14)
                 width: parent.width - KanteStyle.unit(32)
-                Text {
+                KanteText {
                     id: authorText
                     visible: text.length > 0
                     width: parent.width
                     color: KanteStyle.mutedTextColor
                     font: KanteStyle.smallFont
                 }
-                Text {
+                KanteText {
                     id: cheerText
                     width: parent.width
                     wrapMode: Text.Wrap

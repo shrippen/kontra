@@ -106,7 +106,7 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
-            Text {
+            KanteText {
                 visible: toast.title.length > 0
                 Layout.fillWidth: true
                 text: KanteStyle.caps(toast.title, font)
@@ -115,7 +115,7 @@ Item {
                 font: KanteStyle.headingFont(KanteStyle.defaultFont.pointSize)
                 elide: Text.ElideRight
             }
-            Text {
+            KanteText {
                 Layout.fillWidth: true
                 text: toast.text
                 color: KanteStyle.textColor

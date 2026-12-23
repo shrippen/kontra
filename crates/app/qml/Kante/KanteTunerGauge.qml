@@ -111,7 +111,7 @@ Item {
     // Scale labels
     Repeater {
         model: [-50, 0, 50]
-        delegate: Text {
+        delegate: KanteText {
             required property var modelData
             readonly property point p: tuner.pointAt(modelData, tuner.radius + KanteStyle.unit(12))
             x: p.x - width / 2
@@ -192,13 +192,13 @@ Item {
                 id: nameRow
                 anchors.centerIn: parent
                 spacing: KanteStyle.unit(4)
-                Text {
+                KanteText {
                     objectName: "noteName"
                     text: tuner.active && tuner.noteName !== "" ? tuner.noteName : "–"
                     color: tuner.active ? KanteStyle.strongTextColor : KanteStyle.mutedTextColor
                     font: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize * 2.6 * tuner.nameGrow)
                 }
-                Text {
+                KanteText {
                     visible: tuner.active && tuner.octave >= 0
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: KanteStyle.unit(4)
@@ -215,14 +215,14 @@ Item {
                 }
             }
         }
-        Text {
+        KanteText {
             id: valueText
             anchors.horizontalCenter: parent.horizontalCenter
             text: tuner.centsText
             color: tuner.active ? KanteStyle.textColor : KanteStyle.mutedTextColor
             font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize * 1.2, true)
         }
-        Text {
+        KanteText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: text !== ""
             text: KanteStyle.caps(tuner.shownHint, font)

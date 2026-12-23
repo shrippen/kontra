@@ -192,7 +192,7 @@ FocusScope {
         display: QQC2.AbstractButton.TextOnly
         focusPolicy: Qt.StrongFocus
         Accessible.name: label
-        QQC2.ToolTip.text: label
+        QQC2.ToolTip.text: KanteStyle.tipText(label)
         QQC2.ToolTip.visible: hovered
         onClicked: bar.frameStepRequested(direction)
         Shape {
@@ -236,7 +236,7 @@ FocusScope {
         display: QQC2.AbstractButton.TextOnly
         focusPolicy: Qt.StrongFocus
         Accessible.name: label
-        QQC2.ToolTip.text: label
+        QQC2.ToolTip.text: KanteStyle.tipText(label)
         QQC2.ToolTip.visible: hovered
         onClicked: bar.markerStepRequested(direction)
         Shape {
@@ -274,7 +274,7 @@ FocusScope {
             display: QQC2.AbstractButton.TextOnly
             focusPolicy: Qt.StrongFocus
             Accessible.name: bar.rewindText
-            QQC2.ToolTip.text: bar.rewindText
+            QQC2.ToolTip.text: KanteStyle.tipText(bar.rewindText)
             QQC2.ToolTip.visible: hovered
             onClicked: bar.rewind()
             // |◀ drawn, so it needs no icon theme.
@@ -331,7 +331,7 @@ FocusScope {
         Row {
             spacing: KanteStyle.unit(6)
             height: KanteStyle.heightMedium
-            Text {
+            KanteText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: KanteStyle.caps(bar.speedText, font)
                 Accessible.name: bar.speedText
@@ -398,7 +398,7 @@ FocusScope {
             on: bar.countIn
             onRequested: bar.countInToggled()
         }
-        Text {
+        KanteText {
             height: KanteStyle.heightMedium
             verticalAlignment: Text.AlignVCenter
             text: bar.positionText

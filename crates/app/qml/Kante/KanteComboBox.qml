@@ -74,7 +74,7 @@ QQC2.ComboBox {
                 color: KanteStyle.focusColor
             }
         }
-        Text {
+        KanteText {
             id: rowText
             visible: KanteStyle.themed
             x: Math.max(KanteStyle.unit(10), row.leftPadding)

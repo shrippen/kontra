@@ -43,6 +43,8 @@ QtObject {
 
     property var _latest: null
     property var _request: null
+    // 1.2.0, v2.0.0-rc.1: apps show the version, so nothing else counts as one.
+    readonly property var _versionForm: /^v?\d+(\.\d+)*([-+][\w.+-]+)?$/
     // start after every binding (memory above all) is in place, else a restart would ask again
     property bool _ready: false
     Component.onCompleted: _ready = true
@@ -75,7 +77,8 @@ QtObject {
         if (!enabled || project === "" || version === "" || _request !== null)
             return
         const saved = _read()
-        _latest = saved.latest || null
+        // an older Kante stored it unchecked
+        _latest = saved.latest && _versionForm.test(saved.latest.version || "") ? saved.latest : null
         if (!force && saved.from === version && Date.now() - (saved.at || 0) < interval)
             return
         // remember the request before it is sent: failed or cut off by a restart, it still counts for the interval
@@ -99,7 +102,7 @@ QtObject {
         try {
             var data = JSON.parse(text)
             var entry = data && data.format === 1 && data.projects ? data.projects[project] : null
-            if (entry && entry.version && /^https:\/\//.test(entry.url || ""))
+            if (entry && _versionForm.test(entry.version || "") && /^https:\/\//.test(entry.url || ""))
                 latest = { version: String(entry.version), date: String(entry.date || ""), url: String(entry.url) }
         } catch (e) {
             latest = _latest // unreadable: a failed request, what was known stays

@@ -160,7 +160,7 @@ T.AbstractButton {
                 }
             }
         }
-        QQC2.Label {
+        KanteLabel {
             objectName: "title"
             width: parent.width
             text: KanteStyle.caps(tile.title, font)
@@ -171,7 +171,7 @@ T.AbstractButton {
             color: tile.dimmed ? KanteStyle.mutedTextColor : KanteStyle.strongTextColor
             Accessible.ignored: true
         }
-        QQC2.Label {
+        KanteLabel {
             objectName: "meta"
             width: parent.width
             visible: tile.meta !== ""

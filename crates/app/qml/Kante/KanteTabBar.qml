@@ -168,7 +168,7 @@ FocusScope {
                 GradientStop { position: 1; color: edge.direction < 0 ? "transparent" : tabs.edgeColor }
             }
         }
-        Text {
+        KanteText {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: edge.direction < 0 ? parent.left : undefined
             anchors.right: edge.direction < 0 ? undefined : parent.right
@@ -283,7 +283,7 @@ FocusScope {
                                 when: signs.item !== null && signs.item.color !== undefined
                             }
                         }
-                        Text {
+                        KanteText {
                             visible: String(tab.modelData).length > 0
                             text: KanteStyle.caps(tab.modelData, font)
                             Accessible.name: tab.modelData
@@ -291,7 +291,7 @@ FocusScope {
                             color: tab.ink
                             Behavior on color { ColorAnimation { duration: KanteStyle.duration } }
                         }
-                        Text {
+                        KanteText {
                             visible: tab.countText.length > 0 && !tabs.badges
                             text: tab.countText
                             font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, false)
@@ -313,7 +313,7 @@ FocusScope {
                     readonly property bool named: tabs.names && tabs.names.length > index && String(tabs.names[index]).length > 0
                     QQC2.ToolTip.visible: hover.hovered && String(tab.modelData).length === 0 && tab.named
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    QQC2.ToolTip.text: tab.nameText
+                    QQC2.ToolTip.text: KanteStyle.tipText(tab.nameText)
                     Accessible.selected: tab.current
                     // Screen readers pick a tab through this, not through a tap; Qt sends it to
                     // a disabled control too (review #174).

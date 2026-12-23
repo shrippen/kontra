@@ -59,7 +59,7 @@ Item {
     // (SpinBox has displayText too; only a combo box has a popup.)
     readonly property bool comboBox: control !== null && control.displayText !== undefined && control.popup !== undefined
 
-    Text {
+    KanteText {
         id: comboValue
         objectName: "kanteComboValue"
         visible: KanteStyle.themed && skin.comboBox && skin.control.contentItem !== null
@@ -146,7 +146,7 @@ Item {
 
     // Text areas: the placeholder stays inside the box (1.73, see KanteTextField).
     readonly property bool textArea: control !== null && control.placeholderText !== undefined && control.text !== undefined
-    QQC2.Label {
+    KanteLabel {
         objectName: "kantePlaceholder"
         visible: KanteStyle.themed && skin.textArea && skin.control.placeholderText !== ""
                  && skin.control.text === "" && skin.control.preeditText === ""
@@ -232,7 +232,7 @@ Item {
         when: KanteStyle.themed && skin.spinBox && skin.control.down.indicator !== null
         restoreMode: Binding.RestoreBindingOrValue
     }
-    Text {
+    KanteText {
         visible: KanteStyle.themed && skin.spinBox && skin.control.up.indicator !== null
         x: skin.spinBox && skin.control.up.indicator ? skin.control.up.indicator.x + (skin.control.up.indicator.width - width) / 2 : 0
         y: skin.spinBox && skin.control.up.indicator ? skin.control.up.indicator.y + (skin.control.up.indicator.height - height) / 2 : 0
@@ -241,7 +241,7 @@ Item {
         color: skin.spinBox && skin.control.up.pressed ? KanteStyle.accentTextColor : KanteStyle.mutedTextColor
         opacity: skin.atLimit(1) ? 0.4 : 1
     }
-    Text {
+    KanteText {
         visible: KanteStyle.themed && skin.spinBox && skin.control.down.indicator !== null
         x: skin.spinBox && skin.control.down.indicator ? skin.control.down.indicator.x + (skin.control.down.indicator.width - width) / 2 : 0
         y: skin.spinBox && skin.control.down.indicator ? skin.control.down.indicator.y + (skin.control.down.indicator.height - height) / 2 : 0

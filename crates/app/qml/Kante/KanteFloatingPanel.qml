@@ -54,7 +54,7 @@ Item {
         Accessible.name: panel.title
         Accessible.description: panel.collapsed ? panel.expandText : panel.collapseText
         Accessible.focusable: true
-        QQC2.ToolTip.text: panel.collapsed ? panel.expandText : panel.collapseText
+        QQC2.ToolTip.text: KanteStyle.tipText(panel.collapsed ? panel.expandText : panel.collapseText)
         QQC2.ToolTip.visible: hover.hovered
         QQC2.ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval
         Accessible.onPressAction: panel.toggle()

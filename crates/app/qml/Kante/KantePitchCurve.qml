@@ -66,8 +66,8 @@ Item {
             color: KanteStyle.ruleColor
         }
     }
-    Text { x: 0; y: pitch.highY - height / 2; text: "H"; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
-    Text { x: 0; y: pitch.lowY - height / 2; text: "L"; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
+    KanteText { x: 0; y: pitch.highY - height / 2; text: "H"; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
+    KanteText { x: 0; y: pitch.lowY - height / 2; text: "L"; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
 
     Shape {
         anchors.fill: parent
@@ -141,7 +141,7 @@ Item {
         height: KanteStyle.fontPixels(KanteStyle.defaultFont) * 1.6
         Repeater {
             model: pitch.morae
-            delegate: Text {
+            delegate: KanteText {
                 required property int index
                 required property string modelData
                 x: pitch.moraX(index) - width / 2
@@ -168,19 +168,19 @@ Item {
                 spacing: 2
                 Repeater { model: 4; delegate: Rectangle { width: KanteStyle.unit(4); height: 2; color: KanteStyle.mutedTextColor } }
             }
-            Text { text: KanteStyle.caps(pitch.targetLabel, font); Accessible.name: pitch.targetLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
+            KanteText { text: KanteStyle.caps(pitch.targetLabel, font); Accessible.name: pitch.targetLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
         }
         Row {
             spacing: KanteStyle.unit(5)
             visible: (pitch.actual || []).length > 1
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: KanteStyle.unit(18); height: 2; color: KanteStyle.infoColor }
-            Text { text: KanteStyle.caps(pitch.actualLabel, font); Accessible.name: pitch.actualLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
+            KanteText { text: KanteStyle.caps(pitch.actualLabel, font); Accessible.name: pitch.actualLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
         }
         Row {
             spacing: KanteStyle.unit(5)
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: KanteStyle.unit(8); height: width; color: KanteStyle.accentColor }
-            Text { text: KanteStyle.caps(pitch.kernelLabel, font); Accessible.name: pitch.kernelLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
+            KanteText { text: KanteStyle.caps(pitch.kernelLabel, font); Accessible.name: pitch.kernelLabel; color: KanteStyle.mutedTextColor; font: KanteStyle.labelFont() }
         }
-        Text { text: KanteStyle.caps(pitch.summary, font); Accessible.name: pitch.summary; color: KanteStyle.textColor; font: KanteStyle.labelFont() }
+        KanteText { text: KanteStyle.caps(pitch.summary, font); Accessible.name: pitch.summary; color: KanteStyle.textColor; font: KanteStyle.labelFont() }
     }
 }

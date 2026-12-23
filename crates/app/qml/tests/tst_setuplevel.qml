@@ -80,6 +80,14 @@ Item {
             return null
         }
 
+        // QA Q1-13: "good" was marked while the bar ended in "too quiet"; the key names both marks.
+        function test_levelMarksAreNamed() {
+            const page = loader.item
+            page.step = page.steps.indexOf("level")
+            const legend = findChild(page.flickable.contentItem, "levelLegend")
+            verify(legend !== null && legend.visible, "no legend under the level meter")
+        }
+
         // QA Q1-03: "next" without a measurement got the tick of a done step.
         function test_nextWithoutResultIsLeftOut() {
             const page = loader.item

@@ -241,7 +241,7 @@ FocusScope {
             Layout.fillHeight: true
             spacing: metrics.gap
 
-            Text {
+            KanteText {
                 id: leadingFigure
                 visible: row.leadingText !== ""
                 Layout.preferredWidth: row.leadingWidth > 0 ? row.leadingWidth : implicitWidth
@@ -262,7 +262,7 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
-                Text {
+                KanteText {
                     objectName: "listRowText"
                     Layout.fillWidth: true
                     text: row.text
@@ -271,7 +271,7 @@ FocusScope {
                     wrapMode: metrics.wraps ? Text.Wrap : Text.NoWrap
                     elide: metrics.wraps ? Text.ElideNone : Text.ElideRight
                 }
-                Text {
+                KanteText {
                     objectName: "listRowSubtitle"
                     visible: row.secondLine !== ""
                     Layout.fillWidth: true
@@ -291,7 +291,7 @@ FocusScope {
                 implicitHeight: KanteStyle.unit(18)
                 readonly property bool error: row.countKind === KanteListRow.CountKind.Error
                 color: error ? KanteStyle.negativeTextColor : (row.selected ? KanteStyle.focusColor : KanteStyle.tint2Color)
-                Text {
+                KanteText {
                     id: badge
                     anchors.centerIn: parent
                     text: row.count
@@ -311,7 +311,7 @@ FocusScope {
             Layout.alignment: row.stacked ? Qt.AlignLeft : Qt.AlignVCenter
             Layout.leftMargin: row.stacked ? texts.x : 0
 
-            Text {
+            KanteText {
                 visible: row.meta !== ""
                 text: row.meta
                 color: KanteStyle.mutedTextColor

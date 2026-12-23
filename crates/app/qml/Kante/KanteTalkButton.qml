@@ -134,13 +134,13 @@ KanteTalkBase {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
-            Text {
+            KanteText {
                 text: KanteStyle.caps(talk.title, font)
                 Accessible.name: talk.title
                 color: talk.ink
                 font: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize * 1.1)
             }
-            Text {
+            KanteText {
                 visible: text.length > 0
                 text: KanteStyle.caps(talk.hintText, font)
                 Accessible.name: talk.hintText

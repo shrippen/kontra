@@ -54,7 +54,7 @@ Item {
         strokeWidth: mark.stroke
         cutTopRight: mark.cut
     }
-    Text {
+    KanteText {
         id: label
         visible: mark.fits
         x: mark.padX

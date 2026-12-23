@@ -164,7 +164,7 @@ KanteTalkBase {
         }
     }
 
-    Text {
+    KanteText {
         id: label
         anchors.top: plate.bottom
         anchors.topMargin: talk.reach + KanteStyle.unit(4)

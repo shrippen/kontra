@@ -89,7 +89,7 @@ Item {
         width: parent.width
         Repeater {
             model: cal.dayNames
-            delegate: Text {
+            delegate: KanteText {
                 required property string modelData
                 width: cal.width / 7
                 horizontalAlignment: Text.AlignHCenter
@@ -168,7 +168,7 @@ Item {
                     border.width: 2
                     border.color: cal.today === cell.day ? KanteStyle.accentColor : KanteStyle.focusColor
                 }
-                Text {
+                KanteText {
                     visible: cell.real
                     x: KanteStyle.unit(5)
                     y: KanteStyle.unit(3)

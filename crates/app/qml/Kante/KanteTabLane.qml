@@ -305,7 +305,7 @@ Item {
                 height: Math.min(parent.height * 0.6, KanteStyle.unit(16))
                 color: parent.tone
             }
-            Text {
+            KanteText {
                 x: KanteStyle.unit(12)
                 anchors.verticalCenter: parent.verticalCenter
                 text: lane.nameOf(parent.index)
@@ -366,7 +366,7 @@ Item {
                     x: Math.round(t * lane.pps)
                     height: plot.height
                     Rectangle { y: lane.topPad; width: 1; height: plot.height - lane.topPad; color: KanteStyle.frameColor }
-                    Text {
+                    KanteText {
                         visible: lane.barNumbers
                         x: KanteStyle.unit(3)
                         y: lane.sectionRow
@@ -498,7 +498,7 @@ Item {
                                         }
                                     }
                                 }
-                                Text {
+                                KanteText {
                                     anchors.centerIn: headBox
                                     readonly property string fretText: note.n.fret !== undefined ? String(note.n.fret) : ""
                                     // A ghost note's fret in parentheses, as written in tab (1.31); a
@@ -548,7 +548,7 @@ Item {
                                     x: ghost ? headBox.x : headBox.x + lane.head * 0.62 - width
                                     y: ghost ? headBox.y : headBox.y - height - KanteStyle.unit(1)
                                 }
-                                Text {
+                                KanteText {
                                     visible: !!note.n.label
                                     x: headBox.x
                                     y: (techniqueMark.drawn ? techniqueMark.y : headBox.y) - height

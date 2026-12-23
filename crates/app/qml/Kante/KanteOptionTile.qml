@@ -107,7 +107,7 @@ QQC2.AbstractButton {
             color: tile.checked ? KanteStyle.focusColor : KanteStyle.textColor
             visible: tile.glyph === "" && (tile.icon.name !== "" || tile.icon.source.toString() !== "")
         }
-        Text {
+        KanteText {
             visible: tile.glyph !== ""
             text: tile.glyph
             color: tile.checked ? KanteStyle.focusColor : KanteStyle.textColor
@@ -126,7 +126,7 @@ QQC2.AbstractButton {
         Item {
             Layout.fillHeight: true
         }
-        QQC2.Label {
+        KanteLabel {
             Layout.fillWidth: true
             text: tile.text
             font.weight: Font.DemiBold
@@ -135,7 +135,7 @@ QQC2.AbstractButton {
             maximumLineCount: 2
             elide: Text.ElideRight
         }
-        QQC2.Label {
+        KanteLabel {
             Layout.fillWidth: true
             visible: tile.hint.length > 0
             text: tile.hint

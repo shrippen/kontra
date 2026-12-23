@@ -41,7 +41,7 @@ Markierungen: ⚙ automatisiert · 🔍 auch mit 200 % Skalierung und Farbfilter
 3. Den Hinweis lesen und befolgen (Lautstärke am Bass auf, Gain im Assistenten).
 4. Kalibrierung mit „Weiter“ überspringen.
 5. Am Ende „Wie spielst du bisher?“: „Neu am Bass“ öffnet die erste Lektion und schaltet die einfache Ansicht ein; „Ich spiele schon“ (P3 Mira) öffnet die Übungen mit den Grundlagen; „Eigene Songs“ (P2 Jens) die Bibliothek. Ersten Ton spielen.
-Erwartet: ≤ 60 s bis zum ersten bewerteten Ton; die Übungsseite zeigt Lea nur Modus, Ansicht, Tempo und das Ziel der Übung; der ausgelassene Schritt trägt einen Strich, der letzte nennt ihn; die Auswertung zeigt zuerst Ergebnis und einen Rat; der Hinweis zur Laptop-Buchse erklärt in einem Satz, warum es dumpf klingt, und verweigert nichts; kein Fachbegriff ohne Erklärung.
+Erwartet: ≤ 60 s bis zum ersten bewerteten Ton; die Übungsseite zeigt Lea nur Modus, Ansicht, Tempo und das Ziel der Übung; der ausgelassene Schritt trägt einen Strich, der letzte nennt ihn; die Auswertung zeigt zuerst Ergebnis und einen Rat; der Hinweis zur Laptop-Buchse erklärt in einem Satz, warum es dumpf klingt, und verweigert nichts; kein Fachbegriff ohne Erklärung; unter dem Pegel (Einrichtung, Stimmgerät) benennt eine Legende Balken (Durchschnitt) und Strich (Spitze, sie zählt).
 
 **J-A2 Stimmen ohne Vorwissen** ⚙ 🔍 · Persona: P1 Lea · Phase 1 · LH-TUN-01, -02, -03, -04
 1. Stimmgerät öffnen, „Geführt“.

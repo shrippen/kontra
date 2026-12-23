@@ -99,7 +99,7 @@ QQC2.ToolButton {
                     color: control.icon.color.a > 0 ? control.icon.color : control.kanteInk
                 }
 
-                QQC2.Label {
+                KanteLabel {
                     visible: control.display !== T.AbstractButton.IconOnly && control.text.length > 0
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter

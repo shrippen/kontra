@@ -33,13 +33,13 @@ RowLayout {
     Accessible.role: Accessible.StaticText
     Accessible.name: (unsure ? unsureText : heardText) + ": " + text
 
-    Text {
+    KanteText {
         text: (line.unsure ? "! " + line.unsureText : line.heardText) + " ·"
         color: line.tone
         font: line.lineFont
         Accessible.ignored: true
     }
-    Text {
+    KanteText {
         Layout.fillWidth: true
         text: line.text
         color: line.tone
@@ -47,7 +47,7 @@ RowLayout {
         wrapMode: Text.Wrap
         Accessible.ignored: true
     }
-    Text {
+    KanteText {
         id: action
         visible: line.unsure || line.alwaysOffer
         text: line.actionText

@@ -51,7 +51,7 @@ Item {
                     Accessible.name: tip
                     Accessible.ignored: tip.length === 0
                     HoverHandler { id: partHover; enabled: part.tip.length > 0 }
-                    QQC2.ToolTip.text: part.tip
+                    QQC2.ToolTip.text: KanteStyle.tipText(part.tip)
                     QQC2.ToolTip.visible: partHover.hovered
                     QQC2.ToolTip.delay: 300
                 }

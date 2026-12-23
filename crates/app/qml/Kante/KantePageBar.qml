@@ -277,7 +277,7 @@ FocusScope {
                         anchors.centerIn: parent
                         spacing: KanteStyle.unit(6)
                         opacity: bar.band ? 0 : 1
-                        Text {
+                        KanteText {
                             text: tab.modelData
                             font: bar.tabFont
                             color: tab.ink
@@ -303,7 +303,7 @@ FocusScope {
                     readonly property string shownTip: !bar.band ? tab.tip
                         : tab.tip.length > 0 ? String(tab.modelData) + "\n" + tab.tip
                         : String(tab.modelData)
-                    QQC2.ToolTip.text: shownTip
+                    QQC2.ToolTip.text: KanteStyle.tipText(shownTip)
                     QQC2.ToolTip.visible: hover.hovered && (bar.band || tab.tip.length > 0)
                     QQC2.ToolTip.delay: 500
                     Accessible.role: Accessible.PageTab

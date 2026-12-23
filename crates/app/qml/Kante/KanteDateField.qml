@@ -229,7 +229,7 @@ FocusScope {
                     RowLayout {
                         Layout.fillWidth: true
                         KanteToolButton { text: "‹"; focusPolicy: Qt.NoFocus; onClicked: monthPopup.step(-1); Accessible.name: root.previousMonthText }
-                        QQC2.Label {
+                        KanteLabel {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
                             text: Qt.locale().standaloneMonthName(monthPopup.month - 1) + " " + monthPopup.year

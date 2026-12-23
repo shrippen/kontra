@@ -73,6 +73,7 @@ KanteKeyLayout 1.0 KanteKeyLayout.qml
 KanteKeyboard 1.0 KanteKeyboard.qml
 KanteKeycap 1.0 KanteKeycap.qml
 KanteKpi 1.0 KanteKpi.qml
+KanteLabel 1.0 KanteLabel.qml
 KanteLamp 1.0 KanteLamp.qml
 KanteLegend 1.0 KanteLegend.qml
 KanteLevelDots 1.0 KanteLevelDots.qml
@@ -154,6 +155,7 @@ KanteTalkBase 1.0 KanteTalkBase.qml
 KanteTalkButton 1.0 KanteTalkButton.qml
 KanteTalkRound 1.0 KanteTalkRound.qml
 KanteTechniqueMark 1.0 KanteTechniqueMark.qml
+KanteText 1.0 KanteText.qml
 KanteTextArea 1.0 KanteTextArea.qml
 KanteTextField 1.0 KanteTextField.qml
 KanteThumbBar 1.0 KanteThumbBar.qml

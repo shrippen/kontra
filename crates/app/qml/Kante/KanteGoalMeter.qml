@@ -44,7 +44,7 @@ Row {
             }
         }
     }
-    Text {
+    KanteText {
         visible: goal.label.length > 0
         anchors.verticalCenter: parent.verticalCenter
         text: goal.label

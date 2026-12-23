@@ -65,7 +65,7 @@ Item {
     readonly property real tickHeight: KanteStyle.unit(6)
 
     // Figures in the mono face, not in capitals: "1 m" must not read "1 M".
-    QQC2.Label {
+    KanteLabel {
         id: text
         x: 0
         y: 0

@@ -164,7 +164,7 @@ Item {
             border.width: 1
             border.color: blackKey ? KanteStyle.frameColor : KanteStyle.tint(board.blackColor, 0.35)
 
-            Text {
+            KanteText {
                 visible: board.showsName(key.midi) && width <= key.width
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
@@ -239,7 +239,7 @@ Item {
                 cents: mk.modelData.cents !== undefined && mk.modelData.cents !== null ? Number(mk.modelData.cents) : NaN
                 color: mk.tone
             }
-            Text {
+            KanteText {
                 visible: !mk.stateSign
                 anchors.centerIn: parent
                 text: mk.modelData.label !== undefined ? mk.modelData.label : ""
