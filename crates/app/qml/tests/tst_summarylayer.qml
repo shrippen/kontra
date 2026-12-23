@@ -18,6 +18,7 @@ Item {
         function t(key) { return map[key] || key }
     }
     readonly property QtObject ctl: QtObject {
+        signal arrangementLoaded()
         property string summaryJson: JSON.stringify({
             hitRateText: "80 %", countsText: "8/10", probe: null, next: null,
             pocketText: "", tendencyText: "", spreadText: "", intonationText: "",
@@ -65,6 +66,16 @@ Item {
     TestCase {
         name: "SummaryLayer"
         when: windowShown
+
+        // The next piece opens from outside the sheet (daily practice, N in a setlist): the
+        // sheet covered it, empty (review #399).
+        function test_closesWhenAPieceLoads() {
+            summaryLayer.open()
+            tryVerify(function() { return sheet() !== null && summaryLayer.shown })
+            root.ctl.arrangementLoaded()
+            compare(summaryLayer.shown, false)
+            compare(behindItem.visible, true)
+        }
 
         // The loaded sheet: the loader is the layer's child with an item.
         function sheet() {

@@ -536,6 +536,10 @@ pub mod qobject {
         #[cxx_name = "homeJson"]
         fn home_json(self: &Self) -> QString;
 
+        /// The daily practice round: "start", "next" or "stop"; see `Core::daily`.
+        #[qinvokable]
+        fn daily(self: Pin<&mut Self>, action: &QString) -> QString;
+
         /// Timing window ("auto", "loose", "normal", "strict") and pitch limit (0 = auto).
         #[qinvokable]
         #[cxx_name = "changeScoring"]

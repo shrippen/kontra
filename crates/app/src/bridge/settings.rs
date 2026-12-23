@@ -10,6 +10,15 @@ use kontra_appcore::{
 };
 
 impl qobject::Controller {
+    pub(super) fn finish_setup(mut self: Pin<&mut Self>) {
+        self.as_mut().core().stop_tuner();
+        self.as_mut()
+            .core()
+            .update_settings(|s| s.setup_done = true);
+        self.as_mut().set_tuner_active(false);
+        self.as_mut().set_setup_done(true);
+    }
+
     pub(super) fn retry_input(mut self: Pin<&mut Self>) {
         let events = self.as_mut().core().retry_input();
         if events.is_empty() {

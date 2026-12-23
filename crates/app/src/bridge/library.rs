@@ -4,7 +4,7 @@ use super::{file_url, local_path, q, qobject};
 use core::pin::Pin;
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
-use kontra_appcore::{Core, DataImport, PackageAudio};
+use kontra_appcore::{Core, DailyMove, DataImport, PackageAudio};
 use std::path::PathBuf;
 
 impl qobject::Controller {
@@ -243,6 +243,15 @@ impl qobject::Controller {
     pub(super) fn home_json(&self) -> QString {
         let offset_s = cxx_qt_lib::QDateTime::current_date_time().offset_from_utc();
         q(&self.rust().core.home_json(offset_s))
+    }
+
+    pub(super) fn daily(mut self: Pin<&mut Self>, action: &QString) -> QString {
+        let action = match action.to_string().as_str() {
+            "start" => DailyMove::Start,
+            "next" => DailyMove::Next,
+            _ => DailyMove::Stop,
+        };
+        q(&self.as_mut().core().daily(action))
     }
 
     pub(super) fn exercises_json(&self) -> QString {
