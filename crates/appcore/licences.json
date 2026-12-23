@@ -143,7 +143,7 @@
 {"name": "serde_core", "version": "1.0.229", "license": "MIT OR Apache-2.0"},
 {"name": "serde_derive", "version": "1.0.229", "license": "MIT OR Apache-2.0"},
 {"name": "serde_derive_internals", "version": "0.30.0", "license": "MIT OR Apache-2.0"},
-{"name": "serde_json", "version": "1.0.151", "license": "MIT OR Apache-2.0"},
+{"name": "serde_json", "version": "1.0.157", "license": "MIT OR Apache-2.0"},
 {"name": "serde_repr", "version": "0.1.21", "license": "MIT OR Apache-2.0"},
 {"name": "sha2", "version": "0.11.1", "license": "MIT OR Apache-2.0"},
 {"name": "signal-hook-registry", "version": "1.4.8", "license": "MIT OR Apache-2.0"},
