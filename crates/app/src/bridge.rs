@@ -1504,6 +1504,7 @@ impl qobject::Controller {
                     self.as_mut().set_error_text(QString::default());
                     self.as_mut().set_playing(false);
                     self.as_mut().set_message(q(&text));
+                    self.as_mut().refresh_latency_note();
                 }
                 // The input's state shows it (LH-EIN-15).
                 UiEvent::DeviceLost(..) => {
@@ -1525,15 +1526,11 @@ impl qobject::Controller {
                     let playing = self.as_ref().rust().core.is_playing();
                     self.as_mut().set_playing(playing);
                 }
-                UiEvent::Calibrated { latency_ms, text } => {
-                    if let Some(latency) = latency_ms {
-                        self.as_mut().set_latency_ms(latency);
-                    }
+                UiEvent::Calibrated { text, .. } => {
                     self.as_mut().set_calibration_text(q(&text));
                     self.as_mut().set_calibrating(false);
                     self.as_mut().set_cable_measuring(false);
-                    let note = self.as_ref().rust().core.latency_note();
-                    self.as_mut().set_latency_note(q(&note));
+                    self.as_mut().refresh_latency_note();
                 }
                 UiEvent::Llm(event) => self.as_mut().dispatch_llm(event),
             }
