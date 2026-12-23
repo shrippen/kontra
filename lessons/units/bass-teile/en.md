@@ -7,6 +7,11 @@ terms: leersaite
 ::: variant for=e-bass
 ::: parts
 :::
+A bass usually has four **strings**. From the thickest to the thinnest they are E, A, D and G. Pluck a
+string without pressing it down and you hear the [[leersaite|open string]].
+::: variant for=double-bass
+::: figure root=E steps="0 5 10 15" labels="E A D G"
+:::
 ::: variant for=fretted
 - The metal strips on the **neck** are the [[bund|frets]]. Press behind a fret and the note goes up.
 :::
@@ -22,11 +27,6 @@ terms: leersaite
 - In the **scroll** you tune the strings with the tuners.
 - The large **body** sounds by itself; Kontra hears it through a microphone.
 :::
-
-## The strings
-A bass usually has four **strings**. From the thickest to the thinnest they are E, A, D and G. Pluck a
-string without pressing it down and you hear the [[leersaite|open string]].
-::: figure root=E steps="0 5 10 15" labels="E A D G"
 
 ## Holding it
 ::: variant for=e-bass

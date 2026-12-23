@@ -60,7 +60,8 @@ Kirigami.Page {
             ctl.libraryRescan()
         }
     }
-    onOwnFirstChanged: showOwn()
+    // After the view is read: set while it is, the source would leave the old rows.
+    onOwnFirstChanged: Qt.callLater(showOwn)
     function showOwn() {
         if (ownFirst && !chosen && query === "") {
             source = "own"

@@ -64,7 +64,7 @@ ColumnLayout {
     // The bass with its parts named; small enough to leave the page its text.
     Loader {
         Layout.fillWidth: true
-        Layout.maximumWidth: KanteStyle.unit(760)
+        Layout.maximumWidth: KanteStyle.unit(680)
         active: block.kindName === "parts"
         visible: active
         sourceComponent: BassParts {

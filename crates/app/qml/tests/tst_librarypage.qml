@@ -41,6 +41,7 @@ Item {
                 property string recentJson: "[]"
                 property string setlistsJson: "[]"
                 property int libraryRevision: 0
+                property int found: root.own
                 property string trackChoicesJson: "[]"
                 property bool qaRun: true
                 property bool loaded: false
@@ -48,7 +49,9 @@ Item {
                 property string songSearchJson: ""
                 function openFilter() { return "*.zzz *.yyy" }
                 function libraryJson(source, sort, group, query) {
-                    return JSON.stringify({ counts: root.counts, rows: root.empty ? [] : [root.row],
+                    // As in the app, only the revision tells of what a folder scan found.
+                    const rows = root.empty ? [] : source === "own" ? [root.row, root.row] : [root.row]
+                    return JSON.stringify({ counts: Object.assign({}, root.counts, { own: found }), rows: rows,
                                            groups: [] })
                 }
                 property int rescans: 0
@@ -79,16 +82,18 @@ Item {
         // Review #401: a linked folder is read after the page shows; its pieces open the page, too,
         // unless the player has chosen meanwhile.
         function test_ownPiecesFoundLater() {
-            root.own = 0
+            root.empty = false
             const page = createTemporaryObject(windowComponent, root).pageStack.currentItem
             compare(page.source, "all")
             root.own = 2
-            compare(page.source, "own")
-
+            tryCompare(page, "source", "own")
+            tryVerify(function() { return page.view.rows.length === 2 }, 1000, "the rows follow the source")
             root.own = 0
+
             const chosen = createTemporaryObject(windowComponent, root).pageStack.currentItem
             chosen.pick("all")
             root.own = 2
+            wait(50)
             compare(chosen.source, "all")
             root.own = 0
         }
