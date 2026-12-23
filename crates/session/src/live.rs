@@ -944,10 +944,7 @@ pub fn soak(
     );
     practice.set_backing(backing);
     practice.set_speed(speed);
-    practice.set_loop(Some(crate::LoopRange {
-        start_s: 0.0,
-        end_s,
-    }));
+    practice.set_loop(Some(crate::LoopRange::new(0.0, end_s)));
     practice.play();
     let started = std::time::Instant::now();
     while started.elapsed().as_secs_f64() < duration_s {

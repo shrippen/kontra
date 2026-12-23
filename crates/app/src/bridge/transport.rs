@@ -100,6 +100,18 @@ impl qobject::Controller {
         let from = usize::try_from(from).unwrap_or(0);
         let to = usize::try_from(to).unwrap_or(0);
         let changed = self.as_mut().core().set_loop(from, to);
+        self.show_loop(changed);
+    }
+
+    pub(super) fn loop_hardest(mut self: Pin<&mut Self>, from: i32, to: i32) {
+        let from = usize::try_from(from).unwrap_or(0);
+        let to = usize::try_from(to).unwrap_or(0);
+        let changed = self.as_mut().core().loop_hardest(from, to);
+        self.show_loop(changed);
+    }
+
+    /// The page after new bars were looped; `changed` notes stop playing.
+    fn show_loop(mut self: Pin<&mut Self>, changed: bool) {
         if changed {
             self.as_mut().set_playing(false);
             self.as_mut().refresh_arrangement();

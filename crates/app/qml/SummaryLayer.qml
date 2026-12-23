@@ -60,6 +60,11 @@ Item {
                 ctl.loopBars(from, to)
                 close()
             }
+            onPracticeHardest: function(from, to) {
+                ctl.changeMode("workshop")
+                ctl.loopHardest(from, to)
+                close()
+            }
         }
     }
 }

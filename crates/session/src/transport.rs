@@ -10,11 +10,35 @@ const MAX_SPEED: f64 = 2.0;
 /// How long before a start a played note still belongs to it.
 const EARLY_START_S: f64 = 0.25;
 
-/// Section to repeat, in arrangement seconds.
+/// Section to repeat, in arrangement seconds. After its end the music goes on `lead_s` before
+/// its start, unjudged, so the player gets into it (LH-BEW-03):
+///
+/// ```text
+///      lead_s   start_s                end_s
+///   ---|========|######################|---
+///      ^--------------- wrap ----------'
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LoopRange {
     pub start_s: f64,
     pub end_s: f64,
+    pub lead_s: f64,
+}
+
+impl LoopRange {
+    /// Without a lead.
+    pub fn new(start_s: f64, end_s: f64) -> LoopRange {
+        LoopRange {
+            start_s,
+            end_s,
+            lead_s: 0.0,
+        }
+    }
+
+    /// Where each pass after the first begins; never before the piece.
+    pub fn from_s(&self) -> f64 {
+        (self.start_s - self.lead_s).max(0.0)
+    }
 }
 
 /// From `real_s` on, position runs from `position_s` at `rate` (0 = stopped) in loop pass `pass`.
@@ -124,7 +148,7 @@ impl Transport {
             return;
         };
         let (position, _) = self.position_at(real_s);
-        if position < range.start_s || position >= range.end_s {
+        if position < range.from_s() || position >= range.end_s {
             self.seek(real_s, range.start_s);
         }
     }
@@ -164,7 +188,7 @@ impl Transport {
         let last = std::ptr::eq(segment, self.last());
         if let Some(l) = self.looping.filter(|_| last && segment.rate > 0.0) {
             if segment.position_s < l.end_s && position >= l.end_s {
-                let length = l.end_s - l.start_s;
+                let length = l.end_s - l.from_s();
                 let wraps = ((position - l.end_s) / length).floor() + 1.0;
                 let wrapped = position - wraps * length;
                 return (wrapped, segment.pass + wraps as u32);
@@ -203,7 +227,7 @@ impl Transport {
                     wrapped += 1;
                     self.push(Segment {
                         real_s: reach,
-                        position_s: range.start_s,
+                        position_s: range.from_s(),
                         rate: last.rate,
                         pass: last.pass + 1,
                     });
@@ -285,6 +309,7 @@ mod tests {
             Some(LoopRange {
                 start_s: 2.0,
                 end_s: 4.0,
+                lead_s: 0.0,
             }),
         );
         t.play(0.0);

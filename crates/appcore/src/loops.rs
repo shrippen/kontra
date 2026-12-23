@@ -4,7 +4,30 @@ use crate::{clamp_speed, Core, LoopEdge, PracticeLoop, RecentEntry, SECTION_TOLE
 use kontra_session::LoopRange;
 use serde_json::json;
 
+/// What a pass after the first begins with; the first one has the count-in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LoopLead {
+    None,
+    /// The beat before the loop, played but not judged (LH-BEW-03).
+    Beat,
+}
+
+/// A run's section is the loop `range`, as `same_section`.
+pub(crate) fn same_range(section: Option<(f64, f64)>, range: LoopRange) -> bool {
+    section.is_some_and(|(start_s, end_s)| {
+        (start_s - range.start_s).abs() < SECTION_TOLERANCE_S
+            && (end_s - range.end_s).abs() < SECTION_TOLERANCE_S
+    })
+}
+
 impl Core {
+    /// Loops the hardest part of a run (LH-BEW-03): bars `from..=to`, each pass after the first
+    /// one beat early. Any other choice of bars ends that. Returns as `set_loop`.
+    pub fn loop_hardest(&mut self, from: usize, to: usize) -> bool {
+        self.chain = None;
+        self.loop_with(from, to, LoopLead::Beat)
+    }
+
     /// Returns true if the notes changed: the section has another note density (LH-MOD-06).
     pub fn set_loop(&mut self, from: usize, to: usize) -> bool {
         // Bars chosen by hand end the building blocks.
@@ -13,6 +36,11 @@ impl Core {
     }
 
     pub(crate) fn loop_to(&mut self, from: usize, to: usize) -> bool {
+        self.loop_with(from, to, LoopLead::None)
+    }
+
+    fn loop_with(&mut self, from: usize, to: usize, lead: LoopLead) -> bool {
+        self.loop_lead = lead;
         self.looping = Some((from.min(to), from.max(to)));
         let range = self.loop_range();
         if let Some(live) = self.live.as_mut() {
@@ -148,9 +176,19 @@ impl Core {
         let a = self.arrangement()?;
         let first = a.bars.get(from)?;
         let last = a.bars.get(to)?;
+        let start_s = a.tempo.seconds_at(first.start_ticks);
+        let lead_s = match (self.loop_lead, from.checked_sub(1)) {
+            (LoopLead::Beat, Some(before)) => {
+                let signature = a.bars[before].signature;
+                let beat = signature.bar_ticks() / u64::from(signature.numerator.max(1));
+                start_s - a.tempo.seconds_at(first.start_ticks.saturating_sub(beat))
+            }
+            _ => 0.0,
+        };
         Some(LoopRange {
-            start_s: a.tempo.seconds_at(first.start_ticks),
+            start_s,
             end_s: a.tempo.seconds_at(last.end_ticks()),
+            lead_s,
         })
     }
 }

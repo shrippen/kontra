@@ -27,6 +27,9 @@ Item {
             observation: { solid: false, text: "observe.text" }, recalibrateText: ""
         })
         function termJson(topic) { return "" }
+        property var calls: []
+        function changeMode(mode) { calls.push(mode) }
+        function loopHardest(from, to) { calls.push([from, to]) }
         property bool playing: false
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
@@ -75,6 +78,14 @@ Item {
                 }
             }
             return null
+        }
+
+        // LH-BEW-03: the hardest part in the workshop, with its lead.
+        function test_hardestPartOpensTheWorkshop() {
+            tryVerify(function() { return sheet() !== null }, 3000)
+            root.ctl.calls = []
+            sheet().practiceHardest(4, 5)
+            compare(root.ctl.calls, ["workshop", [4, 5]])
         }
 
         function test_loadedSheetKeepsItsPlace() {

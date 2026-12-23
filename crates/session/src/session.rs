@@ -16,6 +16,7 @@ mod double_stop;
 mod ends;
 mod open;
 mod strings;
+mod wrap;
 
 /// Real seconds to wait before declaring a note missed: detected notes arrive up to ~150 ms
 /// after their onset (concept 6.3), plus margin.
@@ -267,7 +268,7 @@ impl Session {
         self.transport.set_loop(real_s, range);
         let (position, pass) = self.transport.position_at(real_s);
         self.cursor_pass = pass;
-        self.cursor_slot = self.first_slot_from(position);
+        self.cursor_slot = self.first_slot_from(position.max(self.range().0));
         self.techniques.rewind(pass, position);
         self.band_streak = 0;
     }
@@ -277,7 +278,7 @@ impl Session {
         self.transport.seek(real_s, position_s);
         let (position, pass) = self.transport.position_at(real_s);
         self.cursor_pass = pass;
-        self.cursor_slot = self.first_slot_from(position);
+        self.cursor_slot = self.first_slot_from(position.max(self.range().0));
         self.techniques.rewind(pass, position);
         self.holding = false;
     }
@@ -303,34 +304,9 @@ impl Session {
         let (mut position, mut pass) = self.transport.position_at(real_s);
         let range = self.range();
         let speed = self.transport.speed();
-        // Just before a loop wraps, a note with nothing to match in this pass is the next pass's
-        // first note played early (QA P2: it was "extra" plus a "missed" first note).
-        if let Some(LoopRange { start_s, end_s }) = self.transport.loop_range() {
-            let window = self.settings.strictness.window_ms() / 1000.0 * speed;
-            let wrapped = start_s - (end_s - position);
-            if end_s - position <= window
-                && !self.matcher.has_candidate(pass, position, window, range)
-                && self.matcher.has_candidate(pass + 1, wrapped, window, range)
-            {
-                position = wrapped;
-                pass += 1;
-            }
-
-            // The mirror case: just after the wrap, the last pass's final note played late. Both
-            // lie in the window; the pitch tells them apart (PR #99 review).
-            let unwrapped = end_s + (position - start_s);
-            if pass > 0
-                && position - start_s <= window
-                && !self
-                    .matcher
-                    .has_pitch(pass, position, window, range, note.midi)
-                && self
-                    .matcher
-                    .has_pitch(pass - 1, unwrapped, window, range, note.midi)
-            {
-                position = unwrapped;
-                pass -= 1;
-            }
+        (position, pass) = self.across_wrap(note, position, pass);
+        if self.in_lead(pass, position) {
+            return;
         }
         // A probe has one pass: playing on past the section is not a second one.
         if matches!(self.mode, Mode::Probe) && pass > 0 {

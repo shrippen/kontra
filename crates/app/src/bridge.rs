@@ -275,6 +275,10 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "loopBars"]
         fn loop_bars(self: Pin<&mut Self>, from: i32, to: i32);
+        /// `loopBars` for the hardest part: from the second pass on it starts a beat early.
+        #[qinvokable]
+        #[cxx_name = "loopHardest"]
+        fn loop_hardest(self: Pin<&mut Self>, from: i32, to: i32);
 
         /// Loops printed bar `bar` (from 1), as the start page's cards name it.
         #[qinvokable]

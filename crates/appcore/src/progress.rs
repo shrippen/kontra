@@ -271,7 +271,7 @@ impl Core {
                 {
                     continue;
                 }
-                let range = LoopRange { start_s, end_s };
+                let range = LoopRange::new(start_s, end_s);
                 let probed = progress.runs.iter().any(|r| {
                     r.mode == PROBE_MODE
                         && r.finished_unix > run.finished_unix

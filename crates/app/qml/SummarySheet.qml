@@ -15,6 +15,7 @@ KanteCard {
 
     signal practiceBar(int bar)
     signal practiceBars(int from, int to)
+    signal practiceHardest(int from, int to)
 
     function open() { visible = true }
     // The keyboard starts in the sheet, on "close" (QA 27.10., P7).
@@ -288,7 +289,7 @@ KanteCard {
             visible: !!bars
             emphasis: nextCard.upcoming ? KanteButton.Emphasis.Normal : KanteButton.Emphasis.Primary
             text: bars ? bars.text : ""
-            onClicked: sheet.practiceBars(bars.from, bars.to)
+            onClicked: sheet.practiceHardest(bars.from, bars.to)
         }
         Flow {
             Layout.fillWidth: true

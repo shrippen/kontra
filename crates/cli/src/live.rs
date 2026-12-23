@@ -199,7 +199,7 @@ fn parse_loop(text: &str, arrangement: &kontra_model::Arrangement) -> Result<Loo
     if end_s <= start_s {
         return Err("loop end must come after its start".into());
     }
-    Ok(LoopRange { start_s, end_s })
+    Ok(LoopRange::new(start_s, end_s))
 }
 
 pub fn tune(a: &TuneArgs) -> CliResult {

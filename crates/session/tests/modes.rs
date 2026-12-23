@@ -134,13 +134,7 @@ fn workshop_with(hits: &[usize], extras: &[DetectedNote], until: f64) -> Vec<Ses
     };
     let mut s = Session::new(riff(), Mode::Workshop(workshop), ScoreSettings::default());
     s.set_speed(0.0, 0.5);
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 4.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(0.0, 4.0)));
     s.play(0.0);
     let pitches = [28.0, 33.0, 38.0, 43.0, 28.0, 33.0, 38.0, 43.0];
     let mut notes = Vec::new();
@@ -168,13 +162,7 @@ fn played_speed_is_the_last_pass_speed() {
     };
     let mut s = Session::new(riff(), Mode::Workshop(workshop), ScoreSettings::default());
     s.set_speed(0.0, 0.5);
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 4.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(0.0, 4.0)));
     s.play(0.0);
     let pitches = [28.0, 33.0, 38.0, 43.0, 28.0, 33.0, 38.0, 43.0];
     let notes: Vec<DetectedNote> = (0..2)
@@ -309,13 +297,7 @@ fn workshop_holds_inside_the_band() {
 #[test]
 fn early_note_at_loop_start_counts_for_the_next_pass() {
     let mut s = Session::new(riff(), Mode::Song, ScoreSettings::default());
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 2.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(0.0, 2.0)));
     s.play(0.0);
     // Pass 0: notes at 0, 0.5, 1, 1.5; pass 1 starts at 2.0 – its first note 20 ms early.
     let notes = [
@@ -345,13 +327,7 @@ fn late_note_at_loop_end_counts_for_its_pass() {
     for mode in [Mode::Song, Mode::Probe] {
         let mut s = Session::new(riff(), mode, ScoreSettings::default());
         // Loop 0–1.52 s: the last note (1.5 s) played 40 ms late lands after the wrap.
-        s.set_loop(
-            0.0,
-            Some(LoopRange {
-                start_s: 0.0,
-                end_s: 1.52,
-            }),
-        );
+        s.set_loop(0.0, Some(LoopRange::new(0.0, 1.52)));
         s.play(0.0);
         let notes = [
             played(0.0, 28.0),
@@ -377,13 +353,7 @@ fn late_note_at_loop_end_counts_for_its_pass() {
 #[test]
 fn notes_after_a_stall_land_in_the_right_pass() {
     let mut s = Session::new(riff(), Mode::Song, ScoreSettings::default());
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 2.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(0.0, 2.0)));
     s.play(0.0);
     // Nothing advanced the clock; three passes worth of notes arrive at once.
     for pass in 0..3 {
@@ -499,13 +469,7 @@ fn run_from(session: &mut Session, notes: &[DetectedNote], from: f64, until: f64
 fn probe_ends_after_one_pass_of_the_loop() {
     // Blind probe (I1): bar 2 once (2.0–4.0 s), then the run is over, not looping again.
     let mut s = Session::new(riff(), Mode::Probe, ScoreSettings::default());
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 2.0,
-            end_s: 4.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(2.0, 4.0)));
     s.play(0.0);
     // The fourth note missed; one played after the end does not count.
     let notes = [
@@ -650,13 +614,7 @@ fn workshop_holds_without_notes_to_judge() {
     call.calls = vec![(0, 8 * TICKS_PER_QUARTER)];
     let mut s = Session::new(call, Mode::Workshop(workshop), ScoreSettings::default());
     s.set_speed(0.0, 0.5);
-    s.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 4.0,
-        }),
-    );
+    s.set_loop(0.0, Some(LoopRange::new(0.0, 4.0)));
     s.play(0.0);
     let events = run(&mut s, &[], 25.0);
     assert!(speed_changes(&events).is_empty(), "{events:?}");
@@ -666,4 +624,50 @@ fn workshop_holds_without_notes_to_judge() {
             .any(|e| matches!(e, SessionEvent::PassComplete { .. })),
         "{events:?}"
     );
+}
+
+/// LH-BEW-03: after its end the loop goes on one beat before its start. What is played in that
+/// beat is no mistake, and the loop's notes stay the only ones judged.
+#[test]
+fn lead_beat_is_played_but_not_judged() {
+    // Notes 4 to 7 (2 to 4 s) with the beat of note 3 before them: a pass after the first
+    // takes 2.5 s.
+    let range = LoopRange {
+        lead_s: 0.5,
+        ..LoopRange::new(2.0, 4.0)
+    };
+    let mut s = Session::new(riff(), Mode::Play, ScoreSettings::default());
+    s.set_loop(0.0, Some(range));
+    s.play(0.0);
+    assert_eq!(s.transport().position_at(2.0), (1.5, 1));
+    assert_eq!(s.transport().position_at(2.5), (2.0, 1));
+
+    let pitches = [28.0, 33.0, 38.0, 43.0];
+    let mut notes = Vec::new();
+    for pass_start in [0.0, 2.5, 5.0] {
+        for (i, midi) in pitches.iter().enumerate() {
+            notes.push(played(pass_start + i as f64 * 0.5, *midi));
+        }
+    }
+    // The beat before pass 2 played along, once right and once wrong.
+    notes.push(played(2.0, 43.0));
+    notes.push(played(4.5, 40.0));
+    // The first note of pass 2 a little early is still its first note.
+    notes[4].onset_s -= 0.04;
+    notes.sort_by(|a, b| a.onset_s.total_cmp(&b.onset_s));
+
+    let events = run(&mut s, &notes, 7.3);
+    let rates: Vec<f64> = events
+        .iter()
+        .filter_map(|e| match e {
+            SessionEvent::PassComplete { hit_rate, .. } => Some(*hit_rate),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(rates, [1.0, 1.0, 1.0]);
+    let judged = events
+        .iter()
+        .filter(|e| matches!(e, SessionEvent::Result(_)))
+        .count();
+    assert_eq!(judged, 12);
 }

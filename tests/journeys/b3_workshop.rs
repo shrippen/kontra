@@ -81,10 +81,7 @@ fn hardest_bar_loops_and_tempo_climbs_to_target() {
     assert_eq!(Core::workshop_band(), (0.8, 0.9));
 
     // Step 3-4: 60 %, clean passes until 100 %, one step at a time, never slower.
-    let range = LoopRange {
-        start_s: 2.0,
-        end_s: 4.0,
-    };
+    let range = LoopRange::new(2.0, 4.0);
     let mut session = Session::new(
         piece("Refrain", &RIFF),
         Mode::Workshop(Default::default()),
@@ -349,6 +346,6 @@ fn the_hardest_part_of_a_run_is_looped() {
     assert_eq!(window["from"], 4, "{window}");
     assert_eq!(window["to"], 5, "{window}");
 
-    core.set_loop(4, 5);
+    core.loop_hardest(4, 5);
     assert_eq!(core.loop_seconds(), (8.0, 12.0));
 }

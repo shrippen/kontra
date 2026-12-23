@@ -231,9 +231,9 @@ Item {
 
             var practised = []
             var take = function(from, to) { practised = [from, to] }
-            sheet.practiceBars.connect(take)
+            sheet.practiceHardest.connect(take)
             button.clicked()
-            sheet.practiceBars.disconnect(take)
+            sheet.practiceHardest.disconnect(take)
             compare(practised, [4, 7])
 
             summary.next = { path: "/x/next.mid", level: "L1", title: "Next" }

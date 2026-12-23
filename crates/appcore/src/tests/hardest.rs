@@ -65,11 +65,21 @@ fn hardest_window_loops_its_bars() {
     let window = window_json(&core, &missing(&core, &[1, 2]));
     let bar = |key: &str| window[key].as_u64().unwrap() as usize;
 
-    core.set_loop(bar("from"), bar("to"));
+    core.loop_hardest(bar("from"), bar("to"));
 
     let a = core.arrangement().unwrap();
     let range = core.loop_range().unwrap();
     assert_eq!(range.start_s, a.tempo.seconds_at(a.bars[1].start_ticks));
     assert_eq!(range.end_s, a.tempo.seconds_at(a.bars[2].end_ticks()));
+
+    // One beat before it, from the second pass on.
+    let beat = a.tempo.seconds_at(kontra_model::TICKS_PER_QUARTER);
+    assert!((range.lead_s - beat).abs() < 1e-9, "{range:?}");
+    // Before the first bar there is none, and bars chosen by hand have none.
+    core.loop_hardest(0, 1);
+    assert_eq!(core.loop_range().unwrap().lead_s, 0.0);
+    core.loop_hardest(1, 2);
+    core.set_loop(1, 2);
+    assert_eq!(core.loop_range().unwrap().lead_s, 0.0);
     let _ = std::fs::remove_dir_all(dir);
 }

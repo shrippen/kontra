@@ -446,7 +446,7 @@ impl<O: Output> Practice<O> {
         // Real time at which this pass would be at position 0.
         let origin = anchor_real - anchor_pos / rate;
         let looping = transport.loop_range();
-        let (start, end) = looping.map_or((0.0, transport.end_s()), |l| (l.start_s, l.end_s));
+        let (start, end) = looping.map_or((0.0, transport.end_s()), |l| (l.from_s(), l.end_s));
         // A probe has one pass: nothing beyond the loop's end (it ends after the last grace).
         let probe = matches!(self.session.mode(), Mode::Probe);
         if probe && pass > 0 {
@@ -630,13 +630,14 @@ impl<O: Output> Practice<O> {
         self.output.stop_backing(at_s);
         self.output
             .play_backing(audio.clone(), at_s, frame_of(position));
-        if let Some(LoopRange { start_s, end_s }) = self.session.transport().loop_range() {
-            let wrap = at_s + (end_s - position) / speed;
+        if let Some(range) = self.session.transport().loop_range() {
+            let wrap = at_s + (range.end_s - position) / speed;
             if matches!(self.session.mode(), Mode::Probe) {
                 self.output.stop_backing(wrap);
                 return;
             }
-            self.output.play_backing(audio, wrap, frame_of(start_s));
+            self.output
+                .play_backing(audio, wrap, frame_of(range.from_s()));
         }
     }
 
@@ -887,10 +888,7 @@ mod tests {
             clock.clone(),
         );
         p.set_speed(2.0);
-        p.set_loop(Some(LoopRange {
-            start_s: 0.0,
-            end_s: 1.0,
-        }));
+        p.set_loop(Some(LoopRange::new(0.0, 1.0)));
         p.play();
         run(&mut p, &clock, 1.2);
         let times: Vec<f64> = p.output().sounds.iter().map(|(t, _)| *t).collect();
@@ -917,10 +915,7 @@ mod tests {
             clock.clone(),
         );
         p.set_speed(2.0);
-        p.set_loop(Some(LoopRange {
-            start_s: 0.0,
-            end_s: 1.0,
-        }));
+        p.set_loop(Some(LoopRange::new(0.0, 1.0)));
         p.play();
         let end = clock.now_s() + 1.5;
         let mut finished_at = None;

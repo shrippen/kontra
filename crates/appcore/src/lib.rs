@@ -34,6 +34,7 @@ mod library_view;
 mod live_course;
 mod llm;
 mod loops;
+use loops::same_range;
 mod mixer;
 mod notation;
 mod origin;
@@ -78,8 +79,8 @@ use kontra_model::Direction;
 use kontra_model::{Arrangement, InputSource, InstrumentKind, Technique, Tuning};
 use kontra_session::{
     import_file, list_devices, Chain, ImportResult, InputChoice, Live, LiveCalibration, LiveEar,
-    LiveError, LiveLoopback, LiveSetup, LiveTuner, LoopRange, Mode, Outcome, PracticeEvent,
-    PracticeOptions, ProgressStore, Run, ScoreSettings, SessionEvent, TechniqueOutcome, Workshop,
+    LiveError, LiveLoopback, LiveSetup, LiveTuner, Mode, Outcome, PracticeEvent, PracticeOptions,
+    ProgressStore, Run, ScoreSettings, SessionEvent, TechniqueOutcome, Workshop,
 };
 use mixer::gains;
 use notation::key_at;
@@ -264,6 +265,7 @@ pub struct Core {
     input_since: Option<std::time::Instant>,
     speed: f64,
     looping: Option<(usize, usize)>,
+    loop_lead: loops::LoopLead,
     /// Call and response (LH-LRN-19).
     call: call::CallState,
     /// A note for the user from the last `open` (e.g. a five-string bass was chosen).
@@ -404,6 +406,7 @@ impl Core {
             input_since: None,
             speed: 1.0,
             looping: None,
+            loop_lead: loops::LoopLead::None,
             call: call::CallState::default(),
         };
         core.save_after_start(moved_pieces, &damaged);
@@ -1672,14 +1675,6 @@ const SECONDS_PER_DAY: u64 = 24 * 60 * 60;
 
 /// Sections are the same if their ends are this close (seconds).
 const SECTION_TOLERANCE_S: f64 = 0.01;
-
-/// A run's section is the loop `range`, as `same_section`.
-fn same_range(section: Option<(f64, f64)>, range: LoopRange) -> bool {
-    section.is_some_and(|(start_s, end_s)| {
-        (start_s - range.start_s).abs() < SECTION_TOLERANCE_S
-            && (end_s - range.end_s).abs() < SECTION_TOLERANCE_S
-    })
-}
 
 /// True if `bars` names the section `start_s..end_s` (stored times, to the centisecond).
 fn same_section(bars: &SectionBars, start_s: f64, end_s: f64) -> bool {

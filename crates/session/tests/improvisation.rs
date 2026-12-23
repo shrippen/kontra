@@ -133,13 +133,7 @@ fn written_runs_have_no_improvisation() {
 fn silent_open_pass_is_not_clean() {
     use kontra_session::{LoopRange, SessionEvent};
     let mut session = Session::new(open_changes(false), Mode::Song, ScoreSettings::default());
-    session.set_loop(
-        0.0,
-        Some(LoopRange {
-            start_s: 0.0,
-            end_s: 4.0 * QUARTER_S,
-        }),
-    );
+    session.set_loop(0.0, Some(LoopRange::new(0.0, 4.0 * QUARTER_S)));
     session.play(0.0);
     let mut events = Vec::new();
     for step in 0..30 {
