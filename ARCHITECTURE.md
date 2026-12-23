@@ -30,8 +30,9 @@ Every block under `crates/` is one Rust crate.
 | `packaging/`, `scripts/`, `tools/` | Flatpak and Windows package; QA, release and sync scripts; the structure check. |
 
 Decisions behind the structure:
-- Plugins run inside the Kontra process. A crash while loading is remembered and the plugin
-  is off at the next start (LH-EIN-20; owner, 11.11.2026); a crash while playing is not yet (#427).
+- Plugins run inside the Kontra process. After a crash while loading, that plugin is
+  off at the next start; after one while playing, all that ran are, as nothing tells which it was;
+  each says so (LH-EIN-20; owner, 11.11.2026).
 - One instance per plugin slot serves all players, so changing modes reloads nothing.
 - One audio engine across all modes: modes attach to it instead of opening devices. Only cable
   inputs stay open (no permanently open microphone). The loopback measurement opens its own
