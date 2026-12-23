@@ -344,6 +344,7 @@ Nicht im Umfang: Online-Konten, Song-Shop, Multiplayer übers Netz.
 | Testspieler | Nur der Eigentümer (9.10.2026) |
 | GitHub | Mit 1.0 öffentlich (Push-Mirror von Gitea), der Flatpak-Bau läuft dort; der Gitea-Runner hat keine User-Namespaces (10.10.2026) |
 | Demo-Modus „Studio Weber“ | Nach 0.1 (28.10.2026) |
+| Windows in 0.1 | Ja, vollwertig: 0.1 wartet auf die Prüfungen unter Windows (23.12.2026) |
 | Windows-Installer | Inno Setup und portable ZIP, winget später (10.11.2026) |
 | Code-Signierung | Zurückgestellt (10.11.2026). Wege: Azure Trusted Signing, SignPath Foundation, eigenes Zertifikat |
 

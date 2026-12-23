@@ -22,8 +22,8 @@ Audio über cpal. Erkennung, Time-Stretch, Notensatz und Import sind eigene Impl
 Aufbau, Schichten und wohin Neues gehört: `ARCHITECTURE.md`.
 
 ## Konventionen
-- Alles privat; `pub` (auch `pub(crate)`) nur, wo das Design es braucht. Für Kontra generell freigegeben
-  (Eigentümer, 11.10.2026): keine Rückfrage, aber jede neue Schnittstelle im PR nennen.
+- Alles privat; `pub` (auch `pub(crate)`) nur, wo das Design es braucht. Jede neue Schnittstelle im PR nennen
+  und in der nächsten Runde zur Freigabe vorlegen (Eigentümer, 23.12.2026).
 - Rust (stable), cargo fmt, clippy ohne Warnungen. `make check` vor jedem Commit
   (Tests, Erkennungs-Tests gegen `testdata/korpus/`, Token-Prüfung, cargo-deny).
 - Kein `unsafe` außerhalb von `drivers/` und der cxx-qt-Brücke; jedes `unsafe` mit Kommentar, warum es sicher ist.
@@ -172,7 +172,6 @@ is published, so the owner confirms it in words.
 - Kontra-PRs merged Claude selbst, wenn `github / test` grün ist und das Review kein **Wichtig** offen lässt (siehe
   Repository (this project) und den Skill `pr-review`). Kante-PRs ebenso: Claude merged sie selbst nach Review, wenn die CI grün ist und kein **Wichtig**
   offen bleibt (Kantes `agent.md`; Eigentümer, Runde 15, 28.10.2026).
-- Jede neue `pub`-Schnittstelle wird in der nächsten Runde zur Freigabe gelistet.
 - Pläne und Stand stehen in Issues auf Gitea.
 - Hardware: Claude darf das Scarlett nachts allein nutzen (14.11.2026), auch zusammen mit der eingebauten Karte
   (26.11.2026), nie mit einem Kabel vom Ausgang in den Eingang. Vor einer Hörprobe mit „Bass hören“ ein
