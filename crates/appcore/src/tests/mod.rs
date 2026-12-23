@@ -4,6 +4,7 @@ use super::*;
 use kontra_model::Judging;
 use kontra_session::{NoteResult, OutsideNote};
 
+mod breath;
 mod coaching;
 mod exercises;
 mod folder_import;

@@ -281,6 +281,7 @@ fn spec(kind: ExerciseKind, key: u8, bpm: f64) -> ExerciseSpec {
         judging: Judging::PitchAndTime,
         seed: 0,
         length: Length::Normal,
+        breath: None,
     }
 }
 

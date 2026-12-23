@@ -447,6 +447,7 @@ mod tests {
             judging: Judging::PitchAndTime,
             seed: 0,
             length: Length::Normal,
+            breath: None,
         };
         let rendered = render(&spec, style, level);
         (rendered.pass, rendered.drums)
@@ -476,6 +477,7 @@ mod tests {
                         judging: Judging::PitchAndTime,
                         seed: 0,
                         length,
+                        breath: None,
                     };
                     let rendered = render(&spec, style, Level::Medium);
                     (rendered.pass, rendered.drums)
@@ -632,6 +634,7 @@ mod tests {
                     judging: Judging::PitchAndTime,
                     seed,
                     length: Length::Normal,
+                    breath: None,
                 };
                 let rendered = render(&spec, style, Level::Medium);
                 if seed == 0 {
@@ -655,6 +658,7 @@ mod tests {
                     judging: Judging::PitchAndTime,
                     seed: 0,
                     length,
+                    breath: None,
                 };
                 render(&spec, style, Level::Medium).pass.length / BAR
             };
@@ -681,6 +685,7 @@ mod tests {
                         judging: Judging::PitchAndTime,
                         seed,
                         length: Length::Normal,
+                        breath: None,
                     };
                     render(&spec, style, Level::Medium)
                         .pass

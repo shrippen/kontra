@@ -702,11 +702,12 @@ impl Core {
             key,
             bpm,
             judging,
+            breath,
         } = exercise
         else {
             return None;
         };
-        Core::exercise_spec(
+        let spec = Core::exercise_spec(
             kind,
             variant,
             rhythm,
@@ -714,7 +715,11 @@ impl Core {
             f64::from(*bpm),
             judging,
             PieceVariety::default(),
-        )
+        )?;
+        Some(exercise::ExerciseSpec {
+            breath: *breath,
+            ..spec
+        })
     }
 
     fn pages_json(&self, doc: &Doc) -> Vec<Value> {
