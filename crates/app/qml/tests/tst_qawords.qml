@@ -28,6 +28,26 @@ Item {
         property bool clipped: false
         property bool tunerActive: false
         property bool playing: false
+        // The setup's level step.
+        property string inputDevicesJson: "[]"
+        property string inputDevice: ""
+        property bool laptopJack: false
+        property string levelState: "good"
+        property bool suggestLaptop: false
+        property string inputState: "connected"
+        property string inputDetail: "Interface"
+        property bool calibrating: false
+        property string calibrationText: ""
+        property int calibrationBeat: -1
+        property real latencyMs: 0
+        property string instrument: "bass"
+        property int strings: 4
+        property bool fretless: false
+        property string connection: "interface"
+        property string midiPortName: ""
+        property string midiPortsJson: "[]"
+        function refreshDevices() {}
+        function learnJson() { return "{}" }
         function loadedGoal() { return "Ziel" }
         function loadedGoalTopic() { return "goal.timing" }
         function termJson(topic) { return JSON.stringify({ id: "x", title: topic, text: "text" }) }
@@ -43,6 +63,8 @@ Item {
     Component { id: practice; PracticePage { width: 1100; height: 800 } }
     Component { id: tuner; TunerPage { width: 1100; height: 800 } }
     Component { id: songMap; SongMap { width: 800 } }
+    Component { id: setup; SetupPage { width: root.width; height: root.height } }
+    Component { id: sizedTuner; TunerPage { width: root.width; height: root.height } }
 
     TestCase {
         name: "QaWords"
@@ -77,6 +99,53 @@ Item {
             const found = tip(createTemporaryObject(tuner, root), "tuner.cents")
             verify(found, "no \"?\" at the tuner")
             verify(found.visible)
+        }
+
+        // The "?" stands right of the cents text, at its height, and covers neither it nor the hint.
+        function besideCents(page) {
+            waitForRendering(page)
+            wait(50)
+            const tip = find(page, function(i) { return i.topic === "tuner.cents" })
+            const gauge = tip.parent
+            const cents = findChild(gauge, "centsText")
+            verify(cents, "no cents text")
+            const at = function(item) { return item.mapToItem(gauge, 0, 0, item.width, item.height) }
+            const mark = at(tip)
+            const value = at(cents)
+            const off = mark.y + mark.height / 2 - value.y - value.height / 2
+            verify(Math.abs(off) <= 2, "off the cents text by " + off + " px")
+            verify(mark.x >= value.x + value.width, "over the cents text or left of it")
+            const hint = Array.from(cents.parent.children).pop()
+            const line = at(hint)
+            verify(mark.x >= line.x + line.width || mark.y >= line.y + line.height
+                   || mark.y + mark.height <= line.y, "over the hint")
+            verify(mark.x >= 0 && mark.y >= 0 && mark.x + mark.width <= gauge.width
+                   && mark.y + mark.height <= gauge.height, "outside the gauge")
+        }
+
+        function sizes() {
+            return [[480, 660], [1366, 800], [1100, 1300], [480, 560], [480, 640]].map(function(s) {
+                return { tag: s[0] + "x" + s[1], width: s[0], height: s[1] }
+            })
+        }
+
+        function resize(row) {
+            root.width = row.width
+            root.height = row.height
+        }
+
+        function test_centsTipOnTheTuner_data() { return sizes() }
+        function test_centsTipOnTheTuner(row) {
+            resize(row)
+            besideCents(createTemporaryObject(sizedTuner, root))
+        }
+
+        function test_centsTipInTheSetup_data() { return sizes() }
+        function test_centsTipInTheSetup(row) {
+            resize(row)
+            const page = createTemporaryObject(setup, root)
+            page.step = page.steps.indexOf("level")
+            besideCents(page)
         }
 
         // Under the map in words; a screen reader hears it once, as the map's description.

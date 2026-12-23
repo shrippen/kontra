@@ -196,13 +196,7 @@ Kirigami.Page {
                     : texts.t("tuner.ok") + (!page.guided && page.ringing !== "" ? " · " + texts.t("tuner.string", { name: page.ringing }) : "")
                 inTuneText: texts.t("tuner.ok")
                 accessibleName: texts.t("tuner.name")
-                // What the "ct" under the needle means, beside it.
-                TermTip {
-                    topic: "tuner.cents"
-                    x: parent.cx + KanteStyle.unit(48)
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: KanteStyle.unit(18)
-                }
+                CentsTip {}
             }
 
             ColumnLayout {

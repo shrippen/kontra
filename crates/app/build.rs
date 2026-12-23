@@ -52,6 +52,7 @@ const PAGES: &[&str] = &[
     "qml/ReviewPage.qml",
     "qml/TermTip.qml",
     "qml/GoalLine.qml",
+    "qml/CentsTip.qml",
     "qml/GlossaryReturn.qml",
     "qml/PieceOpener.qml",
     "qml/NoteBar.qml",
