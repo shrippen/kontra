@@ -998,7 +998,7 @@ impl Core {
         self.loaded.as_ref().map(|l| &l.arrangement)
     }
 
-    /// Title of the loaded piece: a bundled exercise in the UI's language, else as in the file.
+    /// Title of the loaded piece: as the library shows it.
     pub fn loaded_title(&self) -> String {
         self.loaded_path()
             .and_then(|p| self.plan_title(p))

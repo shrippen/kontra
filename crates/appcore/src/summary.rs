@@ -689,7 +689,7 @@ pub(crate) fn hardest_notes(notes: &[serde_json::Value]) -> Vec<serde_json::Valu
         let measured = match u8::try_from(severity) {
             Ok(SEVERITY_OFF_PITCH) => "cents",
             Ok(SEVERITY_OFF_TIME) => "offsetMs",
-            // Missed and wrong notes have no deviation to rank by.
+            // Missed or wrong: how early or late does not matter any more.
             _ => return (severity, 0.0),
         };
         (severity, n[measured].as_f64().map_or(0.0, f64::abs))

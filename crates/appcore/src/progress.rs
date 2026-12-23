@@ -311,7 +311,7 @@ impl Core {
     }
 
     /// A piece's title for progress and report: a bundled exercise in the UI's language (the
-    /// stored `title` is the German progress key), else as stored.
+    /// stored `title` is the German progress key), else as the library shows it.
     pub(crate) fn song_title(&self, song_id: &str, title: &str) -> String {
         self.library
             .recent

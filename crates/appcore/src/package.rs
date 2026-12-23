@@ -14,7 +14,7 @@ use kontra_session::{
 use std::path::{Path, PathBuf};
 
 const EXTENSION: &str = "kontra";
-const UNPACK_DIR: &str = "packages";
+pub(crate) const UNPACK_DIR: &str = "packages";
 
 const BYTES_PER_MB: u64 = 1_000_000;
 

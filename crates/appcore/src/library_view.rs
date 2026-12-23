@@ -178,6 +178,11 @@ impl Row {
     }
 }
 
+/// `text` as a keyboard writes it, in small letters: "In B♭" → "in bb", "F♯" → "f#".
+fn typed(text: &str) -> String {
+    text.to_lowercase().replace('♭', "b").replace('♯', "#")
+}
+
 impl Core {
     /// The page's data: `{"rows": […], "groups": [{"key", "title", "count"}], "counts": {…}}`.
     /// `source`, `sort` ("title:desc") and `group` are keys (an unknown one means "all", title
@@ -190,7 +195,7 @@ impl Core {
         let all = self.library_rows();
         let counts = self.library_counts(&all);
 
-        let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+        let words: Vec<String> = query.split_whitespace().map(typed).collect();
         let mut rows: Vec<Row> = all
             .into_iter()
             .filter(|r| self.in_source(r, &source) && r.matches(&words))
@@ -360,7 +365,7 @@ impl Core {
             .copied()
             .unwrap_or_default();
         Row {
-            title_key: meta.title.to_lowercase(),
+            title_key: typed(&meta.title),
             title: meta.title.clone(),
             artist: meta.artist.clone(),
             bpm: meta.bpm,
@@ -379,7 +384,7 @@ impl Core {
     ) -> Row {
         let title = self.library_title(entry);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
             title,
             artist: entry.artist.clone(),
             tags: entry.tags.clone(),
@@ -415,7 +420,7 @@ impl Core {
             .flatten()
             .unwrap_or(stem);
         Row {
-            title_key: title.to_lowercase(),
+            title_key: typed(&title),
             title,
             artist: String::new(),
             tags: Vec::new(),

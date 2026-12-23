@@ -357,6 +357,45 @@ fn generated_titles_spell_the_key_for_the_window() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Review #403: nobody types "♭", so the search takes the key as a keyboard writes it.
+#[test]
+fn search_finds_a_key_typed_with_ascii_signs() {
+    let dir = temp_dir("search-key");
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.update_settings(|s| s.language = Some("en".into()));
+    for (key, typed) in [(10, "Bb"), (6, "F#")] {
+        let spec = Core::exercise_spec("scale", "major", "", key, 60.0, "", Default::default());
+        let path = core.generate_exercise(&spec.unwrap()).unwrap();
+        core.open(&path).unwrap();
+        for query in [typed.to_string(), typed.replace('b', "♭").replace('#', "♯")] {
+            let found: serde_json::Value =
+                serde_json::from_str(&core.library_json("all", "title:asc", "none", &query))
+                    .unwrap();
+            let made = |row: &serde_json::Value| {
+                row["title"].as_str().unwrap().starts_with("Dur-Tonleiter")
+            };
+            let rows = found["rows"].as_array().unwrap();
+            assert!(rows.iter().any(made), "{query}: {found}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A generated exercise shared as a package lies elsewhere; the player's own titles stay.
+#[test]
+fn shared_exercise_spells_its_key_too() {
+    let dir = temp_dir("printed-shared");
+    let core = Core::new(&dir, QaOptions::default());
+    let shared = dir.join("packages").join("Scale").join("scale.mid");
+    let shown = |path: &Path, title: &str| core.printed_title(path, title);
+
+    let generated = "Dur-Tonleiter in Bbm (60 BPM)";
+    assert!(!shown(&shared, generated).contains("Bb"));
+    assert_eq!(shown(&shared, "Walk in Bb (Live)"), "Walk in Bb (Live)");
+    assert_eq!(shown(Path::new("/music/a.mid"), generated), generated);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// QA M14: a chord's root counts in any octave, so its answer names none ("E1 Moll").
 #[test]
 fn chord_answer_names_no_octave() {
