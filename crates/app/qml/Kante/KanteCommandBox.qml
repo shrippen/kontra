@@ -33,7 +33,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: KanteStyle.unit(12)
         spacing: KanteStyle.unit(8)
-        Text {
+        KanteText {
             Layout.fillWidth: true
             text: box.text
             color: KanteStyle.focusColor

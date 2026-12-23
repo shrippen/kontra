@@ -190,7 +190,7 @@ T.Control {
                 y: wheel.upright ? (wheel.height - height) / 2 + off * wheel.stepSize : 0
                 opacity: Math.max(0.25, 1 - Math.abs(off) * 0.3)
 
-                Text {
+                KanteText {
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - KanteStyle.unit(8))
                     text: option.modelData

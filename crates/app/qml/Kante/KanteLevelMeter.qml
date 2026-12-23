@@ -5,11 +5,16 @@ import "."
  * Input level (Kante 1.23, for Kontra): RMS as a bar, the peak as a tick, on a scale of
  * −rangeDb..0 dBFS with three zones: too quiet, good, too loud. The zone the peak is in
  * is named in words (its label bold and underlined), so it never hangs on colour; `clipped` lights the clip box with its word and a cross.
+ * The bar is not what counts: a tooltip on hover says so, and `showLegend` (1.87) puts a key for
+ * bar and tick under the zones.
  *
  *   peakDb, rmsDb   levels in dBFS (≤ 0; below −rangeDb is silence)
  *   clipped         the input clipped (the app holds it for a while)
  *   rangeDb         scale depth (default 60)
  *   quietDb, loudDb zone limits for the peak (default −36 and −6)
+ *   showLegend      the key under the meter (default false, it adds height): averageText for
+ *                   the bar, peakMarkText for the tick
+ *   hintText        the tooltip
  */
 Item {
     id: meter
@@ -26,6 +31,10 @@ Item {
     property string loudText: qsTr("too loud")
     property string clipText: qsTr("Clipping")
     property string accessibleName: qsTr("Input level")
+    property bool showLegend: false
+    property string averageText: qsTr("Average")
+    property string peakMarkText: qsTr("Peak, this counts")
+    property string hintText: qsTr("The bar shows the average, the line the peak; the peak counts.")
 
     /** "quiet", "good", "loud" or "clip". */
     readonly property string zone: clipped ? "clip" : peakDb > loudDb ? "loud" : peakDb < quietDb ? "quiet" : "good"
@@ -41,10 +50,18 @@ Item {
 
     implicitWidth: KanteStyle.unit(420)
     implicitHeight: head.height + trackHeight + zones.height + KanteStyle.unit(12)
+                    + (showLegend ? legend.height + KanteStyle.unit(6) : 0)
 
     Accessible.role: Accessible.ProgressBar
     Accessible.name: accessibleName
-    Accessible.description: peakText + ", " + zoneText
+    // The zone follows the peak, not the bar; clipping is no zone of the peak's level.
+    Accessible.description: zone === "clip" ? peakText + ", " + zoneText
+                            : qsTr("%1, %2 by the peak").arg(peakText).arg(zoneText)
+
+    KanteHoverTip {
+        objectName: "levelTip"
+        text: meter.hintText
+    }
 
     TextMetrics {
         id: clipMetrics
@@ -56,14 +73,14 @@ Item {
         id: head
         width: meter.width
         height: Math.max(titleText.height, valueText.height)
-        Text {
+        KanteText {
             id: titleText
             text: KanteStyle.caps(meter.title, font)
             Accessible.name: meter.title
             color: KanteStyle.mutedTextColor
             font: KanteStyle.labelFont()
         }
-        Text {
+        KanteText {
             id: valueText
             anchors.right: parent.right
             objectName: "levelValue"
@@ -134,7 +151,7 @@ Item {
                 noteState: "wrong"
                 color: KanteStyle.onStateColor
             }
-            Text {
+            KanteText {
                 text: KanteStyle.caps(meter.clipText, font)
                 Accessible.name: meter.clipText
                 color: meter.clipped ? KanteStyle.onStateColor : KanteStyle.disabledTextColor
@@ -146,6 +163,7 @@ Item {
     // Zone labels under the track; the zone of the peak bold and underlined.
     Item {
         id: zones
+        objectName: "levelZones"
         y: track.y + track.height + KanteStyle.unit(6)
         width: meter.trackWidth
         height: zoneMetrics.height + KanteStyle.unit(4)
@@ -162,7 +180,7 @@ Item {
                 x: meter.xOf(modelData.from)
                 width: meter.xOf(modelData.to) - x
                 height: zones.height
-                Text {
+                KanteText {
                     id: zl
                     // Centred on the zone, kept inside the track (the loud zone is narrow).
                     x: Math.max(-parent.x, Math.min(meter.trackWidth - parent.x - width, (parent.width - width) / 2))
@@ -184,5 +202,18 @@ Item {
                 }
             }
         }
+    }
+
+    // Key to the two marks of the track, over the full width.
+    KanteLegend {
+        id: legend
+        objectName: "levelLegend"
+        visible: meter.showLegend
+        y: zones.y + zones.height + KanteStyle.unit(6)
+        width: meter.width
+        model: [
+            { color: KanteStyle.focusColor, text: meter.averageText, marker: "bar" },
+            { color: KanteStyle.strongTextColor, text: meter.peakMarkText, marker: "tick" }
+        ]
     }
 }

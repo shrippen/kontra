@@ -795,7 +795,7 @@ Item {
                     Rectangle { width: parent.width; height: volta.stroke; color: KanteStyle.textColor }
                     Rectangle { visible: volta.modelData.left; width: volta.stroke; height: volta.hook; color: KanteStyle.textColor }
                     Rectangle { visible: volta.modelData.right; x: parent.width - width; width: volta.stroke; height: volta.hook; color: KanteStyle.textColor }
-                    Text {
+                    KanteText {
                         visible: text !== ""
                         x: staff.ls * 0.35
                         y: volta.stroke + staff.ls * 0.05
@@ -832,7 +832,7 @@ Item {
                     readonly property bool line: modelData.sys !== undefined
                     Repeater {
                         model: hd.line ? staff.strings : 0
-                        delegate: Text {
+                        delegate: KanteText {
                             required property int index
                             objectName: "stringName"
                             x: KanteStyle.unit(2)
@@ -849,7 +849,7 @@ Item {
                         spacing: -staff.ls * 0.25
                         Repeater {
                             model: ["T", "A", "B"]
-                            delegate: Text {
+                            delegate: KanteText {
                                 required property string modelData
                                 text: modelData
                                 color: KanteStyle.strongTextColor
@@ -859,7 +859,7 @@ Item {
                             }
                         }
                     }
-                    Text {
+                    KanteText {
                         objectName: "barNumber"
                         visible: !hd.line
                         x: hd.line ? 0 : hd.modelData.x + KanteStyle.unit(2)
@@ -884,7 +884,7 @@ Item {
                     // In the loop the ground carries the loop tint (1.35).
                     color: current ? "transparent"
                          : staff.inLoop(modelData.time) ? Qt.tint(staff.groundColor, KanteStyle.tintHighlightColor) : staff.groundColor
-                    Text {
+                    KanteText {
                         id: fret
                         anchors.centerIn: parent
                         text: parent.modelData.text
@@ -918,7 +918,7 @@ Item {
                         active: fretBox.modelData.label !== ""
                         anchors.bottom: parent.top
                         anchors.horizontalCenter: parent.horizontalCenter
-                        sourceComponent: Text {
+                        sourceComponent: KanteText {
                             text: fretBox.modelData.label
                             color: KanteStyle.mutedTextColor
                             font.family: nameMetrics.font.family
@@ -971,7 +971,7 @@ Item {
 
             Repeater {
                 model: line.lay.flags
-                delegate: Text {
+                delegate: KanteText {
                     required property var modelData
                     x: modelData.x
                     y: modelData.y - baselineOffset

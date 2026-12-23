@@ -120,7 +120,7 @@ FocusScope {
                         iconSource: item.iconName
                         color: item.ink
                     }
-                    Text {
+                    KanteText {
                         visible: String(item.modelData).length > 0
                         text: KanteStyle.caps(item.modelData, font)
                         Accessible.name: item.modelData
@@ -138,7 +138,7 @@ FocusScope {
                     opacity: content.opacity
                 }
                 HoverHandler { id: hover }
-                QQC2.ToolTip.text: item.tip
+                QQC2.ToolTip.text: KanteStyle.tipText(item.tip)
                 QQC2.ToolTip.visible: hover.hovered && item.tip.length > 0
                 QQC2.ToolTip.delay: 500
                 // Click and accessibility on a child: a disabled item reports the disabled

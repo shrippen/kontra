@@ -76,7 +76,7 @@ Item {
     // Hour heads.
     Repeater {
         model: Math.floor(timeline.range / timeline.tickStep) + 1
-        delegate: Text {
+        delegate: KanteText {
             required property int index
             readonly property real hours: timeline.spanFrom + index * timeline.tickStep
             x: Math.min(timeline.gutter + timeline.trackWidth - width, Math.max(timeline.gutter, timeline.xOf(hours) - width / 2))
@@ -99,7 +99,7 @@ Item {
             width: timeline.width
             height: timeline.rowHeight
 
-            Text {
+            KanteText {
                 width: timeline.gutter - KanteStyle.unit(6)
                 height: parent.height
                 verticalAlignment: Text.AlignVCenter
@@ -115,7 +115,7 @@ Item {
                 border.width: parent.isToday ? 1 : 0
                 border.color: KanteStyle.tint(KanteStyle.accentColor, 0.6)
             }
-            Text {
+            KanteText {
                 visible: timeline.totals
                 x: timeline.width - width
                 height: parent.height
@@ -231,13 +231,13 @@ Item {
                     color: box.entry && box.entry.color !== undefined && box.entry.color !== ""
                            ? box.entry.color : KanteStyle.entityFallbackColor
                 }
-                Text {
+                KanteText {
                     text: box.entry ? (box.entry.title || "") : ""
                     color: KanteStyle.strongTextColor
                     font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
                 }
             }
-            Text {
+            KanteText {
                 text: box.entry
                       ? timeline.hoursText(box.entry.start) + "–" + timeline.hoursText(box.entry.end)
                         + "  " + timeline.hoursText(Math.max(0, box.entry.end - box.entry.start))

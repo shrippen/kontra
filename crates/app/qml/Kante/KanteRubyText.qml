@@ -210,7 +210,7 @@ Flow {
             implicitHeight: readingText.implicitHeight + baseText.implicitHeight
             width: implicitWidth
             height: implicitHeight
-            Text {
+            KanteText {
                 id: readingText
                 // Always laid out, so every line keeps the same height in every density.
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -220,7 +220,7 @@ Flow {
                 color: ruby.readingColor
                 Accessible.ignored: true
             }
-            Text {
+            KanteText {
                 id: baseText
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: readingText.implicitHeight

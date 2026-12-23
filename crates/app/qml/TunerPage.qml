@@ -179,7 +179,7 @@ Kirigami.Page {
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            columns: page.height < KanteStyle.unit(560) ? 2 : 1
+            columns: page.height < KanteStyle.unit(660) ? 2 : 1
             columnSpacing: KanteStyle.unit(16)
             KanteTunerGauge {
                 Layout.fillWidth: true
@@ -213,6 +213,8 @@ Kirigami.Page {
                     clipText: texts.t("level.clip")
                     title: texts.t("level.title")
                     accessibleName: texts.t("level.name")
+                    // Lower, the key pushes level and advice off the page; the tool tip still says it.
+                    showLegend: page.height >= KanteStyle.unit(460)
                 }
                 LevelAdvice {
                     Layout.fillWidth: true

@@ -218,7 +218,7 @@ FocusScope {
         color: selected ? KanteStyle.selectionColor : (cellHover.hovered ? KanteStyle.tint1Color : KanteStyle.cardColor)
         border.width: selected ? 2 : 0
         border.color: KanteStyle.focusColor
-        Text {
+        KanteText {
             anchors.centerIn: parent
             text: cell.label
             color: cell.selected ? KanteStyle.strongTextColor : KanteStyle.textColor
@@ -276,7 +276,7 @@ FocusScope {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        QQC2.Label {
+                        KanteLabel {
                             Layout.fillWidth: true
                             text: root.hourText
                             color: KanteStyle.mutedTextColor
@@ -314,7 +314,7 @@ FocusScope {
                             }
                         }
                     }
-                    QQC2.Label {
+                    KanteLabel {
                         Layout.topMargin: KanteStyle.unit(4)
                         text: root.minuteText
                         color: KanteStyle.mutedTextColor

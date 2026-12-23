@@ -55,7 +55,7 @@ Item {
     Accessible.focusable: true
     Accessible.onPressAction: grip.toggled()
 
-    QQC2.ToolTip.text: expanded ? collapseText : expandText
+    QQC2.ToolTip.text: KanteStyle.tipText(expanded ? collapseText : expandText)
     QQC2.ToolTip.visible: hover.hovered
     QQC2.ToolTip.delay: Qt.styleHints.mousePressAndHoldInterval
 

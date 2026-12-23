@@ -556,7 +556,7 @@ Item {
 
     // ── Drawing ─────────────────────────────────────────────────────────
 
-    Text {
+    KanteText {
         id: captionProbe
         visible: false
         text: "0"
@@ -604,7 +604,7 @@ Item {
     // Tick labels and captions.
     Repeater {
         model: chart.xTickItems
-        delegate: Text {
+        delegate: KanteText {
             required property var modelData
             objectName: "kanteScatterXTick"
             x: Math.max(0, Math.min(chart.width - width, chart.xOf(modelData.value) - width / 2))
@@ -616,7 +616,7 @@ Item {
     }
     Repeater {
         model: chart.yTickItems
-        delegate: Text {
+        delegate: KanteText {
             required property var modelData
             objectName: "kanteScatterYTick"
             x: chart.padLeft - width - KanteStyle.unit(6)
@@ -626,7 +626,7 @@ Item {
             font: captionProbe.font
         }
     }
-    Text {
+    KanteText {
         visible: text !== ""
         x: 0
         y: 0
@@ -634,7 +634,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: text !== ""
         x: chart.padLeft + (chart.plotWidth - width) / 2
         y: chart.padTop + chart.plotHeight + chart.captionHeight + KanteStyle.unit(8)
@@ -728,7 +728,7 @@ Item {
         x: shown ? chart.xOf(spot.x) - size / 2 : 0
         y: shown ? chart.yOf(spot.y) - size / 2 : 0
 
-        QQC2.ToolTip.text: shown ? chart.tipOf(chart.shownIndex) : ""
+        QQC2.ToolTip.text: KanteStyle.tipText(shown ? chart.tipOf(chart.shownIndex) : "")
         QQC2.ToolTip.visible: shown
         QQC2.ToolTip.delay: chart.hoverIndex >= 0 ? 300 : 0
 

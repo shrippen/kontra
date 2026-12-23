@@ -332,7 +332,7 @@ FocusScope {
                     height: KanteStyle.unit(6)
                     color: KanteStyle.mutedTextColor
                 }
-                QQC2.Label {
+                KanteLabel {
                     x: KanteStyle.unit(3)
                     width: Math.max(0, root.tickStep * root.pixelsPerSecond - KanteStyle.unit(3))
                     text: root._clock(parent.secs)
@@ -386,11 +386,11 @@ FocusScope {
                     focusPolicy: Qt.TabFocus
                     text: (row.shown ? root.hideText : root.showText) + ": " + row.modelData.name
                     QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.text: KanteStyle.tipText(text)
                     Accessible.name: text
                     onClicked: root.toggleShown(row.index)
                 }
-                QQC2.Label {
+                KanteLabel {
                     width: parent.width - toggle.width - parent.spacing
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.name
@@ -425,7 +425,7 @@ FocusScope {
                         border.width: picked ? KanteStyle.unit(3) : 0
                         border.color: KanteStyle.focusColor
 
-                        QQC2.Label {
+                        KanteLabel {
                             anchors.fill: parent
                             anchors.leftMargin: KanteStyle.unit(5)
                             anchors.rightMargin: KanteStyle.unit(3)
@@ -567,7 +567,7 @@ FocusScope {
             text: {
                 const track = root.hovered ? root.tracks[root.hovered.track] : null
                 const mark = track && track.markers ? track.markers[root.hovered.index] : null
-                return mark && mark.text ? mark.text : ""
+                return mark && mark.text ? KanteStyle.tipText(mark.text) : ""
             }
         }
     }
@@ -594,7 +594,7 @@ FocusScope {
             border.width: KanteStyle.borderWidth
             border.color: KanteStyle.accentColor
 
-            QQC2.Label {
+            KanteLabel {
                 id: stamp
                 objectName: "dragText"
                 anchors.centerIn: parent

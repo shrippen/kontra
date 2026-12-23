@@ -547,7 +547,7 @@ FocusScope {
                 transformOrigin: Item.TopLeft
                 opacity: alpha
 
-                Text {
+                KanteText {
                     x: (spot.topLeft ? spot.gap / spot.k : 0) - (spot.center ? implicitWidth / 2 : 0)
                     y: (spot.topLeft ? spot.gap / spot.k + spot.dp / 2 : -spot.rows * spot.lineH / 2) - spot.lineH / 2 - spot.dp * root._baselineEm
                     text: spot.text

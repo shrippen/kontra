@@ -185,7 +185,7 @@ Item {
                 y: -height / 2
                 color: board.stringColor(parent.index)
             }
-            Text {
+            KanteText {
                 x: board.leftHanded ? board.width - width - KanteStyle.unit(4) : KanteStyle.unit(4)
                 y: -height / 2
                 text: board.nameOf(parent.index)
@@ -198,7 +198,7 @@ Item {
     // Fret numbers under the inlay frets (and the first fret of a position).
     Repeater {
         model: board.fretNumbers ? board.frets : 0
-        delegate: Text {
+        delegate: KanteText {
             required property int index
             readonly property int n: board.firstFret + index + 1
             visible: board.inlays.indexOf(n) >= 0 || (board.firstFret > 0 && index === 0)
@@ -245,7 +245,7 @@ Item {
                 border.width: mk.role === "next" ? Math.max(2, Math.round(mk.size * 0.14)) : 0
                 border.color: mk.tone
             }
-            Text {
+            KanteText {
                 anchors.centerIn: parent
                 text: mk.modelData.label !== undefined ? mk.modelData.label : ""
                 color: mk.role === "next" ? KanteStyle.textColor : KanteStyle.inkOn(mk.tone)

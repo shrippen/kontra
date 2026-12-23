@@ -260,7 +260,7 @@ FocusScope {
                 Accessible.selected: strip.selected(index)
                 Accessible.focused: current && strip.activeFocus
 
-                QQC2.ToolTip.text: strip.tipOf(index)
+                QQC2.ToolTip.text: KanteStyle.tipText(strip.tipOf(index))
                 QQC2.ToolTip.visible: hover.hovered || (current && strip.activeFocus)
                 QQC2.ToolTip.delay: hover.hovered ? 300 : 0
 
@@ -324,7 +324,7 @@ FocusScope {
                     border.color: KanteStyle.focusColor
                 }
 
-                Text {
+                KanteText {
                     visible: bar.index === 0 || (bar.index + 1) % strip.labelEvery === 0
                     y: strip.barHeight + KanteStyle.unit(4)
                     anchors.horizontalCenter: parent.horizontalCenter

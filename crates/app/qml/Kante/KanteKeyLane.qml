@@ -266,7 +266,7 @@ Item {
                     y: -Math.round(t * lane.pps)
                     width: plot.width
                     Rectangle { width: parent.width; height: 1; color: KanteStyle.frameColor }
-                    Text {
+                    KanteText {
                         visible: lane.barNumbers
                         x: KanteStyle.unit(3)
                         y: -height
@@ -395,7 +395,7 @@ Item {
                                         }
                                     }
                                 }
-                                Text {
+                                KanteText {
                                     id: nameText
                                     visible: lane.names && implicitWidth <= lane.head
                                     anchors.centerIn: headBox

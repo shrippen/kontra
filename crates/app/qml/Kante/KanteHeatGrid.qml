@@ -747,7 +747,7 @@ FocusScope {
         id: smallMetrics
         font: KanteStyle.smallFont
     }
-    Text {
+    KanteText {
         id: rowTitleProbe
         visible: false
         text: KanteStyle.caps(grid.rowTitle, font)
@@ -767,7 +767,7 @@ FocusScope {
                 width: grid.labelWidth + grid.ringRoom
                 height: 1
             }
-            Text {
+            KanteText {
                 text: KanteStyle.caps(grid.columnTitle, font)
                 color: KanteStyle.mutedTextColor
                 font: KanteStyle.labelFont()
@@ -784,7 +784,7 @@ FocusScope {
                 Item {
                     width: grid.labelWidth
                     height: grid.headerHeight
-                    Text {
+                    KanteText {
                         objectName: "kanteHeatRowTitle"
                         width: parent.width
                         y: grid.headerBaseline - titleMetrics.ascent
@@ -797,7 +797,7 @@ FocusScope {
                 }
                 Repeater {
                     model: grid.rowCount
-                    delegate: Text {
+                    delegate: KanteText {
                         id: rowLabel
                         required property int index
                         objectName: "kanteHeatRowLabel"
@@ -814,7 +814,7 @@ FocusScope {
                         HoverHandler {
                             id: rowHover
                         }
-                        QQC2.ToolTip.text: grid.rowName(index)
+                        QQC2.ToolTip.text: KanteStyle.tipText(grid.rowName(index))
                         QQC2.ToolTip.visible: rowHover.hovered && truncated
                         QQC2.ToolTip.delay: 300
                     }
@@ -879,7 +879,7 @@ FocusScope {
                                     width: grid.cellWidth
                                     height: grid.headerHeight
 
-                                    Text {
+                                    KanteText {
                                         id: columnLabel
                                         objectName: "kanteHeatColumnLabel"
                                         readonly property real length: grid.columnLabelsVertical ? grid.columnLabelLength : grid.cellWidth
@@ -903,7 +903,7 @@ FocusScope {
                                     HoverHandler {
                                         id: columnHover
                                     }
-                                    QQC2.ToolTip.text: tip
+                                    QQC2.ToolTip.text: KanteStyle.tipText(tip)
                                     QQC2.ToolTip.visible: columnHover.hovered && tip !== ""
                                     QQC2.ToolTip.delay: 300
                                 }
@@ -960,7 +960,7 @@ FocusScope {
                                 y: grid._cellY(Math.max(0, row))
                                 width: grid.cellWidth
                                 height: grid.cellSide
-                                QQC2.ToolTip.text: grid.tipOf(row, column)
+                                QQC2.ToolTip.text: KanteStyle.tipText(grid.tipOf(row, column))
                                 // The focused cell shows its own tooltip.
                                 QQC2.ToolTip.visible: grid.focusable(row, column)
                                     && !(cursor.activeFocus && row === grid.currentRow && column === grid.currentColumn)
@@ -986,7 +986,7 @@ FocusScope {
                                 Accessible.focused: activeFocus
                                 Accessible.ignored: !shown
 
-                                QQC2.ToolTip.text: grid.tipOf(grid.currentRow, grid.currentColumn)
+                                QQC2.ToolTip.text: KanteStyle.tipText(grid.tipOf(grid.currentRow, grid.currentColumn))
                                 QQC2.ToolTip.visible: shown && activeFocus
                                 QQC2.ToolTip.delay: 0
 
@@ -1072,7 +1072,7 @@ FocusScope {
             spacing: KanteStyle.unit(12)
             topPadding: KanteStyle.unit(4)
 
-            Text {
+            KanteText {
                 id: legendTitleText
                 visible: grid.legendTitle !== ""
                 text: KanteStyle.caps(grid.legendTitle, font); Accessible.name: grid.legendTitle

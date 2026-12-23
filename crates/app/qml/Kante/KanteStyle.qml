@@ -687,6 +687,32 @@ QtObject {
         return text.replace(/[ßẞ]/g, "SS")
     }
 
+    /**
+     * `text` for a tool tip. The app's style draws it and guesses the format, so markup in a name
+     * would be carried out. An invisible space after "<" and "&" keeps them from starting a tag
+     * or a character name (&lt;).
+     */
+    function tipText(text) {
+        return String(text ?? "").replace(/[<&]/g, "$&\u200b")
+    }
+
+    /**
+     * The label below `item` that shows `text` takes it as it is; the app's style leaves the
+     * format to a guess. It does not read textFormat: a binding that calls this would then
+     * depend on what it sets.
+     */
+    function setPlain(item, text) {
+        if (!item) {
+            return
+        }
+        if (item instanceof Text && item.text === text) {
+            item.textFormat = Text.PlainText
+        }
+        for (const child of item.children) {
+            setPlain(child, text)
+        }
+    }
+
     /** Small uppercase label with letter spacing (section titles, field labels). */
     function labelFont() {
         if (!active) {

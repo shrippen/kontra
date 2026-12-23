@@ -33,12 +33,12 @@ Item {
         anchors.topMargin: KanteStyle.unit(12)
         spacing: KanteStyle.unit(12)
 
-        Text {
+        KanteText {
             text: String(bar.count).padStart(2, "0")
             color: KanteStyle.strongTextColor
             font: KanteStyle.headingFont(KanteStyle.defaultFont.pointSize * 1.4)
         }
-        Text {
+        KanteText {
             text: KanteStyle.caps(bar.countLabel, font)
             Accessible.name: bar.countLabel
             color: KanteStyle.mutedTextColor

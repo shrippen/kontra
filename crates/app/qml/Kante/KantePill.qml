@@ -84,7 +84,7 @@ Item {
                     PathLine { x: triangle.width / 2; y: 0 }
                 }
             }
-            Text {
+            KanteText {
                 anchors.centerIn: parent
                 visible: pill.status === KantePill.State.Done || pill.status === KantePill.State.Failed
                 text: pill.status === KantePill.State.Done ? "✓" : "✕"
@@ -93,7 +93,7 @@ Item {
             }
         }
 
-        Text {
+        KanteText {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             // A pill narrower than its text ends it with "…".

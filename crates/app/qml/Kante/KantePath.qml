@@ -157,7 +157,7 @@ Column {
                 y: node.rich ? KanteStyle.unit(7) : (parent.height - height) / 2
                 width: parent.width - x - KanteStyle.unit(12) - (pic.visible ? pic.width + KanteStyle.unit(12) : 0)
                 spacing: KanteStyle.unit(2)
-                Text {
+                KanteText {
                     width: parent.width
                     text: KanteStyle.caps(node.modelData.title || "", font)
                     Accessible.name: node.modelData.title || ""
@@ -165,7 +165,7 @@ Column {
                     font: KanteStyle.titleFont(KanteStyle.defaultFont.pointSize)
                     elide: Text.ElideRight
                 }
-                Text {
+                KanteText {
                     width: parent.width
                     text: KanteStyle.caps([node.modelData.meta || "", node.locked ? path.lockedText : ""].filter(s => s.length > 0).join(" · "), font)
                     Accessible.name: [node.modelData.meta || "", node.locked ? path.lockedText : ""].filter(s => s.length > 0).join(" · ")
@@ -174,7 +174,7 @@ Column {
                     font: KanteStyle.labelFont()
                     elide: Text.ElideRight
                 }
-                Text {
+                KanteText {
                     width: parent.width
                     text: node.modelData.text || ""
                     visible: text.length > 0
@@ -298,7 +298,7 @@ Column {
             height: parent.height + (path.connected && path.foldedOpen ? path.spacing : 0)
             color: KanteStyle.frameColor
         }
-        Text {
+        KanteText {
             id: foldLabel
             x: KanteStyle.unit(40)
             anchors.verticalCenter: parent.verticalCenter

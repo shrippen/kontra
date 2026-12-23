@@ -62,7 +62,7 @@ Flow {
                 anchors.fill: parent
                 color: KanteStyle.tintHighlightColor
             }
-            Text {
+            KanteText {
                 id: glyph
                 text: piece.modelData.text
                 font: diff.font

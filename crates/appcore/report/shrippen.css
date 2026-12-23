@@ -1256,7 +1256,7 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 .week>.col{grid-row:2/-1;background:var(--bg-panel)}
 .week>.col.we{background:var(--bg-hard)}
 .week>.col.today{box-shadow:inset 0 0 0 2px var(--yellow)}
-.week>.hr{grid-column:1;color:var(--fg4,var(--fg3));text-align:right;padding-right:.4rem;font-size:.58rem;transform:translateY(-.5em)}
+.week>.hr{grid-column:1;color:var(--fg3);text-align:right;padding-right:.4rem;font-size:.58rem;transform:translateY(-.5em)}
 .week>.ev{--c:var(--yellow);position:relative;margin:1px 3px;padding:.15rem .3rem .15rem .6rem;background:color-mix(in srgb,var(--c) 18%,var(--bg-panel));color:var(--fg0);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--font-sans);font-size:.72rem;cursor:pointer}
 .week>.ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
 .week>.ev.warn{--c:var(--orange)}.week>.ev.info{--c:var(--cyan)}.week>.ev.ok{--c:var(--aqua)}
@@ -1269,7 +1269,7 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 .agenda .item::before{content:"";position:absolute;left:0;top:.25rem;bottom:.25rem;width:4px;background:var(--c)}
 .agenda .item.warn{--c:var(--orange)}.agenda .item.info{--c:var(--cyan)}.agenda .item.ok{--c:var(--aqua)}
 .agenda .item>time{font-family:var(--font-mono);font-size:.72rem;color:var(--fg3)}
-.agenda .none{color:var(--fg4,var(--fg3));font-size:.8rem}
+.agenda .none{color:var(--fg3);font-size:.8rem}
 .curve{display:block;width:100%;height:auto;touch-action:none}
 .curve text{font-family:var(--font-mono);font-size:8px;fill:var(--fg3)}
 .curve .frame{fill:var(--bg-hard);stroke:var(--bg2)}
@@ -1926,7 +1926,7 @@ transform:rotate(calc(var(--i) * 360deg / var(--n))) translateY(calc(var(--r) * 
 .board-name>a{font-family:var(--font-heading);font-weight:700;font-size:1.35rem;line-height:1.15;color:var(--fg0);text-decoration:none;overflow-wrap:anywhere}
 .board-name>a:hover{color:var(--hl)}
 .board-meta{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-family:var(--font-mono);font-size:.7rem;color:var(--fg3);font-variant-numeric:tabular-nums}
-.board-meta .is-warn{color:var(--warn-text)}
+.board-meta .is-warn{color:var(--warn)}
 .board-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:auto;padding-top:.55rem;border-top:1px solid var(--bg1)}
 .board-foot>form{display:contents}
 .board-foot>.switch,.board-foot>form:first-child>.switch{margin-right:auto}

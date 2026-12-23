@@ -968,7 +968,7 @@ Item {
             }
             Repeater {
                 model: line.lay.glyphs
-                delegate: Text {
+                delegate: KanteText {
                     required property var modelData
                     readonly property bool glyph: modelData.g !== ""
                     readonly property bool current: modelData.index !== undefined && modelData.index === staff.currentIndex

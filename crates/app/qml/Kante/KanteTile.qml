@@ -145,14 +145,14 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.margins: KanteStyle.unit(8)
         spacing: KanteStyle.unit(8)
-        Text {
+        KanteText {
             Layout.fillWidth: true
             text: tile.name
             color: KanteStyle.mutedTextColor
             font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, false)
             elide: Text.ElideRight
         }
-        Text {
+        KanteText {
             text: tile.figure
             color: tile.tone
             font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)

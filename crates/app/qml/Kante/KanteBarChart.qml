@@ -213,7 +213,7 @@ Item {
 
     // Axis title, turned upwards; rotation keeps the centre, so x and y place the turned box
     // at the left edge, centred on the plot.
-    Text {
+    KanteText {
         id: axisTitleText
         objectName: "kanteAxisTitle"
         visible: chart.axis && !chart.compact && chart.axisTitle !== ""
@@ -245,7 +245,7 @@ Item {
     }
     Repeater {
         model: chart.axis ? chart.gridLines : 0
-        delegate: Text {
+        delegate: KanteText {
             required property int index
             readonly property real lineY: chart.plotHeight - index * chart.axisStep / chart.scaleSpan * chart.plotHeight
             x: chart.padLeft - width - KanteStyle.unit(6)
@@ -349,7 +349,7 @@ Item {
                         }
                     }
                 }
-                Text {
+                KanteText {
                     visible: !chart.compact && !(chart.edgeLabels && chart.edgeLabels.length > 0)
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: chart.plotHeight + KanteStyle.unit(3)
@@ -388,7 +388,7 @@ Item {
         width: goalText.implicitWidth + KanteStyle.unit(8)
         height: goalText.implicitHeight + KanteStyle.unit(2)
         color: Qt.alpha(KanteStyle.dialogColor, 0.85)
-        Text {
+        KanteText {
             id: goalText
             anchors.centerIn: parent
             text: chart.goalLabel
@@ -407,7 +407,7 @@ Item {
             x: chart.padLeft + index * chart.columnWidth
             y: chart.plotHeight
             Rectangle { x: 0; width: 1; height: KanteStyle.unit(3); color: KanteStyle.frameColor }
-            Text {
+            KanteText {
                 x: Math.max(-parent.x, Math.min(chart.width - parent.x - width - (chart.edgeUnit !== "" ? unitText.width + KanteStyle.unit(6) : 0), -width / 2))
                 y: KanteStyle.unit(3)
                 text: parent.label
@@ -416,7 +416,7 @@ Item {
             }
         }
     }
-    Text {
+    KanteText {
         id: unitText
         visible: !chart.compact && chart.edgeUnit !== "" && chart.edgeLabels && chart.edgeLabels.length > 0
         x: chart.width - width
@@ -460,7 +460,7 @@ Item {
                 width: markerText.implicitWidth + KanteStyle.unit(8)
                 height: markerText.implicitHeight + KanteStyle.unit(2)
                 color: Qt.alpha(KanteStyle.dialogColor, 0.85)
-                Text {
+                KanteText {
                     id: markerText
                     anchors.centerIn: parent
                     text: marker.modelData.label || ""
@@ -489,7 +489,7 @@ Item {
             width: rangeText.implicitWidth + KanteStyle.unit(8)
             height: rangeText.implicitHeight + KanteStyle.unit(2)
             color: Qt.alpha(KanteStyle.dialogColor, 0.85)
-            Text {
+            KanteText {
                 id: rangeText
                 anchors.centerIn: parent
                 text: rangeLabel.modelData.label || ""
@@ -538,7 +538,7 @@ Item {
             id: lines
             x: KanteStyle.unit(8)
             y: KanteStyle.unit(5)
-            Text {
+            KanteText {
                 visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
                 text: visible ? chart.labels[chart.hoverIndex] : ""
                 color: KanteStyle.mutedTextColor
@@ -562,14 +562,14 @@ Item {
                         color: box.stacked ? chart.partColor(part)
                              : (chart.hoverIndex === chart.highlight ? KanteStyle.accentColor : KanteStyle.dataColor(chart.series))
                     }
-                    Text {
+                    KanteText {
                         text: (parent.name !== "" ? parent.name + "  " : "") + chart.format(box.parts[parent.part])
                         color: !box.stacked || chart.hoverPart === parent.part ? KanteStyle.strongTextColor : KanteStyle.textColor
                         font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, !box.stacked || chart.hoverPart === parent.part)
                     }
                 }
             }
-            Text {
+            KanteText {
                 // Only with two or more non-empty parts: one part would repeat its own value.
                 visible: box.stacked && box.parts.filter(function (v) { return v !== 0 }).length > 1
                 text: "Σ " + chart.format(chart.totalOf(chart.hoverIndex))

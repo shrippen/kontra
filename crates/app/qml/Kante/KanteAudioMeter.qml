@@ -135,7 +135,7 @@ Item {
         height: meter.vertical ? meter.height : scaleMetrics.height
         Repeater {
             model: scaleRow.marks
-            delegate: Text {
+            delegate: KanteText {
                 required property real modelData
                 required property int index
                 text: (modelData === 0 ? "0" : String(modelData)) + meter.unitSuffix
@@ -157,5 +157,5 @@ Item {
     HoverHandler { id: hover }
     QQC2.ToolTip.visible: hover.hovered
     QQC2.ToolTip.delay: KanteStyle.durationFast
-    QQC2.ToolTip.text: valueText
+    QQC2.ToolTip.text: KanteStyle.tipText(valueText)
 }

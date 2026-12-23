@@ -26,7 +26,7 @@ KanteToolButton {
     checkable: true
     Accessible.name: tip.accessibleName
     Accessible.description: tip.info
-    QQC2.ToolTip.text: tip.info
+    QQC2.ToolTip.text: KanteStyle.tipText(tip.info)
     QQC2.ToolTip.visible: tip.info.length > 0 && (hovered || activeFocus || checked)
     QQC2.ToolTip.delay: hovered && !checked ? 300 : 0
 
