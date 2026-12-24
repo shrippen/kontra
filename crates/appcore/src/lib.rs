@@ -1186,7 +1186,7 @@ impl Core {
         }
         self.input.stopped(InputUse::Practice);
         self.probe = None;
-        self.finished_at_s = None;
+        self.finished_at_s = self.loop_range().map(|r| r.start_s);
     }
 
     pub fn set_speed(&mut self, speed: f64) {

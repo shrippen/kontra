@@ -222,7 +222,8 @@ nach einem kurzen Lauf (unter 8 Noten) keine, ebenso unter 8 Treffern ohne ander
 4. Ziel auf „Frei“, Aufnahme mit konstanter Tendenz „25 ms zu spät“.
 Erwartet: in derselben Beobachtung der Zusatz „… kann auch die gemessene Latenz nicht mehr stimmen“ mit Knopf „Neu
 kalibrieren“, der zur Kalibrierung in den Einstellungen führt; keine Korrektur ohne Zutun. Mit Ziel laid-back kein
-Zusatz (LH-EIN-14), ebenso nie bei einer mit Kabel gemessenen Latenz (J-A3).
+Zusatz (LH-EIN-14), ebenso nie bei einer mit Kabel gemessenen Latenz (J-A3). Ist die Latenz nicht gemessen (nie gemessen
+oder eingetippt), heißt es „… kann das auch an der Latenz liegen: Sie wurde nicht gemessen“, mit Knopf „Kalibrieren“.
 
 **J-C3 MusicXML und Groove** · Persona: P3 Mira · Phase 2 · LH-BIB-03, LH-LRN-01, LH-LRN-04
 1. MuseScore-Export (MusicXML) importieren, in der Notenansicht spielen.

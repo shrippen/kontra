@@ -86,7 +86,7 @@ impl Core {
         if under_way {
             return Ok(BackingChange::StartOver);
         }
-        self.finished_at_s = finished_at;
+        self.finished_at_s = finished_at.or(self.finished_at_s);
         Ok(BackingChange::Kept)
     }
 

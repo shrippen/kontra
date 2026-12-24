@@ -223,6 +223,7 @@ impl Core {
             .is_some_and(|p| {
                 p.runs
                     .iter()
+                    .filter(|r| !r.aborted)
                     .filter(|r| !muting_goal || Self::muted_share_sits(r.muted_in_time))
                     .any(|r| Self::run_sits(judging, r.hit_rate, r.spread_ms))
             })

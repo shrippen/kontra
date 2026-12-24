@@ -152,3 +152,145 @@ fn an_unmeasured_latency_is_not_called_measured() {
     assert!(hint(&core, &s).contains("gemessene Latenz"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The demo, to be played to a silent take.
+fn silent_player(name: &str) -> (Core, PathBuf) {
+    let dir = temp_dir(name);
+    let take = dir.join("take.wav");
+    kontra_session::write_mono_wav(&take, &vec![0.0; 48_000 * 60], 48_000).unwrap();
+    let options = QaOptions {
+        input_file: Some(take),
+        laptop_jack: false,
+    };
+    let mut core = Core::new(&dir, options);
+    core.open(&demo()).unwrap();
+    (core, dir)
+}
+
+fn tick_for(core: &mut Core, time: Duration) {
+    let end = Instant::now() + time;
+    while Instant::now() < end {
+        core.tick();
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+/// Plays until the loop of bar 1 has begun again and its pass is judged.
+fn play_one_pass(core: &mut Core) {
+    core.set_loop(0, 0);
+    core.play();
+    let end = Instant::now() + Duration::from_secs(20);
+    let mut furthest = 0.0_f64;
+    while core.position_s() > furthest - 1.0 && Instant::now() < end {
+        furthest = furthest.max(core.position_s());
+        core.tick();
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    tick_for(core, Duration::from_millis(600));
+}
+
+fn recorded(core: &Core) -> kontra_session::Run {
+    core.progress_store().all()[0].runs[0].clone()
+}
+
+#[test]
+fn a_whole_pass_of_the_loop_counts() {
+    let (mut core, dir) = silent_player("pass-counts");
+    play_one_pass(&mut core);
+    core.rewind();
+    assert!(!recorded(&core).aborted);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: a pass of a loop since switched off made the broken-off run a whole piece.
+#[test]
+fn a_loop_switched_off_leaves_no_whole_piece() {
+    let (mut core, dir) = silent_player("loop-off");
+    play_one_pass(&mut core);
+    core.clear_loop();
+    tick_for(&mut core, Duration::from_millis(300));
+    core.rewind();
+    let run = recorded(&core);
+    assert_eq!((run.section, run.aborted), (None, true));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: a pass of one bar counted for the longer loop set after it.
+#[test]
+fn a_longer_loop_needs_its_own_pass() {
+    let (mut core, dir) = silent_player("loop-longer");
+    play_one_pass(&mut core);
+    core.set_loop(0, 3);
+    tick_for(&mut core, Duration::from_millis(600));
+    core.rewind();
+    assert!(recorded(&core).aborted);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: bars the workshop brought back could not be switched off for good.
+#[test]
+fn restored_bars_switched_off_stay_off() {
+    let (mut core, dir) = at_the_demo("restored-off");
+    core.set_mode(PracticeMode::Workshop);
+    core.set_loop(2, 3);
+    core.open(&demo()).unwrap();
+    core.start_workshop_loop(0.0);
+    assert_eq!(core.looping, Some((2, 3)));
+    core.clear_loop();
+    core.start_workshop_loop(0.0);
+    assert_eq!(core.looping, Some((0, 1)));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: the view stayed at the loop switched off, playing started at the beginning.
+#[test]
+fn view_and_start_agree_without_a_loop() {
+    let (mut core, dir) = at_the_demo("loop-gone");
+    core.set_loop(2, 3);
+    core.clear_loop();
+    assert_eq!(core.position_s(), 0.0);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: the tuner or another key threw the view to bar 1, the bars stayed chosen.
+#[test]
+fn chosen_bars_stay_in_view() {
+    let (mut core, dir) = at_the_demo("stay-in-view");
+    core.set_loop(2, 3);
+    let start = core.loop_seconds().0;
+    core.stop_live();
+    assert_eq!(core.position_s(), start, "after stop_live");
+    core.set_transpose(2).unwrap();
+    assert_eq!(core.position_s(), start, "transposed");
+    core.set_backing(Some(dir.join("band.wav")), 0.0).unwrap();
+    assert_eq!(core.position_s(), start, "with a recording");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #450: a run broken off was the best result and let an exercise sit.
+#[test]
+fn a_broken_off_run_is_no_best_and_does_not_sit() {
+    let (mut core, dir) = at_the_demo("no-best");
+    let levels: Value = core.bundled_json().parse().unwrap();
+    let first = PathBuf::from(levels[0]["items"][0]["path"].as_str().unwrap());
+    core.open(&first).unwrap();
+    let a = core.arrangement().unwrap().clone();
+    let run = kontra_session::Run {
+        finished_unix: 1,
+        speed: 1.0,
+        hit_rate: 1.0,
+        spread_ms: Some(1.0),
+        mode: "song".into(),
+        section: Some((0.0, 4.0)),
+        aborted: true,
+        ..Default::default()
+    };
+    core.progress_store().record(&a, run).unwrap();
+
+    let levels: Value = core.bundled_json().parse().unwrap();
+    assert_eq!(levels[0]["items"][0]["mastered"], false);
+    let progress: Value = core.progress_json_at(2).parse().unwrap();
+    assert_eq!(progress["pieces"][0]["best"], Value::Null);
+    assert_eq!(progress["pieces"][0]["sections"], json!([]));
+    let _ = std::fs::remove_dir_all(dir);
+}

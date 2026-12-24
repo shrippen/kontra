@@ -74,6 +74,7 @@
   "summary.recalibrate.unmeasured.late": "Hits this steadily behind the beat ({ms} ms on average) can also come from the latency: it has not been measured.",
   "summary.recalibrate.unmeasured.early.alone": "Hits lie steadily before the beat ({ms} ms on average). Unless you play so on purpose, the latency may be the cause: it has not been measured.",
   "summary.recalibrate.unmeasured.late.alone": "Hits lie steadily behind the beat ({ms} ms on average). Unless you play so on purpose, the latency may be the cause: it has not been measured.",
+  "summary.calibrate.button": "Calibrate",
   "summary.recalibrate.button": "Calibrate again",
   "summary.detuned.sharp": "The {string} string sounds about {cents} cents sharp – retune?",
   "summary.detuned.flat": "The {string} string sounds about {cents} cents flat – retune?",

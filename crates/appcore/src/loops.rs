@@ -21,7 +21,7 @@ impl Core {
         let leaves = mode != PracticeMode::Workshop;
         let mut changed = leaves && self.stop_chain();
         if leaves && self.loop_from == LoopFrom::Workshop {
-            changed |= self.clear_loop();
+            changed |= self.drop_loop();
         }
         let own = self.loaded_path().is_some_and(|p| !self.is_bundled(p));
         self.reconfigure(|s| {
@@ -96,7 +96,12 @@ impl Core {
         if let Some(live) = self.live.as_mut() {
             live.practice_mut().set_loop(range);
         }
-        self.rethin()
+        let changed = self.rethin();
+        // Without a run the view stands where playing will start.
+        if self.live.is_none() {
+            self.finished_at_s = self.loop_range().map(|r| r.start_s);
+        }
+        changed
     }
 
     /// Sets one end of the loop to the bar at `position_s` (keys `[` and `]`, LH-MOD-07); the
@@ -120,17 +125,15 @@ impl Core {
         changed
     }
 
-    /// While nothing plays, the view stands at the loop's first bar.
+    /// While a run is paused, the view stands at the loop's first bar (without a run `loop_to`
+    /// sees to it).
     fn show_loop_start(&mut self) {
-        if self.is_playing() {
-            return;
-        }
         let Some(start_s) = self.loop_range().map(|r| r.start_s) else {
             return;
         };
-        match self.live.as_mut() {
-            Some(live) => live.practice_mut().seek(start_s),
-            None => self.finished_at_s = Some(start_s),
+        let paused = self.live.as_mut().filter(|l| !l.practice().is_playing());
+        if let Some(live) = paused {
+            live.practice_mut().seek(start_s);
         }
     }
 
@@ -155,22 +158,26 @@ impl Core {
     /// Ends the run; returns the position the next `play` starts from.
     pub fn rewind(&mut self) -> f64 {
         self.stop_live();
-        self.show_loop_start();
         self.loop_range().map_or(0.0, |r| r.start_s)
     }
 
-    /// Returns true if the notes changed, as `set_loop`.
+    /// The player switches the loop off: its bars are forgotten. Returns true if the notes
+    /// changed, as `set_loop`.
     pub fn clear_loop(&mut self) -> bool {
-        let chosen = self.loop_from == LoopFrom::Player;
+        let changed = self.drop_loop();
+        self.keep_last_loop();
+        changed
+    }
+
+    /// Ends the loop and keeps the piece's last chosen bars (the workshop's own end).
+    pub(crate) fn drop_loop(&mut self) -> bool {
         self.looping = None;
         self.loop_from = LoopFrom::Player;
         self.chain = None;
-        // Bars the player takes back stay gone; the workshop's own ending does not forget.
-        if chosen {
-            self.keep_last_loop();
-        }
         if let Some(live) = self.live.as_mut() {
             live.practice_mut().set_loop(None);
+        } else {
+            self.finished_at_s = None;
         }
         self.rethin()
     }

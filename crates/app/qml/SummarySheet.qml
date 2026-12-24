@@ -120,7 +120,8 @@ KanteCard {
             }
             KanteButton {
                 visible: content.recalibrate !== ""
-                text: texts.t("summary.recalibrate.button")
+                // No note on the latency: typed in or never measured, nothing to do "again".
+                text: texts.t(sheet.ctl.latencyNote === "" ? "summary.calibrate.button" : "summary.recalibrate.button")
                 // To the settings: the calibration there says how it goes before it starts.
                 onClicked: {
                     sheet.close()

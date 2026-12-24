@@ -76,7 +76,7 @@ impl Core {
         };
         match chosen {
             Some((from, to)) => self.loop_to(from, to),
-            None => self.clear_loop(),
+            None => self.drop_loop(),
         }
     }
 

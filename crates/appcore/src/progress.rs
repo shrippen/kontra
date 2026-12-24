@@ -441,7 +441,7 @@ impl Core {
             section,
             unix_now(),
         );
-        run.aborted = !session.is_finished() && session.transport().pass() == 0;
+        run.aborted = !session.is_finished() && !session.transport().has_looped();
         // Progress belongs to the piece, not to a thinned copy (LH-MOD-06).
         let arrangement = self
             .loaded
@@ -528,8 +528,8 @@ impl Core {
         };
         let mut groups: std::collections::BTreeMap<Option<(i64, i64)>, Vec<&Run>> =
             std::collections::BTreeMap::new();
-        // A run broken off is not the whole piece.
-        for run in runs.iter().filter(|r| r.section.is_some() || !r.aborted) {
+        // A run broken off has no best result, of a section or of the whole piece.
+        for run in runs.iter().filter(|r| !r.aborted) {
             groups.entry(key(run)).or_default().push(run);
         }
         let since = now_unix.saturating_sub(HISTORY_DAYS * SECONDS_PER_DAY);

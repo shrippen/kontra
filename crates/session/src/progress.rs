@@ -66,7 +66,8 @@ pub struct SongProgress {
 
 impl SongProgress {
     pub fn best_hit_rate(&self) -> Option<f64> {
-        self.runs.iter().map(|r| r.hit_rate).max_by(f64::total_cmp)
+        let played = self.runs.iter().filter(|r| !r.aborted);
+        played.map(|r| r.hit_rate).max_by(f64::total_cmp)
     }
 
     /// Highest speed of a run played through with at least `min_hit_rate`.
