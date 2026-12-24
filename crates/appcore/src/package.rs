@@ -98,6 +98,7 @@ impl Core {
             backing: audio_bytes,
             alignment,
         };
+        let out = &self.save_path(out, &[EXTENSION])?;
         write_package(out, &package).map_err(|e| self.package_error(&e))?;
         let key = match package.backing {
             Some(_) => "package.saved.audio",

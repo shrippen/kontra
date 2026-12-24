@@ -209,6 +209,28 @@ impl Core {
         Err(self.tr("error.file.name", &[("name", name)]))
     }
 
+    /// Where a file the player saves goes: with one of `endings`, else the first is added
+    /// ("Gig" → "Gig.kontra"; Qt's dialog adds none where a folder name has a dot). An error
+    /// when a file has the completed name: the dialog never asked about that one. A name from
+    /// the document portal stays as it is (`in_portal`).
+    pub(crate) fn save_path(&self, path: &Path, endings: &[&str]) -> Result<PathBuf, String> {
+        let ended = path
+            .extension()
+            .is_some_and(|x| endings.iter().any(|e| x.eq_ignore_ascii_case(e)));
+        if ended || in_portal(path) {
+            return Ok(path.to_path_buf());
+        }
+        let mut full = path.as_os_str().to_owned();
+        full.push(".");
+        full.push(endings.first().copied().unwrap_or_default());
+        let full = PathBuf::from(full);
+        if full.exists() {
+            let name = crate::file_name(&full);
+            return Err(self.tr("error.file.exists", &[("name", name)]));
+        }
+        Ok(full)
+    }
+
     /// Adds scores to the library without playing them; returns the added paths and, per
     /// failed file, its name and the reason in the user's language.
     pub(crate) fn add_files(&mut self, files: &[PathBuf]) -> (Vec<PathBuf>, Vec<(String, String)>) {
@@ -278,15 +300,29 @@ impl Core {
     }
 
     /// Adds a piece of the library to a setlist without opening it (QA 14.10., P2: only the
-    /// loaded piece could be added, so every song had to be opened first).
-    pub fn setlist_add(&mut self, name: &str, path: &Path) {
-        let Some(path) = self.library.entry(path).map(|e| e.path.clone()) else {
-            return;
+    /// loaded piece could be added, so every song had to be opened first). A file never opened
+    /// gets its entry here (QA round 2, Q2-07). Returns why a file could not be added.
+    pub fn setlist_add(&mut self, name: &str, path: &Path) -> Option<String> {
+        let path = match self.library.entry(path) {
+            Some(entry) => entry.path.clone(),
+            None => {
+                if !self.unopened_files().any(|file| file == path) {
+                    return None;
+                }
+                let (added, failed) = self.add_files(&[path.to_path_buf()]);
+                let Some(path) = added.into_iter().next() else {
+                    return failed
+                        .first()
+                        .map(|(name, reason)| format!("{name}: {reason}"));
+                };
+                path
+            }
         };
         if let Some(list) = self.library.setlist_mut(name) {
             list.pieces.push(path);
             self.save_library();
         }
+        None
     }
 
     pub fn setlist_remove(&mut self, name: &str, index: usize) {
@@ -391,4 +427,13 @@ impl Core {
         let track = self.loaded.as_ref().map_or(0, |l| l.track);
         self.reload(track)
     }
+}
+
+/// A file the Flatpak's document portal handed over (`/run/user/1000/doc/<id>/<name>`): it
+/// grants exactly that name, and a file of another name beside it is silently dropped.
+fn in_portal(path: &Path) -> bool {
+    let of_user = path
+        .strip_prefix("/run/user")
+        .is_ok_and(|rest| rest.iter().nth(1).is_some_and(|part| part == "doc"));
+    of_user || path.starts_with("/run/flatpak/doc")
 }

@@ -155,6 +155,8 @@ struct Row {
     last_played: Option<u64>,
     best_rate: Option<f64>,
     missing: bool,
+    /// Read behind the walk and no score: damaged, or not what its name says.
+    unreadable: bool,
     /// A copy of a file listed elsewhere (`twins`): shown only in its folder.
     copy: bool,
     /// The title without the player's own name: the rename field's placeholder.
@@ -258,6 +260,7 @@ impl Core {
             "lastPlayed": row.last_played,
             "bestPercent": row.best_rate.map(|b| (b * 100.0).round()),
             "missing": row.missing,
+            "unreadable": row.unreadable,
             "tags": row.tags,
             "group": group,
         })
@@ -324,22 +327,25 @@ impl Core {
             rows.push(self.entry_row(entry, &places, best, last));
         }
 
-        let unknown = self
-            .library
-            .linked_folders
-            .iter()
-            .filter_map(|root| self.folders.walked(root))
-            .flat_map(|walked| walked.files.iter())
-            .cloned()
-            .chain(self.bundled_files());
         let played = Played::new();
-        for path in unknown {
+        for path in self.unopened_files() {
             if !seen.insert(path.clone()) {
                 continue;
             }
             rows.push(self.unopened_row(path, &places, &played));
         }
         rows
+    }
+
+    /// The files of the linked folders and the bundled exercises, opened before or not.
+    pub(crate) fn unopened_files(&self) -> impl Iterator<Item = PathBuf> + '_ {
+        self.library
+            .linked_folders
+            .iter()
+            .filter_map(|root| self.folders.walked(root))
+            .flat_map(|walked| walked.files.iter())
+            .cloned()
+            .chain(self.bundled_files())
     }
 
     /// Best result and last run per song id, read once for all unopened files (one file read
@@ -450,6 +456,7 @@ impl Core {
             last_played: None,
             best_rate: None,
             missing: false,
+            unreadable: self.folders.metas.unreadable(&path),
             copy: self.is_copy(&path),
             path,
         }

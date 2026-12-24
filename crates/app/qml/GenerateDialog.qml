@@ -25,6 +25,8 @@ KanteDialog {
     property int length: 1
     // 0 is the plain piece, any other number a variant.
     property int variant: 0
+    // Back from the wish: the choices stay as they were.
+    property bool keepChoices: false
 
     // The piece was made and opened: the page goes to practice.
     signal generated()
@@ -37,6 +39,10 @@ KanteDialog {
     standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
     // The core keeps the choice of the last piece made; a cancelled change is dropped here.
     onAboutToShow: {
+        if (keepChoices) {
+            keepChoices = false
+            return
+        }
         var last = JSON.parse(ctl.choicesJson()).piece
         style = styles.indexOf(last.style)
         level = levels.indexOf(last.level)
@@ -57,13 +63,15 @@ KanteDialog {
     // A piece from a wish in words (LH-BIB-16) instead of a style: PieceWish takes over.
     footerStart: [
         KanteButton {
+            objectName: "wishButton"
             text: dialog.texts.t("library.gen.wish")
             emphasis: KanteButton.Emphasis.Quiet
             Accessible.name: dialog.texts.t("library.gen.wish")
             onClicked: {
-                dialog.close()
+                // Made while this dialog still shows: from a closed one it has no window.
                 wish.active = true
                 wish.item.open()
+                dialog.close()
             }
         }
     ]
@@ -77,6 +85,18 @@ KanteDialog {
             id: wish
             active: false
             sourceComponent: PieceWish {}
+        }
+
+        // The wish dismissed: the generator is back (QA round 2, Q2-18). Not after its piece or
+        // the way to the provider settings (they close it), nor while a wish is being written.
+        Connections {
+            target: wish.item
+            function onRejected() {
+                if (!wish.item.asked) {
+                    dialog.keepChoices = true
+                    dialog.open()
+                }
+            }
         }
 
         KanteSettingRow {

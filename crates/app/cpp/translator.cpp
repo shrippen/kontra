@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QLibrary>
+#include <QLibraryInfo>
 #include <QPointer>
 #include <QStandardPaths>
 #include <QStringList>
@@ -46,22 +47,38 @@ QTranslator *current = nullptr;
 QStringList kante_folders;
 QTranslator *kante_words = nullptr;
 
-void install_kante_words(const QString &lang)
+// Replaces `installed` by the first catalog `<prefix><lang>` found in `folders`, or by none.
+void install_words(QTranslator *&installed, const QStringList &folders,
+                   const QStringList &prefixes, const QString &lang)
 {
-    if (kante_words != nullptr) {
-        QCoreApplication::removeTranslator(kante_words);
-        delete kante_words;
-        kante_words = nullptr;
+    if (installed != nullptr) {
+        QCoreApplication::removeTranslator(installed);
+        delete installed;
+        installed = nullptr;
     }
-    for (const auto &folder : std::as_const(kante_folders)) {
-        auto *words = new QTranslator(QCoreApplication::instance());
-        if (words->load(QStringLiteral("kante_") + lang, folder)) {
-            kante_words = words;
-            QCoreApplication::installTranslator(words);
-            return;
+    for (const auto &folder : folders) {
+        for (const auto &prefix : prefixes) {
+            auto *words = new QTranslator(QCoreApplication::instance());
+            if (words->load(prefix + lang, folder)) {
+                installed = words;
+                QCoreApplication::installTranslator(words);
+                return;
+            }
+            delete words;
         }
-        delete words;
     }
+}
+
+// Qt's own texts (the dialogs' "Cancel" and "Close"): qtbase_ in a Qt installation, qt_ next
+// to the program in the Windows package (windeployqt merges them into one).
+QTranslator *qt_words = nullptr;
+
+void install_qt_words(const QString &lang)
+{
+    const QStringList folders{ QLibraryInfo::path(QLibraryInfo::TranslationsPath),
+                               QCoreApplication::applicationDirPath()
+                                   + QStringLiteral("/translations") };
+    install_words(qt_words, folders, { QStringLiteral("qtbase_"), QStringLiteral("qt_") }, lang);
 }
 
 // Keeps `current` in front. Qt asks the translator installed last first, and Kirigami's
@@ -142,7 +159,8 @@ bool install_kirigami_translator(rust::Str language)
         QCoreApplication::instance()->installEventFilter(watcher);
     }
     const auto lang = QString::fromUtf8(language.data(), static_cast<qsizetype>(language.size()));
-    install_kante_words(lang);
+    install_qt_words(lang);
+    install_words(kante_words, kante_folders, { QStringLiteral("kante_") }, lang);
     current = lang == QLatin1String(SOURCE_LANGUAGE) ? source_texts() : catalog_of(lang);
     if (current != nullptr) {
         QCoreApplication::installTranslator(current);

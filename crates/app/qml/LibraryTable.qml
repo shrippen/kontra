@@ -58,6 +58,8 @@ ColumnLayout {
         JSON.parse(ctl.recentJson).forEach(function(e) { map[String(e.path)] = e.hasBacking === true })
         return map
     }
+    // The setlists a piece can go to from its menu.
+    readonly property var setlists: JSON.parse(ctl.setlistsJson || "[]")
     // The piece whose tags or sharing panel is open; on the table, so adding a tag (which
     // rebuilds the rows) keeps the editor open with the keys in it (QA 14.10.).
     property string tagsPath: ""
@@ -342,6 +344,7 @@ ColumnLayout {
                     .concat(table.titleCounts[line.modelData.title] > 1 ? [String(line.modelData.path).split(/[\/\\]/).pop()] : [])
                     .concat(line.modelData.tags.map(function(t) { return "#" + t }))
                     .concat(line.modelData.missing ? [table.texts.t("library.row.missing")] : [])
+                    .concat(line.modelData.unreadable ? [table.texts.t("library.row.unreadable")] : [])
                     .filter(function(s) { return s !== "" }).join(" · ")
                 // What the columns show, for a screen reader (and the columns left out when narrow).
                 Accessible.description: [subtitle, line.originText,
@@ -514,6 +517,7 @@ ColumnLayout {
 
     QQC2.Menu {
         id: moreMenu
+        objectName: "moreMenu"
         property var piece: ({ path: "", title: "" })
         readonly property string path: String(piece.path)
         property bool tagsChosen: false
@@ -548,6 +552,20 @@ ColumnLayout {
             text: table.texts.t("package.share")
             Accessible.name: table.texts.t("package.share.name", { title: moreMenu.piece.title })
             onTriggered: table.sharePath = table.sharePath === moreMenu.path ? "" : moreMenu.path
+        }
+        // One entry per setlist (QA round 2, Q2-07).
+        Instantiator {
+            model: table.setlists
+            delegate: KanteMenuItem {
+                required property var modelData
+                readonly property bool contained: modelData.pieces.some(function(p) { return p.path === moreMenu.path })
+                objectName: "toSetlist"
+                text: table.texts.t(contained ? "library.row.insetlist" : "library.row.tosetlist", { name: modelData.name })
+                enabled: !contained && !moreMenu.piece.missing && !moreMenu.piece.unreadable
+                onTriggered: table.ctl.setlistAdd(modelData.name, moreMenu.path)
+            }
+            onObjectAdded: function(index, item) { moreMenu.addItem(item) }
+            onObjectRemoved: function(index, item) { moreMenu.removeItem(item) }
         }
     }
 }
