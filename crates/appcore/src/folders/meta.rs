@@ -10,7 +10,7 @@
 //! ```
 
 use crate::{piece_name, store, Core};
-use kontra_session::{import_file, ProgressStore};
+use kontra_session::{import_file, ImportError, ProgressStore};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -40,7 +40,8 @@ struct Stamp {
     modified_ms: u64,
 }
 
-/// One file read; `meta` is `None` for a file that did not parse (tried once per change).
+/// One file read; `meta` is `None` for a file that did not parse (tried once per change and
+/// start).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Known {
     stamp: Stamp,
@@ -70,6 +71,11 @@ pub(crate) struct Metas {
 impl Metas {
     pub(crate) fn get(&self, path: &Path) -> Option<&FileMeta> {
         self.known.get(path)?.meta.as_ref()
+    }
+
+    /// True when the file was read and did not parse.
+    pub(crate) fn unreadable(&self, path: &Path) -> bool {
+        self.known.get(path).is_some_and(|k| k.meta.is_none())
     }
 }
 
@@ -116,7 +122,10 @@ impl Core {
                 if known.get(&path) == Some(&stamp) {
                     continue;
                 }
-                let meta = read(&path);
+                // Not read at all (rights, a drive): nothing is said about the file.
+                let Ok(meta) = read(&path) else {
+                    continue;
+                };
                 chunk.push((path, Known { stamp, meta }));
                 if chunk.len() >= CHUNK && tell.send(std::mem::take(&mut chunk)).is_err() {
                     return;
@@ -165,6 +174,14 @@ impl Core {
                     return;
                 }
             }
+        }
+    }
+
+    /// `path` opened after all: its mark as damaged goes.
+    pub(crate) fn forget_failure(&mut self, path: &Path) {
+        if self.folders.metas.unreadable(path) {
+            self.folders.metas.known.remove(path);
+            self.folders.metas.changed = true;
         }
     }
 
@@ -274,24 +291,35 @@ fn stamp_of(path: &Path) -> Option<Stamp> {
     })
 }
 
-/// Parses `path` as the import does; `None` when it is no score Kontra reads.
-fn read(path: &Path) -> Option<FileMeta> {
-    let import = import_file(path).ok()?;
-    let arrangement = import.arrangement(import.suggested().unwrap_or(0)).ok()?;
-    Some(FileMeta {
+/// Parses `path` as the import does. `Ok(None)`: no score Kontra reads; an error: the file
+/// itself could not be read.
+fn read(path: &Path) -> std::io::Result<Option<FileMeta>> {
+    let import = match import_file(path) {
+        Ok(import) => import,
+        Err(ImportError::Io(e)) => return Err(e),
+        Err(_) => return Ok(None),
+    };
+    let Ok(arrangement) = import.arrangement(import.suggested().unwrap_or(0)) else {
+        return Ok(None);
+    };
+    Ok(Some(FileMeta {
         title: piece_name(&arrangement.title, path),
         artist: arrangement.artist.clone(),
         bpm: Some(arrangement.tempo.bpm_at(0)),
         song_id: ProgressStore::song_id(&arrangement),
-    })
+    }))
 }
 
-/// The cache, empty when it is missing or unreadable (it is made again).
+/// The cache, empty when it is missing or unreadable (it is made again). Failures are left
+/// out, so each start reads them once more: a newer Kontra may read the format, or the rights
+/// were given meanwhile.
 fn load_cache(path: &Path) -> BTreeMap<PathBuf, Known> {
-    std::fs::read_to_string(path)
+    let mut known: BTreeMap<PathBuf, Known> = std::fs::read_to_string(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    known.retain(|_, k| k.meta.is_some());
+    known
 }
 
 /// Saves the cache; a failure costs only a second read on the next start.
