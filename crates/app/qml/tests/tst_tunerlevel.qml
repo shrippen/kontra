@@ -87,16 +87,25 @@ Item {
         // In very low windows the key pushed level and advice further out; the tool tip says it there.
         function test_legendNeedsRoom_data() {
             return [{ tag: "480x396", height: 396, legend: false }, { tag: "480x440", height: 440, legend: false },
-                    { tag: "480x460", height: 460, legend: true }]
+                    { tag: "480x460", height: 460, legend: false },
+                    // All strings tuned adds a button: the page at its tallest.
+                    { tag: "480x500 done", height: 500, legend: false, done: true },
+                    { tag: "480x550 done", height: 550, legend: true, done: true }]
         }
         function test_legendNeedsRoom(row) {
             const page = open(480, row.height)
+            if (row.done) {
+                page.done = [0, 1, 2, 3]
+                wait(50)
+            }
             const legend = findChild(page, "levelLegend")
             compare(legend.visible, row.legend)
             if (!row.legend) {
                 return
             }
             wait(50)
+            const flick = flickableOf(legend)
+            verify(flick.contentHeight <= flick.height, "the page scrolls " + (flick.contentHeight - flick.height) + " px")
             for (const part of Array.from(legend.parent.parent.parent.children)) {
                 verify(part.mapToItem(page, 0, part.height).y <= page.height, "below the page")
             }

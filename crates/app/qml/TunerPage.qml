@@ -233,8 +233,9 @@ Kirigami.Page {
                         clipText: texts.t("level.clip")
                         title: texts.t("level.title")
                         accessibleName: texts.t("level.name")
-                        // Lower, the page scrolls: without the key it is shorter; the tool tip still says it.
-                        showLegend: page.height >= KanteStyle.unit(460)
+                        // Lower, the key would make the page scroll; the tool tip still says it. With it and all
+                        // strings tuned the narrow page needs 528 (Inter) to 543 (Droid Sans); 550 covers both.
+                        showLegend: page.height >= KanteStyle.unit(550)
                     }
                     LevelAdvice {
                         Layout.fillWidth: true
