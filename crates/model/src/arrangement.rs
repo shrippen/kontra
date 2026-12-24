@@ -2,6 +2,7 @@
 
 use crate::instrument::Instrument;
 use crate::pitch::Pitch;
+use crate::spelling::Spelling;
 use crate::tempo::TempoMap;
 use serde::{Deserialize, Serialize};
 
@@ -40,6 +41,12 @@ pub struct Note {
     /// Continues the previous note (tie): no new attack expected.
     pub tied: bool,
     pub techniques: Vec<Technique>,
+    /// The name the file writes; `None`: not said, the views choose one.
+    #[serde(default)]
+    pub spelling: Option<Spelling>,
+    /// The fingering the file writes ('1'..'4', 'T'), never a computed one.
+    #[serde(default)]
+    pub finger: Option<char>,
 }
 
 impl Note {
@@ -52,6 +59,8 @@ impl Note {
             fret: None,
             tied: false,
             techniques: Vec::new(),
+            spelling: None,
+            finger: None,
         }
     }
 

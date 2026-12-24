@@ -12,6 +12,14 @@ RowLayout {
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
 
+    // The file's fingering goes before the suggested one, e.g. "T" over 2; "" without either.
+    function fingerOf(note) {
+        if (note.finger) {
+            return note.finger
+        }
+        return note.suggestedFinger > 0 ? note.suggestedFinger : ""
+    }
+
     // Only as high as its content: a nested layout fills by default, and in the keyboard
     // view (no fretboard) it took the notes' room (QA 13.10.).
     Layout.fillHeight: false
@@ -33,9 +41,10 @@ RowLayout {
             frets: 15
             lowStringOnTop: ctl.lowStringOnTop
             leftHanded: ctl.leftHanded
-            // The finger the position suggests is written in the marker (1 index … 4 pinky).
+            // The finger is written in the marker (1 index … 4 pinky, T thumb): the file's, else
+            // the one the position suggests.
             markers: practice.nextNote ? [{ string: practice.nextNote.string, fret: practice.nextNote.fret, role: "next",
-                    label: practice.nextNote.finger > 0 ? String(practice.nextNote.finger) : "" }] : []
+                    label: String(footer.fingerOf(practice.nextNote)) }] : []
             accessibleName: texts.t("fretboard.name")
             markerText: texts.t("fretboard.marker")
         }
@@ -125,7 +134,8 @@ RowLayout {
                     // which the hand has to touch.
                     text: practice.nextNote === null ? ""
                         : practice.nextNote.fret === 0 ? (practice.nextNote.damped ? "" : texts.t("fretboard.open"))
-                        : practice.nextNote.finger > 0 ? texts.t("fretboard.finger", { finger: practice.nextNote.finger }) : ""
+                        : footer.fingerOf(practice.nextNote) === "T" ? texts.t("fretboard.thumb")
+                        : footer.fingerOf(practice.nextNote) !== "" ? texts.t("fretboard.finger", { finger: footer.fingerOf(practice.nextNote) }) : ""
                     color: KanteStyle.mutedTextColor
                 }
             }

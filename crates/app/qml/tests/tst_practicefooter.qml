@@ -44,7 +44,7 @@ Item {
         property bool compact: false
         property bool fretboardRoom: true
         property var stringNames: ["G", "D", "A", "E"]
-        property var nextNote: ({ string: 2, fret: 3, finger: 0, position: 1 })
+        property var nextNote: ({ string: 2, fret: 3, suggestedFinger: 0, position: 1 })
         property int handPosition: 1
         property var shift: null
         property var signs: []
@@ -77,7 +77,7 @@ Item {
             ctl.levelState = ""
             ctl.suggestLaptop = false
             ctl.inputState = "idle"
-            practice.nextNote = { string: 2, fret: 3, finger: 0, position: 1 }
+            practice.nextNote = { string: 2, fret: 3, suggestedFinger: 0, position: 1 }
             practice.handPosition = 1
             practice.shift = null
         }
@@ -93,7 +93,7 @@ Item {
                 function() { ctl.levelState = "quiet" },
                 function() { ctl.levelState = "good" },
                 function() { ctl.suggestLaptop = true },
-                function() { practice.nextNote = { string: 1, fret: 5, finger: 3, position: 5 }; practice.handPosition = 5 },
+                function() { practice.nextNote = { string: 1, fret: 5, suggestedFinger: 3, position: 5 }; practice.handPosition = 5 },
                 function() { practice.shift = { position: 7, bar: 12 } },
                 function() { practice.nextNote = null; practice.handPosition = 0; practice.shift = null },
                 function() { ctl.playing = false; ctl.levelState = ""; ctl.suggestLaptop = false; ctl.inputState = "idle" }
@@ -110,7 +110,7 @@ Item {
         function test_fingerKeepsItsPlace() {
             const finger = findChild(footer, "finger")
             const seen = [1, 12].map(function(position) {
-                practice.nextNote = { string: 1, fret: position, finger: 2, position: position }
+                practice.nextNote = { string: 1, fret: position, suggestedFinger: 2, position: position }
                 practice.handPosition = position
                 waitForRendering(footer)
                 return finger.mapToItem(footer, finger.width, 0)
@@ -124,13 +124,24 @@ Item {
         // QA Q1-06: nobody told a beginner what "0" asks for.
         function test_openStringIsExplained() {
             const finger = findChild(footer, "finger")
-            practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0 }
+            practice.nextNote = { string: 3, fret: 0, suggestedFinger: 0, position: 0 }
             compare(finger.text, "fretboard.open")
-            practice.nextNote = { string: 3, fret: 2, finger: 2, position: 1 }
+            practice.nextNote = { string: 3, fret: 2, suggestedFinger: 2, position: 1 }
             compare(finger.text, "fretboard.finger {\"finger\":2}")
             // A damped note stands at "0" as well, but the hand has to touch the string.
-            practice.nextNote = { string: 3, fret: 0, finger: 0, position: 0, technique: "slap", damped: true }
+            practice.nextNote = { string: 3, fret: 0, suggestedFinger: 0, position: 0, technique: "slap", damped: true }
             compare(finger.text, "")
+        }
+
+        // QA Q2-11: the fingering the file writes goes before the suggested one.
+        function test_writtenFingerComesFirst() {
+            const finger = findChild(footer, "finger")
+            practice.nextNote = { string: 3, fret: 2, finger: "4", suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.finger {\"finger\":\"4\"}")
+            practice.nextNote = { string: 3, fret: 2, finger: "T", suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.thumb")
+            practice.nextNote = { string: 3, fret: 2, suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.finger {\"finger\":2}")
         }
 
         function test_steadyBesideFretboard() {

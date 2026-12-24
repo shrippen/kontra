@@ -32,6 +32,7 @@ mod save;
 mod settings;
 mod twins;
 mod update;
+mod written;
 
 fn demo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/demo/etude-1.mid")
