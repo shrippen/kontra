@@ -91,6 +91,7 @@ fn the_list_masters_a_muting_exercise_on_muted_ends() {
     core.open(Path::new(&path)).unwrap();
     let a = core.arrangement().unwrap().clone();
     let run = |muted_in_time| kontra_session::Run {
+        aborted: false,
         finished_unix: 1,
         practice_s: 60.0,
         speed: 1.0,

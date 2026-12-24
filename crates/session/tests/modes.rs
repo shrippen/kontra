@@ -694,3 +694,17 @@ fn a_jump_back_misses_nothing() {
         assert_eq!(s.results().len(), before, "{:?}", s.results());
     }
 }
+
+/// Q2-04: a run broken off takes the speed it was played at, not the one set in the pause.
+#[test]
+fn a_speed_set_in_a_pause_was_not_played() {
+    let mut s = Session::new(riff(), Mode::Song, ScoreSettings::default());
+    s.play(0.0);
+    run(&mut s, &[], 1.0);
+    s.pause(1.0);
+    s.set_speed(2.0, 0.5);
+    assert_eq!(s.played_speed(), 1.0);
+
+    s.play(3.0);
+    assert_eq!(s.played_speed(), 0.5);
+}

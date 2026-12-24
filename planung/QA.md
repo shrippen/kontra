@@ -124,9 +124,13 @@ Erwartet: Lied wartet ohne Zeitdruck; falscher Ton wird freundlich angezeigt (we
 6. Alles nur mit Tastatur wiederholen (Loop mit `[` und `]` setzen, Pos1 springt an den Loop-Anfang), dann mit einem Fußschalter (Bild ab/auf).
 7. Liedkarte (in der Auswertung und angehalten über der Werkstatt): über Takt 5–8 ziehen; dann per Tastatur (Tab auf die
    Karte, Pfeile, Umschalt+Pfeile, Eingabe).
+8. Ein anderes Lied öffnen, dann zurück zum ersten; dort nach wenigen Takten pausieren, das Tempo auf 105 % stellen und
+   zum Anfang gehen.
 Erwartet: Die Liedkarte zeigt je Takt die Treffer der letzten Durchläufe als Höhe (darunter in einem Satz erklärt), der Tooltip und der Screenreader die
 Zahl („Takt 5: 75 % im letzten Durchlauf (3 von 4 Noten)“), nie gespielte Takte gestrichelt statt null; beim Spielen
 ist sie weg, ihr Platz bleibt (die Noten springen beim Start nicht); Ziehen über Takt 5–8 setzt die Schleife 5–8 (aus der Auswertung in der Werkstatt). Die Auswertung nennt, wie viele Noten auf einer anderen Saite als in der Tab lagen (bei bundlosem oder 5-saitigem Profil „nicht unterstützt“), die Noten bleiben Treffer; sie fragt „Die A-Saite klingt etwa 15 Cent zu hoch – nachstimmen?“, „Zum Stimmgerät“ öffnet das Stimmgerät; Bereich und Tempo stimmen; Backing Track bei 60 % ohne metallischen Klang; die Zeitanzeige zählt echte Sekunden, Stelle und Gesamtdauer richten sich nach dem Tempo (Q1-10); Steigerung sichtbar; jede Funktion per Tastenkürzel; jeder Durchgang beginnt mit neutralen Noten, sobald die Schleife von vorn beginnt (keine Marken des vorigen vor der Spiellinie); der Vorzähler zählt groß über den Noten mit, bis das Stück beginnt, ohne „Kein Signal“; „Nochmal“ in der Auswertung startet denselben Lauf; ohne gewählten Bereich endet die Schleife der Werkstatt beim Wechsel in einen anderen Modus.
+Gewählte Takte stehen sofort im Bild; zurück beim ersten Lied sind sie in der Werkstatt wieder gewählt. Der Fortschritt
+nennt nur das gespielte Tempo, und ein Abbruch zählt als Übungszeit, nicht als „Ganzes Stück“.
 
 **J-B4 Bundlos und tief** ⚙ · Persona: P3 Mira · Phase 1 · LH-TUN-01, LH-BEW-01, -02, -05, -12, LH-NF-03, LH-ANZ-03
 1. Instrument „5 Saiten, bundlos“ anlegen.

@@ -29,6 +29,8 @@ struct Segment {
 #[derive(Debug, Clone)]
 pub struct Transport {
     speed: f64,
+    /// The speed it last ran at.
+    ran_speed: Option<f64>,
     running: bool,
     looping: Option<LoopRange>,
     end_s: f64,
@@ -47,6 +49,7 @@ impl Transport {
         });
         Transport {
             speed: 1.0,
+            ran_speed: None,
             running: false,
             looping: None,
             end_s,
@@ -56,6 +59,12 @@ impl Transport {
 
     pub fn speed(&self) -> f64 {
         self.speed
+    }
+
+    /// The speed it last ran at; none before the first start. A speed set in a pause was not
+    /// played.
+    pub(crate) fn ran_speed(&self) -> Option<f64> {
+        self.ran_speed
     }
 
     pub fn is_running(&self) -> bool {
@@ -77,6 +86,7 @@ impl Transport {
 
     pub fn play(&mut self, real_s: f64) {
         self.running = true;
+        self.ran_speed = Some(self.speed);
         let (position, pass) = self.position_at(real_s);
         self.push(Segment {
             real_s,

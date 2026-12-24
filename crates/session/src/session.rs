@@ -247,9 +247,9 @@ impl Session {
         self.finished
     }
 
-    /// The speed the player last played a whole pass at; before one, the transport's.
+    /// The speed the player last played a whole pass at; before one, the last one run at.
     pub fn played_speed(&self) -> f64 {
-        self.played_speed.unwrap_or(self.transport.speed())
+        (self.played_speed.or(self.transport.ran_speed())).unwrap_or(self.transport.speed())
     }
 
     pub fn play(&mut self, real_s: f64) {

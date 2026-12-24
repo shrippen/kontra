@@ -1,7 +1,7 @@
 //! Run summary (LH-BEW-01): note list, observations, pocket, intonation and probe texts.
 
 use crate::bundled::MASTERED_RATE;
-use crate::store::Bass;
+use crate::store::{Bass, LatencyFrom};
 use crate::{
     instrument_from, key_at, same_range, state_of, technique_key, technique_result_key, Core,
     PULSE_SPREAD_MS, WORKSHOP_MODE,
@@ -503,12 +503,26 @@ impl Core {
                 "summary.observe.aim.late",
                 &[("ms", format!("{off_ms:.0}"))],
             ),
-            Observation::Solid => self.tr("summary.observe.solid", &[]),
+            Observation::Solid => self.solid_text(s),
         };
         // "Fewer notes" is taken right there, with a button (QA Q1-17).
         let fewer =
             matches!(observation, Observation::Missed { .. }) && self.fewer_notes(s.hit_rate);
         json!({ "solid": observation == Observation::Solid, "fewer": fewer, "text": text })
+    }
+
+    /// Nothing stands out; with a miss, the bars the button below offers are named.
+    fn solid_text(&self, s: &Summary) -> String {
+        let Some((from, to)) = s.hardest_window else {
+            return self.tr("summary.observe.solid", &[]);
+        };
+        let first = ("from", self.bar_number(from).to_string());
+        if from == to {
+            let bar = ("bar", self.bar_number(from).to_string());
+            return self.tr("summary.observe.solid.bar", &[bar]);
+        }
+        let last = ("to", self.bar_number(to).to_string());
+        self.tr("summary.observe.solid.bars", &[first, last])
     }
 
     /// What helps with missed notes: fewer of them where the page offers that next, so both say
@@ -536,11 +550,18 @@ impl Core {
             Some(Observation::Lean { side: lean, .. } | Observation::Aim { side: lean, .. })
                 if lean == side
         );
-        let key = match (side, follows) {
-            (Side::Early, true) => "summary.recalibrate.early",
-            (Side::Late, true) => "summary.recalibrate.late",
-            (Side::Early, false) => "summary.recalibrate.early.alone",
-            (Side::Late, false) => "summary.recalibrate.late.alone",
+        // Typed in or never measured: nothing "measured" to doubt.
+        let key = match (self.settings.latency_from, side, follows) {
+            (LatencyFrom::Manual, Side::Early, true) => "summary.recalibrate.unmeasured.early",
+            (LatencyFrom::Manual, Side::Late, true) => "summary.recalibrate.unmeasured.late",
+            (LatencyFrom::Manual, Side::Early, false) => {
+                "summary.recalibrate.unmeasured.early.alone"
+            }
+            (LatencyFrom::Manual, Side::Late, false) => "summary.recalibrate.unmeasured.late.alone",
+            (_, Side::Early, true) => "summary.recalibrate.early",
+            (_, Side::Late, true) => "summary.recalibrate.late",
+            (_, Side::Early, false) => "summary.recalibrate.early.alone",
+            (_, Side::Late, false) => "summary.recalibrate.late.alone",
         };
         let ms = format!("{:.0}", s.mean_offset_ms.unwrap_or_default().abs());
         self.tr(key, &[("ms", ms)])

@@ -17,6 +17,7 @@ fn four_of_32(core: &Core) -> kontra_session::Summary {
 /// A run with `hits` of eight notes hit, at 62.5 %.
 fn run_of(hits: f64) -> kontra_session::Run {
     kontra_session::Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         bars: Vec::new(),

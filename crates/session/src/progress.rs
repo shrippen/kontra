@@ -22,7 +22,7 @@ pub enum ProgressError {
 }
 
 /// One finished run.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Run {
     /// Seconds since the Unix epoch.
     pub finished_unix: u64,
@@ -50,6 +50,10 @@ pub struct Run {
     /// Hits per bar (index into the unrolled bars), for the song map (LH-FOR-06).
     #[serde(default)]
     pub bars: Vec<BarTally>,
+    /// Broken off before the end (no whole pass either): practice time, but no whole piece and
+    /// no safe tempo. Runs recorded before count as played through.
+    #[serde(default)]
+    pub aborted: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -65,11 +69,11 @@ impl SongProgress {
         self.runs.iter().map(|r| r.hit_rate).max_by(f64::total_cmp)
     }
 
-    /// Highest speed reached with at least `min_hit_rate`.
+    /// Highest speed of a run played through with at least `min_hit_rate`.
     pub fn best_speed(&self, min_hit_rate: f64) -> Option<f64> {
         self.runs
             .iter()
-            .filter(|r| r.hit_rate >= min_hit_rate)
+            .filter(|r| r.hit_rate >= min_hit_rate && !r.aborted)
             .map(|r| r.speed)
             .max_by(f64::total_cmp)
     }
@@ -243,6 +247,7 @@ pub fn run_from(
         muted_in_time: (summary.muting.judged > 0)
             .then(|| f64::from(summary.muting.in_time) / f64::from(summary.muting.judged)),
         bars: summary.bars.clone(),
+        aborted: false,
     }
 }
 
@@ -258,6 +263,7 @@ mod tests {
         let mut a = Arrangement::new("Riff", Instrument::default_bass());
         a.notes.push(Note::new(0, 960, Pitch(28)));
         let run = |at| Run {
+            aborted: false,
             spread_ms: None,
             muted_in_time: None,
             finished_unix: at,
@@ -293,6 +299,7 @@ mod tests {
         let mut a = Arrangement::new("Riff", Instrument::default_bass());
         a.notes.push(Note::new(0, 960, Pitch(28)));
         let run = Run {
+            aborted: false,
             spread_ms: None,
             muted_in_time: None,
             finished_unix: 1,

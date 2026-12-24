@@ -157,6 +157,7 @@ fn a_moved_file_keeps_its_progress() {
     known_piece(&mut core, &before);
     let a = core.arrangement().unwrap().clone();
     let run = kontra_session::Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         bars: Vec::new(),
@@ -423,6 +424,7 @@ fn the_result_column_sorts_by_the_best_run() {
                 title: title.into(),
                 artist: String::new(),
                 runs: vec![kontra_session::Run {
+                    aborted: false,
                     spread_ms: None,
                     muted_in_time: None,
                     bars: Vec::new(),
@@ -672,6 +674,7 @@ fn old_pieces_move_to_their_folder() {
     let a_piece = core.arrangement().unwrap().clone();
     assert_ne!(a.title, a_piece.title);
     let run = kontra_session::Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         bars: Vec::new(),
@@ -947,6 +950,7 @@ fn a_moved_piece_is_found_again() {
     known_piece(&mut core, &before);
     let a = core.arrangement().unwrap().clone();
     let run = kontra_session::Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         bars: Vec::new(),

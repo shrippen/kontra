@@ -103,6 +103,7 @@ fn renaming_leaves_progress_alone() {
     let (dir, mut core, piece) = renamed("rename-progress");
     let before = core.library.entry(&piece).unwrap().clone();
     let run = kontra_session::Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         bars: Vec::new(),

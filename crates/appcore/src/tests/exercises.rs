@@ -711,6 +711,7 @@ fn old_run_counts_and_recent_names_last_run() {
         .record(
             &a,
             Run {
+                aborted: false,
                 spread_ms: None,
                 muted_in_time: None,
                 finished_unix: run_at,

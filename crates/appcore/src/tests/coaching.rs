@@ -68,17 +68,13 @@ fn home_summary() {
     core.open(Path::new(&first)).unwrap();
     let a = core.arrangement().unwrap().clone();
     let run = |unix, rate| Run {
-        spread_ms: None,
-        muted_in_time: None,
         finished_unix: unix,
         practice_s: 120.0,
         speed: 1.0,
         hit_rate: rate,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-        bars: Vec::new(),
+        ..Default::default()
     };
     // The first exercise is judged by time only: it sits with a small spread, too (I4).
     core.progress_store()
@@ -133,16 +129,13 @@ fn the_pulse_sits_on_a_small_spread() {
     let a = core.arrangement().unwrap().clone();
     let run = |spread| Run {
         spread_ms: Some(spread),
-        muted_in_time: None,
         finished_unix: 1,
         practice_s: 60.0,
         speed: 1.0,
         hit_rate: 0.95,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-        bars: Vec::new(),
+        ..Default::default()
     };
     let sits = |core: &Core| {
         let levels: serde_json::Value = serde_json::from_str(&core.bundled_json()).unwrap();
@@ -236,11 +229,8 @@ fn chain_cuts_phrases_where_the_player_hesitates() {
         hit_rate: 0.8,
         mode: "workshop".into(),
         section: None,
-        hardest_bars: Vec::new(),
         hesitant_bars: hesitant,
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
 
     // Printed bar 3 is index 2.
@@ -401,6 +391,7 @@ fn summary_asks_to_recalibrate() {
     let mut core = Core::new(&dir, QaOptions::default());
     core.update_settings(|s| s.language = Some("de".into()));
     core.open(&Core::demo_path()).unwrap();
+    core.update_settings(|s| s.latency_from = crate::store::LatencyFrom::Click);
     let a = core.arrangement().unwrap().clone();
     let mut s = kontra_session::Summary::from_results(&[], &a);
     let hint = |core: &Core, s: &kontra_session::Summary| {
@@ -455,7 +446,7 @@ fn summary_tells_other_strings() {
     };
     assert_eq!(
         text(&s),
-        "3 von 12 Noten auf einer anderen Saite als in der Tab"
+        "Saite erkannt bei 12 Noten, davon 3 auf einer anderen als in der Tab"
     );
     s.strings = kontra_session::StringTally {
         told: 0,
@@ -464,7 +455,8 @@ fn summary_tells_other_strings() {
     };
     assert_eq!(
         text(&s),
-        "Saiten erkennt Kontra mit diesem Instrument noch nicht (nur bundierte Bässe in E-A-D-G)"
+        "Welche Saite du spielst, erkennt Kontra mit diesem Instrument noch nicht am Klang (nur \
+         bundierte Bässe in E-A-D-G). Angaben je Saite stammen aus der Tab."
     );
 
     // Review #207: some notes told, others not (a five-string's low B): both said.
@@ -475,8 +467,9 @@ fn summary_tells_other_strings() {
     };
     assert_eq!(
         text(&s),
-        "3 von 12 Noten auf einer anderen Saite als in der Tab\n\
-         Bei 5 Noten erkennt Kontra die Saite mit diesem Instrument noch nicht (nur bundierte Bässe in E-A-D-G)"
+        "Saite erkannt bei 12 Noten, davon 3 auf einer anderen als in der Tab\n\
+         Bei 5 Noten erkennt Kontra die gespielte Saite mit diesem Instrument noch nicht am \
+         Klang (nur bundierte Bässe in E-A-D-G). Angaben je Saite stammen aus der Tab."
     );
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -676,11 +669,8 @@ fn summary_compares_probe_with_workshop() {
         hit_rate: 0.88,
         mode: WORKSHOP_MODE.into(),
         section: Some((start_s, end_s)),
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
         spread_ms: Some(11.0),
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     core.progress_store().record(&a, run).unwrap();
     let found = probe(&core, &s);
@@ -763,11 +753,7 @@ fn home_offers_a_probe() {
         hit_rate: 0.9,
         mode: mode.into(),
         section: Some((start_s, end_s)),
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let offer = |core: &Core| {
         let home: serde_json::Value = serde_json::from_str(&core.home_json_at(now)).unwrap();
@@ -810,11 +796,7 @@ fn probe_offer_skips_what_it_cannot_open() {
         hit_rate: 0.9,
         mode: WORKSHOP_MODE.into(),
         section: Some(section),
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let store = core.progress_store();
     store
@@ -856,8 +838,6 @@ fn home_offers_yesterdays_spots() {
     core.open(Path::new(&path)).unwrap();
     let a = core.arrangement().unwrap().clone();
     let run = |unix, bars: &[u32]| Run {
-        spread_ms: None,
-        muted_in_time: None,
         finished_unix: unix,
         practice_s: 60.0,
         speed: 1.0,
@@ -865,8 +845,7 @@ fn home_offers_yesterdays_spots() {
         mode: "song".into(),
         section: None,
         hardest_bars: bars.to_vec(),
-        hesitant_bars: Vec::new(),
-        bars: Vec::new(),
+        ..Default::default()
     };
     let spots = |core: &Core| {
         let home: serde_json::Value = serde_json::from_str(&core.home_json_at(now)).unwrap();
@@ -936,11 +915,7 @@ fn home_names_the_streak_when_switched_on() {
         hit_rate: 0.7,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let store = core.progress_store();
     for back in [0, 2, 3] {
@@ -980,10 +955,7 @@ fn home_brings_hard_passages_back() {
         mode: mode.into(),
         section: (mode == PROBE_MODE).then_some((start_s, end_s)),
         hardest_bars: bars.to_vec(),
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let repeat = |core: &Core, now| {
         let home: serde_json::Value = serde_json::from_str(&core.home_json_at(now)).unwrap();
@@ -1091,10 +1063,7 @@ fn probe_counts_in_a_piece_with_repeats() {
         } else {
             vec![2]
         },
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let repeat = |core: &Core, now| {
         let home: serde_json::Value = serde_json::from_str(&core.home_json_at(now)).unwrap();
@@ -1172,10 +1141,7 @@ fn probe_over_a_jump_back_counts() {
         } else {
             vec![1, 2]
         },
-        hesitant_bars: Vec::new(),
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
+        ..Default::default()
     };
     let repeat = |core: &Core, now| {
         let home: serde_json::Value = serde_json::from_str(&core.home_json_at(now)).unwrap();

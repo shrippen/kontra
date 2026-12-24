@@ -24,6 +24,7 @@ mod piece_choice;
 mod playback;
 mod qa_round_1;
 mod qa_round_1_words;
+mod qa_round_2_run;
 mod rename;
 mod save;
 mod settings;

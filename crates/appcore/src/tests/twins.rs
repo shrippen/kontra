@@ -29,6 +29,7 @@ fn join_twins(core: &mut Core) {
 
 fn run(at: u64) -> Run {
     Run {
+        aborted: false,
         spread_ms: None,
         muted_in_time: None,
         finished_unix: at,

@@ -150,6 +150,7 @@ mod tests {
         core.open(&path).unwrap();
         let a = core.arrangement().unwrap().clone();
         let run = kontra_session::Run {
+            aborted: false,
             finished_unix: 1,
             practice_s: 60.0,
             speed: 1.0,
