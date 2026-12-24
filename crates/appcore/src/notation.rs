@@ -37,7 +37,7 @@ impl Core {
                     "state": "pending",
                     // Hand position (LH-ANZ-05) and the finger it suggests (0 = open string).
                     "position": position,
-                    "suggestedFinger": if fret == 0 { 0 } else { fret + 1 - position.min(fret) },
+                    "suggestedFinger": if fret == 0 || position == 0 { 0 } else { fret + 1 - position.min(fret) },
                     // Kante's technique sign (LH-BEW-06); a slide shows where it starts.
                     "technique": techniques.get(&i).map_or("", |t| technique_key(*t)),
                     "techniqueResult": "",
@@ -111,6 +111,9 @@ const HAND_SPAN: u8 = 3;
 /// ```text
 /// frets 3 5 7 9 7      positions 3 3 6 6 6    (7 needs a shift; 6–9 holds 7, 9 and 7)
 /// ```
+///
+/// A written finger says where the index is (3 on fret 5 → position 3); one that leaves the
+/// index no fret (4 on fret 3) gives no position.
 pub(crate) fn hand_positions(notes: &[kontra_model::Note]) -> Vec<u8> {
     let frets: Vec<u8> = notes.iter().map(|n| n.fret.unwrap_or(0)).collect();
     if frets.iter().all(|f| *f == 0) {
@@ -121,12 +124,24 @@ pub(crate) fn hand_positions(notes: &[kontra_model::Note]) -> Vec<u8> {
     let mut out = Vec::with_capacity(frets.len());
     let mut position = 0u8;
     for (index, &fret) in frets.iter().enumerate() {
+        if let Some(written) = written_position(&notes[index]) {
+            position = written;
+            out.push(position);
+            continue;
+        }
         if position == 0 || !fits(position, fret) {
             position = best_position(&frets[index..], position, fits);
         }
         out.push(position.max(1));
     }
     out
+}
+
+/// The index finger's fret as the note's written finger 1 to 4 puts it; 0: on none.
+fn written_position(note: &Note) -> Option<u8> {
+    let finger = note.finger?.to_digit(10)?;
+    let fret = note.fret.filter(|f| *f > 0)?;
+    Some((fret + 1).saturating_sub(u8::try_from(finger).ok()?))
 }
 
 /// The position for `frets[0]` that holds the longest run of the following notes; ties keep
@@ -173,70 +188,88 @@ const TRIPLET_TICKS: [u64; 3] = [
     TICKS_PER_QUARTER / 6,
 ];
 
-/// Where a piece writes triplets, and the note lengths and rest bounds that follow.
+/// How far a tick may stand off its place on the triplet grid (played or converted files).
+const PLACE_TOLERANCE: u64 = 10;
+
+/// Where a piece writes triplets, told by the places of its notes in the beat, not by their
+/// lengths: exercises release every note early (300 ticks for an eighth triplet).
+///
+/// ```text
+/// sixths of a beat   0    1    2    3    4    5
+/// straight places    0                  3           (and the sixteenths between)
+/// triplets only           1    2             4*   5    * in a shuffle also a swung eighth
+/// ```
 struct Grid {
-    /// Starts of the beats that may hold triplets; `None`: every beat. A shuffle has the
-    /// long-short of a triplet in its swung eighths, which stay eighths: only a beat with a
-    /// note on its first third, or a quarter triplet across it, is one.
-    triplet_beats: Option<HashSet<u64>>,
-    /// Ticks where a triplet note starts or ends: rests keep these off the sixteenth grid.
-    bounds: HashSet<u64>,
+    /// Starts of the beats with triplets: every note in them begins on a sixth, and one
+    /// begins or ends where only a triplet does.
+    triplet_beats: HashSet<u64>,
 }
 
 impl Grid {
     fn new(a: &Arrangement) -> Grid {
-        let mut grid = Grid {
-            triplet_beats: (a.feel == Feel::Shuffle).then(|| shuffle_triplets(a)),
-            bounds: HashSet::new(),
-        };
+        let (mut beats, mut off) = (HashSet::new(), HashSet::new());
         for note in &a.notes {
-            let length = grid.length(a, note);
-            if !TRIPLET_TICKS.contains(&length) {
-                continue;
-            }
             let begins = a.written_tick(note.start_ticks);
-            grid.bounds.extend([begins, begins + length]);
+            let length = written_length(a, note);
+            let (beat, sixth) = place(a, begins);
+            let (end_beat, end_sixth) = place(a, begins + length);
+            if sixth.is_none() {
+                off.insert(beat);
+            }
+            let triplet_only = |s: Option<u64>| match s {
+                Some(1 | 2 | 5) => true,
+                Some(4) => a.feel != Feel::Shuffle,
+                _ => false,
+            };
+            if triplet_only(sixth) {
+                beats.insert(beat);
+            }
+            if triplet_only(end_sixth) {
+                beats.insert(end_beat);
+            }
+            // A quarter triplet's middle note: from the second third into the next beat.
+            if sixth == Some(4) && sixths(length) == TRIPLET_TICKS[0] {
+                beats.extend([beat, beat + TICKS_PER_QUARTER]);
+            }
         }
-        grid
+        beats.retain(|b| !off.contains(b));
+        Grid {
+            triplet_beats: beats,
+        }
+    }
+
+    /// Whether the beat holding `tick` has triplets.
+    fn triplets_at(&self, a: &Arrangement, tick: u64) -> bool {
+        self.triplet_beats.contains(&place(a, tick).0)
     }
 
     /// Written length of `note` in ticks.
     fn length(&self, a: &Arrangement, note: &Note) -> u64 {
         let length = written_length(a, note);
-        let beat = beat_start(a, a.written_tick(note.start_ticks));
-        match &self.triplet_beats {
-            Some(beats) if !beats.contains(&beat) => sixteenths(length),
-            _ => written_ticks(length),
+        let third = sixths(length);
+        if TRIPLET_TICKS.contains(&third) && self.triplets_at(a, a.written_tick(note.start_ticks)) {
+            return third;
         }
+        sixteenths(length)
     }
 }
 
-/// Start of the beat (quarter, counted from the bar line) holding `tick`.
-fn beat_start(a: &Arrangement, tick: u64) -> u64 {
-    let bar = a.bar_at(tick).map_or(0, |b| a.bars[b].start_ticks);
-    tick - (tick - bar) % TICKS_PER_QUARTER
+/// The beat (quarter, counted from the bar line) of `tick` and the sixth of it that `tick`
+/// stands on; `None`: between the sixths.
+fn place(a: &Arrangement, tick: u64) -> (u64, Option<u64>) {
+    let near = tick + PLACE_TOLERANCE;
+    let bar = a.bar_at(near).map_or(0, |b| a.bars[b].start_ticks);
+    let beat = near - (near - bar) % TICKS_PER_QUARTER;
+    let offset = near - beat;
+    let sixth = TICKS_PER_QUARTER / 6;
+    let on = offset % sixth <= 2 * PLACE_TOLERANCE;
+    (beat, on.then_some(offset / sixth))
 }
 
-/// The beats of a shuffle with real triplets in them.
-fn shuffle_triplets(a: &Arrangement) -> HashSet<u64> {
-    const THIRD: u64 = TICKS_PER_QUARTER / 3;
-    let mut beats = HashSet::new();
-    for note in &a.notes {
-        let begins = a.written_tick(note.start_ticks);
-        let length = written_length(a, note);
-        for tick in [begins, begins + length] {
-            let beat = beat_start(a, tick);
-            if tick - beat == THIRD {
-                beats.insert(beat);
-            }
-        }
-        // A quarter triplet's middle note: from the second third into the next beat.
-        let beat = beat_start(a, begins);
-        if length == 2 * THIRD && begins - beat == 2 * THIRD {
-            beats.extend([beat, beat + TICKS_PER_QUARTER]);
-        }
-    }
-    beats
+/// `ticks` rounded to sixths of a beat, at least one.
+fn sixths(ticks: u64) -> u64 {
+    let sixth = TICKS_PER_QUARTER / 6;
+    ((ticks + sixth / 2) / sixth).max(1) * sixth
 }
 
 /// Length of `note` as the score has it: a swung eighth is an eighth (LH-WIE-04).
@@ -245,24 +278,16 @@ fn written_length(a: &Arrangement, note: &kontra_model::Note) -> u64 {
     end.saturating_sub(a.written_tick(note.start_ticks))
 }
 
-/// Written length in quarter notes: a triplet as it is, else rounded to the nearest
-/// sixteenth, as played (MIDI) notes are often a little shorter than written (staccato), and
-/// notation must not turn eighths into sixteenths.
+/// Written length in quarter notes outside triplets, rounded to the nearest sixteenth: played
+/// (MIDI) notes are often a little shorter than written (staccato), and notation must not turn
+/// eighths into sixteenths.
 #[cfg(test)]
 pub(crate) fn written_beats(duration_ticks: u64) -> f64 {
-    beats(written_ticks(duration_ticks))
+    beats(sixteenths(duration_ticks))
 }
 
 fn beats(ticks: u64) -> f64 {
     ticks as f64 / TICKS_PER_QUARTER as f64
-}
-
-/// Written length in ticks, as `written_beats`.
-fn written_ticks(duration_ticks: u64) -> u64 {
-    if TRIPLET_TICKS.contains(&duration_ticks) {
-        return duration_ticks;
-    }
-    sixteenths(duration_ticks)
 }
 
 fn sixteenths(duration_ticks: u64) -> u64 {
@@ -346,7 +371,7 @@ fn ties_forward(notes: &[kontra_model::Note]) -> Vec<bool> {
 }
 
 /// Rests as (start, length) in ticks: the gaps between written notes in each bar, on the
-/// sixteenth grid or the triplet bounds. A gap fills the bar → one bar rest; else it is split into values that
+/// sixteenth grid, in a triplet beat on sixths. A gap fills the bar → one bar rest; else it is split into values that
 /// start on their own beat, e.g. a gap from beat 2 to the end of 4/4 → quarter, half.
 fn rests(a: &Arrangement, grid: &Grid) -> Vec<(u64, u64)> {
     let mut out = Vec::new();
@@ -371,9 +396,12 @@ fn rests(a: &Arrangement, grid: &Grid) -> Vec<(u64, u64)> {
         }
 
         for (from, to) in gaps {
-            let snapped = |tick: u64| match grid.bounds.contains(&tick) {
-                true => tick.min(end),
-                false => snap(tick, start).min(end),
+            let snapped = |tick: u64| {
+                let step = match grid.triplets_at(a, tick) {
+                    true => TICKS_PER_QUARTER / 6,
+                    false => TICKS_PER_QUARTER / 4,
+                };
+                snap(tick, start, step).min(end)
             };
             let (from, to) = (snapped(from), snapped(to));
             if from == start && to == end {
@@ -386,11 +414,10 @@ fn rests(a: &Arrangement, grid: &Grid) -> Vec<(u64, u64)> {
     out
 }
 
-/// `tick` on the sixteenth grid of the bar starting at `bar`.
-fn snap(tick: u64, bar: u64) -> u64 {
-    let sixteenth = kontra_model::TICKS_PER_QUARTER / 4;
+/// `tick` on the grid of `step` ticks from the bar line `bar`.
+fn snap(tick: u64, bar: u64, step: u64) -> u64 {
     let offset = tick.saturating_sub(bar);
-    bar + (offset + sixteenth / 2) / sixteenth * sixteenth
+    bar + (offset + step / 2) / step * step
 }
 
 /// Rest values from whole to sixteenth, in ticks.

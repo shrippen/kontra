@@ -111,7 +111,9 @@ fn placed(raw: &RawNote, tick: u64, tab: TabSource) -> Note {
     note.tied = raw.tied;
     note.techniques = raw.techniques.clone();
     note.spelling = raw.spelling;
-    note.finger = raw.finger;
+    // A written finger belongs to the file's string and fret; an open string takes none.
+    let fretted = note.string.is_some() && note.fret.is_some_and(|f| f > 0);
+    note.finger = raw.finger.filter(|_| fretted);
     note
 }
 
@@ -198,6 +200,9 @@ fn resolve_ties(notes: &mut [(Note, Legato)]) {
         };
         if notes[i].0.tied {
             if let Some(&prev) = last.get(&string) {
+                if notes[i].0.fret != notes[prev].0.fret {
+                    notes[i].0.finger = None;
+                }
                 notes[i].0.pitch = notes[prev].0.pitch;
                 notes[i].0.fret = notes[prev].0.fret;
             }

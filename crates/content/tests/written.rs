@@ -18,9 +18,10 @@ fn musescore_names_and_fingering() {
     // F sharp (tpc 20) with the index finger; the string number beside it is no finger.
     let note = "<pitch>30</pitch><tpc>20</tpc>\
         <Fingering><style>string_number</style><text>3</text></Fingering>\
-        <Fingering><text>1</text></Fingering>";
+        <Fingering><text>1</text></Fingering>\
+        <fret>2</fret><string>3</string>";
     let text = format!(
-        r#"<?xml version="1.0"?><museScore version="4.0"><Score><Part><Staff id="1"/><trackName>Bass</trackName></Part><Staff id="1"><Measure><voice><Chord><durationType>whole</durationType><Note>{note}</Note></Chord></voice></Measure></Staff></Score></museScore>"#
+        r#"<?xml version="1.0"?><museScore version="4.0"><Score><Part><Staff id="1"/><Instrument><StringData><frets>24</frets><string>28</string><string>33</string><string>38</string><string>43</string></StringData></Instrument><trackName>Bass</trackName></Part><Staff id="1"><Measure><voice><Chord><durationType>whole</durationType><Note>{note}</Note></Chord></voice></Measure></Staff></Score></museScore>"#
     );
     let imported = import_bytes(text.as_bytes(), FileKind::MuseScore).unwrap();
     let a = imported.arrangement(0).unwrap();

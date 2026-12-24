@@ -194,6 +194,11 @@ mod tests {
         assert_eq!(up.notes[0].spelling, Spelling::new(4, 1));
         assert_eq!(up.notes[0].finger, Some('2'));
 
+        // Down a semitone the key is B, where the note is written E sharp.
+        let mut down = a.clone();
+        transpose(&mut down, -1);
+        assert_eq!(down.notes[0].spelling, Spelling::new(2, 1));
+
         // Down to the open string: no finger.
         transpose(&mut a, -2);
         assert_eq!(a.notes[0].finger, None);
