@@ -18,11 +18,12 @@ KanteCard {
     signal again()
     signal fewerNotes()
 
-    // A new summary starts short, the keyboard on "close" (QA 27.10., P7). Covered by a glossary
-    // entry and back, it is as it was left (QA Q1-16).
+    // A new summary starts short and at the top (#427), the keyboard on "close" (QA 27.10., P7).
+    // Covered by a glossary entry and back, it is as it was left (QA Q1-16).
     property Item kept: closeButton
     function open() {
         more.checked = false
+        flick.contentY = 0
         kept = closeButton
         visible = true
     }

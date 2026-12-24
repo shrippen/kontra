@@ -120,6 +120,7 @@ QQC2.ToolButton {
         when: control.iconMissing && control.text.length > 0
         restoreMode: Binding.RestoreBindingOrValue
     }
+    KantePlatformText { owner: control }
     Binding {
         target: control.background
         property: "opacity"

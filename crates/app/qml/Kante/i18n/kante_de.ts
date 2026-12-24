@@ -361,6 +361,10 @@
         <translation>Der Balken zeigt den Durchschnitt, der Strich die Spitze; die Spitze zählt.</translation>
     </message>
     <message>
+        <source>Zones: %1</source>
+        <translation>Bereiche: %1</translation>
+    </message>
+    <message>
         <source>%1, %2 by the peak</source>
         <translation>%1, nach der Spitze %2</translation>
     </message>

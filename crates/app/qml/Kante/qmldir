@@ -111,6 +111,7 @@ KantePictureTile 1.0 KantePictureTile.qml
 KantePill 1.0 KantePill.qml
 KantePitchCurve 1.0 KantePitchCurve.qml
 KantePixelSprite 1.0 KantePixelSprite.qml
+KantePlatformText 1.0 KantePlatformText.qml
 KantePolygon 1.0 KantePolygon.qml
 KantePopover 1.0 KantePopover.qml
 KantePopupSkin 1.0 KantePopupSkin.qml
