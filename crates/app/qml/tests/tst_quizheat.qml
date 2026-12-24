@@ -18,6 +18,7 @@ Item {
         property bool lowStringOnTop: false
         property string tunerNote: ""
         property real tunerMidi: 0
+        property string language: "de"
         // Wrong notes counted for B on the A string (string 1, fret 2).
         property int misses: 0
         function quizJson() {
@@ -59,6 +60,12 @@ Item {
                 }
             }
             return null
+        }
+
+        // Review #453: the decimal sign follows Kontra's language, not the system's.
+        function test_gridWritesKontrasDecimals() {
+            tryVerify(function() { return loader.item !== null })
+            compare(grid(loader.item).locale.decimalPoint, ",")
         }
 
         function texts(item) {

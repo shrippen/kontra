@@ -18,7 +18,9 @@ KanteBassStaff {
     // gives each (QA 27.10., M9: sixteenths ran into each other, eight bars in a line).
     readonly property real minBarSpaces: 18
     readonly property real noteSpaces: 2.6
-    readonly property real barSpaces: Math.max(minBarSpaces, densestBar * noteSpaces)
+    // Staff spaces the signs of neighbours ask for (BarRoom.staffSpaces), 0 without.
+    property real signSpaces: 0
+    readonly property real barSpaces: Math.max(minBarSpaces, densestBar * noteSpaces, signSpaces)
 
     // Smaller where one line does not fit (beamer at 150 %): cut off, its beams ran
     // over the transport (G18). A KanteBassStaff line is 14.5 staff spaces, 16.5 with

@@ -18,6 +18,15 @@ Item {
         name: "WeekBars"
         when: windowShown
 
+        // Review #453: the decimal sign follows Kontra's language, not the system's.
+        function test_chartWritesKontrasDecimals() {
+            for (const row of [["de", ","], ["en", "."]]) {
+                const week = createTemporaryObject(part, root, { minutes: [7.5], language: row[0] })
+                const chart = Array.from(week.children).find(function(child) { return child.axisTitle !== undefined })
+                compare(chart.locale.decimalPoint, row[1], row[0])
+            }
+        }
+
         function test_todayInWords_data() {
             return [{ tag: "nothing", minutes: [5, 0], text: "home.today.none" },
                     { tag: "short", minutes: [5, 0.4], text: "home.today.under" },

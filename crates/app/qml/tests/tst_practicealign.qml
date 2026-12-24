@@ -22,6 +22,7 @@ Item {
     readonly property var fourStrings: ["E", "A", "D", "G"]
     readonly property QtObject ctl: QtObject {
         property string mode: "song"
+        property string language: "de"
         property string view: "combined"
         property bool playing: false
         property bool call: false
@@ -66,6 +67,12 @@ Item {
             compare(transportOf(page).positionText, "0:08 / 0:16")
             root.ctl.speed = 1
             root.ctl.position = 0
+        }
+
+        // Review #453: the decimal sign follows Kontra's language, not the system's.
+        function test_transportWritesKontrasDecimals() {
+            const page = createTemporaryObject(pageComponent, root)
+            compare(transportOf(page).locale.decimalPoint, ",")
         }
 
         function test_notesStandOverTheirFrets() {

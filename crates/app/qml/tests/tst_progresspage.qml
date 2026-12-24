@@ -16,6 +16,7 @@ Item {
     }
     readonly property QtObject ctl: QtObject {
         property bool qaRun: true
+        property string language: "de"
         function progressJson() { return JSON.stringify(root.progress) }
     }
     function applicationWindow() { return root }
@@ -30,6 +31,34 @@ Item {
         function texts(item) {
             return Array.from(item.children).reduce(function(all, child) { return all.concat(texts(child)) },
                                                     item.visible && item.text ? [String(item.text)] : [])
+        }
+
+        function charts(item, found) {
+            if (item.axisTitle !== undefined || item.series !== undefined) {
+                found.push(item)
+            }
+            for (let i = 0; i < item.children.length; i++) {
+                charts(item.children[i], found)
+            }
+            return found
+        }
+
+        // Review #453: the decimal sign follows Kontra's language, not the system's.
+        function test_chartsWriteKontrasDecimals() {
+            const history = [{ unix: 0, speed: 0.5, hitRate: 0.5 }, { unix: 86400, speed: 1, hitRate: 1 }]
+            root.progress = { pieces: [{ songId: "a", title: "A", artist: "", best: null, bestSpeed: null, practiceMin: 3,
+                                         runs: 2, sections: [{ label: "V", best: 1, speed: 1, unix: 0, history: history }] }],
+                              runs: [], lessons: [] }
+            const page = createTemporaryObject(pageComponent, root)
+            for (const row of [["de", ","], ["en", "."]]) {
+                root.ctl.language = row[0]
+                const all = charts(page.flickable.contentItem, [])
+                compare(all.length, 2)
+                for (const chart of all) {
+                    compare(chart.locale.decimalPoint, row[1], row[0])
+                }
+            }
+            root.ctl.language = "de"
         }
 
         function test_lessonsShowBeforeTheFirstRun() {

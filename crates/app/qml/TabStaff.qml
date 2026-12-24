@@ -11,9 +11,12 @@ KanteTabStaff {
     // Most onsets in one bar and the room one takes (PracticePage.densestBar, tabNoteWidth).
     property int densestBar: 0
     property real noteWidth: 0
+    // What a bar needs for its fret numbers and fingers.
+    property BarRoom room: null
 
     fill: true
+    maxGrow: room ? room.growth(this) : 1.5
     settleMs: applicationWindow().staffSettleMs
     lineSpacing: KanteStyle.unit(14) * presentScale
-    minBarWidth: Math.max(KanteStyle.unit(200), densestBar * noteWidth)
+    minBarWidth: Math.max(KanteStyle.unit(200), densestBar * noteWidth, (room ? room.tabSpaces : 0) * lineSpacing)
 }
