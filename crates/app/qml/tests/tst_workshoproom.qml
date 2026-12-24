@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 import QtTest
 import Kante
 import ".."
@@ -38,6 +39,8 @@ Item {
         property string tracksJson: JSON.stringify({ names: ["Bass"], current: 0 })
         property string stringNamesJson: JSON.stringify(["G", "D", "A", "E"])
         property string keyRangeJson: JSON.stringify({ low: 28, high: 60, names: [] })
+        property string recentJson: "[]"
+        function folderUrl(path) { return "file://" + path.substring(0, path.lastIndexOf("/")) }
         property string notesJson: JSON.stringify([
             { time: 0, duration: 0.5, string: 3, fret: 0, midi: 28, position: 1, finger: 0 },
             { time: 1, duration: 0.5, string: 3, fret: 3, midi: 31, position: 1, finger: 3 }])
@@ -48,7 +51,7 @@ Item {
         property bool playing: false
         property int countInBeat: 0
         property bool call: false
-        property bool callHidden: false
+        property string callHidden: "[]"
         property bool probing: false
         property bool simpleView: false
         property bool showMixer: false
@@ -373,6 +376,68 @@ Item {
             var notes = findChild(page, "notes")
             verify(needed <= notes.height + 1, "needs " + needed + " of " + notes.height)
             root.presenting = false
+        }
+
+        // Review #446: in a run-through with the song map, "notes + tab" needs the fretboard's room.
+        function test_fretboardGivesWayToStaffAndTab() {
+            root.ctl.mode = "song"
+            root.ctl.played = true
+            var page = pageAt(1440, 842, "combined")
+            var rows = findChild(page, "controlRows")
+            var notes = findChild(page, "notes")
+            var footer = findChild(page, "footer")
+            wait(300)
+            console.log("MEASURE", rows.height, rows.contentHeight, notes.height, footer.height, page.fretboardRoom)
+            verify(!page.fretboardRoom, "fretboard stays, settings " + rows.height + " of " + rows.contentHeight)
+            tryVerify(function() { return notes.height >= KanteStyle.unit(290) }, 1000, "notes " + notes.height)
+            root.ctl.played = false
+            root.ctl.mode = "workshop"
+        }
+
+        // Review #446: presenting, the tablature grows, and with it the room each note needs.
+        // Sixteenths at frets 10 to 14, every fourth a ghost note, at the beamer.
+        function test_presentationKeepsDenseBarsApart() {
+            var before = root.ctl.notesJson
+            var notes = []
+            for (var i = 0; i < 64; i++) {
+                notes.push({ time: i / 8, duration: 0.125, beats: 0.25, string: i % 4, fret: 10 + i % 5,
+                             midi: 40, technique: i % 4 === 3 ? "ghost" : "" })
+            }
+            root.ctl.notesJson = JSON.stringify(notes)
+            root.presenting = true
+            var page = pageAt(1920, 1080, "combined")
+            var tab = findChild(page, "combinedTab")
+            tryVerify(function() { return tab.lineSpacing > KanteStyle.unit(25) }, 1000, "tab " + tab.lineSpacing)
+            var needed = 16 * KanteStyle.unit(26) * tab.lineSpacing / KanteStyle.unit(14)
+            tryVerify(function() { return tab.barWidth >= needed - 1 }, 1000,
+                      "bar " + tab.barWidth + " of " + needed)
+            root.presenting = false
+            root.ctl.notesJson = before
+        }
+
+        // QA Q2-19: the backing track's dialog starts where the loaded piece lies; a bundled
+        // exercise lies out of the way, so there it starts in Music as before.
+        function test_backingStartsBesideThePiece() {
+            var page = pageAt(812, 540, "tab")
+            page.openBacking()
+            var dialog = findChild(page, "backingLoader").item
+            var music = StandardPaths.writableLocation(StandardPaths.MusicLocation).toString()
+            dialog.close()
+
+            root.ctl.recentJson = JSON.stringify([{ path: "/home/p/alt/a.gp", lastUnix: 10 },
+                                                  { path: "/home/p/band/b.gp", lastUnix: 20 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), "file:///home/p/band")
+            dialog.close()
+
+            root.ctl.recentJson = JSON.stringify([{ path: "/usr/share/kontra/exercises/e.musicxml", lastUnix: 30 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), music)
+            dialog.close()
+            root.ctl.recentJson = "[]"
+            // The dialog was a window of its own: the keys go to the tests' window again.
+            root.Window.window.requestActivate()
+            tryVerify(function() { return root.Window.window.active })
         }
 
         function button(item, text) {

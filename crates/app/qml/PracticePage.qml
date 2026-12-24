@@ -278,9 +278,9 @@ Kirigami.Page {
     // more; a low window has less to give (S12).
     readonly property real notesRoom: KanteStyle.unit(height < KanteStyle.unit(650) ? 130
         : ctl.view === "combined" ? 290 : 170)
-    // The setting rows and one staff leave no height for the fretboard (title, fretboard,
-    // transport and gaps take about 300).
-    readonly property bool tight: controlRows.contentHeight + KanteStyle.unit(170 + 300) > height
+    // The setting rows and the notes leave no height for the fretboard (padding, title, footer
+    // with fretboard, transport and gaps take about 350).
+    readonly property bool tight: controlRows.contentHeight + notesRoom + KanteStyle.unit(350) > height
     // Room for the fretboard under the notes: not in the keys view, a slim or low window.
     readonly property bool fretboardRoom: ctl.view !== "keys" && !slim && !compact && !tight
     // A low window (QA 28.10., P4 at 1280×720, 150 %): transpose, timing aim and density stay
@@ -983,7 +983,9 @@ Kirigami.Page {
                     readonly property real spaceLeft: (room - tabLine) / staffUnits
                     // Presenting, staff and tablature grow into the room, by one factor (QA Q2-20).
                     readonly property real grow: !page.presenting ? 1 : Math.max(page.presentScale, Math.min(2.4,
-                        room / (staffUnits * KanteStyle.unit(10) + combinedTab.lineUnits * KanteStyle.unit(14))))
+                        room / (staffUnits * KanteStyle.unit(10) + combinedTab.lineUnits * KanteStyle.unit(14)),
+                        // Not past what the densest bar has of the width (clef and names: 200).
+                        (width - KanteStyle.unit(200)) / Math.max(1, page.densestBar * KanteStyle.unit(26))))
                     readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
@@ -1024,7 +1026,8 @@ Kirigami.Page {
                         lineSpacing: KanteStyle.unit(14) * combined.grow
                         // A low window keeps the level below (S12): the staff above shows the rhythm.
                         rhythm: !page.compact
-                        minBarWidth: Math.max(KanteStyle.unit(200), page.densestBar * page.tabNoteWidth)
+                        // The room per note grows with the lines, or fret numbers run together.
+                        minBarWidth: Math.max(KanteStyle.unit(200), page.densestBar * KanteStyle.unit(26) * combined.grow)
                         strings: page.stringNames.length
                         stringNames: page.stringNames
                         lowStringOnTop: ctl.lowStringOnTop
@@ -1143,7 +1146,21 @@ Kirigami.Page {
 
     // Made when first asked for: not seen on opening (a click on "Practice" waited for them).
     function openAlign() { alignLoader.active = true; alignLoader.item.open() }
-    function openBacking() { backingLoader.active = true; backingLoader.item.open() }
+    function openBacking() {
+        backingLoader.active = true
+        backingLoader.item.currentFolder = backingFolder()
+        backingLoader.item.open()
+    }
+    // Where the loaded piece lies (the library's newest entry), else Music, where recordings
+    // usually are (QA Q2-19; 14.10.: the working folder). Bundled pieces lie out of the way.
+    function backingFolder() {
+        const newest = JSON.parse(ctl.recentJson).sort((a, b) => b.lastUnix - a.lastUnix)[0]
+        const path = newest ? newest.path.replace(/\\/g, "/") : ""
+        if (path === "" || path.indexOf("/exercises/") >= 0 || path.indexOf("/pieces/") >= 0) {
+            return StandardPaths.writableLocation(StandardPaths.MusicLocation)
+        }
+        return ctl.folderUrl(newest.path)
+    }
     Loader {
         id: alignLoader; active: false
         anchors.centerIn: parent
@@ -1152,12 +1169,11 @@ Kirigami.Page {
     }
     Loader {
         id: backingLoader; active: false
+        objectName: "backingLoader"
         sourceComponent: FileDialog {
             // QA: Qt's dialog in the window, never the desktop portal.
             options: ctl.qaRun ? FileDialog.DontUseNativeDialog : 0
             title: texts.t("dialog.backing")
-            // Recordings of songs usually live in Music (QA 14.10.: it opened in the working folder).
-            currentFolder: StandardPaths.writableLocation(StandardPaths.MusicLocation)
             nameFilters: [texts.t("backing.filter") + " (*.wav *.flac *.ogg *.mp3)"]
             onAccepted: ctl.chooseBacking(selectedFile.toString())
         }

@@ -60,12 +60,16 @@ impl qobject::Controller {
     }
 
     pub(super) fn rewind(mut self: Pin<&mut Self>) {
+        self.as_mut().cue();
+        self.as_mut().set_summary_json(QString::default());
+        self.as_mut().arrangement_loaded();
+    }
+
+    pub(super) fn cue(mut self: Pin<&mut Self>) {
         let start = self.as_mut().core().rewind();
         self.as_mut().set_playing(false);
         self.as_mut().set_position(start);
-        self.as_mut().set_summary_json(QString::default());
         self.as_mut().set_holding_index(-1);
-        self.as_mut().arrangement_loaded();
     }
 
     pub(super) fn change_speed(mut self: Pin<&mut Self>, speed: f64) {

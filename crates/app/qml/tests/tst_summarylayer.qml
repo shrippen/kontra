@@ -18,6 +18,7 @@ Item {
         function t(key) { return map[key] || key }
     }
     readonly property QtObject ctl: QtObject {
+        id: fake
         signal arrangementLoaded()
         property string summaryJson: JSON.stringify({
             hitRateText: "80 %", countsText: "8/10", probe: null, next: null,
@@ -37,7 +38,13 @@ Item {
         property string mode: "song"
         function declineDensity() { asked = asked.concat(["decline"]); densitySuggestion = 0 }
         function changeDensity(percent, lock) { asked = asked.concat([percent + " " + lock]) }
-        function rewind() { asked = asked.concat(["rewind"]) }
+        // As the app: rewind drops the run (marks and summary), back to the start does not.
+        function rewind() {
+            asked = asked.concat(["rewind"])
+            summaryJson = ""
+            arrangementLoaded()
+        }
+        function cue() { asked = asked.concat(["start"]) }
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
             return JSON.stringify({ values: [1, 1, 0.9, 1, 0.4, 0.3, 0.5, 0.2], labels: ["1", "2", "3", "4", "5", "6", "7", "8"],
@@ -166,7 +173,9 @@ Item {
             wait(0)
             root.ctl.asked = []
             summaryLayer.close()
-            tryCompare(root.ctl, "asked", ["decline", "rewind"])
+            tryCompare(root.ctl, "asked", ["decline", "start"])
+            // Review #446: the summary opens again, the marks stay (J-C5).
+            compare(root.ctl.summaryJson, JSON.stringify(summary))
 
             // "More notes" was never offered in the summary: the page may still ask.
             root.ctl.summaryJson = before
@@ -174,7 +183,15 @@ Item {
             summaryLayer.open()
             root.ctl.asked = []
             summaryLayer.close()
-            tryCompare(root.ctl, "asked", ["rewind"])
+            tryCompare(root.ctl, "asked", ["start"])
+
+            // Play mode, too.
+            root.ctl.mode = "play"
+            summaryLayer.open()
+            root.ctl.asked = []
+            summaryLayer.close()
+            tryCompare(root.ctl, "asked", ["start"])
+            root.ctl.mode = "song"
             root.ctl.densitySuggestion = 0
         }
     }

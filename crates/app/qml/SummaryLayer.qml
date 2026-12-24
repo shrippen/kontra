@@ -26,7 +26,8 @@ Item {
     }
 
     // Closed without going on to play: the piece stands at its start, and the offer of fewer
-    // notes the summary showed is passed by (QA Q1-19). Play mode keeps its summary at hand.
+    // notes the summary showed is passed by (QA Q1-19). Marks and summary stay until the next
+    // run (J-C5).
     function settle() {
         const ctl = applicationWindow().ctl
         if (shown || ctl.playing) {
@@ -36,9 +37,7 @@ Item {
         if (summary && summary.observation && summary.observation.fewer === true && ctl.densitySuggestion < ctl.density) {
             ctl.declineDensity()
         }
-        if (ctl.mode !== "play") {
-            ctl.rewind()
-        }
+        ctl.cue()
     }
 
     function close() {
