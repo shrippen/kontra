@@ -339,8 +339,9 @@ ColumnLayout {
                 Layout.fillWidth: true
                 density: KanteListRow.Density.Comfortable
                 text: line.modelData.title
-                // Artist and format, a twin's file name, tags; a missing file in words.
-                subtitle: [line.modelData.artist, line.modelData.format]
+                // Artist, format, a bundled exercise's level, a twin's file name, tags; a missing
+                // file in words.
+                subtitle: [line.modelData.artist, line.modelData.format, line.modelData.level || ""]
                     .concat(table.titleCounts[line.modelData.title] > 1 ? [String(line.modelData.path).split(/[\/\\]/).pop()] : [])
                     .concat(line.modelData.tags.map(function(t) { return "#" + t }))
                     .concat(line.modelData.missing ? [table.texts.t("library.row.missing")] : [])

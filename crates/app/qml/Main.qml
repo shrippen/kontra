@@ -334,15 +334,17 @@ Kirigami.ApplicationWindow {
         // mixer. Collapsed, the switch alone; its name stays for screen readers and the tooltip.
         footer: KanteSwitch {
             id: hearBass
+            // A built-in jack has no interface whose direct monitor would double the bass.
+            readonly property string hint: texts.t(ctl.laptopJack ? "nav.monitor.hint.jack" : "nav.monitor.hint")
             leftPadding: KanteStyle.unit(12)
             bottomPadding: KanteStyle.unit(12)
             text: root.globalDrawer.collapsed ? "" : texts.t("nav.monitor")
             checked: ctl.monitor
             focusPolicy: Qt.StrongFocus
             Accessible.name: texts.t("nav.monitor")
-            Accessible.description: texts.t("nav.monitor.hint")
+            Accessible.description: hint
             QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: texts.t("nav.monitor.hint")
+            QQC2.ToolTip.text: hint
             onToggled: ctl.changeMonitor(checked)
         }
     }

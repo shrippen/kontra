@@ -119,6 +119,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   B“ meint B♭, darunter steht „B♭maj7“.
 - **Beleg:** mira/012, 014, 034, 035. **Einordnung:** Die Regel (deutsch H und B) gibt es; Saitennamen
   und Akkorde halten sie nicht ein.
+- **Status:** behoben (#448).
 
 ### Q2-10 Eine kaputte Datei sieht aus wie ein Lied
 - **Art, Stufe:** unverständlich, mittel. **Wo:** J1, J4. LH-BIB-05.

@@ -387,7 +387,6 @@ Item {
             var notes = findChild(page, "notes")
             var footer = findChild(page, "footer")
             wait(300)
-            console.log("MEASURE", rows.height, rows.contentHeight, notes.height, footer.height, page.fretboardRoom)
             verify(!page.fretboardRoom, "fretboard stays, settings " + rows.height + " of " + rows.contentHeight)
             tryVerify(function() { return notes.height >= KanteStyle.unit(290) }, 1000, "notes " + notes.height)
             root.ctl.played = false

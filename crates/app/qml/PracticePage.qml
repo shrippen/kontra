@@ -437,7 +437,8 @@ Kirigami.Page {
                 checked: ctl.showMixer
                 focusPolicy: Qt.StrongFocus
                 Accessible.name: text
-                QQC2.ToolTip.text: texts.t("keys.mixer")
+                Accessible.description: QQC2.ToolTip.text
+                QQC2.ToolTip.text: texts.t("mixer.button.hint")
                 QQC2.ToolTip.visible: hovered
                 TextMetrics { id: mixerWords; font: mixerButton.font; text: mixerButton.text }
             }
@@ -485,6 +486,7 @@ Kirigami.Page {
                     visible: !page.viewsAsList
                     Accessible.name: texts.t("view.title")
                     model: page.views.map(function(v) { return texts.t("view." + v) })
+                    tooltips: page.views.map(function(v) { return v === "lane" ? texts.t("view.lane.hint") : "" })
                     readonly property int chosen: Math.max(0, page.views.indexOf(ctl.view))
                     currentIndex: chosen
                     // A click replaces the binding; the view also changes from outside (QA Q2-05).
@@ -499,7 +501,10 @@ Kirigami.Page {
                     // Low: "more settings" fits beside it, one row more for the notes (review #408).
                     width: KanteStyle.unit(page.lean ? 140 : 200)
                     Accessible.name: texts.t("view.title")
+                    Accessible.description: ctl.view === "lane" ? texts.t("view.lane.hint") : ""
                     model: page.views.map(function(v) { return texts.t("view." + v) })
+                    QQC2.ToolTip.text: Accessible.description
+                    QQC2.ToolTip.visible: hovered && ctl.view === "lane"
                     currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                     onActivated: function(index) { ctl.changeView(page.views[index]) }
                 }

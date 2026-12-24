@@ -217,7 +217,7 @@ Häkchen.
 Erwartet: Histogramm mit Achse und Legende; Tendenz in Worten („meist 18 ms zu früh“); zum Ziel ein Satz in Worten
 („Ziel laid-back (10 bis 30 ms dahinter): verfehlt, 28 ms vor dem Zielbereich“), nicht nur Farbe.
 Unter der Trefferquote genau eine Beobachtung mit dem nächsten Schritt („6 von 16 Noten saßen noch nicht. Langsamer üben …“);
-nach einem kurzen Lauf (unter 8 Noten) keine, ebenso unter 8 Treffern ohne andere Aussage. Unter 8 Treffern auch keine Tendenz, kein Zielsatz und kein Mittel im Diagramm, sondern „Für eine Aussage zum Timing braucht es 8 Treffer …“ (Q1-12). Rät die Auswertung zu weniger Noten, startet „Mit weniger Noten“ darunter den Lauf neu, ohne dass das Angebot danach noch einmal erscheint (Q1-17). „Schließen“ stellt das Stück an den Anfang, ohne die Frage nach weniger Noten noch einmal; Marken und Auswertung bleiben bis zum nächsten Start (Q1-19).
+nach einem kurzen Lauf (unter 8 Noten) keine, ebenso unter 8 Treffern ohne andere Aussage. Unter 8 Treffern auch keine Tendenz, kein Zielsatz und kein Mittel im Diagramm, sondern „Für eine Aussage zum Timing braucht es 8 Treffer …“ (Q1-12). Rät die Auswertung zu weniger Noten, startet „Mit weniger Noten“ darunter den Lauf neu, ohne dass das Angebot danach noch einmal erscheint (Q1-17). „Schließen“ stellt das Stück an den Anfang, ohne die Frage nach weniger Noten noch einmal; Die Marken an den Noten bleiben bis zum nächsten Start (Q1-19).
 4. Ziel auf „Frei“, Aufnahme mit konstanter Tendenz „25 ms zu spät“.
 Erwartet: in derselben Beobachtung der Zusatz „… kann auch die gemessene Latenz nicht mehr stimmen“ mit Knopf „Neu
 kalibrieren“, der zur Kalibrierung in den Einstellungen führt; keine Korrektur ohne Zutun. Mit Ziel laid-back kein
