@@ -12,6 +12,7 @@ use kontra_model::{
     Technique, TechniqueRevision,
 };
 
+mod counted;
 mod double_stop;
 mod ends;
 mod open;
@@ -236,11 +237,6 @@ impl Session {
         self.matcher.retarget(expected_notes(&arrangement));
         self.arrangement = arrangement;
         true
-    }
-
-    /// Technique results so far (LH-BEW-06), in the order they were judged.
-    pub fn technique_results(&self) -> &[TechniqueResult] {
-        self.techniques.results()
     }
 
     pub fn is_finished(&self) -> bool {

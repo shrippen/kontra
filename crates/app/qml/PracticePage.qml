@@ -1158,14 +1158,11 @@ Kirigami.Page {
         backingLoader.item.open()
     }
     // Where the loaded piece lies (the library's newest entry), else Music, where recordings
-    // usually are (QA Q2-19; 14.10.: the working folder). Bundled pieces lie out of the way.
+    // usually are (QA Q2-19; 14.10.: the working folder). Kontra's own files lie out of the way.
     function backingFolder() {
         const newest = JSON.parse(ctl.recentJson).sort((a, b) => b.lastUnix - a.lastUnix)[0]
-        const path = newest ? newest.path.replace(/\\/g, "/") : ""
-        if (path === "" || path.indexOf("/exercises/") >= 0 || path.indexOf("/pieces/") >= 0) {
-            return StandardPaths.writableLocation(StandardPaths.MusicLocation)
-        }
-        return ctl.folderUrl(newest.path)
+        return (newest ? ctl.folderUrl(newest.path) : "")
+            || StandardPaths.writableLocation(StandardPaths.MusicLocation)
     }
     Loader {
         id: alignLoader; active: false

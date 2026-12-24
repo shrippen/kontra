@@ -418,7 +418,7 @@ pub mod qobject {
             low_string_on_top: bool,
         );
 
-        /// The URL of the folder `path` lies in, for a file dialog ("" for a bare name).
+        /// The URL of the folder an own file lies in, for a file dialog ("" for Kontra's files).
         #[qinvokable]
         #[cxx_name = "folderUrl"]
         fn folder_url(self: &Self, path: &QString) -> QString;

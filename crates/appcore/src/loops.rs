@@ -19,6 +19,9 @@ impl Core {
     /// loops the bars chosen before them (`stop_chain`), and drops a loop of its own.
     pub fn set_mode(&mut self, mode: PracticeMode) -> bool {
         let leaves = mode != PracticeMode::Workshop;
+        if mode != self.settings.mode {
+            self.keep_passes();
+        }
         let mut changed = leaves && self.stop_chain();
         if leaves && self.loop_from == LoopFrom::Workshop {
             changed |= self.drop_loop();
@@ -91,6 +94,9 @@ impl Core {
     }
 
     pub(crate) fn loop_to(&mut self, from: usize, to: usize) -> bool {
+        if self.looping != Some((from.min(to), from.max(to))) {
+            self.keep_passes();
+        }
         self.looping = Some((from.min(to), from.max(to)));
         let range = self.loop_range();
         if let Some(live) = self.live.as_mut() {
@@ -123,6 +129,23 @@ impl Core {
         let changed = self.take_loop(from, to);
         self.keep_last_loop();
         changed
+    }
+
+    /// Before the loop or the mode changes: a run with a whole pass of the loop is saved with
+    /// the old ones, else it would count as broken off. What follows is counted afresh.
+    fn keep_passes(&mut self) {
+        let looped = self.live.as_ref().is_some_and(|l| {
+            let session = l.practice().session();
+            session.transport().has_looped()
+        });
+        if !looped || self.probe.is_some() || self.run_started.is_none() {
+            return;
+        }
+        self.record_run();
+        self.run_started = Some(std::time::Instant::now());
+        if let Some(live) = self.live.as_mut() {
+            live.practice_mut().forget_counted();
+        }
     }
 
     /// While a run is paused, the view stands at the loop's first bar (without a run `loop_to`
@@ -171,6 +194,9 @@ impl Core {
 
     /// Ends the loop and keeps the piece's last chosen bars (the workshop's own end).
     pub(crate) fn drop_loop(&mut self) -> bool {
+        if self.looping.is_some() {
+            self.keep_passes();
+        }
         self.looping = None;
         self.loop_from = LoopFrom::Player;
         self.chain = None;

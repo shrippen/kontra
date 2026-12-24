@@ -31,6 +31,10 @@ pub(super) struct Ends {
 }
 
 impl Ends {
+    pub(super) fn forget(&mut self) {
+        self.heard.clear();
+    }
+
     /// The ends a run on `source` will be told: none yet.
     pub(super) fn of(source: InputSource) -> Ends {
         Ends {

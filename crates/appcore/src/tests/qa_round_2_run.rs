@@ -189,8 +189,9 @@ fn play_one_pass(core: &mut Core) {
     tick_for(core, Duration::from_millis(600));
 }
 
+/// The run saved last; a change of loop saves the passes before it on their own.
 fn recorded(core: &Core) -> kontra_session::Run {
-    core.progress_store().all()[0].runs[0].clone()
+    core.progress_store().all()[0].runs.last().unwrap().clone()
 }
 
 #[test]
@@ -208,7 +209,7 @@ fn a_loop_switched_off_leaves_no_whole_piece() {
     let (mut core, dir) = silent_player("loop-off");
     play_one_pass(&mut core);
     core.clear_loop();
-    tick_for(&mut core, Duration::from_millis(300));
+    tick_for(&mut core, Duration::from_millis(1500));
     core.rewind();
     let run = recorded(&core);
     assert_eq!((run.section, run.aborted), (None, true));
@@ -221,7 +222,7 @@ fn a_longer_loop_needs_its_own_pass() {
     let (mut core, dir) = silent_player("loop-longer");
     play_one_pass(&mut core);
     core.set_loop(0, 3);
-    tick_for(&mut core, Duration::from_millis(600));
+    tick_for(&mut core, Duration::from_millis(1500));
     core.rewind();
     assert!(recorded(&core).aborted);
     let _ = std::fs::remove_dir_all(dir);

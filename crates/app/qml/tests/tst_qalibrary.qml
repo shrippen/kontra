@@ -55,7 +55,7 @@ Item {
                     return JSON.stringify({ piece: { style: "pop", level: "medium", key: 4, length: "normal" } })
                 }
                 function openFilter() { return "*.mid" }
-                function folderUrl(path) { return "file://" + path.substring(0, path.lastIndexOf("/")) }
+                function folderUrl(path) { return /\/(exercises|packages)\/|^\/data\/pieces\//.test(path) ? "" : "file://" + path.substring(0, path.lastIndexOf("/")) }
                 function libraryJson(source, sort, group, query) {
                     return JSON.stringify({ rows: root.rows, groups: [],
                                             counts: { own: 4, all: 4, recent: 0, origins: {}, folders: [], setlists: [] } })
@@ -100,6 +100,18 @@ Item {
             var combo = findChild(page, "setlistPieces")
             tryCompare(combo, "visible", true)
             compare(combo.model, ["Never opened", "Alpha · other.gp"])
+            root.rows = rows
+        }
+
+        // Review #447: the same title and file name in two folders still looked alike.
+        function test_setlistNamesTheFolderOfTwins() {
+            var rows = root.rows
+            root.rows = [root.piece("/n/one/a.mid", "Alpha"), root.piece("/n/two/a.mid", "Alpha")]
+            var page = open().pageStack.currentItem
+            page.pick("setlist:Gig")
+            var combo = findChild(page, "setlistPieces")
+            tryCompare(combo, "visible", true)
+            compare(combo.model, ["Alpha · a.mid · one", "Alpha · a.mid · two"])
             root.rows = rows
         }
 

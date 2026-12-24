@@ -40,7 +40,7 @@ Item {
         property string stringNamesJson: JSON.stringify(["G", "D", "A", "E"])
         property string keyRangeJson: JSON.stringify({ low: 28, high: 60, names: [] })
         property string recentJson: "[]"
-        function folderUrl(path) { return "file://" + path.substring(0, path.lastIndexOf("/")) }
+        function folderUrl(path) { return /\/(exercises|packages)\/|^\/data\/pieces\//.test(path) ? "" : "file://" + path.substring(0, path.lastIndexOf("/")) }
         property string notesJson: JSON.stringify([
             { time: 0, duration: 0.5, string: 3, fret: 0, midi: 28, position: 1, finger: 0 },
             { time: 1, duration: 0.5, string: 3, fret: 3, midi: 31, position: 1, finger: 3 }])
@@ -432,6 +432,18 @@ Item {
             root.ctl.recentJson = JSON.stringify([{ path: "/usr/share/kontra/exercises/e.musicxml", lastUnix: 30 }])
             page.openBacking()
             compare(dialog.currentFolder.toString(), music)
+            dialog.close()
+
+            // Review #447: an opened package lies in Kontra's data, an own folder may be named
+            // "pieces".
+            root.ctl.recentJson = JSON.stringify([{ path: "/data/packages/Pop/pop.mid", lastUnix: 40 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), music)
+            dialog.close()
+
+            root.ctl.recentJson = JSON.stringify([{ path: "/home/p/Musik/pieces/c.gp", lastUnix: 50 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), "file:///home/p/Musik/pieces")
             dialog.close()
             root.ctl.recentJson = "[]"
             // The dialog was a window of its own: the keys go to the tests' window again.
