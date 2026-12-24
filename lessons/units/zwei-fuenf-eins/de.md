@@ -19,7 +19,7 @@ Walking Bass über II-V-I in F.
 ::: practice bundled=28 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=in-f
 Wie heißt die II-V-I in F-Dur?
 - [x] Gm7, C7, Fmaj7
 - [ ] Dm7, G7, Cmaj7

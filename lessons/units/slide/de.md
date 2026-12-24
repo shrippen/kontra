@@ -17,7 +17,7 @@ Spiel A, dann rutsch zu H.
 ::: try root=A steps="0 2" string=E
 
 ## Prüfen
-::: question
+::: question id=plucks
 Wie oft schlägst du bei einem Slide an?
 - [x] einmal, am Anfang
 - [ ] für jeden Ton neu

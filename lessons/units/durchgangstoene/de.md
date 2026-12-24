@@ -18,7 +18,7 @@ Walking Bass über I-vi-ii-V in F.
 ::: practice bundled=81 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=chromatic-place
 Wo liegt ein chromatischer Durchgangston?
 - [ ] auf der 1
 - [x] einen Halbton neben dem Ziel, meist auf der 4

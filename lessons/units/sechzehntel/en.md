@@ -19,7 +19,7 @@ Sixteenths on one chord in E.
 ::: practice bundled=41 speeds="50 70 90"
 
 ## Check
-::: question
+::: question id=per-beat
 How many sixteenths fit in one beat?
 - [ ] two
 - [ ] three

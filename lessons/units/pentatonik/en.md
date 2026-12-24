@@ -22,13 +22,13 @@ First minor pentatonic in A, then major pentatonic in G.
 ::: practice bundled=51 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=note-count
 How many notes does a pentatonic scale have?
 - [x] five
 - [ ] six
 - [ ] seven
 :::
-::: question
+::: question id=left-out
 What does the minor pentatonic leave out of the minor scale?
 - [ ] root and fifth
 - [x] the 2 and the b6

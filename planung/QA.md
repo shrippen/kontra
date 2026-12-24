@@ -60,7 +60,8 @@ Erwartet: gemessene Latenz ≈ 40 ms angezeigt, daneben „auf den Klick gemesse
 6. Bass wieder einstecken, „Auf den Klick spielen“, jeder Anschlag 15 ms vor dem Klick.
 7. Ziel „Auf den Punkt“, ein Lied mit derselben Neigung; dann Ziel „Frei“.
 8. Ohne Kabel „Mit Kabel messen“ (es kommt nichts zurück); Anschluss „Klinke direkt in den Laptop“ (P1 Lea).
-Erwartet: nach 5 „20 ms“ und „mit Kabel gemessen“; nach 6 bleibt die Latenz 20 ms, der Text sagt „Deine Neigung: −15 ms, du spielst vor dem Klick“, neben dem Wert „deine Neigung: −15 ms“. In 7 „Ziel auf den Punkt: verfehlt“ (nicht „gehalten“), nie „Neu kalibrieren“; mit „Frei“ die Neigung als Beobachtung. In 8 „Nur 0 von 12 Tönen kamen zurück … Ohne Kabel: auf den Klick spielen“, die Latenz bleibt; an der Laptop-Buchse und bei MIDI gibt es den Kabel-Knopf nicht, ein Satz sagt warum. Ein anderer Ein- oder Ausgang verwirft Kabel- und Klick-Wert (die Latenz bleibt als Startwert, ohne Herkunft), auch wenn ihn die automatische Wahl ändert (Interface abgesteckt, Kontra neu gestartet). Screenreader (P7) liest Wert, Herkunft und Neigung als Text, nichts nur über Farbe.
+9. (P2 Jens) Nach der Messung einen anderen Eingang wählen, dann zurück; Interface abziehen, Einstellungen ansehen, wieder anstecken; Kontra neu starten.
+Erwartet: nach 5 „20 ms“ und „mit Kabel gemessen“; nach 6 bleibt die Latenz 20 ms, der Text sagt „Deine Neigung: −15 ms, du spielst vor dem Klick“, neben dem Wert „deine Neigung: −15 ms“. In 7 „Ziel auf den Punkt: verfehlt“ (nicht „gehalten“), nie „Neu kalibrieren“; mit „Frei“ die Neigung als Beobachtung. In 8 „Nur 0 von 12 Tönen kamen zurück … Ohne Kabel: auf den Klick spielen“, die Latenz bleibt; an der Laptop-Buchse und bei MIDI gibt es den Kabel-Knopf nicht, ein Satz sagt warum. Auf einem anderen Ein- oder Ausgang ohne eigene Messung gelten Kabel- und Klick-Wert nicht (die Latenz bleibt als Startwert, ohne Herkunft), auch wenn ihn die automatische Wahl ändert (Interface abgesteckt, Kontra neu gestartet). Screenreader (P7) liest Wert, Herkunft und Neigung als Text, nichts nur über Farbe. In 9 gilt auf dem anderen Eingang keine Messung; zurück und nach dem Anstecken stehen Wert, Herkunft und „für diese Geräte gemerkt“ wieder da, auch nach dem Neustart; dort neu messen ändert die Messung anderer Geräte nicht.
 
 **J-A4 Eingang, den es noch nicht gibt** · Personas: P5 Aylin, P6 Karl · Phase 1 bis 3 · LH-EIN-09, -10, -12
 1. MIDI-Keyboard anstecken, Kontra starten, Einrichtung bzw. Einstellungen → Instrument „Bass über MIDI“ (P5). Danach Instrument „Kontrabass“ mit USB-Mikrofon (P6).
@@ -419,14 +420,23 @@ Zeile per Tab und Umschalt+Tab erreichbar. Eine Auswahl ohne Begriff (Funk) zeig
 **J-G3 Wiederholen** · Persona: P1 Lea · Phase 2 · LH-LRN-10
 1. Prüffragen von Kapitel 1, eine falsch.
 2. Drei Tage später (Datum fortgeschrieben) die Startseite öffnen.
+3. Mit Antworten aus einem Stand ohne Fragen-Kennungen starten (`learning.json` mit Schlüsseln „Lektion/Seite/Block“).
+4. Alles sichern, auf einem zweiten Rechner laden: einmal „Ersetzen“, einmal „Ergänzen“ nach eigenen Antworten (LH-FOR-03).
 Erwartet: fällige Fragen stehen auf der Startseite (Karte „Wiederholen“, Seite „Wiederholen“ fragt sie einzeln ab, mit
 der Lektion, aus der sie stammen); die falsche kommt früher (nach einem Tag, richtige nach drei); „Kann ich schon“ (Lernen,
-je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Test:
-`tests/journeys/g3_review.rs`.
+je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Die alten Antworten
+bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lektion; die einer nicht geladenen Lektion
+(Kurs entfernt oder ohne Kennungen) warten, bis sie wieder da ist (#433). Tests: `tests/journeys/g3_review.rs`;
+Schritt 3: `old_answers_move_at_the_first_start`.
+Schritt 4: derselbe Lernstand (Häkchen, fällige Fragen); beim Ergänzen ist erledigt, was auf einem Rechner erledigt ist,
+und je Frage zählt die spätere Antwort; eine Sicherung ohne Lernstand lässt ihn stehen; der
+Bericht sagt, ob der Lernstand dabei war (#427, Tests
+`appcore/src/tests/backup.rs`).
 
 **J-G4 Eigene Lektion** · Persona: P4 Thomas · Phase 3 · LH-LRN-11
 1. Lektion nach der Formatbeschreibung schreiben, in Kontra öffnen, am Beamer (1280×720) zeigen.
-Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt.
+Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt, auch eine fehlende oder doppelte
+Fragen-Kennung.
 
 **J-G5 Kurs nachladen** · Personas: P2 Jens, P7 Sam · Phase 4 · LH-LRN-14
 1. Jens: Kurs-Adresse eines Anbieters eingeben oder die heruntergeladene `.kontrakurs` öffnen (Lernen → „Kurs
@@ -437,6 +447,8 @@ Erwartet: liest sich wie eine mitgelieferte; Fehler im Format mit Zeile genannt.
 Erwartet: Kurs erscheint neben dem Bass-Kurs; Video mit Untertiteln, Text darunter lesbar; ohne Netz bleibt ein
 heruntergeladener Kurs nutzbar, ein Stream-Video sagt, dass es Netz braucht; der Lernstand gemeinsamer Lektionen gilt.
 Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhanden: 1)“, „schon da“ oder „ältere“); Entfernen fragt erst; danach lernt Jens den Bass-Kurs, nach dem erneuten Hinzufügen steht sein Lernstand wieder da.
+Ein schon hinzugefügter Kurs ohne Fragen-Kennungen fehlt nicht still: Beim Start nennt ein Hinweis Datei, Zeile und
+Paket; nach dem Hinzufügen der neuen Fassung stehen seine Antworten wieder bei den Fragen (hat sie vor einer Frage nichts eingefügt; sonst können sie verfallen oder bei einer anderen Frage landen).
 
 **J-G6 Kurs bauen** · Persona: P4 Thomas · Phase 4 · LH-LRN-15
 1. In der Kurswerkstatt einen Kurs anlegen, zwei Lektionen schreiben (eine mit Fehler im Format), Vorschau ansehen.
@@ -445,7 +457,7 @@ Das Update kommt als Vorschau und nennt die Fassung („Neuere Fassung 2 (vorhan
 4. Lernen → „Kursordner live öffnen …“ mit dem ungepackten Ordner, eine Lektion öffnen und ihre Übung kurz spielen; im
    Editor ihren Text ändern und speichern, dann einen Fehler hineinschreiben und speichern; „Ordner schließen“
    (LH-LRN-21).
-Erwartet: Fehler mit Datei und Zeile; die Vorschau sieht aus wie in Kontra; das Paket lädt ohne Befund. Die geänderte
+Erwartet: Fehler mit Datei und Zeile (auch eine Frage ohne oder mit doppelter Kennung); die Vorschau sieht aus wie in Kontra; das Paket lädt ohne Befund. Die geänderte
 Lektion erscheint nach dem Speichern ohne Packen (binnen einer Sekunde); der Fehler steht mit Datei und Zeile über der
 Lektion, die letzte lesbare Fassung bleibt sichtbar; gesehene Seiten, Antworten und Läufe der Übung werden im Live-Ordner
 nicht gespeichert (Fortschritt bleibt leer); nach dem Schließen gilt wieder der hinzugefügte Kurs.

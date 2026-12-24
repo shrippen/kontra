@@ -21,7 +21,7 @@ Viertel auf dem tiefen E zum Schlagzeug, erst langsam.
 ::: practice bundled=1 speeds="70 85 100" goal=timing
 
 ## Prüfen
-::: question
+::: question id=per-bar
 Wie viele Viertelnoten passen in einen Takt mit vier Schlägen?
 - [ ] 2
 - [x] 4

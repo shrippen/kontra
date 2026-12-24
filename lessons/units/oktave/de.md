@@ -22,7 +22,7 @@ Grundton und Oktave auf einem Akkord in F.
 ::: practice bundled=21 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=half-steps
 Wie viele Halbtöne liegen zwischen einem Ton und seiner Oktave?
 - [ ] sieben
 - [ ] zehn

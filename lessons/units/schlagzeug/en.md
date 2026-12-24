@@ -20,7 +20,7 @@ Eighths over I-IV-V in E with drums. Listen whether your notes land with the bas
 ::: practice bundled=54 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=snare-beats
 On which beats does the snare usually fall?
 - [ ] 1 and 3
 - [x] 2 and 4

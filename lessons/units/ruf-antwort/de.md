@@ -16,7 +16,7 @@ Ein Groove mit Pausen in A. Hör, wie Bassdrum und Bass zusammenfallen.
 ::: practice bundled=37 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=drum-partner
 Mit welcher Trommel spielt der Bass meist zusammen?
 - [x] Bassdrum
 - [ ] Snare

@@ -17,7 +17,7 @@ Eighths over I-IV-V in E; the tempo rises from 80 to 110 BPM. Keep the spread sm
 ::: practice bundled=78 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=small-spread
 What does a small spread mean?
 - [ ] that you play exactly on the beat
 - [x] that your notes sit evenly

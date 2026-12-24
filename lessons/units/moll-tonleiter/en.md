@@ -23,7 +23,7 @@ A minor, up and down.
 ::: practice bundled=17 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=relative-major
 Which major key has the same notes as A minor?
 - [x] C major
 - [ ] A major

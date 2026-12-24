@@ -39,6 +39,8 @@ impl Core {
         if dir.as_os_str().is_empty() {
             self.live_course = None;
             self.courses = CourseStore::new(&self.data_dir).load();
+            // Held back while the folder was open, e.g. a course added meanwhile.
+            self.upgrade_answers();
             return Value::Null.to_string();
         }
         self.live_course = Some(LiveCourse {

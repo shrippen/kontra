@@ -259,6 +259,7 @@ pub struct Core {
     tuner: Option<LiveTuner>,
     calibration: Option<LiveCalibration>,
     loopback: Option<LiveLoopback>,
+    measuring: calibrate::Measuring,
     /// Input and output held open while idle (LH-EIN-18).
     standby: standby::Standby,
     /// Engine-independent start of the current run, for practice time.
@@ -365,7 +366,7 @@ impl Core {
             .as_deref()
             .map_or_else(Language::from_environment, Language::from_code);
         let mut core = Core {
-            courses: kontra_session::CourseStore::new(data_dir).load(),
+            courses: Vec::new(), // read by `save_after_start`
             fetcher: course::Fetcher::default(),
             quiz: None,
             daily: None,
@@ -408,6 +409,7 @@ impl Core {
             tuner: None,
             calibration: None,
             loopback: None,
+            measuring: calibrate::Measuring::default(),
             standby: standby::Standby::default(),
             run_started: None,
             quantum_checked: false,
@@ -420,6 +422,11 @@ impl Core {
         };
         core.save_after_start(moved_pieces, &damaged);
         // Measured latencies hold only for the devices they were measured on (LH-EIN-05).
+        if core.settings.input_kind == InputKind::Midi {
+            calibrate::name_midi_port(&mut core.settings, &kontra_session::list_midi_inputs());
+        }
+        // A file from before the list holds only the measurement in use.
+        core.settings.remember();
         core.check_audio_path();
         core
     }
@@ -577,9 +584,10 @@ impl Core {
         self.settings.a4_hz.clamp(A4_MIN_HZ, A4_MAX_HZ)
     }
 
-    /// Writes settings, library and progress as one JSON file (LH-FOR-03); returns what was
-    /// saved, as a text for the user.
+    /// Writes settings, library, progress, quiz and learning state as one JSON file
+    /// (LH-FOR-03); returns what was saved, as a text for the user.
     pub fn export_data(&self, path: &Path) -> Result<String, String> {
+        let (learning, learned) = self.export_learning();
         let bundle = data::Bundle {
             format: data::FORMAT.into(),
             version: data::VERSION,
@@ -587,11 +595,12 @@ impl Core {
             settings: self.settings.clone(),
             library: self.library.clone(),
             progress: self.progress_store().all(),
-            quiz: save::load(&self.data_dir.join(quiz_stats::FILE)),
+            quiz: Some(save::load(&self.data_dir.join(quiz_stats::FILE))),
+            learning,
         };
         save::save(path, &bundle).map_err(|e| self.write_error(&e))?;
         let runs = bundle.progress.iter().map(|p| p.runs.len()).sum::<usize>();
-        Ok(self.tr(
+        let report = self.tr(
             "data.exported",
             &[
                 ("pieces", bundle.library.recent.len().to_string()),
@@ -599,7 +608,8 @@ impl Core {
                 ("runs", runs.to_string()),
                 ("name", file_name(path)),
             ],
-        ))
+        );
+        Ok(format!("{report} {learned}"))
     }
 
     /// Reads a file written by `export_data`: merges it into the own data or replaces them.
@@ -629,8 +639,12 @@ impl Core {
                             .join(format!("{}.json", old.song_id)),
                     );
                 }
-                // Volumes and effects of the backup reach what plays now.
-                self.remix(|s| *s = bundle.settings);
+                // Volumes and effects of the backup reach what plays now; what was measured
+                // here stays (LH-EIN-05).
+                let mut settings = bundle.settings;
+                settings.keep_measurements(&self.settings);
+                self.remix(|s| *s = settings);
+                self.check_listed_path();
             }
             DataImport::Merge => merged = data::merge_library(&mut self.library, bundle.library),
         }
@@ -646,15 +660,8 @@ impl Core {
             merged.runs += data::merge_runs(&mut song, incoming);
             store.save(&song).map_err(|e| self.progress_error(&e))?;
         }
-        let quiz_file = self.data_dir.join(quiz_stats::FILE);
-        let quiz = match how {
-            DataImport::Replace => bundle.quiz,
-            DataImport::Merge => {
-                save::load::<quiz_stats::QuizStats>(&quiz_file).merged(bundle.quiz)
-            }
-        };
-        save::save(&quiz_file, &quiz).map_err(|e| self.write_error(&e))?;
-        self.quiz = None;
+        self.import_quiz(bundle.quiz, how)?;
+        let learned = self.import_learning(bundle.learning, how)?;
         self.save_library();
         if how == DataImport::Replace {
             // Strings and reference act at once; a piece gone missing is a notice, not a failure.
@@ -675,7 +682,7 @@ impl Core {
                 ("name", file_name(path)),
             ],
         );
-        Ok(self.with_notices(report))
+        Ok(self.with_notices(format!("{report} {learned}")))
     }
 
     /// Tracks of the loaded file and the one played: `{"names": [...], "current": i}`.
@@ -739,8 +746,20 @@ impl Core {
         } else {
             kontra_session::list_midi_inputs()
         };
-        calibrate::forget_on_switch(&before, &mut self.settings, &ports);
+        let switch = calibrate::forget_on_switch(&before, &mut self.settings, &ports);
         self.switch_devices(&before);
+        // The new devices' own measurement, if one is kept (LH-EIN-05).
+        if switch == calibrate::Switch::Other {
+            if let calibrate::Measuring::On(_) = self.measuring {
+                self.measuring = calibrate::Measuring::Switched;
+            }
+            if !self.settings.measurements.is_empty() {
+                if let Some(on) = self.listed_path() {
+                    self.settings.recall(&on);
+                }
+            }
+        }
+        self.settings.remember();
         if let Some(code) = &self.settings.language {
             self.catalog = Catalog::new(Language::from_code(code));
         }
@@ -1263,6 +1282,11 @@ impl Core {
     }
 
     fn input_choice(&self) -> InputChoice {
+        self.input_choice_in(&|| self.inputs())
+    }
+
+    /// As `input_choice`, choosing among `inputs`, listed only when a device is picked.
+    fn input_choice_in(&self, inputs: &dyn Fn() -> Vec<kontra_model::DeviceInfo>) -> InputChoice {
         match &self.qa.input_file {
             Some(path) => InputChoice::File {
                 path: path.clone(),
@@ -1272,7 +1296,10 @@ impl Core {
                 port: self.midi_port().map(|p| p.id),
             },
             None => InputChoice::Device {
-                id: self.fallback_input.clone().or_else(|| self.input_device()),
+                id: self
+                    .fallback_input
+                    .clone()
+                    .or_else(|| self.input_device(&inputs())),
                 channel: None,
             },
         }

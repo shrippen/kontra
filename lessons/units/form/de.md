@@ -16,7 +16,7 @@ Ein ganzes Pop-Stück in G mit Strophe, Refrain und Bridge. Achte auf die Wechse
 ::: practice kind=song variant=pop key=G bpm=90 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=rare-part
 Welcher Teil kommt meist nur einmal und bringt etwas Neues?
 - [ ] Strophe
 - [ ] Refrain

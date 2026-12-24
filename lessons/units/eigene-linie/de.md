@@ -17,7 +17,7 @@ sondern wie deine Töne passen: Akkordtöne, Töne der Tonart, fremde Töne. Wo 
 ::: practice kind=groove variant=145 rhythm=rests key=A bpm=80 judging=open
 
 ## Prüfen
-::: question
+::: question id=more-notes
 Wann fügst du einer eigenen Linie mehr Töne hinzu?
 - [ ] sofort, je mehr desto besser
 - [x] wenn die einfache Version groovt

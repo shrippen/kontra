@@ -22,7 +22,7 @@ Play A and the minor seventh G.
 ::: try root=A steps="0 10"
 
 ## Check
-::: question
+::: question id=minor-steps
 How many semitones does the minor seventh have?
 - [ ] nine
 - [x] ten

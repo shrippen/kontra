@@ -24,7 +24,7 @@ Quarter notes over I-V-vi-IV in G.
 ::: practice bundled=49 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=minor-degrees
 Which degrees are minor chords in major?
 - [ ] I, IV and V
 - [x] ii, iii and vi

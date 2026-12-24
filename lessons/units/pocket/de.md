@@ -19,7 +19,7 @@ Funk auf einem Akkord in E. Erst auf den Punkt, dann mit Ziel „Laid-back“.
 ::: practice bundled=89 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=laid-back
 Wie klingt Laid-back?
 - [ ] gehetzt
 - [x] entspannt, etwas hinter dem Schlag

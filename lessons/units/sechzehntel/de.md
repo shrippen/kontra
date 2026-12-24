@@ -19,7 +19,7 @@ Sechzehntel auf einem Akkord in E.
 ::: practice bundled=41 speeds="50 70 90"
 
 ## Prüfen
-::: question
+::: question id=per-beat
 Wie viele Sechzehntel passen in einen Schlag?
 - [ ] zwei
 - [ ] drei

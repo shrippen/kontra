@@ -185,6 +185,54 @@ Lea (neue Testperson) hat T1 bis T3 erreicht. Bilder: `runde-1/lea-2/shot-<nr>.p
 - **Beleg:** lea-2/029, 033, 034; nach6/021, 030. **Nachgeprüft:** ja.
 - **Status:** behoben (#414).
 
+## Nachspiel nach den Behebungen, 23.12.2026
+
+Neue Testperson, Stand 26f86b19 (#437). T1, T2 und T3: alle **erreicht**, ohne Umweg. Jeder Fund
+unten trat beim Wiederholen derselben Schritte in frischer Sitzung genauso auf. Bilder: `lea-3/`,
+Nachprüfung `nach7/`.
+
+### Q1-18 „Mit weniger Noten“ zeigt nicht, dass es leichter ist
+- **Art, Stufe:** unverständlich, mittel. **Wo:** T3, nach dem ersten Durchlauf.
+- **Getan:** „Mit weniger Noten“ gewählt und durchgespielt.
+- **Gesehen:** Nichts sagt, dass jetzt 24 statt 32 Noten kommen. Danach 13 % statt 16 %.
+- **Erwartet:** Sehen, dass eine leichtere Fassung läuft, und wieder zu allen Noten kommen.
+- **Beleg:** lea-3/028 bis 031; nach7/028 bis 031. **Nachgeprüft:** ja.
+- **Einordnung:** Die Wahl „Notendichte“ gibt es, in der einfachen Ansicht ist sie ausgeblendet.
+- **Status:** offen.
+
+### Q1-19 Nach „Schließen“ dieselbe Frage und eine leere Spur
+- **Art, Stufe:** Reibung, mittel. **Wo:** T3, Auswertung geschlossen.
+- **Gesehen:** „Nächster Durchlauf mit weniger Noten?“ steht noch einmal auf der Übungsseite; die
+  Spur steht am Ende (0:36 von 0:36) und ist leer.
+- **Erwartet:** Das Stück von vorn, ohne die eben übergangene Frage.
+- **Beleg:** lea-3/032; nach7/032. **Nachgeprüft:** ja.
+- **Status:** offen.
+
+### Q1-20 Haken der E-Saite verschwindet
+- **Art, Stufe:** unverständlich, niedrig. **Wo:** T2, „Ausprobieren“.
+- **Getan:** E-Saite geschafft, dann die G-Saite ausprobiert.
+- **Gesehen:** „Geschafft“ und „✓ E1“ sind weg.
+- **Erwartet:** Geschafftes bleibt stehen.
+- **Beleg:** lea-3/014, 015; nach7/014, 015. **Nachgeprüft:** ja.
+- **Status:** offen.
+
+### Q1-21 Weitere Wörter ohne Erklärung
+- **Art, Stufe:** unverständlich, mittel. **Wo:** T3, T1.
+- **Gesehen:** „Werkstatt“, „Tab-Lane“, „Takt“, „Schleife“, „Mixer“, „Viertel“, „I-IV-V“; beim Schalter
+  „Bass hören“ „Begrenzer“ und „Direktmonitor am Interface“, obwohl der Bass in der Laptop-Buchse
+  steckt; „dB“ und „Vorzähler“ in der Einrichtung.
+- **Erwartet:** Kein Fachwort ohne Erklärung (J-A1).
+- **Beleg:** lea-3/005, 008, 022, 023, 028, 035, 039; nach7 ebenso. **Nachgeprüft:** ja.
+- **Status:** offen.
+
+### Q1-22 Bibliothek sagt nicht, was leicht ist
+- **Art, Stufe:** Reibung, niedrig. **Wo:** T3, Suche nach einem leichten Stück.
+- **Gesehen:** 152 Stücke ohne Stufe; die Reihe beginnt mit Arpeggios.
+- **Erwartet:** Ein Hinweis, was für Anfänger ist.
+- **Beleg:** lea-3/021; nach7/021. **Nachgeprüft:** ja.
+- **Einordnung:** Die Stufen stehen nur unter „Übungen“; dort fand Lea das Stück.
+- **Status:** offen.
+
 ## Nicht bestätigt
 
 - **Q1-02 Einrichtung hängt nach „Klinke direkt in den Laptop“** (lea/003 bis 005): Der zweite Klick

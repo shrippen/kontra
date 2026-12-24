@@ -23,7 +23,7 @@ Arpeggios with sevenths over I-vi-ii-V in C.
 ::: practice bundled=65 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=dominant-seventh
 Which seventh does a dominant seventh chord like A7 have?
 - [x] the minor one
 - [ ] the major one

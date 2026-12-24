@@ -16,13 +16,13 @@ First 3/4 on one chord in D, then 6/8 in A.
 ::: practice bundled=103 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=three-four
 How many quarters does a 3/4 bar have?
 - [ ] two
 - [x] three
 - [ ] four
 :::
-::: question
+::: question id=six-eight
 How does 6/8 feel?
 - [ ] like six equally strong beats
 - [x] like two big beats, each split in three

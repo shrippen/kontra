@@ -17,7 +17,7 @@ You count from the lower note, which is 1 itself: second (2), third (3), fourth 
 major and minor, a semitone apart; fourths, fifths and octaves are called perfect.
 
 ## Check
-::: question
+::: question id=measures
 What does an interval measure?
 - [ ] How loud two notes are.
 - [x] The distance between two notes in semitones.

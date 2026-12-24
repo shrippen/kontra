@@ -25,7 +25,7 @@ Viertel über einen Blues in A.
 ::: practice bundled=11 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=fifth-chord
 Welcher Akkord ist in G-Dur die V?
 - [ ] C
 - [x] D

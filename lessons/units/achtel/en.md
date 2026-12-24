@@ -21,7 +21,7 @@ Eighth notes on the low E with drums.
 ::: practice bundled=9 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=per-bar
 How many eighth notes fit into a 4/4 bar?
 - [ ] four
 - [ ] six

@@ -16,7 +16,7 @@ Shuffle über einen Blues in E. Das Metronom klickt auf der ersten und dritten T
 ::: practice bundled=18 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=eighths
 Wie sind die Achtel im Shuffle verteilt?
 - [ ] beide gleich lang
 - [x] die erste lang, die zweite kurz

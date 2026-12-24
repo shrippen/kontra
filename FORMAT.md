@@ -88,17 +88,27 @@ Einstellungen → „Deine Daten“ sichert alles in eine JSON-Datei (LH-FOR-03)
 { "format": "kontra-data", "version": 1, "exported_unix": 1791504000,
   "settings": { … wie settings.json … },
   "library":  { "recent": [ … ], "setlists": [ … ] },
-  "progress": [ { … wie progress.json oben … } ] }
+  "progress": [ { … wie progress.json oben … } ],
+  "quiz":     { … wie quiz.json … },
+  "learning": { "units":     { "septime": { "pages": [0, 1], "done_unix": 1791504000 } },
+                "questions": { "septime/minor-steps": { "box": 1, "due_unix": 1791763200,
+                                                        "right_unix": 1791504000 } } } }
 ```
 
 Laden ergänzt (eigene Einstellungen bleiben; unbekannte Stücke nach Pfad, Setlisten nach Name und
 Durchläufe kommen dazu) oder ersetzt alles. Ungültige Dateien ändern nichts.
 
+Lernstand (`learning`, wie `learning.json`): Ergänzen vereint gesehene Seiten; eine Lektion ist erledigt, wenn sie
+auf einer Seite erledigt ist (früheres Datum); je Frage zählt die spätere Antwort. Eine damit gelernte
+Lektion (letzte Seite hier, Prüffrage dort) wird abgehakt. Fehlt `learning` oder `quiz`
+(ältere Sicherung), bleibt der eigene Stand auch beim Ersetzen.
+
 # Kurspaket `.kontrakurs` (Format 1)
 
 Ein Kurs eines Anbieters zum Hinzufügen (LH-LRN-14): ein Zip, entpackt der Ordner, den der Autor bearbeitet.
 MIME-Typ: `application/x-kontrakurs`; Kontra öffnet ihn mit der Vorschau, nichts wird ohne Bestätigung hinzugefügt.
-Lektionsformat wie die mitgelieferten Kurse (`lessons/README.md`).
+Lektionsformat wie die mitgelieferten Kurse (`lessons/README.md`). Jede Prüffrage braucht eine Kennung
+(`::: question id=…`); ein Kurs ohne wird nicht geladen, Kontra nennt Datei und Zeile.
 
 ```text
 kurs.kontrakurs

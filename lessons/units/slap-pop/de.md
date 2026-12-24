@@ -18,7 +18,7 @@ Slap auf einem Akkord in E, langsam.
 ::: practice bundled=134 speeds="50 70 90"
 
 ## Prüfen
-::: question
+::: question id=pop-finger
 Womit spielst du den Pop?
 - [ ] mit dem Daumen
 - [x] mit dem Zeigefinger, der die Saite anhebt

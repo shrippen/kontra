@@ -83,17 +83,26 @@ impl CourseStore {
 
     /// Every added course that still reads; a broken file is left out, not fatal.
     pub fn load(&self) -> Vec<CoursePack> {
+        self.read().0
+    }
+
+    /// As `load`, with the packages left out and why: a damaged file, or one made for another
+    /// version of the lesson format.
+    pub fn read(&self) -> (Vec<CoursePack>, Vec<(PathBuf, CourseError)>) {
+        let (mut packs, mut unread) = (Vec::new(), Vec::new());
         let Ok(entries) = fs::read_dir(&self.dir) else {
-            return Vec::new();
+            return (packs, unread);
         };
-        let mut packs: Vec<CoursePack> = entries
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT))
-            .filter_map(|p| CoursePack::open(&p).ok())
-            .collect();
+        let paths = entries.flatten().map(|e| e.path());
+        for path in paths.filter(|p| p.extension().is_some_and(|x| x == COURSE_EXT)) {
+            match CoursePack::open(&path) {
+                Ok(pack) => packs.push(pack),
+                Err(e) => unread.push((path, CourseError::from(e))),
+            }
+        }
         packs.sort_by(|a, b| a.manifest.id.cmp(&b.manifest.id));
-        packs
+        unread.sort_by(|a, b| a.0.cmp(&b.0));
+        (packs, unread)
     }
 
     /// Reads the package at `path` and what does not fit, before anything is added.

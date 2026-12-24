@@ -19,6 +19,8 @@ use std::path::{Path, PathBuf};
 
 pub use kontra_content::lesson;
 
+mod upgrade;
+
 const ANY: &str = "any";
 const STATE_FILE: &str = "learning.json";
 const OCTAVE: u8 = 12;
@@ -222,44 +224,51 @@ pub struct LearnState {
     questions: BTreeMap<String, Recall>,
 }
 
-/// A question in a lesson: unit (its state key), page and block on that page.
+/// A question in a lesson: unit (its state key) and the question's id, so pages added around it
+/// leave its answer alone.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuestionRef {
     pub unit: String,
-    pub page: usize,
-    pub block: usize,
+    pub id: String,
 }
 
 impl QuestionRef {
     /// Every question of `doc`, the text of the unit with state key `unit`.
     pub fn all(unit: &str, doc: &Doc) -> Vec<QuestionRef> {
-        let mut found = Vec::new();
-        for (p, page) in doc.pages.iter().enumerate() {
-            let blocks = page.blocks.iter().enumerate();
-            let questions = blocks.filter(|(_, block)| matches!(block, Block::Question(_)));
-            found.extend(questions.map(|(b, _)| QuestionRef::new(unit, p, b)));
-        }
-        found
+        let blocks = doc.pages.iter().flat_map(|page| &page.blocks);
+        blocks
+            .filter_map(|block| match block {
+                Block::Question(q) => Some(QuestionRef::new(unit, &q.id)),
+                _ => None,
+            })
+            .collect()
     }
 
-    pub fn new(unit: &str, page: usize, block: usize) -> QuestionRef {
+    pub fn new(unit: &str, id: &str) -> QuestionRef {
         QuestionRef {
             unit: unit.to_string(),
-            page,
-            block,
+            id: id.to_string(),
         }
     }
 
-    /// "septime/3/0"; unit keys hold no "/".
+    /// Where the question is in `doc`: (page, block on that page).
+    pub fn at(&self, doc: &Doc) -> Option<(usize, usize)> {
+        let asks = |block: &Block| matches!(block, Block::Question(q) if q.id == self.id);
+        let pages = doc.pages.iter().enumerate();
+        pages
+            .filter_map(|(p, page)| Some((p, page.blocks.iter().position(asks)?)))
+            .next()
+    }
+
+    /// "septime/half-steps"; neither unit keys nor ids hold a "/".
     fn key(&self) -> String {
-        format!("{}/{}/{}", self.unit, self.page, self.block)
+        format!("{}/{}", self.unit, self.id)
     }
 
     fn from_key(key: &str) -> Option<QuestionRef> {
-        let mut parts = key.rsplitn(3, '/');
-        let block = parts.next()?.parse().ok()?;
-        let page = parts.next()?.parse().ok()?;
-        Some(QuestionRef::new(parts.next()?, page, block))
+        // A key by position ("unit/3/0", its lesson not loaded yet) is no question.
+        let (unit, id) = key.split_once('/')?;
+        (!id.contains('/')).then(|| QuestionRef::new(unit, id))
     }
 }
 
@@ -291,7 +300,39 @@ struct Recall {
     right_unix: Option<u64>,
 }
 
+impl Recall {
+    /// When the last answer was given: a right one is noted, a wrong one set `due_unix` its
+    /// box's days ahead.
+    fn answered_unix(&self) -> u64 {
+        let days = RECALL_DAYS[self.level.min(RECALL_DAYS.len() - 1)];
+        let asked = self.due_unix.saturating_sub(days * SECONDS_PER_DAY);
+        self.right_unix.unwrap_or(asked)
+    }
+}
+
 impl LearnState {
+    /// Joins the state from another computer (data import, LH-FOR-03): pages add up, a unit
+    /// done on either is done, and of two answers to a question the later one counts. Not the
+    /// higher box: that would undo a later wrong answer; at worst a question comes back early.
+    pub fn merge(&mut self, from: LearnState) {
+        for (key, other) in from.units {
+            let unit = self.units.entry(key).or_default();
+            unit.pages.extend(other.pages);
+            unit.done_unix = unit.done_unix.into_iter().chain(other.done_unix).min();
+        }
+        for (key, recall) in from.questions {
+            self.keep_later(key, recall);
+        }
+    }
+
+    /// Stores `recall` under `key` unless the answer there is as late or later.
+    fn keep_later(&mut self, key: String, recall: Recall) {
+        let later = |old: &Recall| old.answered_unix() >= recall.answered_unix();
+        if !self.questions.get(&key).is_some_and(later) {
+            self.questions.insert(key, recall);
+        }
+    }
+
     /// Marks page `page` seen.
     pub fn see(&mut self, key: &str, page: usize) {
         let unit = self.units.entry(key.to_string()).or_default();
@@ -491,7 +532,7 @@ mod tests {
     #[test]
     fn a_passed_check_finishes_the_unit() {
         let mut state = LearnState::default();
-        let q = QuestionRef::new("septime", 3, 0);
+        let q = QuestionRef::new("septime", "steps");
         assert!(!state.right_since(&q, 0), "not answered");
 
         state.answer(&q, Answer::Right, 100);
@@ -511,7 +552,7 @@ mod tests {
     fn questions_come_back_later_the_better_they_sit() {
         const DAY: u64 = 86_400;
         let mut state = LearnState::default();
-        let q = QuestionRef::new("septime", 3, 0);
+        let q = QuestionRef::new("septime", "steps");
         state.answer(&q, Answer::Right, 0);
         assert!(state.due(2 * DAY).is_empty(), "not before three days");
         assert_eq!(state.due(3 * DAY), std::slice::from_ref(&q));
@@ -529,7 +570,7 @@ mod tests {
     fn answering_early_does_not_move_a_box_on() {
         const DAY: u64 = 86_400;
         let mut state = LearnState::default();
-        let q = QuestionRef::new("septime", 3, 0);
+        let q = QuestionRef::new("septime", "steps");
 
         // Reading the lesson again the same day: still three days, not 60.
         state.answer(&q, Answer::Right, 0);
@@ -566,5 +607,34 @@ mod tests {
         assert!(back.done("viertel"));
         assert_eq!(back.units["viertel"].pages.len(), 2);
         let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A unit with one page per question in `questions`, in that order.
+    fn quiz_doc(questions: &[&str]) -> Doc {
+        let pages: String = questions
+            .iter()
+            .map(|q| format!("\n## {q}\n::: question id={q}\n{q}?\n- [x] a\n- [ ] b\n:::\n"))
+            .collect();
+        let text = format!("# T\nid: t\n{pages}");
+        let lessons = Lessons::parse(&[("units/t/en.md", text.as_str())]).unwrap();
+        lessons.units[0].texts[&Lang::En].clone()
+    }
+
+    /// Issue #433: answers were kept by page and block, so a page inserted before a question
+    /// handed its answer to another one.
+    #[test]
+    fn an_inserted_page_keeps_the_answers() {
+        let old = quiz_doc(&["first", "second"]);
+        let mut state = LearnState::default();
+        let asked = QuestionRef::all("t", &old);
+        state.answer(&asked[0], Answer::Right, 100);
+        state.answer(&asked[1], Answer::Wrong, 100);
+
+        let new = quiz_doc(&["new", "first", "second"]);
+        let asked = QuestionRef::all("t", &new);
+        let settled: Vec<bool> = asked.iter().map(|q| state.settled(q)).collect();
+        let right: Vec<bool> = asked.iter().map(|q| state.right_since(q, 100)).collect();
+        assert_eq!(settled, [false, true, true], "new, first, second: answered");
+        assert_eq!(right, [false, true, false], "new, first, second: right");
     }
 }

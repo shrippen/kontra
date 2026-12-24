@@ -23,7 +23,7 @@ Kontra plays a note and an interval above it. Play both back; any octave counts.
 More rounds with random intervals are on the "Ear" page under "Interval".
 
 ## Check
-::: question
+::: question id=bright-major
 An interval sounds bright and major. Which is it most likely?
 - [x] major third
 - [ ] minor third

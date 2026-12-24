@@ -15,7 +15,7 @@ C major a little faster, from the notes only.
 ::: practice bundled=13 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=look-ahead
 Where is it best to look while reading?
 - [ ] at the note that sounds now
 - [x] one bar ahead

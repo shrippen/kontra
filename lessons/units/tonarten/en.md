@@ -24,13 +24,13 @@ F major, up and down.
 ::: practice bundled=14 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=g-major-sharp
 Which note does G major raise?
 - [x] F to F♯
 - [ ] C to C♯
 - [ ] B to B♭
 :::
-::: question
+::: question id=no-signs
 Which major key has no sharps or flats?
 - [ ] G major
 - [x] C major

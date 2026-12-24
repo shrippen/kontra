@@ -23,7 +23,7 @@ Quarter notes on the open A string with drums. Only the timing of your attack co
 ::: practice bundled=2 speeds="70 85 100" goal=timing
 
 ## Check
-::: question
+::: question id=finger-rest
 Where does the finger go after plucking?
 - [ ] Away from the bass, upwards.
 - [x] It comes to rest on the next lower string.

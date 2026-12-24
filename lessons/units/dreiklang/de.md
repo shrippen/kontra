@@ -22,7 +22,7 @@ Dreiklänge über I-IV-V in G: Grundton, Terz, Quinte für jeden Akkord.
 ::: practice bundled=57 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=major-notes
 Welche Töne hat ein Dur-Dreiklang?
 - [x] Grundton, große Terz, Quinte
 - [ ] Grundton, kleine Terz, Quinte

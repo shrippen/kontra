@@ -21,13 +21,13 @@ A groove with rests in E minor. View "Notation".
 ::: practice bundled=12 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=half-shape
 What does a half note look like?
 - [ ] filled head with a stem
 - [x] open head with a stem
 - [ ] open head without a stem
 :::
-::: question
+::: question id=dotted-quarter
 How long does a dotted quarter last?
 - [ ] one beat
 - [x] one and a half beats

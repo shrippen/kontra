@@ -16,7 +16,7 @@ Shuffle over a blues in E. The metronome clicks on the first and third triplet o
 ::: practice bundled=18 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=eighths
 How are the eighths spread in a shuffle?
 - [ ] both equally long
 - [x] the first long, the second short

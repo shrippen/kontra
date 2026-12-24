@@ -15,7 +15,7 @@ A anschlagen, H per Hammer-on, A per Pull-off.
 ::: try root=A steps="0 2 0" string=E
 
 ## Prüfen
-::: question
+::: question id=pull-off
 Was macht der Pull-off?
 - [ ] einen höheren Ton ohne Anschlag
 - [x] einen tieferen Ton ohne Anschlag

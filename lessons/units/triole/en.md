@@ -13,7 +13,7 @@ Eighth-note triplets on one chord in A.
 ::: practice bundled=74 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=parts
 Into how many parts does a triplet split a beat?
 - [ ] two
 - [x] three

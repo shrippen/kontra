@@ -128,6 +128,8 @@ impl Core {
         };
         self.courses = CourseStore::new(&self.data_dir).load();
         self.update_settings(|s| s.course = Some(pack.manifest.course.clone()));
+        // Answers that waited for this course's question ids.
+        self.upgrade_answers();
         String::new()
     }
 
@@ -243,7 +245,7 @@ impl Core {
             .unwrap_or_default()
     }
 
-    fn course_error(&self, e: &CourseError) -> String {
+    pub(crate) fn course_error(&self, e: &CourseError) -> String {
         match e {
             CourseError::Problems(p) => {
                 self.tr("courses.problems", &[("count", p.len().to_string())])

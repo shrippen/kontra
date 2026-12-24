@@ -22,13 +22,13 @@ Spiel drei Töne, jeweils einen Halbton höher: E, F, F♯.
 ::: try root=E steps="0 1 2" string=E
 
 ## Prüfen
-::: question
+::: question id=whole-tone
 Wie viele Halbtöne hat ein Ganzton?
 - [ ] einen
 - [x] zwei
 - [ ] drei
 :::
-::: question
+::: question id=only-half
 Zwischen welchen Tönen liegt nur ein Halbton?
 - [x] E und F
 - [ ] F und G

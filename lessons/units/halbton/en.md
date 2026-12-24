@@ -21,13 +21,13 @@ Play three notes, each a semitone higher: E, F, F♯.
 ::: try root=E steps="0 1 2" string=E
 
 ## Check
-::: question
+::: question id=whole-tone
 How many semitones make a whole tone?
 - [ ] one
 - [x] two
 - [ ] three
 :::
-::: question
+::: question id=only-half
 Between which notes is there only a semitone?
 - [x] E and F
 - [ ] F and G

@@ -18,13 +18,13 @@ Jetzt A und die kleine Terz C.
 ::: try root=A steps="0 3"
 
 ## Prüfen
-::: question
+::: question id=minor-steps
 Wie viele Halbtöne hat die kleine Terz?
 - [ ] zwei
 - [x] drei
 - [ ] vier
 :::
-::: question
+::: question id=major-sound
 Welche Terz klingt nach Dur?
 - [x] die große
 - [ ] die kleine

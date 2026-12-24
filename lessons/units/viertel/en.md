@@ -20,7 +20,7 @@ Quarter notes on the low E with drums, slowly at first.
 ::: practice bundled=1 speeds="70 85 100" goal=timing
 
 ## Check
-::: question
+::: question id=per-bar
 How many quarter notes fit into a bar of four beats?
 - [ ] 2
 - [x] 4

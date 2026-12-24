@@ -15,7 +15,7 @@ First 5/4 on one chord in E, then 7/8.
 ::: practice bundled=109 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=seven-eight
 How can you count 7/8?
 - [x] 2 + 2 + 3
 - [ ] 4 + 4

@@ -21,7 +21,7 @@ Achtel auf dem tiefen E zum Schlagzeug.
 ::: practice bundled=9 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=per-bar
 Wie viele Achtel passen in einen 4/4-Takt?
 - [ ] vier
 - [ ] sechs

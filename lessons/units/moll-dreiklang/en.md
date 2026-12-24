@@ -18,7 +18,7 @@ Triads over a minor cadence in A minor.
 ::: practice bundled=58 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=a-minor
 Which note turns A major into A minor?
 - [ ] E becomes E♭
 - [x] C♯ becomes C
