@@ -531,6 +531,7 @@
   "fretboard.position": "Zeigefinger am {position}. Bund",
   "fretboard.shift": "Ab Takt {bar}: Zeigefinger an den {position}. Bund",
   "fretboard.finger": "Finger {finger} (1 Zeigefinger … 4 kleiner Finger)",
+  "fretboard.thumb": "Daumen (T)",
   "fretboard.open": "0 = leere Saite: nichts greifen",
   "summary.note.bar": "Takt {bar}",
   "summary.note.early": "{ms} ms zu früh",

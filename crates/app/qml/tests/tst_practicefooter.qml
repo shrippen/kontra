@@ -133,6 +133,17 @@ Item {
             compare(finger.text, "")
         }
 
+        // QA Q2-11: the fingering the file writes goes before the suggested one.
+        function test_writtenFingerComesFirst() {
+            const finger = findChild(footer, "finger")
+            practice.nextNote = { string: 3, fret: 2, finger: "4", suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.finger {\"finger\":\"4\"}")
+            practice.nextNote = { string: 3, fret: 2, finger: "T", suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.thumb")
+            practice.nextNote = { string: 3, fret: 2, suggestedFinger: 2, position: 1 }
+            compare(finger.text, "fretboard.finger {\"finger\":2}")
+        }
+
         function test_steadyBesideFretboard() {
             checkSteady()
         }

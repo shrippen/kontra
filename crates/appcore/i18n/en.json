@@ -531,6 +531,7 @@
   "fretboard.position": "Index finger at fret {position}",
   "fretboard.shift": "From bar {bar}: index finger to fret {position}",
   "fretboard.finger": "Finger {finger} (1 index … 4 little finger)",
+  "fretboard.thumb": "Thumb (T)",
   "fretboard.open": "0 = open string: nothing to fret",
   "summary.note.bar": "Bar {bar}",
   "summary.note.early": "{ms} ms early",

@@ -10,7 +10,7 @@
 //! ```
 
 use crate::swing::Swing;
-use kontra_model::{Feel, Judging, Pitch, Technique, TimeSignature};
+use kontra_model::{Feel, Judging, Pitch, Spelling, Technique, TimeSignature};
 
 /// How a note connects to its neighbour on the same string without a new attack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,6 +34,8 @@ pub(crate) struct RawNote {
     pub(crate) tied: bool,
     pub(crate) legato: Legato,
     pub(crate) techniques: Vec<Technique>,
+    pub(crate) spelling: Option<Spelling>,
+    pub(crate) finger: Option<char>,
 }
 
 impl RawNote {
@@ -47,6 +49,8 @@ impl RawNote {
             tied: false,
             legato: Legato::None,
             techniques: Vec::new(),
+            spelling: None,
+            finger: None,
         }
     }
 
@@ -54,6 +58,19 @@ impl RawNote {
         if !self.techniques.contains(&technique) {
             self.techniques.push(technique);
         }
+    }
+}
+
+/// A written left-hand finger: "1" to "4", or the thumb "T"; anything else (open "0",
+/// picking hand "p i m a") is none.
+pub(crate) fn finger(text: &str) -> Option<char> {
+    match text.trim() {
+        "1" => Some('1'),
+        "2" => Some('2'),
+        "3" => Some('3'),
+        "4" => Some('4'),
+        "T" | "t" => Some('T'),
+        _ => None,
     }
 }
 

@@ -17,13 +17,15 @@ use crate::score::{self, BarHead, Jump, Part, RawNote, Score, Target, Until, WHO
 use crate::swing;
 use crate::xml::{self, Element};
 use crate::zip::Zip;
-use kontra_model::{Pitch, Technique, TimeSignature};
+use kontra_model::{Pitch, Spelling, Technique, TimeSignature};
 use std::collections::HashMap;
 
 const CONTAINER: &str = "META-INF/container.xml";
 const SCORE_SUFFIX: &str = ".mscx";
 /// MuseScore 2 and older write measures without voices.
 const FIRST_VERSION: u32 = 3;
+/// `<tpc>` of the note C.
+const TPC_C: i32 = 14;
 /// `<Tempo><tempo>` counts quarter notes per second.
 const SECONDS_PER_MINUTE: f64 = 60.0;
 /// Tempo is rounded to hundredths of a beat per minute.
@@ -417,6 +419,8 @@ impl StaffReader {
                 .filter(|m| i32::from(*m) <= MAX_PITCH)?,
         );
         let mut note = RawNote::new(start, ticks, pitch);
+        note.spelling = spelling(element);
+        note.finger = fingering(element);
 
         let spanners = |kind: &'static str| {
             element
@@ -455,6 +459,24 @@ impl StaffReader {
         }
         Some(note)
     }
+}
+
+/// `<tpc>`: the concert note name on the line of fifths, 14 = C.
+fn spelling(note: &Element) -> Option<Spelling> {
+    let tpc: i32 = note.number("tpc")?;
+    Spelling::from_fifths(tpc.checked_sub(TPC_C)?)
+}
+
+/// `<Fingering>` of the fretting hand; MuseScore also writes string numbers that way.
+fn fingering(note: &Element) -> Option<char> {
+    let other_kind = |f: &Element| {
+        [f.value("style"), f.value("subtype")]
+            .iter()
+            .any(|kind| matches!(kind, Some("string_number" | "rh_guitar_fingering")))
+    };
+    note.all("Fingering")
+        .filter(|f| !other_kind(f))
+        .find_map(|f| f.value("text").and_then(score::finger))
 }
 
 /// `(normalNotes, actualNotes)`; out of range (damaged file) counts as no tuplet.

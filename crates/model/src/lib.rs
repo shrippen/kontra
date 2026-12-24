@@ -52,6 +52,6 @@ pub use plugin::{
 };
 pub use plugin_group::{group_of_effect, group_of_plugin, PluginGroup};
 pub use shaping::{Limit, Shaping, SHAPING_RANGE_DB};
-pub use spelling::{read_note, ReadNote};
+pub use spelling::{read_note, ReadNote, Spelling};
 pub use tempo::{TempoChange, TempoMap};
 pub use tuning::{Tuning, TuningError};

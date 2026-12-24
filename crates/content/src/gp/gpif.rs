@@ -12,7 +12,7 @@ use crate::gp::binary::tuplet_ticks;
 use crate::score::{self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Until, WHOLE_TICKS};
 use crate::swing::Swing;
 use crate::xml::{self, Element};
-use kontra_model::{Pitch, Technique, TimeSignature};
+use kontra_model::{Pitch, Spelling, Technique, TimeSignature};
 use std::collections::HashMap;
 
 /// Lookup tables from id to element.
@@ -382,7 +382,36 @@ fn note(element: &Element, tuning: &[Pitch], offset: u64, duration: u64) -> Opti
         .child("Tie")
         .is_some_and(|t| t.attr("destination") == Some("true"));
     techniques(element, &mut note);
+    note.spelling = spelling(element);
+    note.finger = element.value("LeftFingering").and_then(fingering);
     Some(note)
+}
+
+/// `ConcertPitch`: the written name at sounding pitch, e.g. step "F", accidental "#".
+fn spelling(note: &Element) -> Option<Spelling> {
+    let pitch = property(note, "ConcertPitch")?.child("Pitch")?;
+    let letter = "CDEFGAB".find(pitch.value("Step")?.trim())?;
+    let alter = match pitch.value("Accidental").unwrap_or_default().trim() {
+        "" => 0,
+        "#" => 1,
+        "b" => -1,
+        "x" | "##" => 2,
+        "bb" => -2,
+        _ => return None,
+    };
+    Spelling::new(u8::try_from(letter).ok()?, alter)
+}
+
+/// Fretting fingers as Guitar Pro names them: P thumb, I index … C little finger.
+fn fingering(name: &str) -> Option<char> {
+    match name.trim() {
+        "P" => Some('T'),
+        "I" => Some('1'),
+        "M" => Some('2'),
+        "A" => Some('3'),
+        "C" => Some('4'),
+        _ => None,
+    }
 }
 
 /// The sounding pitch of a harmonic at `fret` of the string tuned to `open`; `None` for any

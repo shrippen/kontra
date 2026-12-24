@@ -2,7 +2,7 @@
 //! changes on the timeline, resolves ties and hammer-ons, picks the instrument.
 
 use crate::error::ImportError;
-use crate::score::{BarHead, Legato, Part, Score};
+use crate::score::{BarHead, Legato, Part, RawNote, Score};
 use crate::tab::assign_tab;
 use crate::unroll::unroll;
 use kontra_model::{
@@ -63,13 +63,7 @@ pub(crate) fn arrangement(score: &Score, index: usize) -> Result<Arrangement, Im
             });
         }
         for raw in part.bars.get(source).into_iter().flatten() {
-            let mut note = Note::new(tick.saturating_add(raw.offset), raw.duration, raw.pitch);
-            if tab == TabSource::File {
-                note.string = raw.string;
-                note.fret = raw.fret;
-            }
-            note.tied = raw.tied;
-            note.techniques = raw.techniques.clone();
+            let note = placed(raw, tick, tab);
             notes.push((note, raw.legato));
         }
         for (sounds, written) in part.swung.get(source).into_iter().flatten() {
@@ -105,6 +99,20 @@ pub(crate) fn arrangement(score: &Score, index: usize) -> Result<Arrangement, Im
     arrangement.drums.dedup();
     assign_tab(&mut arrangement);
     Ok(arrangement)
+}
+
+/// The note of the timeline for `raw` in the bar starting at `tick`.
+fn placed(raw: &RawNote, tick: u64, tab: TabSource) -> Note {
+    let mut note = Note::new(tick.saturating_add(raw.offset), raw.duration, raw.pitch);
+    if tab == TabSource::File {
+        note.string = raw.string;
+        note.fret = raw.fret;
+    }
+    note.tied = raw.tied;
+    note.techniques = raw.techniques.clone();
+    note.spelling = raw.spelling;
+    note.finger = raw.finger;
+    note
 }
 
 /// General MIDI percussion key as one of the synthesised drums; toms and crashes are left out,
