@@ -1,6 +1,6 @@
 //! What the first start with a new lesson format has to say and move (issue #433).
 
-use crate::Core;
+use crate::{unix_now, Core};
 use kontra_session::lesson::PackError;
 use kontra_session::{CourseError, CourseStore};
 use std::collections::BTreeSet;
@@ -34,6 +34,20 @@ impl Core {
                 self.tr("courses.skipped", &[reason, file])
             }
         }
+    }
+
+    /// Ticks off the lessons that two computers learned together (data import, LH-FOR-03):
+    /// pages from one, answers from the other. Not while a course folder is open, as above.
+    pub(crate) fn finish_merged(&mut self) -> Result<(), String> {
+        if self.previewing_course() {
+            return Ok(());
+        }
+        let store = self.learn_store();
+        let (Ok(mut state), Some(learning)) = (store.load(), self.learning()) else {
+            return Ok(());
+        };
+        state.finish_open(&learning, unix_now());
+        store.save(&state).map_err(|e| self.progress_error(&e))
     }
 
     /// Moves answers kept by position to their question's id, as far as their lessons are

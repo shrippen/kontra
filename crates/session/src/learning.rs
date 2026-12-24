@@ -300,7 +300,39 @@ struct Recall {
     right_unix: Option<u64>,
 }
 
+impl Recall {
+    /// When the last answer was given: a right one is noted, a wrong one set `due_unix` its
+    /// box's days ahead.
+    fn answered_unix(&self) -> u64 {
+        let days = RECALL_DAYS[self.level.min(RECALL_DAYS.len() - 1)];
+        let asked = self.due_unix.saturating_sub(days * SECONDS_PER_DAY);
+        self.right_unix.unwrap_or(asked)
+    }
+}
+
 impl LearnState {
+    /// Joins the state from another computer (data import, LH-FOR-03): pages add up, a unit
+    /// done on either is done, and of two answers to a question the later one counts. Not the
+    /// higher box: that would undo a later wrong answer; at worst a question comes back early.
+    pub fn merge(&mut self, from: LearnState) {
+        for (key, other) in from.units {
+            let unit = self.units.entry(key).or_default();
+            unit.pages.extend(other.pages);
+            unit.done_unix = unit.done_unix.into_iter().chain(other.done_unix).min();
+        }
+        for (key, recall) in from.questions {
+            self.keep_later(key, recall);
+        }
+    }
+
+    /// Stores `recall` under `key` unless the answer there is as late or later.
+    fn keep_later(&mut self, key: String, recall: Recall) {
+        let later = |old: &Recall| old.answered_unix() >= recall.answered_unix();
+        if !self.questions.get(&key).is_some_and(later) {
+            self.questions.insert(key, recall);
+        }
+    }
+
     /// Marks page `page` seen.
     pub fn see(&mut self, key: &str, page: usize) {
         let unit = self.units.entry(key.to_string()).or_default();

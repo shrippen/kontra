@@ -421,12 +421,17 @@ Zeile per Tab und Umschalt+Tab erreichbar. Eine Auswahl ohne Begriff (Funk) zeig
 1. Prüffragen von Kapitel 1, eine falsch.
 2. Drei Tage später (Datum fortgeschrieben) die Startseite öffnen.
 3. Mit Antworten aus einem Stand ohne Fragen-Kennungen starten (`learning.json` mit Schlüsseln „Lektion/Seite/Block“).
+4. Alles sichern, auf einem zweiten Rechner laden: einmal „Ersetzen“, einmal „Ergänzen“ nach eigenen Antworten (LH-FOR-03).
 Erwartet: fällige Fragen stehen auf der Startseite (Karte „Wiederholen“, Seite „Wiederholen“ fragt sie einzeln ab, mit
 der Lektion, aus der sie stammen); die falsche kommt früher (nach einem Tag, richtige nach drei); „Kann ich schon“ (Lernen,
 je Kapitel) fragt alle Fragen des Kapitels; alle richtig hakt es ab, sonst bleibt es offen. Die alten Antworten
 bleiben bei ihren Fragen; eine ohne Frage nennt ein Hinweis einmal, mit der Lektion; die einer nicht geladenen Lektion
 (Kurs entfernt oder ohne Kennungen) warten, bis sie wieder da ist (#433). Tests: `tests/journeys/g3_review.rs`;
 Schritt 3: `old_answers_move_at_the_first_start`.
+Schritt 4: derselbe Lernstand (Häkchen, fällige Fragen); beim Ergänzen ist erledigt, was auf einem Rechner erledigt ist,
+und je Frage zählt die spätere Antwort; eine Sicherung ohne Lernstand lässt ihn stehen; der
+Bericht sagt, ob der Lernstand dabei war (#427, Tests
+`appcore/src/tests/backup.rs`).
 
 **J-G4 Eigene Lektion** · Persona: P4 Thomas · Phase 3 · LH-LRN-11
 1. Lektion nach der Formatbeschreibung schreiben, in Kontra öffnen, am Beamer (1280×720) zeigen.

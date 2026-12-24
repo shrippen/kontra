@@ -1,17 +1,19 @@
-//! All user data in one open JSON file (LH-FOR-03): settings, library with setlists, progress.
+//! All user data in one open JSON file (LH-FOR-03): settings, library with setlists, progress,
+//! quiz and learning state.
 //!
 //! ```text
 //! { "format": "kontra-data", "version": 1, "exported_unix": …,
 //!   "settings": {…settings.json}, "library": {…library.json}, "progress": [{…song}, …],
-//!   "quiz": {…quiz.json} }
+//!   "quiz": {…quiz.json}, "learning": {…learning.json} }
 //! ```
 //!
-//! Import either merges (keeps the own settings, adds unknown pieces and setlists, joins runs)
-//! or replaces everything.
+//! Import either merges (keeps the own settings, adds unknown pieces and setlists, joins runs,
+//! quiz and learning state) or replaces what the file holds.
 
-use crate::quiz_stats::QuizStats;
+use crate::quiz_stats::{self, QuizStats};
 use crate::store::{Library, Settings};
-use kontra_session::SongProgress;
+use crate::{save, Core};
+use kontra_session::{LearnState, LearnStore, ProgressError, SongProgress};
 use serde::{Deserialize, Serialize};
 
 pub const FORMAT: &str = "kontra-data";
@@ -36,9 +38,14 @@ pub struct Bundle {
     pub library: Library,
     #[serde(default)]
     pub progress: Vec<SongProgress>,
-    /// Fretboard quiz: range and answers per place (LH-LRN-18).
+    /// Fretboard quiz: range and answers per place (LH-LRN-18); `None` in files from before,
+    /// which leaves the own statistics alone.
     #[serde(default)]
-    pub quiz: QuizStats,
+    pub quiz: Option<QuizStats>,
+    /// Lessons done and questions answered (LH-LRN-10); `None` in files from before (#427),
+    /// which leaves the own state alone.
+    #[serde(default)]
+    pub learning: Option<LearnState>,
 }
 
 /// Why a file cannot be imported.
@@ -75,6 +82,72 @@ impl Bundle {
             return Err(BundleError::BadSongId);
         }
         Ok(bundle)
+    }
+}
+
+impl Core {
+    /// Takes the quiz statistics of a backup, if it has them; merging keeps the own range.
+    pub(crate) fn import_quiz(
+        &mut self,
+        from: Option<QuizStats>,
+        how: DataImport,
+    ) -> Result<(), String> {
+        let Some(from) = from else {
+            return Ok(());
+        };
+        let file = self.data_dir.join(quiz_stats::FILE);
+        let quiz = match how {
+            DataImport::Replace => from,
+            DataImport::Merge => save::load::<QuizStats>(&file).merged(from),
+        };
+        save::save(&file, &quiz).map_err(|e| self.write_error(&e))?;
+        self.quiz = None;
+        Ok(())
+    }
+
+    /// The learning state to export, and what the report says of it; a damaged file is left
+    /// out, so that "replace" does not empty the other side.
+    pub(crate) fn export_learning(&self) -> (Option<LearnState>, String) {
+        match LearnStore::new(&self.data_dir).load() {
+            Ok(state) => (Some(state), self.tr("data.learning.in", &[])),
+            Err(e) => (None, self.unread_learning("data.learning.unread.export", e)),
+        }
+    }
+
+    /// Takes the learning state of a backup, if it has one, and returns what the report says
+    /// of it. Its answers by position move as at a start. Merging leaves a damaged own file
+    /// as it is.
+    pub(crate) fn import_learning(
+        &mut self,
+        from: Option<LearnState>,
+        how: DataImport,
+    ) -> Result<String, String> {
+        let Some(from) = from else {
+            return Ok(self.tr("data.learning.none", &[]));
+        };
+        let store = LearnStore::new(&self.data_dir);
+        let state = match how {
+            DataImport::Replace => from,
+            DataImport::Merge => match store.load() {
+                Ok(mut own) => {
+                    own.merge(from);
+                    own
+                }
+                Err(e) => return Ok(self.unread_learning("data.learning.unread.import", e)),
+            },
+        };
+        store.save(&state).map_err(|e| self.progress_error(&e))?;
+        self.upgrade_answers();
+        if how == DataImport::Merge {
+            self.finish_merged()?;
+        }
+        Ok(self.tr("data.learning.in", &[]))
+    }
+
+    /// The text `key` about the own learning file that does not read, with its path.
+    fn unread_learning(&self, key: &str, error: ProgressError) -> String {
+        let (ProgressError::Io { path, .. } | ProgressError::Format { path, .. }) = error;
+        self.tr(key, &[("path", path.display().to_string())])
     }
 }
 
@@ -178,7 +251,8 @@ mod tests {
             settings: Settings::default(),
             library: Library::default(),
             progress: Vec::new(),
-            quiz: QuizStats::default(),
+            quiz: None,
+            learning: None,
         };
         let text = |b: &Bundle| serde_json::to_string(b).unwrap();
         assert!(Bundle::parse(&text(&bundle)).is_ok());
