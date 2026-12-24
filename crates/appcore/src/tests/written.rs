@@ -248,3 +248,65 @@ fn staff_notes_name_their_string() {
     let (notes, staff) = open_score("strings", &content);
     assert_eq!(values(&staff["notes"], "string"), values(&notes, "string"));
 }
+
+/// Notes of `length` ticks every `step` ticks from tick 0, `count` of them.
+fn even(step: u64, count: u64, length: u64) -> Vec<(u64, u64, u8)> {
+    (0..count).map(|i| (i * step, length, 33)).collect()
+}
+
+/// Q2-03: played short on the beat, straight notes turned into triplets by their ends alone.
+#[test]
+fn short_straight_notes_stay_straight() {
+    // Lengths as in a MIDI file with 96 ticks a quarter (10 of ours each).
+    let cases = [
+        (even(Q, 4, 800), 0.75, 0.25),
+        (even(2 * Q, 2, 1600), 1.75, 0.25),
+        (even(Q / 2, 8, 320), 0.25, 0.25),
+        (even(Q, 4, 640), 0.75, 0.25),
+    ];
+    for (notes, note, rest) in cases {
+        let drawn = staff(&arrangement(&notes));
+        assert_eq!(beats(&drawn["notes"]), vec![note; notes.len()]);
+        assert_eq!(beats(&drawn["rests"]), vec![rest; notes.len()]);
+    }
+}
+
+/// Every length of straight quarters and eighths, alone and before a triplet beat: each bar
+/// holds four beats and no straight note reads as a triplet.
+#[test]
+fn every_length_adds_up() {
+    let triplet = [
+        (3 * Q, 300, 33),
+        (3 * Q + Q / 3, 300, 33),
+        (3 * Q + 2 * Q / 3, 300, 33),
+    ];
+    let mut failed = Vec::new();
+    for length in (1..=96).map(|l| l * 10) {
+        for (step, per_beat) in [(Q, 1), (Q / 2, 2)] {
+            if length > step {
+                continue;
+            }
+            for straight_beats in [4, 3] {
+                let mut notes = even(step, straight_beats * per_beat, length);
+                if straight_beats == 3 {
+                    notes.extend(triplet);
+                }
+                let a = arrangement(&notes);
+                let drawn = staff(&a);
+                let straight = beats(&drawn["notes"]);
+                let straight = &straight[..(straight_beats * per_beat) as usize];
+                let thirds = straight.iter().any(|b| (b * 4.0).fract().abs() > 0.01);
+                let uneven = uneven_bars(&a, &drawn);
+                if thirds || !uneven.is_empty() {
+                    failed.push((step, length, straight_beats, thirds, uneven));
+                }
+            }
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "{}: {:?}",
+        failed.len(),
+        &failed[..failed.len().min(8)]
+    );
+}

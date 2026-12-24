@@ -32,7 +32,7 @@ impl Core {
                     "string": n.string.unwrap_or(0),
                     "fret": n.fret.unwrap_or(0),
                     "midi": n.pitch.0,
-                    "beats": beats(grid.length(a, n)),
+                    "beats": beats(grid.extent(a, n).0),
                     "tied": n.tied,
                     "state": "pending",
                     // Hand position (LH-ANZ-05) and the finger it suggests (0 = open string).
@@ -191,7 +191,7 @@ const TRIPLET_TICKS: [u64; 3] = [
 /// How far a tick may stand off its place on the triplet grid (played or converted files).
 const PLACE_TOLERANCE: u64 = 10;
 
-/// Where a piece writes triplets, told by the places of its notes in the beat, not by their
+/// Where a piece writes triplets, told by where its notes begin in the beat, not by their
 /// lengths: exercises release every note early (300 ticks for an eighth triplet).
 ///
 /// ```text
@@ -199,9 +199,12 @@ const PLACE_TOLERANCE: u64 = 10;
 /// straight places    0                  3           (and the sixteenths between)
 /// triplets only           1    2             4*   5    * in a shuffle also a swung eighth
 /// ```
+///
+/// Where a note ends does not tell: a straight note played short ends anywhere. So a triplet
+/// eighth and its rest alone in a beat (nothing begins on a third) read as straight.
 struct Grid {
     /// Starts of the beats with triplets: every note in them begins on a sixth, and one
-    /// begins or ends where only a triplet does.
+    /// begins where only a triplet does.
     triplet_beats: HashSet<u64>,
 }
 
@@ -210,25 +213,21 @@ impl Grid {
         let (mut beats, mut off) = (HashSet::new(), HashSet::new());
         for note in &a.notes {
             let begins = a.written_tick(note.start_ticks);
-            let length = written_length(a, note);
             let (beat, sixth) = place(a, begins);
-            let (end_beat, end_sixth) = place(a, begins + length);
-            if sixth.is_none() {
-                off.insert(beat);
-            }
-            let triplet_only = |s: Option<u64>| match s {
-                Some(1 | 2 | 5) => true,
-                Some(4) => a.feel != Feel::Shuffle,
-                _ => false,
-            };
-            if triplet_only(sixth) {
-                beats.insert(beat);
-            }
-            if triplet_only(end_sixth) {
-                beats.insert(end_beat);
+            match sixth {
+                None => {
+                    off.insert(beat);
+                }
+                Some(1 | 2 | 5) => {
+                    beats.insert(beat);
+                }
+                Some(4) if a.feel != Feel::Shuffle => {
+                    beats.insert(beat);
+                }
+                _ => {}
             }
             // A quarter triplet's middle note: from the second third into the next beat.
-            if sixth == Some(4) && sixths(length) == TRIPLET_TICKS[0] {
+            if sixth == Some(4) && sixths(written_length(a, note)) == TRIPLET_TICKS[0] {
                 beats.extend([beat, beat + TICKS_PER_QUARTER]);
             }
         }
@@ -243,14 +242,30 @@ impl Grid {
         self.triplet_beats.contains(&place(a, tick).0)
     }
 
-    /// Written length of `note` in ticks.
-    fn length(&self, a: &Arrangement, note: &Note) -> u64 {
-        let length = written_length(a, note);
-        let third = sixths(length);
-        if TRIPLET_TICKS.contains(&third) && self.triplets_at(a, a.written_tick(note.start_ticks)) {
-            return third;
+    /// `tick` on the grid of its beat: sixths with triplets, else sixteenths. Notes and rests
+    /// meet on it, so a bar adds up.
+    fn snap(&self, a: &Arrangement, tick: u64) -> u64 {
+        let step = match self.triplets_at(a, tick) {
+            true => TICKS_PER_QUARTER / 6,
+            false => TICKS_PER_QUARTER / 4,
+        };
+        let bar = a.bar_at(tick).map_or(0, |b| a.bars[b].start_ticks);
+        bar + (tick - bar + step / 2) / step * step
+    }
+
+    /// Written length of `note` in ticks, and the tick up to which it leaves no room for a
+    /// rest. In a triplet beat both ends go on the grid; else the length is rounded.
+    fn extent(&self, a: &Arrangement, note: &Note) -> (u64, u64) {
+        let begins = a.written_tick(note.start_ticks);
+        let ends = a.written_tick(note.end_ticks());
+        if self.triplets_at(a, begins) || self.triplets_at(a, ends) {
+            let from = self.snap(a, begins);
+            let shortest = TICKS_PER_QUARTER / 6;
+            let to = self.snap(a, ends).max(from + shortest);
+            return (to - from, to);
         }
-        sixteenths(length)
+        let length = sixteenths(written_length(a, note));
+        (length, ends.max(begins + length))
     }
 }
 
@@ -317,7 +332,7 @@ pub(crate) fn staff(a: &Arrangement) -> serde_json::Value {
         .map(|(i, (n, tied))| {
             let mut entry = json!({
                 "time": a.tempo.seconds_at(n.start_ticks),
-                "beats": beats(grid.length(a, n)),
+                "beats": beats(grid.extent(a, n).0),
                 "midi": n.pitch.0.saturating_add(WRITTEN_OCTAVE_UP),
                 "string": n.string.unwrap_or(0),
                 "tied": tied,
@@ -388,21 +403,14 @@ fn rests(a: &Arrangement, grid: &Grid) -> Vec<(u64, u64)> {
             if begins > from {
                 gaps.push((from, begins));
             }
-            let written = begins + grid.length(a, note);
-            covered = covered.max(a.written_tick(note.end_ticks())).max(written);
+            covered = covered.max(grid.extent(a, note).1);
         }
         if covered < end {
             gaps.push((covered.max(start), end));
         }
 
         for (from, to) in gaps {
-            let snapped = |tick: u64| {
-                let step = match grid.triplets_at(a, tick) {
-                    true => TICKS_PER_QUARTER / 6,
-                    false => TICKS_PER_QUARTER / 4,
-                };
-                snap(tick, start, step).min(end)
-            };
+            let snapped = |tick: u64| grid.snap(a, tick).min(end);
             let (from, to) = (snapped(from), snapped(to));
             if from == start && to == end {
                 out.push((start, end - start));
@@ -412,12 +420,6 @@ fn rests(a: &Arrangement, grid: &Grid) -> Vec<(u64, u64)> {
         }
     }
     out
-}
-
-/// `tick` on the grid of `step` ticks from the bar line `bar`.
-fn snap(tick: u64, bar: u64, step: u64) -> u64 {
-    let offset = tick.saturating_sub(bar);
-    bar + (offset + step / 2) / step * step
 }
 
 /// Rest values from whole to sixteenth, in ticks.
