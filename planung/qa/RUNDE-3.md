@@ -178,8 +178,8 @@ Werkstatt (Jens erwartete wieder das ganze Lied).
 
 ## Nicht bestätigt
 
-- Der Hinweis zu „Werkstatt“ ist links abgeschnitten (Thomas, 041): in der Nachprüfung ganz
-  zu lesen, in „Tab-Lane“ (p1/012) und in „Noten + Tab“ (p2/002).
+- Der Hinweis zu „Werkstatt“ ist links abgeschnitten (Thomas): im Bild 041 klar zu sehen, aber nicht
+  nachgestellt; in „Tab-Lane“ (p1/012) und „Noten + Tab“ (p2/002) war er ganz zu lesen. Ursache offen.
 - Hinweis zur Laptop-Buchse bei gewähltem Interface (Lea): kommt vermutlich von der Startoption der Testumgebung.
 - Q3-10, Akkordsymbole rutschen nach rechts (Mira): zurückgezogen. In der Testdatei steht E7 auf „4 und“;
   Kontra zeigt es dort.
