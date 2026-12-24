@@ -11,7 +11,7 @@ use crate::score::{self, BarHead, Jump, Legato, Part, RawNote, Score, Target, Un
 use crate::swing;
 use crate::xml::{self, Element};
 use crate::zip::Zip;
-use kontra_model::{Pitch, Technique, TimeSignature, TICKS_PER_QUARTER};
+use kontra_model::{Pitch, Spelling, Technique, TimeSignature, TICKS_PER_QUARTER};
 use std::collections::HashMap;
 
 const CONTAINER: &str = "META-INF/container.xml";
@@ -20,6 +20,8 @@ const FIRST_PROGRAM: u8 = 1;
 /// MusicXML numbers MIDI channels 1..=16; 10 is drums.
 const DRUM_CHANNEL: u8 = 10;
 const SEMITONES: i32 = 12;
+/// The note names of `<step>`, in the order of the letters.
+const STEPS: &str = "CDEFGAB";
 /// One semitone up is seven steps on the circle of fifths (C → G♭ … → C♯ = 7 fifths).
 const FIFTHS_PER_SEMITONE: i32 = 7;
 
@@ -323,7 +325,8 @@ impl PartReader {
 
     fn note(&self, element: &Element, start: u64, ticks: u64) -> Option<RawNote> {
         let pitch = element.child("pitch")?;
-        let step = match pitch.value("step")? {
+        let written = pitch.value("step")?;
+        let step = match written {
             "C" => 0,
             "D" => 2,
             "E" => 4,
@@ -339,6 +342,7 @@ impl PartReader {
         let pitch = Pitch(u8::try_from(midi).ok().filter(|m| *m <= 127)?);
 
         let mut note = RawNote::new(start, ticks, pitch);
+        note.spelling = self.spelling(written, alter);
         note.tied = element.all("tie").any(|t| t.attr("type") == Some("stop"));
         if element.value("notehead") == Some("x") {
             note.add(Technique::Muted);
@@ -354,6 +358,16 @@ impl PartReader {
             self.notations(notations, &mut note);
         }
         Some(note)
+    }
+
+    /// The written name, e.g. step "F", alter 1. Under a transposing part it names another
+    /// pitch than the one that sounds (octaves aside): none then.
+    fn spelling(&self, step: &str, alter: f64) -> Option<Spelling> {
+        let letter = STEPS.find(step)?;
+        if self.transpose % SEMITONES != 0 || alter.fract() != 0.0 {
+            return None;
+        }
+        Spelling::new(u8::try_from(letter).ok()?, alter as i8)
     }
 
     /// Harmonic marks of a note: `<technical><harmonic>`, or a diamond head alone (some
@@ -415,6 +429,7 @@ impl PartReader {
         if technical.child("bend").is_some() {
             note.add(Technique::Bend);
         }
+        note.finger = technical.value("fingering").and_then(score::finger);
 
         // MusicXML string 1 is the highest; the model counts from the lowest.
         let string: Option<usize> = technical.number("string");

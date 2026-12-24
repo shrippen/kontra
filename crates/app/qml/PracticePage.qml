@@ -250,7 +250,8 @@ Kirigami.Page {
         var length = bar + 1 < bars.length ? bars[bar + 1].time - bars[bar].time : bars[bar].time - (bar > 0 ? bars[bar - 1].time : 0)
         var horizon = Math.max(now, notes[from].time) + Math.max(length, 0.5)
         for (var i = from + 1; cover.places[i] >= 0 && notes[i].time <= horizon; i++) {
-            if (notes[i].position !== notes[from].position) {
+            // 0: no position, e.g. open strings only or a written finger that leaves none.
+            if (notes[i].position > 0 && notes[i].position !== notes[from].position) {
                 return { position: notes[i].position, bar: bars[barAt(notes[i].time)].number }
             }
         }
