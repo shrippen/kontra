@@ -5,7 +5,7 @@ import "."
 /**
  * Notation in the bass clef, one voice (Kante 1.23, for Kontra). Glyphs from Bravura
  * (SMuFL, SIL OFL, fonts/OFL-Bravura.txt): clef, key and time signatures, noteheads,
- * flags, rests, accidentals, dots. Drawn here: staff and ledger lines, stems (up below
+ * flags, rests, accidentals (double ones too), dots, cross heads and parentheses. Drawn here: staff and ledger lines, stems (up below
  * the middle line, down from it), beams within a beat (eighths and shorter; a dotted
  * quarter in 6/8, 9/8, 12/8), ties and the triplet 3 over a beamed group.
  *
@@ -16,6 +16,12 @@ import "."
  *              technique, techniqueResult (1.31) as KanteTabLane: the tab sign above the
  *              staff, under the state sign (KanteTechniqueMark); setTechniqueResult(index,
  *              result) changes a result without a new layout
+ *              letter 0..6 (C..B) and alter -2..2 (1.88): the written name, sets line and
+ *              accidental; without both the key decides
+ *              finger (1.88): the written fingering ("1".."4", "T"), under the note
+ *              string (optional): a hammer-on or pull-off gets a slur from the note before
+ *              on that string (without: the note before); technique "dead" has a cross as
+ *              head, "ghost" its head in parentheses (their sign above only with a result)
  *   rests      [{time, beats}]
  *   bars       [{time, number, numerator, denominator, keyFifths, chord}] (numbers or a missing
  *              signature keep the previous one; 4/4 at first); the time signature shows
@@ -68,6 +74,10 @@ Item {
     }
 
     property var notes: []
+    // Staff spaces: where a stem meets a head and a cross head, room for a parenthesis.
+    readonly property real headStem: 0.168
+    readonly property real crossStem: 0.44
+    readonly property real parenRoom: 0.45
     property var rests: []
     property var bars: []
     property int keyFifths: 0
@@ -251,7 +261,7 @@ Item {
         // notes can change before currentIndex follows (e.g. emptied while playing)
         const n = currentIndex >= 0 ? notes[currentIndex] : undefined
         if (n) {
-            d += ", " + pitchName(Number(n.midi), barList.length ? barList[currentBar].key : keyFifths)
+            d += ", " + pitchName(Number(n.midi), barList.length ? barList[currentBar].key : keyFifths, n)
                 + " (" + KanteStyle.noteStateName(shownState(currentIndex, stateRevision)) + noteState.centsSuffix(currentIndex, stateRevision) + ")"
         }
         const t = techniqueSummary(stateRevision)
@@ -264,63 +274,21 @@ Item {
     FontLoader { id: music; source: Qt.resolvedUrl("fonts/Bravura.otf") }
 
     // ── Pitch ────────────────────────────────────────────────────────
-    readonly property var letterPc: [0, 2, 4, 5, 7, 9, 11]
-    function keyAlter(letter, fifths) {
-        var sharps = [3, 0, 4, 1, 5, 2, 6], flats = [6, 2, 5, 1, 4, 0, 3]
-        var f = Math.max(-7, Math.min(7, fifths))
-        for (var i = 0; i < Math.abs(f); i++) {
-            if ((f > 0 ? sharps : flats)[i] === letter) {
-                return f > 0 ? 1 : -1
-            }
-        }
-        return 0
+    KanteNotation { id: notation }
+    function spell(midi, fifths, note) {
+        return notation.spell(midi, fifths, note)
     }
-    /** {letter 0..6 (C..B), alter -1/0/1, octave, pos} of a MIDI pitch in the key; pos 0 = bottom line (G2). */
-    function spell(midi, fifths) {
-        var pc = ((midi % 12) + 12) % 12
-        var best = null
-        for (var pass = 0; pass < 3 && !best; pass++) {
-            for (var l = 0; l < 7 && !best; l++) {
-                var a = pc - letterPc[l]
-                if (a > 6) a -= 12
-                if (a < -6) a += 12
-                if (Math.abs(a) > 1) continue
-                if ((pass === 0 && a === keyAlter(l, fifths) )
-                        || (pass === 1 && a === 0)
-                        || (pass === 2 && a === (fifths < 0 ? -1 : 1))) {
-                    best = { letter: l, alter: a }
-                }
-            }
-        }
-        if (!best) {
-            best = { letter: 0, alter: 0 }
-        }
-        best.octave = Math.floor((midi - best.alter) / 12) - 1
-        best.pos = best.octave * 7 + best.letter - 18
-        return best
-    }
-    function pitchName(midi, fifths) {
+    /** "F♯2"; with the `note`, as written ("B♯3", "C♯♯4"). */
+    function pitchName(midi, fifths, note) {
         if (isNaN(midi)) {
             return ""
         }
-        var s = spell(midi, fifths === undefined ? keyFifths : fifths)
-        var name = String(letterNames[s.letter])
-        return name + (s.alter > 0 ? sharpText : s.alter < 0 ? flatText : "") + s.octave
+        const s = spell(midi, fifths === undefined ? keyFifths : fifths, note)
+        const sign = s.alter > 0 ? sharpText : flatText
+        return String(letterNames[s.letter]) + sign.repeat(Math.abs(s.alter)) + s.octave
     }
-    /** Note value of a duration in quarters: {type 0 whole .. 5 32nd, dots, triplet}. */
     function valueOf(beats) {
-        var b = Number(beats) || 0
-        var bases = [4, 2, 1, 0.5, 0.25, 0.125]
-        for (var i = 0; i < bases.length; i++) {
-            if (Math.abs(b - bases[i]) < 1e-3) return { type: i, dots: 0, triplet: false }
-            if (Math.abs(b - bases[i] * 1.5) < 1e-3) return { type: i, dots: 1, triplet: false }
-            if (Math.abs(b - bases[i] * 1.75) < 1e-3) return { type: i, dots: 2, triplet: false }
-            if (Math.abs(b - bases[i] * 2 / 3) < 1e-3) return { type: i, dots: 0, triplet: true }
-        }
-        for (var k = 0; k < bases.length; k++) {
-            if (b >= bases[k]) return { type: k, dots: 0, triplet: false }
-        }
-        return { type: 5, dots: 0, triplet: false }
+        return notation.valueOf(beats)
     }
 
     // ── Time ─────────────────────────────────────────────────────────
@@ -330,8 +298,8 @@ Item {
      */
     function normalizeBars(list, ns, rs, fifths) {
         const out = readBars(list, fifths)
-        const spq = guessTempo(ns)
-        const lastEnd = lastSound(ns, rs, spq)
+        const spq = notation.guessTempo(ns)
+        const lastEnd = notation.lastSound(ns, rs, spq)
         fillBars(out, spq, lastEnd)
 
         // The part in effect: this bar's section or the last one before it (1.50).
@@ -373,32 +341,6 @@ Item {
         }
         return clampKey(k)
     }
-    /**
-     * Seconds per quarter, from the notes (median of time step / beats; 0.5 without): sizes a
-     * bar when none or only the start of the last one is given.
-     */
-    function guessTempo(ns) {
-        const steps = []
-        for (let k = 0; ns && k + 1 < ns.length; k++) {
-            const beats = Number(ns[k].beats) || 0
-            if (beats > 0 && Number(ns[k + 1].time) > Number(ns[k].time)) {
-                steps.push((Number(ns[k + 1].time) - Number(ns[k].time)) / beats)
-            }
-        }
-        steps.sort(function (a, b) { return a - b })
-        return steps.length ? steps[Math.floor(steps.length / 2)] : 0.5
-    }
-    /** When the last note or rest ends, at `spq` seconds per quarter. */
-    function lastSound(ns, rs, spq) {
-        let end = 0
-        for (let k = 0; ns && k < ns.length; k++) {
-            end = Math.max(end, Number(ns[k].time) + (Number(ns[k].beats) || 0) * spq)
-        }
-        for (let r = 0; rs && r < rs.length; r++) {
-            end = Math.max(end, Number(rs[r].time) + (Number(rs[r].beats) || 0) * spq)
-        }
-        return end
-    }
     /** Sets each bar's `end` and adds bars of the last one's length until `lastEnd`. */
     function fillBars(bars, spq, lastEnd) {
         const given = bars.length
@@ -420,24 +362,8 @@ Item {
     function clampKey(k) {
         return Math.max(-7, Math.min(7, Math.round(Number(k) || 0)))
     }
-    /**
-     * The signs of a key signature going from key `from` to `to`, left to right.
-     * [{pos, sign: 1 sharp, -1 flat, 0 natural}], pos as in spell() (0 = bottom line).
-     * Naturals never mix with new signs (owner's rule, 1.27): only a change to C shows
-     * naturals, for all of the old key; every other change shows just the new key.
-     */
     function keySigns(from, to) {
-        var sharpPos = [6, 3, 7, 4, 1, 5, 2], flatPos = [2, 5, 1, 4, 0, 3, -1]
-        var out = []
-        if (from !== to && from !== 0 && to === 0) {
-            for (var c = 0; c < Math.abs(from); c++) {
-                out.push({ pos: (from > 0 ? sharpPos : flatPos)[c], sign: 0 })
-            }
-        }
-        for (var k = 0; k < Math.abs(to); k++) {
-            out.push({ pos: (to > 0 ? sharpPos : flatPos)[k], sign: to > 0 ? 1 : -1 })
-        }
-        return out
+        return notation.keySigns(from, to)
     }
     /** The most key signs a line can start with (the header is that wide on every line). */
     function maxHeaderKey(bl) {
@@ -504,7 +430,11 @@ Item {
         var G = { clef: "", sharp: "", flat: "", natural: "", dot: "",
                   heads: ["", "", "", "", "", ""],
                   rests: ["", "", "", "", "", ""],
-                  flagsUp: ["", "", "", "", "", ""], flagsDown: ["", "", "", "", "", ""] }
+                  flagsUp: ["", "", "", "", "", ""], flagsDown: ["", "", "", "", "", ""],
+                  // Cross heads of a dead note, double accidentals, a ghost note's parentheses.
+                  deadHeads: [0xE0A7, 0xE0A8, 0xE0A9, 0xE0A9, 0xE0A9, 0xE0A9].map(code => String.fromCharCode(code)),
+                  doubleSharp: String.fromCharCode(0xE263), doubleFlat: String.fromCharCode(0xE264),
+                  parenLeft: String.fromCharCode(0xE0F5), parenRight: String.fromCharCode(0xE0F6) }
         var lineT = Math.max(1, Math.round(sp * 0.13)), stemW = Math.max(1, Math.round(sp * 0.12))
         var ledgerT = Math.max(1, Math.round(sp * 0.16))
         var last = Math.min(bl.length - 1, first + per - 1)
@@ -517,6 +447,8 @@ Item {
         const items = layoutNotes(c)
         layoutBeams(c, items)
         layoutTies(c, items)
+        layoutSlurs(c, items)
+        layoutFingers(c, items)
         return L
     }
     /** Staff lines, clef, key signatures, time signatures and bar lines. */
@@ -560,7 +492,7 @@ Item {
             L.rects.push({ x: endX - Math.max(1, Math.round(sp * 0.16)) - sp * 0.45, y: yOf(8),
                            w: Math.max(1, Math.round(sp * 0.16)), h: sp * 4, ink: "" })
         }
-        L.glyphs.push({ x: bx + sp * 0.2, y: yOf(8) - sp * 1.0, g: "", text: bl[bi].number, ink: "muted" })
+        L.glyphs.push({ x: bx + sp * 0.2, y: yOf(8) - sp * 1.5, g: "", text: bl[bi].number, ink: "muted" })
         var midKey = ci > 0 && bl[bi].keyChanged ? keySigns(bl[bi].fromKey, bl[bi].key) : []
         for (var mk = 0; mk < midKey.length; mk++) {
             L.glyphs.push({ x: bx + sp * (1.2 + mk * 1.1), y: yOf(midKey[mk].pos), g: signGlyph(c, midKey[mk].sign), ink: "" })
@@ -635,30 +567,46 @@ Item {
             }
             var midi = Number(n.midi)
             var f = bl[b].key
-            var sp_ = spell(midi, f)
+            var sp_ = spell(midi, f, n)
             var v = valueOf(n.beats)
             var headW = sp * (v.type === 0 ? 1.69 : 1.18)
             var x = xOf(t, b) - headW / 2
             var y = yOf(sp_.pos)
             var st = n.state || "pending"
-            layoutAccidental(c, acc, i, sp_, b, x, y)
-            L.glyphs.push({ x: x, y: y, g: G.heads[v.type], ink: "note", index: i })
-            for (var d = 0; d < v.dots; d++) {
-                L.glyphs.push({ x: x + headW + sp * (0.35 + d * 0.5), y: yOf(sp_.pos % 2 === 0 ? sp_.pos + 1 : sp_.pos), g: G.dot, ink: "note", index: i })
-            }
+            const technique = n.technique ? String(n.technique) : ""
+            const ghost = technique === "ghost", dead = technique === "dead"
+            const head = { i: i, x: x, y: y, spelled: sp_, bar: b, w: headW, type: v.type, dots: v.dots,
+                           ghost: ghost, dead: dead }
+            layoutHead(c, acc, head)
             layoutLedgers(c, sp_.pos, x, headW)
             L.marks.push({ x: x + headW / 2, y: sectionRow + sp * 1.0, index: i })
             // The technique sign under the state sign, above the chord symbols (1.31).
-            if (n.technique) {
-                L.techniques.push({ x: x + headW / 2, y: sectionRow + sp * 2.4, index: i, technique: String(n.technique) })
+            if (technique !== "") {
+                L.techniques.push({ x: x + headW / 2, y: sectionRow + sp * 3.2, index: i,   // bottom edge, above the chords
+                                    technique: technique, onHead: ghost || dead })
             }
             L.boxes[i] = { x: x, w: headW }
             var unit = bl[b].den === 8 && bl[b].num % 3 === 0 ? 1.5 : 1
             var spq = (bl[b].end - bl[b].time) / (bl[b].num * 4 / bl[b].den)
-            items.push({ i: i, x: x, y: y, pos: sp_.pos, w: headW, v: v, bar: b, st: st, tied: !!n.tied,
+            items.push({ i: i, x: x, y: y, pos: sp_.pos, w: headW, v: v, bar: b, st: st, tied: !!n.tied, dead: dead,
+                         technique: technique, finger: n.finger ? String(n.finger) : "",
                          group: Math.floor((t - bl[b].time) / spq / unit + 1e-3), t: t })
         }
         return items
+    }
+    /** One head with its accidental and dots: a cross when dead, in parentheses when a ghost. */
+    function layoutHead(c, acc, h) {
+        const sp = c.sp, L = c.L, G = c.G, pos = h.spelled.pos
+        const pad = h.ghost ? sp * parenRoom : 0
+        layoutAccidental(c, acc, h.i, h.spelled, h.bar, h.x - pad, h.y)
+        if (h.ghost) {
+            L.glyphs.push({ x: h.x - pad, y: h.y, g: G.parenLeft, ink: "note", index: h.i })
+            L.glyphs.push({ x: h.x + h.w + sp * 0.08, y: h.y, g: G.parenRight, ink: "note", index: h.i })
+        }
+        L.glyphs.push({ x: h.x, y: h.y, g: (h.dead ? G.deadHeads : G.heads)[h.type], ink: "note", index: h.i })
+        for (let d = 0; d < h.dots; d++) {
+            L.glyphs.push({ x: h.x + h.w + pad + sp * (0.35 + d * 0.5), y: yOf(pos % 2 === 0 ? pos + 1 : pos), g: G.dot, ink: "note", index: h.i })
+        }
     }
     /** The accidental in front of a note, if the key and the bar so far do not already say it. */
     function layoutAccidental(c, acc, i, sp_, b, x, y) {
@@ -666,10 +614,12 @@ Item {
         const f = bl[b].key
         var prevTied = i > 0 && ns[i - 1].tied && Number(ns[i - 1].midi) === Number(ns[i].midi)
         var key = sp_.pos
-        var current = acc[key] !== undefined ? acc[key] : keyAlter(sp_.letter, f)
+        var current = acc[key] !== undefined ? acc[key] : notation.keyAlter(sp_.letter, f)
         if (sp_.alter !== current && !(prevTied && frame.barAt(barList, Number(ns[i - 1].time)) !== b)) {
-            var ag = sp_.alter > 0 ? G.sharp : sp_.alter < 0 ? G.flat : G.natural
-            var aw = sp_.alter > 0 ? 1.0 : sp_.alter < 0 ? 0.9 : 0.7
+            const twice = Math.abs(sp_.alter) > 1
+            var ag = sp_.alter > 0 ? (twice ? G.doubleSharp : G.sharp)
+                   : sp_.alter < 0 ? (twice ? G.doubleFlat : G.flat) : G.natural
+            var aw = sp_.alter > 0 ? 1.0 : sp_.alter < 0 ? (twice ? 1.6 : 0.9) : 0.7
             L.glyphs.push({ x: x - sp * (aw + 0.25), y: y, g: ag, ink: "note", index: i })
         }
         acc[key] = sp_.alter
@@ -730,7 +680,8 @@ Item {
             var it = grp[z]
             if (it.v.type === 0) continue
             var end = beamAt ? beamAt(sx(it)) : natural(it)
-            var attach = up ? it.y - sp * 0.168 : it.y + sp * 0.168
+            const offset = it.dead ? crossStem : headStem
+            var attach = up ? it.y - sp * offset : it.y + sp * offset
             L.rects.push({ x: sx(it), y: Math.min(end, attach), w: stemW, h: Math.abs(attach - end), ink: "" })
             if (!beamAt && it.v.type >= 3) {
                 L.glyphs.push({ x: sx(it), y: end, g: (up ? G.flagsUp : G.flagsDown)[it.v.type], ink: "" })
@@ -739,6 +690,7 @@ Item {
                 L.glyphs.push({ x: it.x, y: up ? end - sp * 0.8 : end + sp * 1.8, g: "", ink: "" })
             }
             it.up = up
+            it.end = end
         }
     }
     /** The beam bars of a group, one to three levels over the notes that have them. */
@@ -805,11 +757,45 @@ Item {
             var below = a1.up !== false
             var ty = a1.y + (below ? sp * 0.45 : -sp * 0.45)
             var hgt = Math.min(sp * 1.2, Math.max(sp * 0.5, (tx1 - tx0) * 0.12)) * (below ? 1 : -1)
-            var th = sp * 0.36 * (below ? 1 : -1)
-            var dx = (tx1 - tx0) / 3
-            L.ties.push({ ink: "note", index: a1.i, path: "M " + tx0 + " " + ty
-                + " C " + (tx0 + dx) + " " + (ty + hgt) + " " + (tx1 - dx) + " " + (ty + hgt) + " " + tx1 + " " + ty
-                + " C " + (tx1 - dx) + " " + (ty + hgt - th) + " " + (tx0 + dx) + " " + (ty + hgt - th) + " " + tx0 + " " + ty + " Z" })
+            L.ties.push({ ink: "note", index: a1.i, path: notation.curve(tx0, ty, tx1, ty, hgt, sp * 0.36 * (below ? 1 : -1)) })
+        }
+    }
+    /**
+     * Hammer-on and pull-off: a slur from the note before on the string, on the head side of
+     * the target; from the line start when that note stands on the line before.
+     */
+    function layoutSlurs(c, items) {
+        const sp = c.sp, before = notation.previousOnString(c.ns), byNote = ({})
+        for (const it of items) {
+            byNote[it.i] = it
+        }
+
+        for (const it of items) {
+            if (!notation.isLinked(it.technique) || before[it.i] < 0) {
+                continue
+            }
+            const from = byNote[before[it.i]]
+            const side = it.up !== false ? 1 : -1
+            const x0 = from ? from.x + from.w / 2 : headerWidth
+            const y0 = (from ? from.y : it.y) + side * sp * 0.7
+            const x1 = it.x + it.w / 2
+            const hgt = side * Math.min(sp * 1.2, Math.max(sp * 0.6, (x1 - x0) * 0.12))
+            c.L.ties.push({ ink: "note", index: it.i, path: notation.curve(x0, y0, x1, it.y + side * sp * 0.7, hgt, side * sp * 0.22) })
+        }
+    }
+    /** Written fingerings (`finger`): a small digit under the staff and under all of its note. */
+    function layoutFingers(c, items) {
+        const sp = c.sp
+        for (const it of items) {
+            if (it.finger === "") {
+                continue
+            }
+            // Under the head, a stem down with its beam or triplet 3, and a bow below the head.
+            const stemDown = it.v.type > 0 && !it.up
+            const bow = it.up !== false && (it.tied || notation.isLinked(it.technique))
+            const low = stemDown ? it.end + (it.v.triplet ? sp * 2.2 : 0) : it.y + sp * (bow ? 1.8 : 0.5)
+            c.L.glyphs.push({ x: it.x + it.w / 2, y: Math.max(yOf(0) + sp * 0.5, low + sp * 0.3), g: "",
+                              text: it.finger, ink: "note", index: it.i, finger: true })
         }
     }
 
@@ -926,7 +912,7 @@ Item {
                     required property var modelData
                     readonly property bool glyph: modelData.g !== ""
                     readonly property bool current: modelData.index !== undefined && modelData.index === staff.currentIndex
-                    x: modelData.x
+                    x: modelData.x - (finger ? width / 2 : 0)
                     y: modelData.y - (glyph ? baselineOffset : 0)
                     text: glyph ? modelData.g : modelData.text
                     color: {
@@ -934,9 +920,11 @@ Item {
                         return current && modelData.ink === "note" && staff.shownState(modelData.index, staff.stateRevision) === "pending" ? KanteStyle.strongTextColor : c
                     }
                     readonly property bool chord: modelData.chord === true
+                    readonly property bool finger: modelData.finger === true
                     font.family: glyph ? music.font.family : chord ? KanteStyle.defaultFont.family : KanteStyle.monoFont(10, false).family
-                    font.pixelSize: glyph ? Math.round(staff.sp * 4) : chord ? Math.max(10, Math.round(staff.sp * 1.6)) : Math.max(8, Math.round(staff.sp * 0.95))
-                    font.weight: chord ? Font.DemiBold : Font.Normal
+                    font.pixelSize: glyph ? Math.round(staff.sp * 4) : chord ? Math.max(10, Math.round(staff.sp * 1.6))
+                                    : Math.max(8, Math.round(staff.sp * 1.2))
+                    font.weight: chord || finger ? Font.DemiBold : Font.Normal
                     Accessible.ignored: true
                 }
             }
@@ -980,11 +968,13 @@ Item {
                     required property var modelData
                     technique: modelData.technique
                     result: noteState.shownTechniqueResult(modelData.index, staff.stateRevision)
+                    // A cross head or parentheses already say it: above only with a result.
+                    signVisible: !modelData.onHead || result !== ""
                     color: staff.marks === KanteBassStaff.Marks.Quiet ? KanteStyle.mutedTextColor : resultColor
-                    height: Math.round(staff.sp * 1.2)
-                    width: implicitWidth
-                    x: modelData.x - width / 2
-                    y: modelData.y - height / 2
+                    height: Math.max(10, Math.round(staff.sp * 1.5))   // 10: the 7 px sign fits, scaled below
+                    width: implicitWidth; transformOrigin: Item.Bottom; scale: Math.min(1, staff.sp * 1.5 / height)
+                    x: modelData.x - signWidth / 2
+                    y: modelData.y - height
                 }
             }
 

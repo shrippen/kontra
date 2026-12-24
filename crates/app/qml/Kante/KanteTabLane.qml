@@ -24,6 +24,9 @@ import "."
  *                             (1.31): "", "played", "other", "unheard";
  *                             setTechniqueResult(index, result) changes one, resetStates()
  *                             undoes them too
+ *                             "h" and "p" (1.88) stand between the note before on the same
+ *                             string and their note; finger: the written fingering ("1".."4",
+ *                             "T"), below right of the head
  *   showCents                 the cents beside offpitch signs (Full marks only; default true)
  *   bars                      bar start times in seconds (numbers or {time, number}); number
  *                             (1.28): the bar's label, e.g. the written bar number, so
@@ -91,6 +94,14 @@ Item {
     readonly property int stateRevision: noteState.revision
 
     KanteBarTimes { id: barTimes }
+    KanteNotation { id: notation }
+    /** Where a hammer-on or pull-off comes from (see KanteNotation). */
+    readonly property var before: notation.previousOnString(notes)
+    // Names and bar numbers grow with lanes higher than the default, at most twice. The rows
+    // above count as fixed, sections or not (34 covers the bar numbers at 1): the implicit
+    // height gives exactly 1, and no change of `bars` loops back into it.
+    readonly property real labelScale: Math.max(1, Math.min(2,
+        (height - markProbe.implicitHeight - KanteStyle.unit(34)) / Math.max(1, strings) / KanteStyle.unit(38)))
 
     // The states of the notes, apart from `notes` (see KanteNoteState); an item shows what the
     // object reports, so one change moves one note.
@@ -211,7 +222,7 @@ Item {
 
     TextMetrics {
         id: nameMetrics
-        font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, true)
+        font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize * lane.labelScale, true)
         text: {
             var w = "M"
             for (var s = 0; s < lane.strings; s++) {
@@ -226,7 +237,7 @@ Item {
     KanteRehearsalMark { id: markProbe; visible: false; text: "A"; Accessible.ignored: true }
     TextMetrics {
         id: labelMetrics
-        font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85, false)
+        font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85 * lane.labelScale, false)
         text: "128"
     }
 
@@ -454,11 +465,29 @@ Item {
                                     result: note.techniqueResult
                                     // Quiet: muted, the result still told by the frame.
                                     color: note.full ? resultColor : KanteStyle.mutedTextColor
-                                    height: ghost ? headBox.height : Math.round(lane.head * 0.5)
+                                    height: ghost ? headBox.height : Math.round(lane.head * 0.6)
                                     width: ghost ? headBox.width : implicitWidth
-                                    // Its right edge stops short of the badge (which starts at 0.67 head).
-                                    x: ghost ? headBox.x : headBox.x + lane.head * 0.62 - width
+                                    // "h" and "p" stand between the two notes they link, else
+                                    // the right edge stops short of the badge (at 0.67 head).
+                                    readonly property int from: notation.isLinked(note.technique) ? lane.before[note.index] : -1
+                                    readonly property real back: from >= 0
+                                        ? (note.t - (Number(lane.notes[from].time) || 0)) * lane.pps : 0
+                                    x: ghost ? headBox.x : from >= 0 ? -(back + signWidth) / 2
+                                       : headBox.x + lane.head * 0.62 - width
                                     y: ghost ? headBox.y : headBox.y - height - KanteStyle.unit(1)
+                                }
+                                // Written fingering (`finger`): small, below right of the head.
+                                Loader {
+                                    active: !!note.n.finger
+                                    x: headBox.x + headBox.width + KanteStyle.unit(1)
+                                    y: headBox.y + headBox.height - height / 2
+                                    sourceComponent: KanteText {
+                                        text: String(note.n.finger)
+                                        color: KanteStyle.strongTextColor
+                                        font.family: nameMetrics.font.family
+                                        font.weight: Font.Bold
+                                        font.pixelSize: Math.max(8, Math.round(lane.head * 0.4))
+                                    }
                                 }
                                 KanteText {
                                     visible: !!note.n.label
