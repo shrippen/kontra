@@ -229,17 +229,13 @@ fn progress_lists_pieces_and_runs() {
     let a = core.arrangement().unwrap().clone();
     for (unix, rate) in [(1_000, 0.7), (90_000, 0.92)] {
         let run = kontra_session::Run {
-            spread_ms: None,
-            muted_in_time: None,
-            bars: Vec::new(),
             finished_unix: unix,
             practice_s: 600.0,
             speed: 0.8,
             hit_rate: rate,
             mode: "song".into(),
             section: None,
-            hardest_bars: Vec::new(),
-            hesitant_bars: Vec::new(),
+            ..Default::default()
         };
         core.progress_store().record(&a, run).unwrap();
     }
@@ -348,17 +344,13 @@ fn progress_titles_follow_the_language() {
         .unwrap();
     let a = core.arrangement().unwrap().clone();
     let run = Run {
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
         finished_unix: 1,
         practice_s: 60.0,
         speed: 1.0,
         hit_rate: 0.5,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
+        ..Default::default()
     };
     core.progress_store().record(&a, run).unwrap();
     let progress: serde_json::Value = serde_json::from_str(&core.progress_json()).unwrap();
@@ -382,16 +374,13 @@ fn regenerated_exercise_keeps_its_progress() {
     let old_id = ProgressStore::song_id(&before);
     let run = Run {
         spread_ms: Some(15.0),
-        muted_in_time: None,
-        bars: Vec::new(),
         finished_unix: 1,
         practice_s: 60.0,
         speed: 1.0,
         hit_rate: 0.95,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
+        ..Default::default()
     };
     core.progress_store().record(&before, run).unwrap();
     core.library.entry_mut(&path).unwrap().song_id = old_id.clone();
@@ -432,17 +421,13 @@ fn swapped_levels_keep_progress_and_setlists() {
         core.open(path).unwrap();
         let a = core.arrangement().unwrap().clone();
         let run = Run {
-            spread_ms: None,
-            muted_in_time: None,
-            bars: Vec::new(),
             finished_unix: 1,
             practice_s: 60.0,
             speed: 1.0,
             hit_rate: 0.95,
             mode: "song".into(),
             section: None,
-            hardest_bars: Vec::new(),
-            hesitant_bars: Vec::new(),
+            ..Default::default()
         };
         core.progress_store().record(&a, run).unwrap();
         let old = Core::exercises_dir()
@@ -629,17 +614,13 @@ fn exercise_progress_by_plain_path() {
     core.open(&plain).unwrap();
     let a = core.arrangement().unwrap().clone();
     let run = Run {
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
         finished_unix: 1,
         practice_s: 60.0,
         speed: 1.0,
         hit_rate: 0.95,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
+        ..Default::default()
     };
     core.progress_store().record(&a, run).unwrap();
     let levels: serde_json::Value = serde_json::from_str(&core.bundled_json()).unwrap();
@@ -668,9 +649,6 @@ fn progress_per_section_with_history() {
     ];
     for (unix, rate, speed, section) in runs {
         let run = Run {
-            spread_ms: None,
-            muted_in_time: None,
-            bars: Vec::new(),
             finished_unix: unix,
             practice_s: 60.0,
             speed,
@@ -682,8 +660,7 @@ fn progress_per_section_with_history() {
             }
             .into(),
             section,
-            hardest_bars: Vec::new(),
-            hesitant_bars: Vec::new(),
+            ..Default::default()
         };
         core.progress_store().record(&a, run).unwrap();
     }
@@ -766,17 +743,13 @@ fn data_export_and_import() {
     first.setlist_add_loaded("Freitag");
     let a = first.arrangement().unwrap().clone();
     let run = kontra_session::Run {
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
         finished_unix: 7,
         practice_s: 300.0,
         speed: 0.8,
         hit_rate: 0.75,
         mode: "song".into(),
         section: None,
-        hardest_bars: Vec::new(),
-        hesitant_bars: Vec::new(),
+        ..Default::default()
     };
     first.progress_store().record(&a, run).unwrap();
     let file = dir.join("sicherung.json");
@@ -821,9 +794,6 @@ fn progress_report_is_self_contained() {
     let a = core.arrangement().unwrap().clone();
     for (unix, rate) in [(1_791_504_000, 0.7), (1_791_590_400, 0.95)] {
         let run = kontra_session::Run {
-            spread_ms: None,
-            muted_in_time: None,
-            bars: Vec::new(),
             finished_unix: unix,
             practice_s: 600.0,
             speed: 0.8,
@@ -831,7 +801,7 @@ fn progress_report_is_self_contained() {
             mode: "workshop".into(),
             section: None,
             hardest_bars: vec![3, 7],
-            hesitant_bars: Vec::new(),
+            ..Default::default()
         };
         core.progress_store().record(&a, run).unwrap();
     }
@@ -886,9 +856,6 @@ fn package_moves_a_piece_to_another_profile() {
     teacher.set_target_speed(0.8);
     let a = teacher.arrangement().unwrap().clone();
     let run = kontra_session::Run {
-        spread_ms: None,
-        muted_in_time: None,
-        bars: Vec::new(),
         finished_unix: 9,
         practice_s: 120.0,
         speed: 0.7,
@@ -896,7 +863,7 @@ fn package_moves_a_piece_to_another_profile() {
         mode: "workshop".into(),
         section: None,
         hardest_bars: vec![2],
-        hesitant_bars: Vec::new(),
+        ..Default::default()
     };
     teacher.progress_store().record(&a, run).unwrap();
     assert_eq!(

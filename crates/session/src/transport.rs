@@ -29,6 +29,11 @@ struct Segment {
 #[derive(Debug, Clone)]
 pub struct Transport {
     speed: f64,
+    /// The speed it last ran at.
+    ran_speed: Option<f64>,
+    /// The current pass did not begin at the loop's start; the loop as it is was played whole.
+    pass_cut: bool,
+    looped: bool,
     running: bool,
     looping: Option<LoopRange>,
     end_s: f64,
@@ -47,6 +52,9 @@ impl Transport {
         });
         Transport {
             speed: 1.0,
+            ran_speed: None,
+            pass_cut: false,
+            looped: false,
             running: false,
             looping: None,
             end_s,
@@ -56,6 +64,23 @@ impl Transport {
 
     pub fn speed(&self) -> f64 {
         self.speed
+    }
+
+    /// The speed it last ran at; none before the first start. A speed set in a pause was not
+    /// played.
+    pub(crate) fn ran_speed(&self) -> Option<f64> {
+        self.ran_speed
+    }
+
+    /// True once a whole pass of the loop as it is now has been played; a pass begun in its
+    /// middle is none, and another loop starts over.
+    pub fn has_looped(&self) -> bool {
+        self.looped
+    }
+
+    /// Notes the pass as cut if `position_s` lies past the loop's start.
+    fn mark_cut(&mut self, position_s: f64) {
+        self.pass_cut = self.looping.is_some_and(|l| position_s > l.start_s);
     }
 
     pub fn is_running(&self) -> bool {
@@ -77,6 +102,7 @@ impl Transport {
 
     pub fn play(&mut self, real_s: f64) {
         self.running = true;
+        self.ran_speed = Some(self.speed);
         let (position, pass) = self.position_at(real_s);
         self.push(Segment {
             real_s,
@@ -107,6 +133,7 @@ impl Transport {
     pub fn seek(&mut self, real_s: f64, position_s: f64) {
         let rate = if self.running { self.speed } else { 0.0 };
         let pass = self.pass();
+        self.mark_cut(position_s);
         self.push(Segment {
             real_s,
             position_s: position_s.clamp(0.0, self.end_s),
@@ -125,13 +152,18 @@ impl Transport {
 
     /// Sets or clears the loop; a position outside the new loop jumps to its start.
     pub fn set_loop(&mut self, real_s: f64, range: Option<LoopRange>) {
-        self.looping = range.filter(|r| r.end_s > r.start_s);
+        let range = range.filter(|r| r.end_s > r.start_s);
+        let changed = range != self.looping;
+        self.looping = range;
+        self.looped &= !changed;
         let Some(range) = self.looping else {
             return;
         };
         let (position, _) = self.position_at(real_s);
         if position < range.start_s || position >= range.end_s {
             self.seek(real_s, range.start_s);
+        } else if changed {
+            self.mark_cut(position);
         }
     }
 
@@ -207,6 +239,8 @@ impl Transport {
             match self.looping {
                 Some(range) => {
                     wrapped += 1;
+                    self.looped |= !self.pass_cut;
+                    self.pass_cut = false;
                     self.push(Segment {
                         real_s: reach,
                         position_s: range.start_s,

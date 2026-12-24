@@ -194,7 +194,7 @@ fn run_names_notes_on_another_string() {
     let s = song_summary(&mut core, &score);
     assert_eq!(s["hitRate"], 1.0, "the notes stay hits: {s}");
     assert_eq!(
-        s["stringsText"], "2 von 7 Noten auf einer anderen Saite als in der Tab",
+        s["stringsText"], "Saite erkannt bei 7 Noten, davon 2 auf einer anderen als in der Tab",
         "the low E has only one string: {s}"
     );
 }
@@ -220,7 +220,8 @@ fn fretless_and_five_string_tell_no_string() {
         assert_eq!(s["hitRate"], 1.0, "{strings} strings: {s}");
         assert_eq!(
             s["stringsText"],
-            "Saiten erkennt Kontra mit diesem Instrument noch nicht (nur bundierte Bässe in E-A-D-G)",
+            "Welche Saite du spielst, erkennt Kontra mit diesem Instrument noch nicht am Klang \
+             (nur bundierte Bässe in E-A-D-G). Angaben je Saite stammen aus der Tab.",
             "{strings} strings, {bass:?}: {s}"
         );
     }

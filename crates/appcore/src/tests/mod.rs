@@ -26,6 +26,7 @@ mod qa_plain_words;
 mod qa_round_1;
 mod qa_round_1_words;
 mod qa_round_2_library;
+mod qa_round_2_run;
 mod rename;
 mod save;
 mod settings;

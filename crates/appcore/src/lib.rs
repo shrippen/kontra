@@ -253,8 +253,8 @@ pub struct Core {
     loaded: Option<Loaded>,
     pending: Option<(PathBuf, ImportResult)>,
     live: Option<Live>,
-    /// Where a finished run stood when a recording was chosen: the run is gone, the page keeps
-    /// its summary and position (review #242). Ends with the next run or piece.
+    /// Where the page stands without a run: a finished one a chosen recording ended (review
+    /// #242), or the start of bars chosen since. Ends with the next run or piece.
     finished_at_s: Option<f64>,
     tuner: Option<LiveTuner>,
     calibration: Option<LiveCalibration>,
@@ -1200,7 +1200,7 @@ impl Core {
         }
         self.input.stopped(InputUse::Practice);
         self.probe = None;
-        self.finished_at_s = None;
+        self.finished_at_s = self.loop_range().map(|r| r.start_s);
     }
 
     pub fn set_speed(&mut self, speed: f64) {

@@ -463,6 +463,9 @@ pub struct RecentEntry {
     /// Loops set for practice (LH-BIB-07: a package hands them on).
     #[serde(default)]
     pub loops: Vec<PracticeLoop>,
+    /// The bars last chosen, for the workshop to come back to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_loop: Option<PracticeLoop>,
     /// The workshop's target speed (1.0 = as written); `None`: as written.
     #[serde(default)]
     pub target_speed: Option<f64>,
@@ -558,6 +561,7 @@ impl Library {
             if entry.loops.is_empty() {
                 entry.loops = old.loops.clone();
             }
+            entry.last_loop = entry.last_loop.or(old.last_loop);
             entry.target_speed = entry.target_speed.or(old.target_speed);
             entry.tempo_bpm = entry.tempo_bpm.or(old.tempo_bpm);
             entry.name = entry.name.or_else(|| old.name.clone());

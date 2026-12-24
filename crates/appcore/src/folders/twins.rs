@@ -201,6 +201,7 @@ impl Library {
         keep.last_unix = keep.last_unix.max(gone.last_unix);
         keep.view = keep.view.or(gone.view);
         keep.target_speed = keep.target_speed.or(gone.target_speed);
+        keep.last_loop = keep.last_loop.or(gone.last_loop);
         keep.tempo_bpm = keep.tempo_bpm.or(gone.tempo_bpm);
         if keep.transpose_semitones == 0 {
             keep.transpose_semitones = gone.transpose_semitones;

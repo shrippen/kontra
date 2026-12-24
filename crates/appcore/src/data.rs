@@ -219,6 +219,7 @@ mod tests {
             transpose_semitones: 0,
             backing_without_bass: false,
             loops: Vec::new(),
+            last_loop: None,
             target_speed: None,
             tempo_bpm: None,
             name: None,
@@ -227,6 +228,7 @@ mod tests {
 
     fn run(unix: u64) -> Run {
         Run {
+            aborted: false,
             spread_ms: None,
             muted_in_time: None,
             finished_unix: unix,

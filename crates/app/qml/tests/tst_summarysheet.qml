@@ -28,6 +28,8 @@ Item {
         })
         function termJson(topic) { return "" }
         property bool playing: false
+        // Where the latency comes from; "" when typed in or never measured.
+        property string latencyNote: "latency.note"
         property bool simpleView: false
         // Bars 5–8 weak (LH-FOR-06).
         function songMap() {
@@ -228,6 +230,21 @@ Item {
             sheet.open()
             verify(showing(sheet, "recal.text") !== null)
             verify(showing(sheet, "summary.recalibrate.button") !== null)
+        }
+
+        // Review #450: "calibrate again" stood next to "it has not been measured".
+        function test_calibrate_the_first_time() {
+            var summary = JSON.parse(root.ctl.summaryJson)
+            summary.recalibrateText = "recal.text"
+            root.ctl.summaryJson = JSON.stringify(summary)
+            root.ctl.latencyNote = ""
+            try {
+                sheet.open()
+                verify(showing(sheet, "summary.calibrate.button") !== null)
+                verify(showing(sheet, "summary.recalibrate.button") === null)
+            } finally {
+                root.ctl.latencyNote = "latency.note"
+            }
         }
 
         // A string out of tune is named with the way to the tuner (LH-TUN-05).

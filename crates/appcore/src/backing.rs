@@ -174,6 +174,7 @@ impl Core {
         self.looping = looping;
         self.rethin();
         let Some(mut live) = live else {
+            self.finished_at_s = self.loop_range().map(|r| r.start_s);
             return reloaded;
         };
         let moved = self.arrangement().cloned();
