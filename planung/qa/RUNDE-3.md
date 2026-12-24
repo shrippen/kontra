@@ -1,7 +1,8 @@
 # QA-Runde 3 (Nachspiel), Kontra, 24.12.2026, Stand 9254e8dc
 
 Neue Testpersonen spielten die Aufgaben der Runden 1 und 2 nach, deren Funde behoben sind: Lea T1 bis T3,
-Jens J1 bis J5, Mira M1 bis M4, Thomas TH1 bis TH5. Die freien Aufgaben und M5 entfielen. Eingang wie in
+Jens J1 bis J5, Mira M1 bis M4, Thomas TH1 bis TH5. Die freien Aufgaben und M5 entfielen. Vier
+Personas statt drei, weil es das Nachspiel zweier Runden ist. Eingang wie in
 Runde 1 und 2: Aufnahmen, kein echter Bass.
 
 ## Kurz
@@ -9,6 +10,18 @@ Runde 1 und 2: Aufnahmen, kein echter Bass.
 Die behobenen Funde sind im Wesentlichen weg: Noten und Tabs bleiben groß, F♯, Triole und Fingersätze
 stehen richtig auf dem Blatt. Zwei haben Reste (Q2-02 in der Notenliste, Q2-19 beim Ordner). Am meisten
 stören neu die mitgezählten Pausen, stehenbleibende Erklärungen und das Kästchen „nicht gehört“.
+
+## Die wichtigsten Funde
+
+- **Q3-01** (mittel): Pausen zählen als Übungszeit.
+- **Q3-02** (mittel): Die Notenliste schreibt G♭, das Blatt F♯.
+- **Q3-03** (mittel): Die Erklärung hinter „?“ bleibt stehen und verdeckt den Inhalt.
+- **Q3-04** (mittel): Das Kästchen „nicht gehört“ versteht niemand.
+- **Q3-05** (mittel): Saiten mit wenigen Noten fehlen in der Auswertung ohne Hinweis.
+- **Q3-06** (mittel): Schleifen und Zieltempo aus einem Paket sind schwer zu finden.
+- **Q3-07** (mittel): Alter Trefferwert neben neuem Tempo.
+- **Q3-08** (mittel): Ohne Signal wird gewertet und gebremst.
+- **Q3-09** (mittel): Das Stimmgerät sagt zwei Dinge zugleich.
 
 ## Aufgaben
 
@@ -30,12 +43,13 @@ stören neu die mitgezählten Pausen, stehenbleibende Erklärungen und das Käst
 | TH2 Groß zeigen, langsam vorspielen | Thomas | mit Umweg (Tempo nicht eintippbar) |
 | TH3 Neue Übung in a-Moll | Thomas | nicht gefunden (selbst schreiben fehlt); mitgelieferte genommen |
 | TH4 Als Datei mitgeben | Thomas | erreicht |
-| TH5 Emres Datei verstehen | Thomas | mit Umweg (nur eine von zwei Schleifen gesehen) |
+| TH5 Emres Datei verstehen | Thomas | teilweise: Inhalt erkannt, Emres Schleifen und Zieltempo nicht gefunden |
 
 ## Funde
 
 Belege liegen unter `~/.cache/claude/kontra-qa/nachspiel/`; „p1“ ist die Nachprüfung. Funde ohne „nachgestellt“
-sind am Bild, am Protokoll oder an den gespeicherten Daten geprüft, nicht neu gespielt.
+sind am Bild, am Protokoll oder an den gespeicherten Daten geprüft, nicht neu gespielt; deshalb
+bekommt jeder gewählte Fehler zuerst einen Test, der ihn zeigt.
 
 ### Q3-01 Pausen zählen als Übungszeit
 - **Art, Stufe:** Fehler, mittel. **Wo:** J5.
@@ -65,16 +79,16 @@ sind am Bild, am Protokoll oder an den gespeicherten Daten geprüft, nicht neu g
 - **Beleg:** mira/049, thomas/016, lea/042.
 - **Status:** offen.
 
-### Q3-05 Die H-Saite fehlt in den Werten je Saite, ohne ein Wort
+### Q3-05 Saiten mit wenigen Noten fehlen in den Werten je Saite, ohne ein Wort
 - **Art, Stufe:** unverständlich, mittel. **Wo:** M4.
-- **Gesehen:** Zeilen gibt es für E, A und D. Auf der H-Saite lagen nur drei Noten; unter acht sagt Kontra nichts, und das steht nirgends.
-- **Erwartet:** Eine Zeile „H-Saite: zu wenige Noten“.
+- **Gesehen:** Zeilen gibt es für E, A und D, nicht für H und G. Unter acht Noten sagt Kontra nichts, und das steht nirgends. Mira ging es um die H-Saite.
+- **Erwartet:** Eine Zeile wie „H-Saite: zu wenige Noten“ für jede solche Saite.
 - **Beleg:** mira/041.
 - **Status:** offen.
 
 ### Q3-06 Schleifen und Zieltempo aus einem Paket sind schwer zu finden
 - **Art, Stufe:** unverständlich, mittel. **Wo:** TH5.
-- **Gesehen:** Die Meldung sagt „2 Loops und Zieltempo 70 % sind übernommen“. Beides steht in der Werkstatt hinter „Mehr Einstellungen“; Thomas fand es nicht.
+- **Gesehen:** Die Meldung sagt „2 Loops und Zieltempo 70 % sind übernommen“. Beides steht in der Werkstatt hinter „Mehr Einstellungen“; Thomas fand es nicht. Markiert ist dort Takt 1 bis 2, die Voreinstellung; er hielt sie für Emres Schleife (die sind Takt 3 bis 4 und 5 bis 7).
 - **Erwartet:** Die Meldung sagt, wo, oder führt hin.
 - **Beleg:** thomas/041; nachgestellt p1/013.
 - **Status:** offen.
@@ -100,13 +114,6 @@ sind am Bild, am Protokoll oder an den gespeicherten Daten geprüft, nicht neu g
 - **Beleg:** in der Nachprüfung gesehen, p1/014; Mira sah nur den Drehhinweis (015).
 - **Status:** offen.
 
-### Q3-10 Akkordsymbole rutschen nach rechts
-- **Art, Stufe:** kosmetisch, mittel. **Wo:** M2.
-- **Gesehen:** E7 in Takt 6 gilt ab Schlag 4, steht aber hinter dessen Note. Je später im Takt, desto größer der Abstand.
-- **Erwartet:** Das Symbol steht über seinem Schlag.
-- **Beleg:** mira/030.
-- **Status:** offen.
-
 ### Q3-11 Die leichtere Fassung gilt als ganzes Stück
 - **Art, Stufe:** greift nicht ineinander, niedrig. **Wo:** T3.
 - **Gesehen:** „Ganzes Stück: bestes Ergebnis 13 %“ stammt aus dem Lauf mit 75 % der Noten.
@@ -128,10 +135,10 @@ sind am Bild, am Protokoll oder an den gespeicherten Daten geprüft, nicht neu g
 - **Beleg:** thomas/037, jens/039.
 - **Status:** offen.
 
-### Q3-14 „Ordner hinzufügen“ öffnet im leeren Ordner „Musik“
+### Q3-14 „Ordner hinzufügen“ öffnet beim ersten Mal im leeren Ordner „Musik“
 - **Art, Stufe:** Reibung, niedrig. **Wo:** J1.
-- **Gesehen:** Rest von Q2-19; der Dialog für die Aufnahme öffnet richtig.
-- **Erwartet:** „Downloads“ oder der zuletzt benutzte Ordner.
+- **Gesehen:** Rest von Q2-19. Sobald ein Stück gespielt ist, nimmt der Dialog dessen Ordner; vorher „Musik“.
+- **Erwartet:** Beim ersten Mal „Downloads“, wenn dort Lieder liegen.
 - **Beleg:** jens/005.
 - **Status:** offen.
 
@@ -171,8 +178,11 @@ Werkstatt (Jens erwartete wieder das ganze Lied).
 
 ## Nicht bestätigt
 
-- Der Hinweis zu „Werkstatt“ ist links abgeschnitten (Thomas): in der Nachprüfung ganz zu lesen.
+- Der Hinweis zu „Werkstatt“ ist links abgeschnitten (Thomas, 041): in der Nachprüfung ganz
+  zu lesen, in „Tab-Lane“ (p1/012) und in „Noten + Tab“ (p2/002).
 - Hinweis zur Laptop-Buchse bei gewähltem Interface (Lea): kommt vermutlich von der Startoption der Testumgebung.
+- Q3-10, Akkordsymbole rutschen nach rechts (Mira): zurückgezogen. In der Testdatei steht E7 auf „4 und“;
+  Kontra zeigt es dort.
 - Zeiger und Zahl im Stimmgerät passen kurz nicht zusammen (Mira, Lea): der Zeiger war wohl noch in Bewegung.
 
 ## Nicht getestet
@@ -183,4 +193,5 @@ zweiten Rechner.
 ## Vorfälle (Testumgebung)
 
 - Leas Sitzung fehlte ein Suchpfad für Python; die Testperson behalf sich im eigenen Ordner.
+- Miras Testdatei setzt Akkorde zwischen die Schläge („3 und“, „4 und“).
 - `qactl.py click` wartet rund 15 Sekunden, wenn die Maus schon an der Stelle steht.
