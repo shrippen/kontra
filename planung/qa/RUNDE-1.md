@@ -214,7 +214,7 @@ Nachprüfung `nach7/`.
 - **Gesehen:** „Geschafft“ und „✓ E1“ sind weg.
 - **Erwartet:** Geschafftes bleibt stehen.
 - **Beleg:** lea-3/014, 015; nach7/014, 015. **Nachgeprüft:** ja.
-- **Status:** offen.
+- **Status:** behoben (#448).
 
 ### Q1-21 Weitere Wörter ohne Erklärung
 - **Art, Stufe:** unverständlich, mittel. **Wo:** T3, T1.
@@ -223,7 +223,7 @@ Nachprüfung `nach7/`.
   steckt; „dB“ und „Vorzähler“ in der Einrichtung.
 - **Erwartet:** Kein Fachwort ohne Erklärung (J-A1).
 - **Beleg:** lea-3/005, 008, 022, 023, 028, 035, 039; nach7 ebenso. **Nachgeprüft:** ja.
-- **Status:** offen.
+- **Status:** behoben (#448).
 
 ### Q1-22 Bibliothek sagt nicht, was leicht ist
 - **Art, Stufe:** Reibung, niedrig. **Wo:** T3, Suche nach einem leichten Stück.
@@ -231,7 +231,7 @@ Nachprüfung `nach7/`.
 - **Erwartet:** Ein Hinweis, was für Anfänger ist.
 - **Beleg:** lea-3/021; nach7/021. **Nachgeprüft:** ja.
 - **Einordnung:** Die Stufen stehen nur unter „Übungen“; dort fand Lea das Stück.
-- **Status:** offen.
+- **Status:** behoben (#448).
 
 ## Nicht bestätigt
 

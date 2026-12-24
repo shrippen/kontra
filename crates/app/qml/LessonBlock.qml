@@ -129,7 +129,7 @@ ColumnLayout {
             visible: block.kindName === "try"
             text: block.texts.t("learn.listen")
             // Also before the first try: hearing it first is how a beginner starts (QA Q1-08).
-            enabled: block.round === null || !block.round.prompting
+            enabled: block.running === null || !block.running.prompting
             onClicked: {
                 if (block.running === null) {
                     block.ear(block.index)

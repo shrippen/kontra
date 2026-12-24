@@ -60,6 +60,10 @@ Item {
                 function lessonAnswer(id, step, block, option) { return option === 0 }
                 function earPlay() { prompts++ }
                 function earStop() { earState = "" }
+                function glossaryJson(id) {
+                    return JSON.stringify({ title: "Term", lesson: null, blocks: [{ kind: "try", notes: ["E"] }] })
+                }
+                function termEar(id, block) { earState = root.earRound(false) }
             }
             function readingPad(width) { return 16 }
             function show(name) {}
@@ -155,6 +159,38 @@ Item {
             tries[1].click()
             buttons(content, "learn.listen")[0].click()
             compare(page.earBlock, 1)
+        }
+
+        // Review #448: "listen" stayed grey on a task solved while its prompt still sounded.
+        function test_listenOnASolvedTaskIsNotGrey() {
+            const page = pageAt(root.tryPage)
+            const content = page.flickable.contentItem
+            const tries = buttons(content, "learn.try")
+            tries[0].click()
+            const solved = JSON.parse(root.earRound(true))
+            solved.prompting = true
+            page.ctl.earState = JSON.stringify(solved)
+            tries[1].click()
+            verify(buttons(content, "learn.listen")[0].enabled)
+        }
+
+        // Review #448: a round solved in the glossary layer ticked off the lesson's task below.
+        function test_glossaryRoundDoesNotSolveTheTask() {
+            const win = createTemporaryObject(windowComponent, root)
+            const page = win.pageStack.currentItem
+            tryVerify(function() { return page.footer.width > 0 })
+            page.go(root.tryPage)
+            waitForRendering(win.contentItem)
+            const content = page.flickable.contentItem
+            buttons(content, "learn.try")[0].click()
+            const layer = win.pageStack.layers.push(Qt.resolvedUrl("../GlossaryPage.qml"), { termId: "t" })
+            tryVerify(function() { return buttons(layer.flickable.contentItem, "learn.try").length === 1 })
+            buttons(layer.flickable.contentItem, "learn.try")[0].click()
+            page.ctl.earState = root.earRound(true)
+            win.pageStack.layers.pop()
+            page.ctl.earStop()
+            tryVerify(function() { return fretboards(content).length === 2 })
+            compare(fretboards(content)[0].markers[0].role, "scale")
         }
 
         // QA Q1-07: "done" pushed the second task over the edge.
