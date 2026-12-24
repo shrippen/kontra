@@ -25,6 +25,22 @@ Item {
         wanted = true
     }
 
+    // Closed without going on to play: the piece stands at its start, and the offer of fewer
+    // notes the summary showed is passed by (QA Q1-19). Play mode keeps its summary at hand.
+    function settle() {
+        const ctl = applicationWindow().ctl
+        if (shown || ctl.playing) {
+            return
+        }
+        const summary = JSON.parse(ctl.summaryJson || "null")
+        if (summary && summary.observation && summary.observation.fewer === true && ctl.densitySuggestion < ctl.density) {
+            ctl.declineDensity()
+        }
+        if (ctl.mode !== "play") {
+            ctl.rewind()
+        }
+    }
+
     function close() {
         wanted = false
         if (loader.item) {
@@ -60,6 +76,13 @@ Item {
             // Closed, the keyboard goes on at play; it stayed on the hidden "close" (QA 28.10., P7).
             returnTo: summaryLayer.returnTo
             behind: summaryLayer.behind
+            // Not when a glossary entry covers the page: then the loader hides too. Later, so a
+            // button that goes on (again, fewer notes) has done so.
+            onVisibleChanged: {
+                if (!visible && loader.visible) {
+                    Qt.callLater(summaryLayer.settle)
+                }
+            }
             // A blind probe repeats as one, everything else in the chosen mode.
             onAgain: {
                 const probed = summary !== null && summary.probe !== null

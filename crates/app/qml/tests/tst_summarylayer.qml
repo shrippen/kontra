@@ -30,9 +30,12 @@ Item {
         function termJson(topic) { return "" }
         property bool playing: false
         property var asked: []
-        function togglePlay() { asked = asked.concat(["play"]) }
+        function togglePlay() { asked = asked.concat(["play"]); playing = true }
         function startProbe() { asked = asked.concat(["probe"]) }
         property int densitySuggestion: 0
+        property int density: 100
+        property string mode: "song"
+        function declineDensity() { asked = asked.concat(["decline"]); densitySuggestion = 0 }
         function changeDensity(percent, lock) { asked = asked.concat([percent + " " + lock]) }
         function rewind() { asked = asked.concat(["rewind"]) }
         // Bars 5–8 weak (LH-FOR-06).
@@ -147,6 +150,32 @@ Item {
             verify(!button.visible)
             summaryLayer.close()
             root.ctl.summaryJson = before
+        }
+
+        // QA Q1-19: closed, the piece stands at its start, and the question passed by in the
+        // summary does not come again on the page.
+        function test_closeStartsOverAndDropsTheOffer() {
+            tryVerify(function() { return sheet() !== null }, 3000)
+            const before = root.ctl.summaryJson
+            const summary = JSON.parse(before)
+            summary.observation = { solid: false, fewer: true, text: "observe.text" }
+            root.ctl.summaryJson = JSON.stringify(summary)
+            root.ctl.playing = false
+            root.ctl.densitySuggestion = 75
+            summaryLayer.open()
+            wait(0)
+            root.ctl.asked = []
+            summaryLayer.close()
+            tryCompare(root.ctl, "asked", ["decline", "rewind"])
+
+            // "More notes" was never offered in the summary: the page may still ask.
+            root.ctl.summaryJson = before
+            root.ctl.densitySuggestion = 75
+            summaryLayer.open()
+            root.ctl.asked = []
+            summaryLayer.close()
+            tryCompare(root.ctl, "asked", ["rewind"])
+            root.ctl.densitySuggestion = 0
         }
     }
 }
