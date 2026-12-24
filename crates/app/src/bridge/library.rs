@@ -144,7 +144,13 @@ impl qobject::Controller {
 
     pub(super) fn setlist_add(mut self: Pin<&mut Self>, name: &QString, path: &QString) {
         let path = PathBuf::from(path.to_string());
-        self.as_mut().core().setlist_add(&name.to_string(), &path);
+        let why = self.as_mut().core().setlist_add(&name.to_string(), &path);
+        if let Some(why) = why {
+            self.as_mut().show_error(&why);
+        }
+        // A file never opened has an entry now.
+        let recent = self.as_ref().rust().core.recent_json();
+        self.as_mut().set_recent_json(q(&recent));
         self.as_mut().refresh_setlists();
     }
 

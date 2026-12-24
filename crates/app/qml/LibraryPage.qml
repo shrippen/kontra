@@ -119,6 +119,11 @@ Kirigami.Page {
     // Where the last own piece came from, else Downloads, where tabs from the web land (QA
     // 14.10.: the dialog opened in the program's working folder).
     function startFolder() {
+        return lastFolder() || StandardPaths.writableLocation(StandardPaths.DownloadLocation)
+    }
+
+    // The folder of the last own piece; "" without one.
+    function lastFolder() {
         var recent = JSON.parse(ctl.recentJson)
             .filter(function(e) {
                 var path = e.path.replace(/\\/g, "/")
@@ -128,7 +133,7 @@ Kirigami.Page {
         if (recent.length > 0) {
             return ctl.folderUrl(recent[0].path)
         }
-        return StandardPaths.writableLocation(StandardPaths.DownloadLocation)
+        return ""
     }
 
     FolderDialog {
@@ -137,8 +142,9 @@ Kirigami.Page {
 
         options: ctl.qaRun ? FolderDialog.DontUseNativeDialog : 0
         id: folderDialog
+        objectName: "folderDialog"
         title: texts.t("library.folder.pick")
-        currentFolder: StandardPaths.writableLocation(StandardPaths.MusicLocation)
+        currentFolder: page.lastFolder() || StandardPaths.writableLocation(StandardPaths.MusicLocation)
         onAccepted: folderWay.ask(selectedFolder.toString())
     }
 
@@ -150,6 +156,7 @@ Kirigami.Page {
 
         options: ctl.qaRun ? FileDialog.DontUseNativeDialog : 0
         id: packageDialog
+        objectName: "packageDialog"
         title: texts.t("dialog.package")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "kontra"
@@ -184,6 +191,7 @@ Kirigami.Page {
 
     GenerateDialog {
         id: generateDialog
+        objectName: "generator"
         ctl: page.ctl
         texts: page.texts
         onGenerated: applicationWindow().show("practice")
@@ -373,6 +381,7 @@ Kirigami.Page {
 
             LibraryTable {
                 id: table
+                objectName: "libraryTable"
                 visible: !page.isSetlist && page.view.rows.length > 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -386,7 +395,7 @@ Kirigami.Page {
                 onShareRequested: function(path, title, withAudio) {
                     packageDialog.path = path
                     packageDialog.withAudio = withAudio
-                    packageDialog.selectedFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + String(title).replace(/[\/:*?"<>|]+/g, "-") + ".kontra"
+                    packageDialog.selectedFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + encodeURIComponent(String(title).replace(/[\/:*?"<>|]+/g, "-")) + ".kontra"
                     packageDialog.open()
                 }
             }

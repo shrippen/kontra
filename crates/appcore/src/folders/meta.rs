@@ -71,6 +71,11 @@ impl Metas {
     pub(crate) fn get(&self, path: &Path) -> Option<&FileMeta> {
         self.known.get(path)?.meta.as_ref()
     }
+
+    /// True when the file was read and did not parse.
+    pub(crate) fn unreadable(&self, path: &Path) -> bool {
+        self.known.get(path).is_some_and(|k| k.meta.is_none())
+    }
 }
 
 impl Core {

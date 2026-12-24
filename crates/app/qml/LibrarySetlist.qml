@@ -32,7 +32,20 @@ ColumnLayout {
         }
         // Any piece of the library, without opening it first (QA 14.10., P2).
         KanteComboBox {
-            readonly property var pieces: JSON.parse(setlist.ctl.recentJson)
+            objectName: "setlistPieces"
+            // Also never opened ones (QA round 2, Q2-07); not those already in the list,
+            // missing or damaged. Read only while the list shows.
+            readonly property var pieces: {
+                if (!setlist.visible) {
+                    return []
+                }
+                setlist.ctl.recentJson
+                setlist.ctl.libraryRevision
+                var taken = setlist.current.pieces.map(function(p) { return p.path })
+                return JSON.parse(setlist.ctl.libraryJson("all", "title", "none", "")).rows.filter(function(r) {
+                    return !r.missing && !r.unreadable && taken.indexOf(r.path) < 0
+                })
+            }
             visible: pieces.length > 0
             Layout.preferredWidth: KanteStyle.unit(240)
             Accessible.name: setlist.texts.t("setlist.add") + ": " + setlist.current.name

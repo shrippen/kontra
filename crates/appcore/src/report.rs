@@ -28,6 +28,7 @@ impl Core {
             .load_id(song_id)
             .ok_or_else(|| self.tr("report.error.none", &[]))?;
         let html = self.report_html(&progress, crate::unix_now());
+        let path = &self.save_path(path, &["html", "htm"])?;
         std::fs::write(path, html).map_err(|e| self.write_error(&e))?;
         Ok(self.tr("report.saved", &[("name", crate::file_name(path))]))
     }

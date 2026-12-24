@@ -587,6 +587,7 @@ impl Core {
     /// Writes settings, library, progress, quiz and learning state as one JSON file
     /// (LH-FOR-03); returns what was saved, as a text for the user.
     pub fn export_data(&self, path: &Path) -> Result<String, String> {
+        let path = &self.save_path(path, &["json"])?;
         let (learning, learned) = self.export_learning();
         let bundle = data::Bundle {
             format: data::FORMAT.into(),
