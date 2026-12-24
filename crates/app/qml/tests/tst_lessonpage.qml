@@ -193,6 +193,24 @@ Item {
             compare(fretboards(content)[0].markers[0].role, "scale")
         }
 
+        // Review #448: a round solved in the upper of two glossary entries counted for the
+        // lower one.
+        function test_upperEntryRoundDoesNotCountBelow() {
+            const win = createTemporaryObject(windowComponent, root)
+            tryVerify(function() { return win.pageStack.currentItem !== null })
+            const open = function() {
+                const layer = win.pageStack.layers.push(Qt.resolvedUrl("../GlossaryPage.qml"), { termId: "t" })
+                tryVerify(function() { return buttons(layer.flickable.contentItem, "learn.try").length === 1 })
+                buttons(layer.flickable.contentItem, "learn.try")[0].click()
+                return layer
+            }
+            const lower = open()
+            compare(lower.earBlock, 0)
+            const upper = open()
+            compare(upper.earBlock, 0)
+            compare(lower.earBlock, -1)
+        }
+
         // QA Q1-07: "done" pushed the second task over the edge.
         function test_nextTaskComesIntoView() {
             const page = pageAt(root.tryPage)

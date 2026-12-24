@@ -23,6 +23,11 @@ pub(super) enum Reaction {
 }
 
 impl<O: Output> Practice<O> {
+    /// The run so far is saved: count afresh while playing goes on.
+    pub fn forget_counted(&mut self) {
+        self.session.forget_counted();
+    }
+
     /// Whether the band listens: switched on, generated drums, free play (a run-through or an
     /// open exercise). Never in Wait mode or a probe; nothing here is scored.
     fn band_listens(&self) -> bool {

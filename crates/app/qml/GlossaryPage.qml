@@ -36,6 +36,15 @@ Kirigami.ScrollablePage {
     globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
     Component.onDestruction: if (earBlock >= 0) ctl.earStop()
+    // Another entry shares the ear; once it stops it, the block here starts over.
+    Connections {
+        target: page.ctl
+        function onEarStateChanged() {
+            if (page.ctl.earState === "") {
+                page.earBlock = -1
+            }
+        }
+    }
     // Only the top layer: two active Esc shortcuts would make Qt fire neither.
     Shortcut {
         sequence: "Esc"

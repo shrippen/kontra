@@ -124,14 +124,12 @@ Kirigami.Page {
 
     // The folder of the last own piece; "" without one.
     function lastFolder() {
-        var recent = JSON.parse(ctl.recentJson)
-            .filter(function(e) {
-                var path = e.path.replace(/\\/g, "/")
-                return path.indexOf("/exercises/") < 0 && path.indexOf("/pieces/") < 0
-            })
-            .sort(function(a, b) { return b.lastUnix - a.lastUnix })
-        if (recent.length > 0) {
-            return ctl.folderUrl(recent[0].path)
+        var recent = JSON.parse(ctl.recentJson).sort(function(a, b) { return b.lastUnix - a.lastUnix })
+        for (var i = 0; i < recent.length; i++) {
+            var folder = ctl.folderUrl(recent[i].path)
+            if (folder !== "") {
+                return folder
+            }
         }
         return ""
     }

@@ -51,7 +51,7 @@ Sechzehnteln, Fingersätze fehlen.
 
 Bilder unter `~/.cache/claude/kontra-qa/runde-2/` in der Cloud-Sitzung: `<person>/shot-<nr>.png`,
 Nachprüfung `jenz/`, `nach/mira/`, `nach/thomas/` mit denselben Nummern. Alle Funde sind in einer
-frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#445).
+frischen Sitzung nachgeprüft, wo nichts anderes steht. Auswahl: alle (Eigentümer, 24.12.2026).
 
 ### Q2-01 Beim Üben eines Abschnitts werden Tabs und Noten winzig
 - **Art, Stufe:** Reibung, hoch. **Wo:** J3, J4, M6, TH5.
@@ -63,6 +63,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Beleg:** jens/020, 024, 040, 047; mira/038; thomas/037.
 - **Einordnung:** Noten und Tabs bekommen, was Bedienzeilen und Griffbrett übrig lassen, ohne
   Mindesthöhe. Die leere Fläche ist Absicht (12.11., damit die Noten nicht springen).
+- **Status:** behoben (#446).
 
 ### Q2-02 Geschriebenes F♯ steht als G♭ da
 - **Art, Stufe:** Fehler, hoch. **Wo:** M2. LH-BIB-03, LH-ANZ-03.
@@ -71,11 +72,15 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Erwartet:** Die Vorzeichen aus der Datei.
 - **Beleg:** mira/014, 017, 019, 037.
 - **Einordnung:** Der Import behält nur die Tonhöhe; das Notenbild rät die Schreibweise neu.
+- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
+  dessen Fassung übernimmt.
 
 ### Q2-03 Eine Achteltriole sieht aus wie Sechzehntel
 - **Art, Stufe:** Fehler, mittel. **Wo:** M2, Takt 6.
 - **Gesehen:** Doppelter Balken, keine „3“; der Takt geht beim Lesen nicht auf.
 - **Beleg:** mira/014. **Einordnung:** Kontra rundet Längen auf Sechzehntel; Kante könnte Triolen zeichnen.
+- **Status:** behoben in den Noten (#449); in der Tabulatur mit shrippen/Kante#362, sobald Kontra
+  dessen Fassung übernimmt.
 
 ### Q2-04 Der Fortschritt nennt ein Tempo, das nie gespielt wurde
 - **Art, Stufe:** Fehler, mittel. **Wo:** M3, M6.
@@ -84,6 +89,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Erwartet:** 100 % Tempo; ein Abbruch ist kein ganzes Stück.
 - **Beleg:** mira/024 bis 026, 039. **Einordnung:** Ein abgebrochener Lauf bekommt das Tempo beim
   Beenden, und „ganzes Stück“ heißt nur „ohne Schleife“.
+- **Status:** behoben (#450).
 
 ### Q2-05 „Durchlauf“ leuchtet, obwohl die Werkstatt läuft
 - **Art, Stufe:** Fehler, mittel. **Wo:** J3, beim Nachprüfen gefunden, nicht von Jens.
@@ -91,6 +97,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Gesehen:** Schleife, Zieltempo und Bausteine der Werkstatt sind da, markiert ist „Durchlauf“.
 - **Beleg:** jens/020, 022, 024; jenz/020. **Einordnung:** nach einem Klick folgt die Markierung
   dem Modus vermutlich nicht mehr.
+- **Status:** behoben (#446).
 
 ### Q2-06 Die gewählten Takte sind nicht im Bild
 - **Art, Stufe:** Reibung, mittel. **Wo:** J3, TH3, TH5.
@@ -98,6 +105,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   weiter Takt 1. Nach einem ganzen Durchlauf wählt die Werkstatt „Takte 8 bis 8“.
 - **Beleg:** jens/020, 047; thomas/022, 037. **Einordnung:** Die Auswahl setzt nur die Grenzen; erst
   Abspielen springt hin.
+- **Status:** behoben (#450).
 
 ### Q2-07 Die Setliste kennt nicht alle Lieder
 - **Art, Stufe:** greift nicht ineinander, mittel. **Wo:** J4. Journey J-B1.
@@ -105,6 +113,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   Liste sind. Im Menü „…“ eines Lieds fehlt die Setliste.
 - **Beleg:** jens/030, 032, 035. **Einordnung:** Lieder aus einem verknüpften Ordner fehlen, bis
   sie einmal offen waren.
+- **Status:** behoben (#447).
 
 ### Q2-08 Das nächste Lied öffnet in der Werkstatt
 - **Art, Stufe:** Reibung, mittel. **Wo:** J4.
@@ -112,6 +121,8 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   „Abschnitt wiederholen“ an. Zurück beim ersten steht auch dort 1 bis 2 statt 9 bis 12.
 - **Beleg:** jens/033, 038, 040, 041. **Einordnung:** Dass der Modus bleibt, ist beschlossen
   (Runde 12); die Takte gehen dabei verloren.
+- **Status:** behoben (#450): Jedes Lied merkt sich seine Takte; der Modus bleibt (Eigentümer, Runde
+  12).
 
 ### Q2-09 Dieselbe Saite heißt H und B
 - **Art, Stufe:** unverständlich, mittel. **Wo:** M1, M2, M5.
@@ -126,18 +137,23 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Gesehen:** Das beschädigte Guitar-Pro-Lied steht mit Tempo „—“ in der Liste; erst beim Öffnen
   kommt die Meldung.
 - **Beleg:** jens/010, 039.
+- **Status:** behoben (#447).
 
 ### Q2-11 Fingersätze fehlen
 - **Art, Stufe:** fehlt in der Oberfläche, mittel. **Wo:** TH1.
 - **Gesehen:** Keine der geschriebenen Fingerziffern, kein Hinweis.
 - **Beleg:** thomas/006 bis 014. **Einordnung:** Der Import liest sie nicht. Den gezeigten
   „Zeigefinger am 2. Bund“ rechnet Kontra selbst aus.
+- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
+  dessen Fassung übernimmt.
 
 ### Q2-12 „h“ und „p“ stehen hinter dem Zielton
 - **Art, Stufe:** unverständlich, mittel. **Wo:** TH1.
 - **Gesehen:** „2 — 0 p“ statt „2 p 0“; „0 — 2 h — 3“ liest sich als Hammer-on von 2 nach 3, geschrieben
   ist er von 0 nach 2. In den Noten fehlen die Bögen.
 - **Beleg:** thomas/008, 010.
+- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
+  dessen Fassung übernimmt.
 
 ### Q2-13 Trefferzeichen verdecken „h“ und „sl“
 - **Art, Stufe:** unverständlich, niedrig. **Wo:** TH2.
@@ -145,6 +161,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   ohne Erklärung.
 - **Beleg:** thomas/012, 013. **Einordnung:** Sie heißen „Technik nicht gehört“; die
   Zeichenerklärung ist in der Präsentation ausgeblendet.
+- **Status:** offen, bis Kontra shrippen/Kante#362 übernimmt.
 
 ### Q2-14 Die Auswertung widerspricht sich
 - **Art, Stufe:** unverständlich, mittel. **Wo:** J2, M4.
@@ -153,12 +170,14 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
   mit diesem Instrument noch nicht“. „Die gemessene Latenz“, obwohl nie gemessen wurde.
 - **Beleg:** jens/019; mira/021. **Einordnung:** Jede Zeile stimmt für sich, sie wissen nichts
   voneinander.
+- **Status:** behoben (#450).
 
 ### Q2-15 Englische Knöpfe
 - **Art, Stufe:** Fehler, mittel. **Wo:** J1, J4, TH3. LH-ALL-01.
 - **Gesehen:** „Cancel“ und „Close“ in Kontras eigenen Fenstern.
 - **Beleg:** jens/009, 027; thomas/016, 019. **Einordnung:** Kontra lädt die Übersetzungen von Qt
   nicht. Im Flatpak nicht geprüft.
+- **Status:** behoben (#447).
 
 ### Q2-16 Paket ohne Endung
 - **Art, Stufe:** Fehler, niedrig. **Wo:** TH4.
@@ -167,33 +186,39 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Status aller: offen (#44
 - **Beleg:** thomas/030 bis 033. **Einordnung:** Nur, wenn im Ordnerpfad ein Punkt vorkommt
   (nachgestellt mit und ohne), und im Dateifenster von Qt, das Kontra in Testsitzungen erzwingt. Das
   Fenster von KDE ist nicht geprüft (#420). Der Bericht schlägt ebenfalls keinen Namen vor.
+- **Status:** behoben (#447).
 
 ### Q2-17 Meldungen bleiben stehen
 - **Art, Stufe:** Reibung, niedrig. **Wo:** J4, TH6.
 - **Gesehen:** Die Meldung zu einem Lied steht noch beim nächsten Lied und auf anderen Seiten.
 - **Beleg:** jens/040; thomas/038, 044.
+- **Status:** behoben (#446).
 
 ### Q2-18 „Als Wunsch …“ verwirft die Auswahl
 - **Art, Stufe:** Reibung, niedrig. **Wo:** TH3.
 - **Gesehen:** Ohne Anbieter bleiben „Anbieter einrichten …“ und „Close“; danach ist auch der Generator zu,
   die Auswahl weg.
 - **Beleg:** thomas/018 bis 020.
+- **Status:** behoben (#447).
 
 ### Q2-19 „Backing-Track …“ öffnet im leeren Ordner „Musik“
 - **Art, Stufe:** Reibung, niedrig. **Wo:** J2.
 - **Erwartet:** Der Ordner, in dem das Lied liegt. Ebenso „Ordner hinzufügen“.
 - **Beleg:** jens/007, 012.
+- **Status:** behoben (#446, #447).
 
 ### Q2-20 Kleine Zeichen am Beamer
 - **Art, Stufe:** Reibung, niedrig. **Wo:** TH2. LH-ANZ-09.
 - **Gesehen:** „h“, „p“, „sl“, Taktzahlen und Saitennamen sind aus der letzten Reihe nicht lesbar;
   zwischen Noten und Tab ist viel Platz.
 - **Beleg:** thomas/010, 011.
+- **Status:** behoben (#446).
 
 ### Q2-21 Tote Noten und Ghost Notes sehen in den Noten normal aus
 - **Art, Stufe:** kosmetisch, niedrig. **Wo:** TH1.
 - **Erwartet:** Kreuz als Notenkopf, Klammern um den Kopf. Heute steht das Zeichen nur weit darüber.
 - **Beleg:** thomas/013.
+- **Status:** offen, bis Kontra shrippen/Kante#362 übernimmt.
 
 ## Entscheidungen
 

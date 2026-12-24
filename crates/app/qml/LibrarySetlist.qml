@@ -46,11 +46,20 @@ ColumnLayout {
                 // Equal titles: the file name tells them apart, as in the table.
                 var titles = ({})
                 rows.forEach(function(r) { titles[r.title] = (titles[r.title] || 0) + 1 })
-                return rows.filter(function(r) {
-                    return !r.missing && !r.unreadable && taken.indexOf(r.path) < 0
-                }).map(function(r) {
-                    var file = String(r.path).split(/[\/\\]/).pop()
-                    return { path: r.path, label: titles[r.title] > 1 ? r.title + " · " + file : r.title }
+                // The same file name too (two folders): the folder's name follows.
+                var named = rows.map(function(r) {
+                    var parts = String(r.path).split(/[\/\\]/)
+                    var file = parts.pop()
+                    var label = titles[r.title] > 1 ? r.title + " · " + file : r.title
+                    return { row: r, label: label, folder: parts.pop() || "" }
+                })
+                var labels = ({})
+                named.forEach(function(n) { labels[n.label] = (labels[n.label] || 0) + 1 })
+                return named.filter(function(n) {
+                    return !n.row.missing && !n.row.unreadable && taken.indexOf(n.row.path) < 0
+                }).map(function(n) {
+                    return { path: n.row.path,
+                             label: labels[n.label] > 1 ? n.label + " · " + n.folder : n.label }
                 })
             }
             visible: pieces.length > 0
