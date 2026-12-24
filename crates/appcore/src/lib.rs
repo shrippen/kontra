@@ -463,6 +463,16 @@ impl Core {
             .collect()
     }
 
+    /// A chord symbol in the user's language, its bass note too: "Bm7b5" is "Hm7b5" in German,
+    /// "Bbmaj7/Bb" is "Bmaj7/B". For display only; the piece keeps its own spelling.
+    fn chord_label(&self, chord: &str) -> String {
+        let parts: Vec<String> = chord
+            .split('/')
+            .map(|part| self.note_label(&part.replace('♭', "b")))
+            .collect();
+        parts.join("/")
+    }
+
     /// A pitch spelled in a key, in the user's language: MIDI 34 in B♭ is "B♭1" ("B1" in German),
     /// as the notation writes it (QA 27.10., M4).
     fn pitch_label(&self, pitch: kontra_model::Pitch, key_fifths: i8) -> String {
@@ -1043,7 +1053,7 @@ impl Core {
                     .tuning
                     .strings
                     .iter()
-                    .map(|p| p.name().to_string())
+                    .map(|p| self.note_label(&p.name().to_string()))
                     .collect()
             })
             .unwrap_or_default();

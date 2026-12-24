@@ -9,6 +9,22 @@ Rectangle {
     required property var ctl
     required property var texts
 
+    // The page and piece on show ("practice\nTitle"). A note goes when they change after it was
+    // told (QA Q2-17); one told while a piece opens belongs to where that ends up.
+    property string place: ""
+    property string told: ""
+    readonly property string words: ctl.errorText + ctl.message
+    onWordsChanged: {
+        told = ""
+        Qt.callLater(noteBar.keep)
+    }
+    onPlaceChanged: {
+        if (told !== "" && place !== told) {
+            ctl.dismissMessage()
+        }
+    }
+    function keep() { told = words === "" ? "" : place }
+
     color: KanteStyle.backgroundColor
     // From the texts, not from the children: a child is only visible while the bar is, so the
     // bar stayed hidden after the first close (QA 27.10., J-B1: no import or error message).

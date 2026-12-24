@@ -150,6 +150,18 @@ impl Core {
         Some(self.exercise_title(&exercise::describe(&spec)))
     }
 
+    /// The level of a bundled exercise in the UI's language, e.g. "Stufe 1: Einstieg" from its
+    /// folder "1 Einstieg"; `None` for any other file.
+    pub(crate) fn level_label(&self, path: &Path) -> Option<String> {
+        if !self.is_bundled(path) {
+            return None;
+        }
+        let dir = path.parent()?.file_name()?.to_string_lossy();
+        let (n, _) = dir.split_once(' ')?;
+        let name = self.tr(&format!("exercise.level.{n}"), &[]);
+        Some(self.tr("library.level", &[("n", n.to_string()), ("name", name)]))
+    }
+
     /// The tempo a bundled exercise is written at; `None` for any other file.
     pub(crate) fn bundled_bpm(&self, path: &Path) -> Option<f64> {
         if !self.is_bundled(path) {

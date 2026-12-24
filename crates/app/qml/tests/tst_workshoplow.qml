@@ -18,6 +18,10 @@ Item {
     property QtObject ctl: QtObject {
         property string mode: "workshop"
         property string view: "combined"
+        // No backing track: without these the fake's rows for it took room.
+        property string backingName: ""
+        property string stemsJson: ""
+        property bool backingLoading: false
         property bool call: false
         property bool playing: false
         function choicesJson() {

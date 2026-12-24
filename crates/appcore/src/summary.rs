@@ -658,9 +658,9 @@ impl Core {
             |p| {
                 let shared = strings.iter().filter(|o| o.name() == p.name()).count() > 1;
                 if shared {
-                    p.to_string()
+                    self.note_label(&p.to_string())
                 } else {
-                    p.name().to_string()
+                    self.note_label(&p.name().to_string())
                 }
             },
         );
@@ -687,9 +687,10 @@ impl Core {
         s.intonation_parts
             .iter()
             .map(|p| {
-                let string = strings
-                    .get(usize::from(p.string))
-                    .map_or_else(|| (p.string + 1).to_string(), |s| s.name().to_string());
+                let string = strings.get(usize::from(p.string)).map_or_else(
+                    || (p.string + 1).to_string(),
+                    |s| self.note_label(&s.name().to_string()),
+                );
                 self.tr(
                     "summary.intonation.part",
                     &[

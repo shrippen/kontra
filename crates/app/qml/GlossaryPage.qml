@@ -85,6 +85,8 @@ Kirigami.ScrollablePage {
                     earBlock: page.earBlock
                     onTerm: function(id) { applicationWindow().glossary(id) }
                     onEar: function(index) {
+                        // Ends a round of the lesson below: this one must not count for it.
+                        ctl.earStop()
                         page.earBlock = index
                         ctl.termEar(page.termId, index)
                     }

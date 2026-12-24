@@ -68,7 +68,7 @@ impl Core {
                     // Key per bar and chord symbols (Kante 1.27 KanteBassStaff).
                     "keyFifths": b.key_fifths,
                     // One whose note swings off the bar line (a pickup) comes with `staff_json`.
-                    "chord": a.markers.iter().find(|m| m.tick == b.start_ticks && sounding_tick(a, m.tick) == m.tick && is_chord(m)).map(|m| m.name.clone()),
+                    "chord": a.markers.iter().find(|m| m.tick == b.start_ticks && sounding_tick(a, m.tick) == m.tick && is_chord(m)).map(|m| self.chord_label(&m.name)),
                     // Rehearsal marks (Kante 1.50): the parts beginning in this bar.
                     "section": bar_sections(a, i)
                         .map(|names| names.iter().map(|n| self.part_name(n)).collect::<Vec<_>>()),
@@ -90,9 +90,14 @@ impl Core {
     /// The notation view (Kante `KanteBassStaff`): notes in the order of `notes_json`, rests,
     /// key signature.
     pub fn staff_json(&self) -> String {
-        self.arrangement()
-            .map_or_else(empty_staff, staff)
-            .to_string()
+        let mut value = self.arrangement().map_or_else(empty_staff, staff);
+        // The chord symbols as the user's language names the notes.
+        for chord in value["chords"].as_array_mut().into_iter().flatten() {
+            chord["text"] = self
+                .chord_label(chord["text"].as_str().unwrap_or_default())
+                .into();
+        }
+        value.to_string()
     }
 }
 

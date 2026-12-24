@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 import QtTest
 import Kante
 import ".."
@@ -38,6 +39,8 @@ Item {
         property string tracksJson: JSON.stringify({ names: ["Bass"], current: 0 })
         property string stringNamesJson: JSON.stringify(["G", "D", "A", "E"])
         property string keyRangeJson: JSON.stringify({ low: 28, high: 60, names: [] })
+        property string recentJson: "[]"
+        function folderUrl(path) { return "file://" + path.substring(0, path.lastIndexOf("/")) }
         property string notesJson: JSON.stringify([
             { time: 0, duration: 0.5, string: 3, fret: 0, midi: 28, position: 1, finger: 0 },
             { time: 1, duration: 0.5, string: 3, fret: 3, midi: 31, position: 1, finger: 3 }])
@@ -48,7 +51,7 @@ Item {
         property bool playing: false
         property int countInBeat: 0
         property bool call: false
-        property bool callHidden: false
+        property string callHidden: "[]"
         property bool probing: false
         property bool simpleView: false
         property bool showMixer: false
@@ -97,9 +100,17 @@ Item {
                 pocket: ["free", "onbeat", "laidback", "pushed"]
             })
         }
-        function songMap() { return JSON.stringify({ values: [], labels: [], tips: [], loop: null, played: false }) }
+        property bool played: false
+        function songMap() {
+            return JSON.stringify({ values: played ? [1, 0.5, 0.2, 0.9] : [], labels: ["1", "2", "3", "4"], tips: [],
+                                    loop: null, played: played })
+        }
         function loadedGoal() { return "" }
         function loopBars(from, to) {}
+        function changeMode(m) { mode = m }
+        function changeView(v) { view = v }
+        property var asked: []
+        function changeDensity(percent, lock) { asked = asked.concat([percent + " " + lock]); density = percent }
     }
     function applicationWindow() { return root }
 
@@ -238,6 +249,194 @@ Item {
             compare(notes.height, before)
             root.ctl.playing = false
             root.ctl.levelState = ""
+        }
+
+        // QA Q2-01: a section in the workshop with its loop, all settings open and the note bar
+        // under the page. The windows of the finding, less sidebar and note bar.
+        function test_sectionKeepsTheNotes_data() {
+            var rows = []
+            var screens = [{ name: "1600x900", w: 1440, h: 842 }, { name: "1366x800", w: 1206, h: 742 },
+                           { name: "1280x720", w: 1120, h: 662 }]
+            var views = ["lane", "tab", "notation", "combined"]
+            screens.forEach(function(s) {
+                views.forEach(function(v) { rows.push({ tag: s.name + " " + v, w: s.w, h: s.h, view: v }) })
+            })
+            return rows
+        }
+
+        function test_sectionKeepsTheNotes(data) {
+            var bars = root.ctl.barsJson
+            root.ctl.barsJson = JSON.stringify([
+                { time: 0, number: 1, chord: "Am", section: "Strophe" }, { time: 2, number: 2 },
+                { time: 4, number: 3 }, { time: 6, number: 4 }])
+            root.ctl.backingName = "Song.mp3"
+            root.ctl.stemsJson = JSON.stringify({ state: "off", available: false, text: "Demucs" })
+            root.ctl.savedLoopsJson = JSON.stringify([{ from: 0, to: 1 }])
+            root.ctl.played = true
+            var page = pageAt(data.w, data.h, data.view)
+            page.unfolded = true
+            waitForRendering(page)
+            var notes = findChild(page, "notes")
+            var least = KanteStyle.unit(data.view === "combined" ? 220 : 160)
+            tryVerify(function() { return notes.height >= least }, 1000, "notes " + notes.height)
+            var transport = findChild(page, "transport")
+            var bottom = transport.mapToItem(page, 0, transport.height).y
+            verify(bottom <= page.height, "transport ends at " + bottom + " of " + page.height)
+            var footer = findChild(page, "footer")
+            verify(notes.mapToItem(page, 0, notes.height).y <= footer.mapToItem(page, 0, 0).y, "notes under footer")
+            var rows = findChild(page, "controlRows")
+            verify(rows.height >= KanteStyle.heightMedium, "settings " + rows.height)
+            if (data.view === "notation") {
+                var staff = findChild(page, "bassStaff")
+                tryVerify(function() { return staff.systemHeight <= staff.height + 1 }, 1000,
+                          "line " + staff.systemHeight + " in " + staff.height)
+            }
+            root.ctl.barsJson = bars
+            root.ctl.backingName = ""
+            root.ctl.stemsJson = ""
+            root.ctl.savedLoopsJson = "[]"
+            root.ctl.played = false
+        }
+
+        // The staff's line fits its room with rehearsal marks and chords, too: the low B under
+        // the staff was cut (QA Q2-01).
+        function test_staffLineFitsWithSections() {
+            var bars = root.ctl.barsJson
+            root.ctl.barsJson = JSON.stringify([
+                { time: 0, number: 1, chord: "Am", section: "Strophe" }, { time: 2, number: 2 },
+                { time: 4, number: 3 }, { time: 6, number: 4 }])
+            root.ctl.mode = "song"
+            var page = pageAt(705, 480, "notation")
+            var staff = findChild(page, "bassStaff")
+            tryVerify(function() { return staff !== null && staff.systemHeight <= staff.height + 1 }, 1000,
+                      "line " + staff.systemHeight + " in " + staff.height)
+            root.ctl.mode = "workshop"
+            root.ctl.barsJson = bars
+        }
+
+        function named(item, name) {
+            if (item.Accessible.name === name && item.visible) {
+                return item
+            }
+            for (var i = 0; i < item.children.length; i++) {
+                var found = named(item.children[i], name)
+                if (found) {
+                    return found
+                }
+            }
+            return null
+        }
+
+        // QA Q2-05: a click broke the binding, the mark stayed on "run" while the workshop ran.
+        function test_modeMarkFollowsAfterAClick() {
+            var page = pageAt(1440, 842, "tab")
+            var modes = named(page, root.texts.t("mode.title"))
+            verify(modes, "modes")
+            var views = named(page, root.texts.t("view.title"))
+            verify(views, "views")
+            // As a click does it (KanteSegmented).
+            modes.currentIndex = 1
+            modes.activated(1)
+            root.ctl.mode = "workshop"
+            compare(modes.currentIndex, 3)
+            views.currentIndex = 0
+            views.activated(0)
+            root.ctl.view = "tab"
+            compare(views.currentIndex, 1)
+        }
+
+        // QA Q1-18: a thinned copy says so in the simple view, too, with the way back.
+        function test_thinnedPieceSaysSo() {
+            root.ctl.mode = "song"
+            root.ctl.simpleView = true
+            var page = pageAt(812, 540, "tab")
+            var note = findChild(page, "thinned")
+            verify(note !== null && !note.visible, "all notes: no line")
+            root.ctl.density = 75
+            tryCompare(note, "visible", true)
+            var back = findChild(page, "allNotes")
+            compare(note.children[0].text, root.texts.t("density.thinned", { percent: 75 }))
+            waitForRendering(page)
+            mouseClick(back)
+            compare(root.ctl.asked, ["100 free"])
+            compare(note.visible, false)
+            root.ctl.simpleView = false
+            root.ctl.mode = "workshop"
+        }
+
+        // QA Q2-20: presenting, staff and tablature grow into the room between them.
+        function test_presentationUsesTheRoom() {
+            root.presenting = true
+            var page = pageAt(1280, 720, "combined")
+            var staff = findChild(page, "combinedBass")
+            var tab = findChild(page, "combinedTab")
+            tryVerify(function() { return staff.staffSpace >= KanteStyle.unit(18) }, 1000, "staff " + staff.staffSpace)
+            verify(tab.lineSpacing >= KanteStyle.unit(25), "tab " + tab.lineSpacing)
+            var needed = staff.systemHeight + tab.implicitHeight
+            var notes = findChild(page, "notes")
+            verify(needed <= notes.height + 1, "needs " + needed + " of " + notes.height)
+            root.presenting = false
+        }
+
+        // Review #446: in a run-through with the song map, "notes + tab" needs the fretboard's room.
+        function test_fretboardGivesWayToStaffAndTab() {
+            root.ctl.mode = "song"
+            root.ctl.played = true
+            var page = pageAt(1440, 842, "combined")
+            var rows = findChild(page, "controlRows")
+            var notes = findChild(page, "notes")
+            var footer = findChild(page, "footer")
+            wait(300)
+            verify(!page.fretboardRoom, "fretboard stays, settings " + rows.height + " of " + rows.contentHeight)
+            tryVerify(function() { return notes.height >= KanteStyle.unit(290) }, 1000, "notes " + notes.height)
+            root.ctl.played = false
+            root.ctl.mode = "workshop"
+        }
+
+        // Review #446: presenting, the tablature grows, and with it the room each note needs.
+        // Sixteenths at frets 10 to 14, every fourth a ghost note, at the beamer.
+        function test_presentationKeepsDenseBarsApart() {
+            var before = root.ctl.notesJson
+            var notes = []
+            for (var i = 0; i < 64; i++) {
+                notes.push({ time: i / 8, duration: 0.125, beats: 0.25, string: i % 4, fret: 10 + i % 5,
+                             midi: 40, technique: i % 4 === 3 ? "ghost" : "" })
+            }
+            root.ctl.notesJson = JSON.stringify(notes)
+            root.presenting = true
+            var page = pageAt(1920, 1080, "combined")
+            var tab = findChild(page, "combinedTab")
+            tryVerify(function() { return tab.lineSpacing > KanteStyle.unit(25) }, 1000, "tab " + tab.lineSpacing)
+            var needed = 16 * KanteStyle.unit(26) * tab.lineSpacing / KanteStyle.unit(14)
+            tryVerify(function() { return tab.barWidth >= needed - 1 }, 1000,
+                      "bar " + tab.barWidth + " of " + needed)
+            root.presenting = false
+            root.ctl.notesJson = before
+        }
+
+        // QA Q2-19: the backing track's dialog starts where the loaded piece lies; a bundled
+        // exercise lies out of the way, so there it starts in Music as before.
+        function test_backingStartsBesideThePiece() {
+            var page = pageAt(812, 540, "tab")
+            page.openBacking()
+            var dialog = findChild(page, "backingLoader").item
+            var music = StandardPaths.writableLocation(StandardPaths.MusicLocation).toString()
+            dialog.close()
+
+            root.ctl.recentJson = JSON.stringify([{ path: "/home/p/alt/a.gp", lastUnix: 10 },
+                                                  { path: "/home/p/band/b.gp", lastUnix: 20 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), "file:///home/p/band")
+            dialog.close()
+
+            root.ctl.recentJson = JSON.stringify([{ path: "/usr/share/kontra/exercises/e.musicxml", lastUnix: 30 }])
+            page.openBacking()
+            compare(dialog.currentFolder.toString(), music)
+            dialog.close()
+            root.ctl.recentJson = "[]"
+            // The dialog was a window of its own: the keys go to the tests' window again.
+            root.Window.window.requestActivate()
+            tryVerify(function() { return root.Window.window.active })
         }
 
         function button(item, text) {

@@ -836,8 +836,7 @@ pub mod qobject {
         #[cxx_name = "courseAdd"]
         fn course_add(self: Pin<&mut Self>, url: &QString) -> QString;
 
-        /// Fetches a course package from an https address; the outcome comes as
-        /// `courseFetchJson`.
+        /// Fetches a course package from an https address; outcome: `courseFetchJson`.
         #[qinvokable]
         #[cxx_name = "courseFetch"]
         fn course_fetch(self: Pin<&mut Self>, url: &QString);
@@ -1090,6 +1089,10 @@ pub mod qobject {
 
     // `Default` builds the core; `initialize` (below) fills the properties from it.
     impl cxx_qt::Initialize for Controller {}
+    extern "RustQt" {
+        #[qinvokable]
+        fn cue(self: Pin<&mut Controller>); // To the start; the run's marks and summary stay.
+    }
 }
 
 mod backing;

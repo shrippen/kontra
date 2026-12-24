@@ -34,7 +34,8 @@ Item {
             { id: "/b.mid", path: "/b.mid", title: "Beta", artist: "Amy", format: "GP", origin: "download",
               bpm: null, lastPlayed: null, bestPercent: null, missing: true, tags: ["slap"], group: "amy" },
             { id: "/c.mid", path: "/c.mid", title: "Gamma", artist: "", format: "MID", origin: "exercise",
-              bpm: 90, lastPlayed: null, bestPercent: null, missing: false, tags: [], group: "" }
+              bpm: 90, lastPlayed: null, bestPercent: null, missing: false, tags: [], group: "",
+              level: "Level 1: Basics" }
         ],
         groups: [{ key: "amy", title: "Amy", count: 2 }, { key: "", title: "No artist", count: 1 }]
     })
@@ -106,6 +107,16 @@ Item {
             compare(table.lastShort(Date.now() / 1000), "library.last.short.today")
             compare(table.lastPlayed(Date.now() / 1000), "library.last.today")
             compare(table.lastShort(0), "")
+        }
+
+        // QA Q1-22: nothing in the library said which pieces are for a beginner.
+        function test_bundledRowSaysItsLevel() {
+            var list = findChild(table, "rows")
+            waitForRendering(list)
+            var row = findChild(list.itemAtIndex(2), "row")
+            compare(row.subtitle, "MID · Level 1: Basics")
+            verify(row.Accessible.description.indexOf("Level 1: Basics") >= 0)
+            compare(findChild(list.itemAtIndex(0), "row").subtitle, "Amy · MID")
         }
 
         function test_narrowDropsTempoAndLast() {
