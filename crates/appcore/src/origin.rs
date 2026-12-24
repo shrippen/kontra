@@ -12,6 +12,7 @@
 //! ```
 
 use crate::bundled::{EXERCISES_DIR, PIECES_DIR};
+use crate::package::UNPACK_DIR;
 use crate::{Catalog, Core, Language, Library};
 use std::path::{Path, PathBuf};
 
@@ -96,6 +97,16 @@ impl Places {
 }
 
 impl Core {
+    /// Whether the player keeps the file at `path`: not bundled, generated or unpacked into
+    /// Kontra's own data, where a file dialog has no business starting.
+    pub fn is_own_file(&self, path: &Path) -> bool {
+        if path.starts_with(self.data_dir.join(UNPACK_DIR)) {
+            return false;
+        }
+        let origin = self.places().classify(path).origin;
+        !matches!(origin, Origin::Exercise | Origin::Generated)
+    }
+
     pub(crate) fn places(&self) -> Places {
         Places {
             bundled: vec![Self::exercises_dir(), Self::demo_path()],

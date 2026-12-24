@@ -14,7 +14,8 @@ impl qobject::Controller {
 
     pub(super) fn folder_url(&self, path: &QString) -> QString {
         let path = PathBuf::from(path.to_string());
-        let folder = path.parent().filter(|p| !p.as_os_str().is_empty());
+        let own = self.rust().core.is_own_file(&path);
+        let folder = path.parent().filter(|p| own && !p.as_os_str().is_empty());
         folder.map_or_else(QString::default, |p| q(&file_url(p)))
     }
 

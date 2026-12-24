@@ -232,6 +232,10 @@ impl TechniqueJudge {
         }
     }
 
+    pub(crate) fn forget_results(&mut self) {
+        self.results.clear();
+    }
+
     pub(crate) fn results(&self) -> &[TechniqueResult] {
         &self.results
     }

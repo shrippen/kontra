@@ -198,7 +198,7 @@ Nachprüfung `nach7/`.
 - **Erwartet:** Sehen, dass eine leichtere Fassung läuft, und wieder zu allen Noten kommen.
 - **Beleg:** lea-3/028 bis 031; nach7/028 bis 031. **Nachgeprüft:** ja.
 - **Einordnung:** Die Wahl „Notendichte“ gibt es, in der einfachen Ansicht ist sie ausgeblendet.
-- **Status:** offen.
+- **Status:** behoben (#446).
 
 ### Q1-19 Nach „Schließen“ dieselbe Frage und eine leere Spur
 - **Art, Stufe:** Reibung, mittel. **Wo:** T3, Auswertung geschlossen.
@@ -206,7 +206,7 @@ Nachprüfung `nach7/`.
   Spur steht am Ende (0:36 von 0:36) und ist leer.
 - **Erwartet:** Das Stück von vorn, ohne die eben übergangene Frage.
 - **Beleg:** lea-3/032; nach7/032. **Nachgeprüft:** ja.
-- **Status:** offen.
+- **Status:** behoben (#446).
 
 ### Q1-20 Haken der E-Saite verschwindet
 - **Art, Stufe:** unverständlich, niedrig. **Wo:** T2, „Ausprobieren“.
