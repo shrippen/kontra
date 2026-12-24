@@ -429,8 +429,8 @@ Kirigami.Page {
                 checkable: true
                 checked: ctl.showMixer
                 focusPolicy: Qt.StrongFocus
-                Accessible.name: text
-                QQC2.ToolTip.text: texts.t("keys.mixer")
+                Accessible.name: text; Accessible.description: QQC2.ToolTip.text
+                QQC2.ToolTip.text: texts.t("mixer.button.hint")
                 QQC2.ToolTip.visible: hovered
                 TextMetrics { id: mixerWords; font: mixerButton.font; text: mixerButton.text }
             }
@@ -463,6 +463,7 @@ Kirigami.Page {
                 visible: !page.viewsAsList
                 Accessible.name: texts.t("view.title")
                 model: page.views.map(function(v) { return texts.t("view." + v) })
+                tooltips: page.views.map(function(v) { return v === "lane" ? texts.t("view.lane.hint") : "" })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
             }
@@ -471,10 +472,11 @@ Kirigami.Page {
                 visible: page.viewsAsList
                 // Low: "more settings" fits beside it, one row more for the notes (review #408).
                 width: KanteStyle.unit(page.lean ? 140 : 200)
-                Accessible.name: texts.t("view.title")
+                Accessible.name: texts.t("view.title"); Accessible.description: ctl.view === "lane" ? texts.t("view.lane.hint") : ""
                 model: page.views.map(function(v) { return texts.t("view." + v) })
                 currentIndex: Math.max(0, page.views.indexOf(ctl.view))
                 onActivated: function(index) { ctl.changeView(page.views[index]) }
+                QQC2.ToolTip.text: Accessible.description; QQC2.ToolTip.visible: hovered && ctl.view === "lane"
             }
             // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
             // again. Beside modes and views, so the notes keep the height (QA 13.10.). Stays while

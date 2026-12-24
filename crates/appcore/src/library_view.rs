@@ -242,6 +242,10 @@ impl Core {
             .path
             .extension()
             .map_or_else(String::new, |e| e.to_string_lossy().to_uppercase());
+        // Only an exercise can be bundled, so only it has a level.
+        let level = (row.origin == Origin::Exercise)
+            .then(|| self.level_label(&row.path))
+            .flatten();
         json!({
             "id": path,
             "path": path,
@@ -252,6 +256,7 @@ impl Core {
             "format": format,
             "origin": row.origin.key(),
             "originLabel": self.origin_label(row.origin),
+            "level": level,
             "folder": row.folder,
             "root": row.root.as_ref().map(|r| r.to_string_lossy()),
             "bpm": row.bpm,

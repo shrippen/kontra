@@ -19,7 +19,11 @@ ColumnLayout {
     readonly property var kindName: modelData.kind
     readonly property var ctl: applicationWindow().ctl
     readonly property var texts: applicationWindow().texts
-    readonly property var round: earBlock === index && ctl.earState !== "" ? JSON.parse(ctl.earState) : null
+    // The round running here, else the solved one: its tick stays while the next is tried
+    // (QA Q1-20).
+    readonly property var running: earBlock === index && ctl.earState !== "" ? JSON.parse(ctl.earState) : null
+    property var solvedRound: null
+    readonly property var round: running !== null ? running : solvedRound
     readonly property var stringNames: JSON.parse(ctl.tuningJson).map(function(s) { return s.name })
 
     signal term(string id)
@@ -35,6 +39,18 @@ ColumnLayout {
     }
 
     spacing: KanteStyle.unit(8)
+
+    // Only on the ear's own change: as `earBlock` moves, `earState` still holds the last round.
+    Connections {
+        target: block.ctl
+        function onEarStateChanged() {
+            // Parsed here: `running` may not have followed the change yet.
+            const state = block.ctl.earState
+            if (block.earBlock === block.index && state !== "" && JSON.parse(state).solved) {
+                block.solvedRound = JSON.parse(state)
+            }
+        }
+    }
 
     // Text and list items: rich text, terms as underlined links.
     Repeater {
@@ -115,7 +131,7 @@ ColumnLayout {
             // Also before the first try: hearing it first is how a beginner starts (QA Q1-08).
             enabled: block.round === null || !block.round.prompting
             onClicked: {
-                if (block.round === null) {
+                if (block.running === null) {
                     block.ear(block.index)
                 }
                 block.ctl.earPlay()

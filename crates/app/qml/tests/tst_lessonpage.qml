@@ -136,6 +136,27 @@ Item {
             compare(boards[0].markers[0].role, "scale")
         }
 
+        // QA Q1-20: the tick of the solved string went away with the next try.
+        function test_solvedStaysWhileTheNextIsTried() {
+            const page = pageAt(root.tryPage)
+            const content = page.flickable.contentItem
+            const tries = buttons(content, "learn.try")
+            tries[0].click()
+            page.ctl.earState = root.earRound(true)
+            tries[1].click()
+            let boards = fretboards(content)
+            compare(boards[0].markers[0].role, "current")
+            compare(boards[1].markers[0].role, "scale")
+            // Back to the first: the second, never solved, has no tick.
+            tries[0].click()
+            boards = fretboards(content)
+            compare(boards[1].markers[0].role, "scale")
+            // "Listen" on a solved block that is not running starts its own question.
+            tries[1].click()
+            buttons(content, "learn.listen")[0].click()
+            compare(page.earBlock, 1)
+        }
+
         // QA Q1-07: "done" pushed the second task over the edge.
         function test_nextTaskComesIntoView() {
             const page = pageAt(root.tryPage)

@@ -22,6 +22,7 @@ mod notation;
 mod note_list;
 mod piece_choice;
 mod playback;
+mod qa_plain_words;
 mod qa_round_1;
 mod qa_round_1_words;
 mod rename;
