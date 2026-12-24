@@ -21,7 +21,7 @@ Achtel auf dem tiefen A: auf jede Zahl und auf jedes „und“ ein Ton. Hier zä
 ::: practice bundled=52 speeds="70 85 100" goal=timing
 
 ## Prüfen
-::: question
+::: question id=half-beats
 Wie zählst du vier Schläge mit ihren halben Schlägen?
 - [x] 1 und 2 und 3 und 4 und
 - [ ] 1 2 3 4 5 6 7 8

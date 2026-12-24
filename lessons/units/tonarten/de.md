@@ -25,13 +25,13 @@ F-Dur, auf und ab.
 ::: practice bundled=14 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=g-major-sharp
 Welchen Ton erhöht G-Dur?
 - [x] F zu F♯
 - [ ] C zu C♯
 - [ ] H zu B
 :::
-::: question
+::: question id=no-signs
 Welche Dur-Tonart hat kein Vorzeichen?
 - [ ] G-Dur
 - [x] C-Dur

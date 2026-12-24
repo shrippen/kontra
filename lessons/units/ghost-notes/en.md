@@ -16,7 +16,7 @@ Ghost notes on one chord in E.
 ::: practice bundled=44 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=sound
 How does a ghost note sound?
 - [ ] louder than the other notes
 - [x] very quiet and short

@@ -26,13 +26,13 @@ G major slowly, up and down.
 ::: practice bundled=7 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=half-steps
 Between which degrees do the half steps lie in major?
 - [ ] 1 and 2, 5 and 6
 - [x] 3 and 4, 7 and 8
 - [ ] 2 and 3, 6 and 7
 :::
-::: question
+::: question id=note-count
 How many different notes does a major scale have?
 - [ ] five
 - [x] seven

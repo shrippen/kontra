@@ -16,7 +16,7 @@ Dead notes on one chord in A. Kontra judges the timing here; the click has no pi
 ::: practice bundled=61 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=tab-sign
 How is a dead note written in tab?
 - [ ] as 0
 - [x] as x

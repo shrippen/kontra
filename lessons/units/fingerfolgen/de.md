@@ -22,7 +22,7 @@ Erst 1-2-3-4, dann 1-3-2-4.
 ::: practice bundled=60 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=finger-four
 Welcher Finger ist im Fingersatz die 4?
 - [ ] der Daumen
 - [ ] der Ringfinger

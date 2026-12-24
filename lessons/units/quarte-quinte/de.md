@@ -20,7 +20,7 @@ Jetzt E und die Quinte H.
 ::: try root=E steps="0 7"
 
 ## Prüfen
-::: question
+::: question id=fourth-steps
 Wie viele Halbtöne hat die Quarte?
 - [ ] vier
 - [x] fünf

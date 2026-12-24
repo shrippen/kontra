@@ -26,13 +26,13 @@ G-Dur langsam, auf und ab.
 ::: practice bundled=7 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=half-steps
 Zwischen welchen Stufen liegen in Dur die Halbtöne?
 - [ ] 1 und 2, 5 und 6
 - [x] 3 und 4, 7 und 8
 - [ ] 2 und 3, 6 und 7
 :::
-::: question
+::: question id=note-count
 Wie viele verschiedene Töne hat eine Dur-Tonleiter?
 - [ ] fünf
 - [x] sieben

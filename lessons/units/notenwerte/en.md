@@ -29,13 +29,13 @@ A groove with rests on the low E. Only when you pluck counts here, not which not
 ::: practice bundled=46 speeds="70 85 100" goal=timing
 
 ## Check
-::: question
+::: question id=half-note
 How many beats does a half note last?
 - [ ] one
 - [x] two
 - [ ] four
 :::
-::: question
+::: question id=rest
 What do you do in a rest?
 - [ ] Let the last note ring on.
 - [x] Keep counting without playing.

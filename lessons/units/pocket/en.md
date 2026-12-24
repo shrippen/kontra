@@ -19,7 +19,7 @@ Funk on one chord in E. First on the beat, then with the aim "Laid-back".
 ::: practice bundled=89 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=laid-back
 How does laid-back sound?
 - [ ] rushed
 - [x] relaxed, a little behind the beat

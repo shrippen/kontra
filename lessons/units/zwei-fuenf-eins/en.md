@@ -19,7 +19,7 @@ Walking bass over II-V-I in F.
 ::: practice bundled=28 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=in-f
 What is the II-V-I in F major?
 - [x] Gm7, C7, Fmaj7
 - [ ] Dm7, G7, Cmaj7

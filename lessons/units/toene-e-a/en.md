@@ -21,7 +21,7 @@ And on the E string G, A, B.
 ::: try root=E steps="3 5 7" string=E
 
 ## Check
-::: question
+::: question id=fifth-position
 Which note is at position 5 on the E string?
 - [ ] G
 - [x] A

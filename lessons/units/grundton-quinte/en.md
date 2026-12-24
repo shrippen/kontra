@@ -23,7 +23,7 @@ Root and fifth on one chord in A, then over I-IV-V in D.
 ::: practice bundled=53 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=fifth-steps
 How many semitones above the root is the fifth?
 - [ ] five
 - [x] seven

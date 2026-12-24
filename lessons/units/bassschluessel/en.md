@@ -23,7 +23,7 @@ C major slowly. Set the view to "Notation" and read along.
 ::: practice bundled=8 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=second-line
 Which note lies on the second line from the top in bass clef?
 - [ ] D
 - [x] F

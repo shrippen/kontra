@@ -17,7 +17,7 @@ your tones fit: chord tones, tones of the key, tones outside. Where the example 
 ::: practice kind=groove variant=145 rhythm=rests key=A bpm=80 judging=open
 
 ## Check
-::: question
+::: question id=more-notes
 When do you add more notes to a line of your own?
 - [ ] right away, the more the better
 - [x] when the simple version grooves

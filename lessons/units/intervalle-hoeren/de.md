@@ -23,7 +23,7 @@ Kontra spielt einen Ton und ein Intervall darüber. Spiel beide nach; jede Oktav
 Mehr Runden mit zufälligen Intervallen gibt es auf der Seite „Gehör“ unter „Intervall“.
 
 ## Prüfen
-::: question
+::: question id=bright-major
 Ein Intervall klingt hell und nach Dur. Welches ist es am ehesten?
 - [x] große Terz
 - [ ] kleine Terz

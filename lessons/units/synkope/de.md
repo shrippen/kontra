@@ -20,7 +20,7 @@ Tresillo über I-V-vi-IV in A. Erst langsam, bis die Töne zwischen den Schläge
 ::: practice bundled=72 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=place
 Wo liegt eine Synkope?
 - [ ] immer auf der 1
 - [x] zwischen den Schlägen, etwa auf dem „und“

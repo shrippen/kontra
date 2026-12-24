@@ -18,7 +18,7 @@ Slap on one chord in E, slowly.
 ::: practice bundled=134 speeds="50 70 90"
 
 ## Check
-::: question
+::: question id=pop-finger
 What do you play the pop with?
 - [ ] the thumb
 - [x] the index finger lifting the string

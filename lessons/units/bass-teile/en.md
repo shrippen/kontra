@@ -49,7 +49,7 @@ Now the thinnest string, the G.
 ::: try root=E steps="15" string=G
 
 ## Check
-::: question
+::: question id=string-names
 What are the four strings called, from low to high?
 - [ ] G D A E
 - [x] E A D G

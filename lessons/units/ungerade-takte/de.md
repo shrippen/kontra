@@ -15,7 +15,7 @@ Erst 5/4 auf einem Akkord in E, dann 7/8.
 ::: practice bundled=109 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=seven-eight
 Wie kannst du 7/8 zählen?
 - [x] 2 + 2 + 3
 - [ ] 4 + 4

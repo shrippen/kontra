@@ -25,7 +25,7 @@ Quarter notes over a blues in A.
 ::: practice bundled=11 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=fifth-chord
 Which chord is V in G major?
 - [ ] C
 - [x] D

@@ -22,7 +22,7 @@ First 1-2-3-4, then 1-3-2-4.
 ::: practice bundled=60 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=finger-four
 Which finger is 4 in a fingering?
 - [ ] the thumb
 - [ ] the ring finger

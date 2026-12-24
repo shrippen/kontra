@@ -18,7 +18,7 @@ Walking bass over I-vi-ii-V in F.
 ::: practice bundled=81 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=chromatic-place
 Where does a chromatic passing note lie?
 - [ ] on 1
 - [x] a half step next to the target, usually on 4

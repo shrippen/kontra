@@ -17,7 +17,7 @@ Walking bass over Dm7, G7 and Cmaj7.
 ::: practice bundled=27 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=beat-one
 What do you usually play on 1 in a walking bass?
 - [x] the root of the chord
 - [ ] the seventh

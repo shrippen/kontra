@@ -15,7 +15,7 @@ Offbeat-Groove über I-V-vi-IV in C.
 ::: practice bundled=92 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=first-step
 Womit fängst du bei einer neuen Akkordfolge am besten an?
 - [x] nur mit den Grundtönen
 - [ ] mit Durchgangstönen

@@ -17,7 +17,7 @@ Play A, then slide to B.
 ::: try root=A steps="0 2" string=E
 
 ## Check
-::: question
+::: question id=plucks
 How often do you pluck in a slide?
 - [x] once, at the start
 - [ ] again for every note

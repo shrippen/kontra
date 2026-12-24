@@ -22,7 +22,7 @@ Grundton und Quinte über einen 12-Takt-Blues in A: zwei Saiten im Wechsel.
 ::: practice bundled=64 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=thumb
 Was macht der Daumen, wenn du auf der A-Saite spielst?
 - [ ] Er bleibt am Tonabnehmer.
 - [x] Er liegt auf der E-Saite und dämpft sie.

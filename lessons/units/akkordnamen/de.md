@@ -25,13 +25,13 @@ Arpeggios über I-V-vi-IV in D: Dmaj7, A7, Hm7, Gmaj7.
 ::: practice bundled=67 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=slash-bass
 Was spielt der Bass bei C/E?
 - [ ] C
 - [x] E
 - [ ] G
 :::
-::: question
+::: question id=minor-seventh
 Was heißt Dm7?
 - [x] D-Moll mit kleiner Septime
 - [ ] D-Dur mit großer Septime

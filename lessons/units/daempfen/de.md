@@ -26,7 +26,7 @@ Dann Staccato: Jeder Ton ist eine Achtel, danach eine Achtel Pause. Lass die Gre
 ::: practice bundled=151 speeds="60 75 90"
 
 ## Prüfen
-::: question
+::: question id=fretting-hand
 Wie stoppt die Greifhand einen gegriffenen Ton?
 - [x] Sie lässt locker, bleibt aber auf der Saite liegen.
 - [ ] Sie zieht den Finger schnell weg.

@@ -126,7 +126,7 @@ impl Core {
 
     /// What `new` changed while loading: pieces moved (the next start must not find the old
     /// paths in the file) and plugins switched off after a crash; and a notice for files that
-    /// were damaged.
+    /// were damaged. Added courses are read here, and learned answers of an older format moved.
     pub(crate) fn save_after_start(&mut self, moved_pieces: bool, damaged: &[&str]) {
         if moved_pieces {
             self.save_library();
@@ -134,6 +134,8 @@ impl Core {
         if !self.plugins.crashed.is_empty() {
             self.save_settings();
         }
+        self.load_courses();
+        self.upgrade_answers();
         if damaged.is_empty() {
             return;
         }

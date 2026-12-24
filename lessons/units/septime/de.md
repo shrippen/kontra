@@ -22,7 +22,7 @@ Spiel A und die kleine Septime G.
 ::: try root=A steps="0 10"
 
 ## Prüfen
-::: question
+::: question id=minor-steps
 Wie viele Halbtöne hat die kleine Septime?
 - [ ] neun
 - [x] zehn

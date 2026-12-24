@@ -366,7 +366,7 @@ impl Core {
             .as_deref()
             .map_or_else(Language::from_environment, Language::from_code);
         let mut core = Core {
-            courses: kontra_session::CourseStore::new(data_dir).load(),
+            courses: Vec::new(), // read by `save_after_start`
             fetcher: course::Fetcher::default(),
             quiz: None,
             daily: None,

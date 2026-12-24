@@ -22,7 +22,7 @@ Root and octave on one chord in F.
 ::: practice bundled=21 speeds="70 85 100"
 
 ## Check
-::: question
+::: question id=half-steps
 How many semitones lie between a note and its octave?
 - [ ] seven
 - [ ] ten

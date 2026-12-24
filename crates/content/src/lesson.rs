@@ -186,9 +186,11 @@ pub struct Practice {
     pub goal: Goal,
 }
 
-/// A multiple-choice question; `answer` is the index of the right option.
+/// A multiple-choice question; `answer` is the index of the right option. `id` is unique in its
+/// file and the same in every language: answers are kept under it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Question {
+    pub id: String,
     pub prompt: Vec<Span>,
     pub options: Vec<Vec<Span>>,
     pub answer: usize,

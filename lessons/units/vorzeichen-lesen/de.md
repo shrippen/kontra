@@ -17,7 +17,7 @@ F-Dur, ein Be vorn. Ansicht „Noten“.
 ::: practice bundled=14 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=how-long
 Wie lange gilt ein Vorzeichen vor einer einzelnen Note?
 - [ ] nur für diese Note
 - [x] bis zum Ende des Takts

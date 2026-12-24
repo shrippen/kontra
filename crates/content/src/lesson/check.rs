@@ -215,7 +215,7 @@ fn block_shape(block: &Block, out: &mut Vec<String>) {
         Block::Listen(t) => format!("listen{t:?}"),
         Block::Try(t) => format!("try{t:?}"),
         Block::Practice(p) => format!("practice{p:?}"),
-        Block::Question(q) => format!("question{}/{}", q.options.len(), q.answer),
+        Block::Question(q) => format!("question {} {}/{}", q.id, q.options.len(), q.answer),
         Block::Tuner => "tuner".to_string(),
         Block::Parts => "parts".to_string(),
         // Subtitles differ by language; the video is the same.
@@ -386,5 +386,21 @@ mod tests {
         let problems = Lessons::parse(&files).unwrap().check();
         assert_eq!(problems.len(), 1, "{problems:?}");
         assert!(problems[0].starts_with("unit intervall: de and en differ"));
+    }
+
+    /// An answer is kept under the question's id, whatever the language.
+    #[test]
+    fn notices_question_ids_that_differ_between_languages() {
+        let unit = |id: &str| {
+            format!("# T\nid: t\n\n## P\n::: question id={id}\nQ?\n- [x] a\n- [ ] b\n:::\n")
+        };
+        let (de, en) = (unit("schritte"), unit("steps"));
+        let files = [
+            ("units/t/de.md", de.as_str()),
+            ("units/t/en.md", en.as_str()),
+        ];
+        let problems = Lessons::parse(&files).unwrap().check();
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(problems[0].starts_with("unit t: de and en differ"));
     }
 }

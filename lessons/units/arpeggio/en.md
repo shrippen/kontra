@@ -19,7 +19,7 @@ Triads over I-V-vi-IV in F, each chord as an arpeggio.
 ::: practice bundled=68 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=meaning
 What is an arpeggio?
 - [ ] a chord whose notes sound at the same time
 - [x] the notes of a chord one after another

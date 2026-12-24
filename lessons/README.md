@@ -64,7 +64,7 @@ Die **Septime** liegt einen *Ganzton* unter der [[oktave|Oktave]].
 | `::: parts` | Bild eines E-Basses mit den Namen seiner Teile (in `::: variant for=e-bass`) |
 | `::: hint` … `:::` | Hinweis-Kasten (nur Klartext: keine Begriffe, kein Fett oder Kursiv) |
 | `::: variant for=e-bass` … `:::` | Blöcke nur für diese Stufe |
-| `::: question` … `:::` | Frage: Zeilen Frage, dann `- [x] richtig` und `- [ ] falsch` |
+| `::: question id=half-steps` … `:::` | Frage mit Kennung (siehe unten): Zeilen Frage, dann `- [x] richtig` und `- [ ] falsch` |
 | `::: video src=media/a.webm subtitles=media/a.de.vtt` | Video mit Untertiteln (WebVTT im Paket) je Sprache, nur in nachgeladenen Kursen (`FORMAT.md`); mitgelieferte Kurse haben keine |
 
 Tonhöhen stehen relativ: `root` ist ein Notenname (C, F#, Bb), `steps` sind Halbtöne darüber; Oktave und Lage wählt
@@ -73,6 +73,20 @@ Saiteninstrumenten auf die leere A-Saite (nur in `figure`, `try` und `listen`, w
 
 Jeder Übungsblock bietet in Kontra außerdem die Übungsleiter (LH-LRN-17): fünf Stufen aus derselben Übung, je etwa
 ein Viertel mehr Noten je Sekunde; der Autor schreibt dafür nichts.
+
+## Prüffragen
+
+```markdown
+::: question id=minor-steps
+Wie viele Halbtöne hat die kleine Septime?
+- [ ] neun
+- [x] zehn
+:::
+```
+
+`id` ist Pflicht (a–z, 0–9, `-`), je Datei nur einmal (auch über Varianten hinweg) und in beiden Sprachen gleich.
+Unter ihr merkt sich Kontra die Antwort: Seiten und Blöcke dürfen dazukommen oder wandern. Kurz und sprechend nach dem
+Gefragten, nicht nummeriert. Die Kennung bleibt, solange die Frage dasselbe fragt; eine neue Frage bekommt eine neue.
 
 ## Kurs
 

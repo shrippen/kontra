@@ -13,7 +13,7 @@ Achteltriolen auf einem Akkord in A.
 ::: practice bundled=74 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=parts
 In wie viele Teile teilt eine Triole einen Schlag?
 - [ ] zwei
 - [x] drei

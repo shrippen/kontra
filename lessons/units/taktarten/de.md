@@ -16,13 +16,13 @@ Erst 3/4 auf einem Akkord in D, dann 6/8 in A.
 ::: practice bundled=103 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=three-four
 Wie viele Viertel hat ein 3/4-Takt?
 - [ ] zwei
 - [x] drei
 - [ ] vier
 :::
-::: question
+::: question id=six-eight
 Wie fühlt sich 6/8 an?
 - [ ] wie sechs gleich starke Schläge
 - [x] wie zwei große Schläge, jeder in drei geteilt

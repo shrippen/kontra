@@ -20,7 +20,7 @@ Achtel über I-IV-V in E zum Schlagzeug. Achte darauf, ob deine Töne mit der Ba
 ::: practice bundled=54 speeds="70 85 100"
 
 ## Prüfen
-::: question
+::: question id=snare-beats
 Auf welchen Schlägen liegt die Snare meistens?
 - [ ] 1 und 3
 - [x] 2 und 4

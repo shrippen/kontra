@@ -17,7 +17,7 @@ Octaves over a minor cadence in D minor.
 ::: practice bundled=42 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=e-string
 Where is the octave of a root on the E string?
 - [ ] one string higher, same fret
 - [x] two strings higher, two places further

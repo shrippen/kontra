@@ -30,7 +30,7 @@ Die Fingerübung 1-2-3-4, langsam.
 
 ## Prüfen
 ::: variant for=fretted
-::: question
+::: question id=fretted-spot
 Wo drückt die Fingerkuppe auf einem Bass mit Bünden?
 - [ ] Genau auf dem Bund.
 - [x] Direkt hinter dem Bund.
@@ -38,7 +38,7 @@ Wo drückt die Fingerkuppe auf einem Bass mit Bünden?
 :::
 :::
 ::: variant for=fretless
-::: question
+::: question id=fretless-spot
 Wo greifst du auf einem Bass ohne Bünde?
 - [ ] Irgendwo zwischen zwei Markierungen.
 - [x] Genau auf der Linie, wo der Bund wäre.

@@ -21,7 +21,7 @@ Eighth notes on the low A: a note on every number and every "and". Only when you
 ::: practice bundled=52 speeds="70 85 100" goal=timing
 
 ## Check
-::: question
+::: question id=half-beats
 How do you count four beats with their half beats?
 - [x] 1 and 2 and 3 and 4 and
 - [ ] 1 2 3 4 5 6 7 8

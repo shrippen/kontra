@@ -23,7 +23,7 @@ Arpeggios mit Septime über I-vi-ii-V in C.
 ::: practice bundled=65 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=dominant-seventh
 Welche Septime hat ein Dominant-Septakkord wie A7?
 - [x] die kleine
 - [ ] die große

@@ -49,7 +49,7 @@ Jetzt die dünnste Saite, das G.
 ::: try root=E steps="15" string=G
 
 ## Prüfen
-::: question
+::: question id=string-names
 Wie heißen die vier Saiten von tief nach hoch?
 - [ ] G D A E
 - [x] E A D G

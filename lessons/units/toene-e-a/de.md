@@ -21,7 +21,7 @@ Und auf der E-Saite G, A, H.
 ::: try root=E steps="3 5 7" string=E
 
 ## Prüfen
-::: question
+::: question id=fifth-position
 Welcher Ton liegt auf der E-Saite an der Stelle 5?
 - [ ] G
 - [x] A

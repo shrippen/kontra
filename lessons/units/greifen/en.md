@@ -31,7 +31,7 @@ The 1-2-3-4 finger exercise, slowly.
 
 ## Check
 ::: variant for=fretted
-::: question
+::: question id=fretted-spot
 Where does the fingertip press on a fretted bass?
 - [ ] Right on the fret.
 - [x] Right behind the fret.
@@ -39,7 +39,7 @@ Where does the fingertip press on a fretted bass?
 :::
 :::
 ::: variant for=fretless
-::: question
+::: question id=fretless-spot
 Where do you press on a bass without frets?
 - [ ] Anywhere between two markers.
 - [x] Exactly on the line where the fret would be.

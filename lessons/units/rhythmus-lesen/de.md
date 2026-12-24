@@ -21,13 +21,13 @@ Ein Groove mit Pausen in E-Moll. Ansicht „Noten“.
 ::: practice bundled=12 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=half-shape
 Wie sieht eine Halbe aus?
 - [ ] gefüllter Kopf mit Hals
 - [x] leerer Kopf mit Hals
 - [ ] leerer Kopf ohne Hals
 :::
-::: question
+::: question id=dotted-quarter
 Wie lange dauert eine punktierte Viertel?
 - [ ] einen Schlag
 - [x] anderthalb Schläge

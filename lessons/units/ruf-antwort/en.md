@@ -16,7 +16,7 @@ A groove with rests in A. Listen to kick and bass falling together.
 ::: practice bundled=37 speeds="60 80 100"
 
 ## Check
-::: question
+::: question id=drum-partner
 Which drum does the bass usually play with?
 - [x] kick drum
 - [ ] snare

@@ -17,7 +17,7 @@ Oktaven über eine Moll-Kadenz in D-Moll.
 ::: practice bundled=42 speeds="60 80 100"
 
 ## Prüfen
-::: question
+::: question id=e-string
 Wo liegt die Oktave zum Grundton auf der E-Saite?
 - [ ] eine Saite höher, gleicher Bund
 - [x] zwei Saiten höher, zwei Stellen weiter
