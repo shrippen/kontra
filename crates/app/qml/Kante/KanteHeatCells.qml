@@ -80,7 +80,7 @@ QtObject {
         if (typeof g.formatter === "function") {
             return String(g.formatter(v))
         }
-        return Math.round(v * 10) / 10 + g.unit
+        return KanteAxisMath.numberText(Math.round(v * 10) / 10, g.locale) + g.unit
     }
     /** Text in a cell: its label, the formatted value or `emptyText`. */
     function textOf(g, r, c) {

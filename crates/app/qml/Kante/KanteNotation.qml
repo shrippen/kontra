@@ -221,8 +221,19 @@ QtObject {
     }
 
     // ── Technique signs on a tablature line ──────────────────────────
-    // Sizes as KanteTabStaff draws: mono glyphs 0.6 of the pixel size wide.
-    readonly property real glyphWidth: 0.6
+    // Widths and heights are measured: fonts differ (mono digits 0.5 to 0.64 of their size).
+    readonly property FontMetrics meter: FontMetrics {}
+    // Tells the width of a technique sign and its box; not on the page.
+    readonly property KanteTechniqueMark probe: KanteTechniqueMark {}
+    /** {w, h} of `text` in `font`. */
+    function textSize(font, text) {
+        meter.font = font
+        return { w: Math.ceil(meter.advanceWidth(String(text))), h: Math.ceil(meter.height) }
+    }
+    /** The font of fret numbers (0.9 ls) and of fingerings and labels (0.6 ls). */
+    function tabFont(family, pixels) {
+        return Qt.font({ family: family, pixelSize: Math.round(pixels), weight: Font.Bold })
+    }
 
     /** Rectangles by x, so that a sign is only held against its neighbours. */
     function grid(cell) {
@@ -289,31 +300,34 @@ QtObject {
             return Math.max(most, signs.length)
         }, 0)
     }
-    /** The box of fret number `f` at spacing `ls`. */
-    function fretRect(f, ls) {
-        const w = f.text.length * glyphWidth * Math.round(ls * 0.9) + ls * 0.3, h = Math.round(ls * 0.95)
+    /** The box of fret number `f`, as KanteTabStaff draws it. */
+    function fretRect(f, line) {
+        const w = textSize(tabFont(line.family, line.ls * 0.9), f.text).w + line.ls * 0.3, h = Math.round(line.ls * 0.95)
         return { x: f.x - w / 2, y: f.y - h / 2, w: w, h: h }
     }
     /** Everything a sign must not cover: numbers, fingerings, labels, state signs, bar numbers. */
     function obstacles(frets, line) {
         const ls = line.ls, taken = grid(ls * 4)
-        const small = glyphWidth * Math.round(ls * 0.6), mark = Math.round(ls * 0.95)
+        const small = tabFont(line.family, ls * 0.6), mark = Math.round(ls * 0.95)
+        const numbers = KanteStyle.monoFont(KanteStyle.labelFont().pointSize * line.scale, false)
         for (const f of frets) {
-            const box = fretRect(f, ls)
-            taken.add(box)
+            f.box = fretRect(f, line)
+            taken.add(f.box)
             if (f.finger !== "") {
-                taken.add({ x: box.x + box.w - ls * 0.1, y: f.y, w: f.finger.length * small, h: ls * 0.8 })
+                const size = textSize(small, f.finger)
+                taken.add({ x: f.box.x + f.box.w - ls * 0.1, y: f.y, w: size.w, h: size.h })
             }
             if (f.label !== "") {
-                const w = String(f.label).length * small
-                taken.add({ x: f.x - w / 2, y: box.y - ls * 0.8, w: w, h: ls * 0.8 })
+                const size = textSize(small, f.label)
+                taken.add({ x: f.x - size.w / 2, y: f.box.y - size.h, w: size.w, h: size.h })
             }
             // The state sign over the onset, shown or not: states change without a layout.
             taken.add({ x: f.x - mark / 2, y: line.markY - mark / 2, w: mark, h: mark })
         }
         for (const head of line.heads) {
             if (head.number !== undefined) {
-                taken.add({ x: head.x, y: line.markY - ls * 0.65, w: String(head.number).length * small + 4, h: ls * 0.9 })
+                const size = textSize(numbers, head.number)
+                taken.add({ x: head.x, y: line.markY - ls * 0.65, w: size.w + 4, h: size.h })
             }
         }
         return taken
@@ -333,7 +347,7 @@ QtObject {
     }
     /** The slots beside the note. */
     function near(f, w, step, line) {
-        const ls = line.ls, h = Math.round(ls * 0.95), box = fretRect(f, ls)
+        const ls = line.ls, h = Math.round(ls * 0.95), box = f.box
         const level = f.y - h, up = box.y - h
         if (!isLinked(f.technique)) {
             const next = f.x + (step - w) / 2
@@ -348,8 +362,8 @@ QtObject {
         return [[mid, level, false], [mid, level, true], [mid, up, false], [mid, up, true], before]
     }
     /** The sign and the box of "unheard" at a slot, both counted: a result must not move a sign. */
-    function slotRects(slot, w, ls) {
-        const h = Math.round(ls * 0.95), box = Math.round(h * 0.8), x = slot[0], y = slot[1]
+    function slotRects(slot, w, box, ls) {
+        const h = Math.round(ls * 0.95), x = slot[0], y = slot[1]
         const beside = { x: x + w, y: y + (h - box) / 2, w: box, h: box }
         const above = { x: x + (w - box) / 2, y: y - box, w: box, h: box }
         return [{ x: x, y: y, w: w, h: h }, slot[2] ? above : beside]
@@ -358,7 +372,8 @@ QtObject {
      * Sets `onNumber` on each fret and `place` {x, y, above} (the sign's left and top on the
      * line) on each with a sign of its own: the first of its slots that covers nothing.
      * `line`: {ls, left, right (the room for signs), topRow (the bottom of the rows above the
-     * staff), levels (their number), markY (middle of the state signs), heads}.
+     * staff), levels (their number), markY (middle of the state signs), heads, family (of the
+     * numbers), scale (of the bar numbers' label font)}.
      */
     function placeSigns(frets, line) {
         const taken = obstacles(frets, line)
@@ -381,15 +396,16 @@ QtObject {
             return r.x >= line.left && r.x + r.w <= line.right && taken.free(r)
         }
 
-        const chars = f.technique === "slide" ? 2 : 1
-        const w = Math.max(h, chars * glyphWidth * Math.max(7, Math.round(h * 0.68)) + h * 0.5)
+        probe.height = h
+        probe.technique = f.technique
+        const w = probe.signWidth, box = probe.boxSize
         const all = slots(f, w, step, line)
         // Only the rows above the staff reach higher than the state signs' top.
         const slot = all.find(function (s) {
-            return slotRects(s, w, ls).every(function (r) { return (s[3] === "top" || r.y >= line.topRow) && fits(r) })
+            return slotRects(s, w, box, ls).every(function (r) { return (s[3] === "top" || r.y >= line.topRow) && fits(r) })
         }) || all[all.length - 1]
         f.place = { x: slot[0], y: slot[1], above: slot[2] }
-        for (const r of slotRects(slot, w, ls)) {
+        for (const r of slotRects(slot, w, box, ls)) {
             taken.add(r)
         }
     }

@@ -971,7 +971,7 @@ Item {
                     // A cross head or parentheses already say it: above only with a result.
                     signVisible: !modelData.onHead || result !== ""
                     color: staff.marks === KanteBassStaff.Marks.Quiet ? KanteStyle.mutedTextColor : resultColor
-                    height: Math.max(10, Math.round(staff.sp * 1.5))   // 10: the 7 px sign fits, scaled below
+                    height: Math.max(10, Math.round(staff.sp * 1.5))   // 10: a readable sign, scaled below
                     width: implicitWidth; transformOrigin: Item.Bottom; scale: Math.min(1, staff.sp * 1.5 / height)
                     x: modelData.x - signWidth / 2
                     y: modelData.y - height

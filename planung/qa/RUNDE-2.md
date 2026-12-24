@@ -72,15 +72,13 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Auswahl: alle (Eigentüm
 - **Erwartet:** Die Vorzeichen aus der Datei.
 - **Beleg:** mira/014, 017, 019, 037.
 - **Einordnung:** Der Import behält nur die Tonhöhe; das Notenbild rät die Schreibweise neu.
-- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
-  dessen Fassung übernimmt.
+- **Status:** behoben (#449, shrippen/Kante#362).
 
 ### Q2-03 Eine Achteltriole sieht aus wie Sechzehntel
 - **Art, Stufe:** Fehler, mittel. **Wo:** M2, Takt 6.
 - **Gesehen:** Doppelter Balken, keine „3“; der Takt geht beim Lesen nicht auf.
 - **Beleg:** mira/014. **Einordnung:** Kontra rundet Längen auf Sechzehntel; Kante könnte Triolen zeichnen.
-- **Status:** behoben in den Noten (#449); in der Tabulatur mit shrippen/Kante#362, sobald Kontra
-  dessen Fassung übernimmt.
+- **Status:** behoben (#449, shrippen/Kante#362).
 
 ### Q2-04 Der Fortschritt nennt ein Tempo, das nie gespielt wurde
 - **Art, Stufe:** Fehler, mittel. **Wo:** M3, M6.
@@ -144,16 +142,14 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Auswahl: alle (Eigentüm
 - **Gesehen:** Keine der geschriebenen Fingerziffern, kein Hinweis.
 - **Beleg:** thomas/006 bis 014. **Einordnung:** Der Import liest sie nicht. Den gezeigten
   „Zeigefinger am 2. Bund“ rechnet Kontra selbst aus.
-- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
-  dessen Fassung übernimmt.
+- **Status:** behoben (#449, shrippen/Kante#362).
 
 ### Q2-12 „h“ und „p“ stehen hinter dem Zielton
 - **Art, Stufe:** unverständlich, mittel. **Wo:** TH1.
 - **Gesehen:** „2 — 0 p“ statt „2 p 0“; „0 — 2 h — 3“ liest sich als Hammer-on von 2 nach 3, geschrieben
   ist er von 0 nach 2. In den Noten fehlen die Bögen.
 - **Beleg:** thomas/008, 010.
-- **Status:** Kontra-Seite behoben (#449); gezeichnet wird es mit shrippen/Kante#362, sobald Kontra
-  dessen Fassung übernimmt.
+- **Status:** behoben (#449, shrippen/Kante#362).
 
 ### Q2-13 Trefferzeichen verdecken „h“ und „sl“
 - **Art, Stufe:** unverständlich, niedrig. **Wo:** TH2.
@@ -161,7 +157,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Auswahl: alle (Eigentüm
   ohne Erklärung.
 - **Beleg:** thomas/012, 013. **Einordnung:** Sie heißen „Technik nicht gehört“; die
   Zeichenerklärung ist in der Präsentation ausgeblendet.
-- **Status:** offen, bis Kontra shrippen/Kante#362 übernimmt.
+- **Status:** behoben (shrippen/Kante#362).
 
 ### Q2-14 Die Auswertung widerspricht sich
 - **Art, Stufe:** unverständlich, mittel. **Wo:** J2, M4.
@@ -218,7 +214,7 @@ frischen Sitzung nachgeprüft, wo nichts anderes steht. Auswahl: alle (Eigentüm
 - **Art, Stufe:** kosmetisch, niedrig. **Wo:** TH1.
 - **Erwartet:** Kreuz als Notenkopf, Klammern um den Kopf. Heute steht das Zeichen nur weit darüber.
 - **Beleg:** thomas/013.
-- **Status:** offen, bis Kontra shrippen/Kante#362 übernimmt.
+- **Status:** behoben (shrippen/Kante#362).
 
 ## Entscheidungen
 

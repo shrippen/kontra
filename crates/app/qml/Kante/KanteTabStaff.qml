@@ -244,7 +244,7 @@ Item {
     readonly property var emptyLayout: ({ lines: [], frets: [], marks: [], rects: [], flags: [], heads: [],
                                           endings: [], sections: [], boxes: ({}) })
     readonly property var lineInputs: [layoutSize, perSystem, ls, systemHeight, headerWidth, barWidth, staffTop,
-                                       notes, barList, strings, lowStringOnTop, rhythm, frame.partnerInputs]
+                                       notes, barList, strings, lowStringOnTop, rhythm, nameMetrics.font, frame.partnerInputs]
 
     KanteStaffFrame {
         id: frame
@@ -493,7 +493,7 @@ Item {
             }
             onsets.push(notation.onsetOf(n, i, t, x, b, c.bl[b]))
         }
-        notation.placeSigns(L.frets, { ls: ls, left: ownHeaderWidth - ls * 0.4, right: c.w, heads: L.heads,
+        notation.placeSigns(L.frets, { ls: ls, left: ownHeaderWidth - ls * 0.4, right: c.w, heads: L.heads, family: nameMetrics.font.family, scale: labelScale,
             end: headerWidth + (c.last - c.first + 1) * barWidth, topRow: staffTop - ls * 1.8, levels: signLevels, markY: staffTop - ls * 1.15 })
         return onsets
     }

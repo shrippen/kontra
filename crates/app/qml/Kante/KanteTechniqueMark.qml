@@ -88,6 +88,9 @@ Item {
 
     readonly property real stroke: Math.max(1, Math.round(height * 0.09))
 
+    // The font's line per pixel of its size: about 1.2 for DejaVu, 1.45 for Noto CJK.
+    FontMetrics { id: metrics; font.family: KanteStyle.monoFont(10, true).family; font.weight: Font.Bold; font.pixelSize: 100 }
+
     KanteText {
         id: label
         x: ((mark.aside ? mark.signWidth : mark.width) - width) / 2
@@ -97,7 +100,9 @@ Item {
         color: mark.color
         font.family: KanteStyle.monoFont(10, true).family
         font.weight: Font.Bold
-        font.pixelSize: Math.max(7, Math.round(mark.height * 0.68))
+        // 7 px at least, but never a line higher than the mark, whatever the font.
+        font.pixelSize: Math.max(1, Math.min(Math.max(7, Math.round(mark.height * 0.68)),
+                                             Math.floor((mark.height - 1) * 100 / metrics.height)))
         Accessible.ignored: true
     }
 

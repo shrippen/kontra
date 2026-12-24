@@ -64,6 +64,8 @@ Item {
     /** Optional function (number) -> string for the axis; overrides `valueFormat`. */
     property var formatter: null
     property string unit: ""
+    /** Its decimal point is used in the values; the language of the system by default. */
+    property var locale: Qt.locale()
     property bool readout: true
     /** Bar under the pointer, -1 for none. */
     property int hoverIndex: -1
@@ -131,7 +133,7 @@ Item {
         return KanteAxisMath.niceStep(raw)
     }
 
-    /** A value as the axis shows it: 7.5 -> "7:30" in Hours, "7.5" + unit otherwise. */
+    /** A value as the axis shows it: 7.5 -> "7:30" in Hours, "7.5" + unit otherwise ("7,5" in German). */
     function format(v) {
         if (typeof formatter === "function") {
             return formatter(v)
@@ -139,7 +141,7 @@ Item {
         if (valueFormat === KanteBarChart.ValueFormat.Hours) {
             return KanteTimeMath.hoursMinutes(v) + unit
         }
-        return Math.round(v * 100) / 100 + unit
+        return KanteAxisMath.numberText(Math.round(v * 100) / 100, locale) + unit
     }
 
     function partsOf(i) {
