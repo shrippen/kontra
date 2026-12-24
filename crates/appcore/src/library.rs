@@ -211,12 +211,13 @@ impl Core {
 
     /// Where a file the player saves goes: with one of `endings`, else the first is added
     /// ("Gig" → "Gig.kontra"; Qt's dialog adds none where a folder name has a dot). An error
-    /// when a file has the completed name: the dialog never asked about that one.
+    /// when a file has the completed name: the dialog never asked about that one. A name from
+    /// the document portal stays as it is (`in_portal`).
     pub(crate) fn save_path(&self, path: &Path, endings: &[&str]) -> Result<PathBuf, String> {
         let ended = path
             .extension()
             .is_some_and(|x| endings.iter().any(|e| x.eq_ignore_ascii_case(e)));
-        if ended {
+        if ended || in_portal(path) {
             return Ok(path.to_path_buf());
         }
         let mut full = path.as_os_str().to_owned();
@@ -426,4 +427,13 @@ impl Core {
         let track = self.loaded.as_ref().map_or(0, |l| l.track);
         self.reload(track)
     }
+}
+
+/// A file the Flatpak's document portal handed over (`/run/user/1000/doc/<id>/<name>`): it
+/// grants exactly that name, and a file of another name beside it is silently dropped.
+fn in_portal(path: &Path) -> bool {
+    let of_user = path
+        .strip_prefix("/run/user")
+        .is_ok_and(|rest| rest.iter().nth(1).is_some_and(|part| part == "doc"));
+    of_user || path.starts_with("/run/flatpak/doc")
 }

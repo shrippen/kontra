@@ -42,15 +42,22 @@ ColumnLayout {
                 setlist.ctl.recentJson
                 setlist.ctl.libraryRevision
                 var taken = setlist.current.pieces.map(function(p) { return p.path })
-                return JSON.parse(setlist.ctl.libraryJson("all", "title", "none", "")).rows.filter(function(r) {
+                var rows = JSON.parse(setlist.ctl.libraryJson("all", "title", "none", "")).rows
+                // Equal titles: the file name tells them apart, as in the table.
+                var titles = ({})
+                rows.forEach(function(r) { titles[r.title] = (titles[r.title] || 0) + 1 })
+                return rows.filter(function(r) {
                     return !r.missing && !r.unreadable && taken.indexOf(r.path) < 0
+                }).map(function(r) {
+                    var file = String(r.path).split(/[\/\\]/).pop()
+                    return { path: r.path, label: titles[r.title] > 1 ? r.title + " · " + file : r.title }
                 })
             }
             visible: pieces.length > 0
             Layout.preferredWidth: KanteStyle.unit(240)
             Accessible.name: setlist.texts.t("setlist.add") + ": " + setlist.current.name
             displayText: setlist.texts.t("setlist.add")
-            model: pieces.map(function(p) { return p.title })
+            model: pieces.map(function(p) { return p.label })
             currentIndex: -1
             onActivated: function(index) {
                 setlist.ctl.setlistAdd(setlist.current.name, pieces[index].path)

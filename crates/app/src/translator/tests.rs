@@ -19,6 +19,26 @@ fn kante_follows_the_language() {
     }
 }
 
+/// Q2-15 (QA round 2): Qt's own buttons stayed "Cancel" and "Close" in German Kontra.
+/// Part of the test below, as a process has one application. Passes without proof where Qt's
+/// German catalog is not installed; CI installs it and may not skip.
+fn qt_follows_the_language() {
+    const CONTEXT: &str = "QPlatformTheme";
+    let installed = std::env::var_os("QT_ROOT")
+        .map(|root| std::path::PathBuf::from(root).join("translations"))
+        .into_iter()
+        .chain([std::path::PathBuf::from("/usr/share/qt6/translations")])
+        .any(|folder| folder.join("qtbase_de.qm").is_file());
+    if !installed && std::env::var_os("CI").is_none() {
+        return;
+    }
+
+    for (language, cancel) in [("de", "Abbrechen"), ("en", "Cancel"), ("de", "Abbrechen")] {
+        install_kirigami_translator(language);
+        assert_eq!(translated(CONTEXT, "Cancel"), cancel, "{language}");
+    }
+}
+
 /// Review #237: Kontra in English on a German system. Kirigami installs its German
 /// translation when its library loads (with the first page, and again later), in front of
 /// whatever was installed before; Kontra's stays in front all the same. Passes without
@@ -61,15 +81,5 @@ fn english_goes_in_front_of_kirigamis_own_german() {
     );
     if german {
         assert_ne!(translated(CONTEXT, SOURCE), SOURCE);
-    }
-}
-
-/// Q2-15 (QA round 2): Qt's own buttons stayed "Cancel" and "Close" in German Kontra.
-/// Part of the test below, as a process has one application.
-fn qt_follows_the_language() {
-    const CONTEXT: &str = "QPlatformTheme";
-    for (language, cancel) in [("de", "Abbrechen"), ("en", "Cancel"), ("de", "Abbrechen")] {
-        install_kirigami_translator(language);
-        assert_eq!(translated(CONTEXT, "Cancel"), cancel, "{language}");
     }
 }

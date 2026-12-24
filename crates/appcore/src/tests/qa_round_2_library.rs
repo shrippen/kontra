@@ -2,6 +2,7 @@
 
 use super::library_view::wait_walked;
 use super::*;
+use crate::{store, RecentEntry};
 use serde_json::Value;
 
 fn json(text: &str) -> Value {
@@ -87,4 +88,90 @@ fn saved_files_get_their_ending() {
         "mine"
     );
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+/// The "unreadable" marks of the linked folder's rows, by format.
+fn marks(core: &Core) -> Vec<bool> {
+    let page = json(&core.library_json("folder", "title", "none", ""));
+    let rows = page["rows"].as_array().unwrap();
+    rows.iter().map(|r| r["unreadable"] == true).collect()
+}
+
+/// Review #447: a failed read stayed in the cache until the file changed, also when a new
+/// version of Kontra reads the format or the rights were given meanwhile.
+#[test]
+fn a_failure_is_not_remembered_over_a_restart() {
+    let dir = temp_dir("q2-10-restart");
+    std::fs::create_dir_all(dir.join("tabs")).unwrap();
+    std::fs::copy(demo(), dir.join("tabs").join("fine.mid")).unwrap();
+    drop(linked(&dir));
+
+    // As a version that could not read the file left the cache.
+    let cache = store::cache_dir(&dir).join("library-meta.json");
+    let mut known = json(&std::fs::read_to_string(&cache).unwrap());
+    for entry in known.as_object_mut().unwrap().values_mut() {
+        entry["meta"] = Value::Null;
+    }
+    std::fs::write(&cache, known.to_string()).unwrap();
+
+    assert_eq!(marks(&linked(&dir)), [false]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #447: a file that could not be read at all (rights, a drive) is not called damaged.
+#[test]
+fn a_read_error_is_no_damage() {
+    let dir = temp_dir("q2-10-io");
+    // A folder where a file is expected: reading fails, also for root.
+    let piece = dir.join("locked.mid");
+    std::fs::create_dir_all(&piece).unwrap();
+    let mut core = Core::new(&dir, QaOptions::default());
+    core.library.add_known(RecentEntry {
+        path: piece,
+        title: "Locked".into(),
+        ..Default::default()
+    });
+    core.library_rescan();
+    while core.meta_busy() {
+        core.library_changed();
+    }
+
+    let page = json(&core.library_json("own", "title", "none", "Locked"));
+    assert_eq!(page["rows"][0]["unreadable"], false, "{page}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #447: a file that opens after all loses the mark.
+#[test]
+fn opening_takes_the_mark_away() {
+    let dir = temp_dir("q2-10-open");
+    let piece = dir.join("tabs").join("later.mid");
+    std::fs::create_dir_all(dir.join("tabs")).unwrap();
+    std::fs::write(&piece, b"no score").unwrap();
+    let mut core = linked(&dir);
+    assert_eq!(marks(&core), [true]);
+
+    std::fs::copy(demo(), &piece).unwrap();
+    core.open(&piece).unwrap();
+    assert_eq!(marks(&core), [false]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Review #447: in a Flatpak the portal grants exactly the chosen name; a file of another
+/// name beside it is silently dropped.
+#[test]
+fn a_portal_path_keeps_its_name() {
+    let dir = temp_dir("q2-16-portal");
+    let core = Core::new(&dir, QaOptions::default());
+    for chosen in [
+        "/run/user/1000/doc/1f2e/Sicherung",
+        "/run/flatpak/doc/1f2e/Sicherung",
+    ] {
+        let path = core.save_path(Path::new(chosen), &["json"]).unwrap();
+        assert_eq!(path, Path::new(chosen));
+    }
+    // Not the portal: a folder that only looks alike.
+    let path = core.save_path(Path::new("/home/a/doc/x/Sicherung"), &["json"]);
+    assert_eq!(path.unwrap(), Path::new("/home/a/doc/x/Sicherung.json"));
+    let _ = std::fs::remove_dir_all(dir);
 }

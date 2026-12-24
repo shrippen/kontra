@@ -16,7 +16,7 @@ Item {
                                bpm: null, lastPlayed: null, bestPercent: null, missing: false, tags: [], group: "" },
                              extra || {})
     }
-    readonly property var rows: [
+    property var rows: [
         piece("/m/a.mid", "Alpha"),
         piece("/m/b.mid", "Never opened"),
         piece("/m/c.gp5", "Broken", { unreadable: true }),
@@ -89,6 +89,18 @@ Item {
             verify(combo, "the choice")
             tryCompare(combo, "visible", true)
             compare(combo.model, ["Never opened"])
+        }
+
+        // Review #447: two pieces of one title looked alike in the choice.
+        function test_setlistTellsEqualTitlesApart() {
+            var rows = root.rows
+            root.rows = rows.concat([root.piece("/n/other.gp", "Alpha")])
+            var page = open().pageStack.currentItem
+            page.pick("setlist:Gig")
+            var combo = findChild(page, "setlistPieces")
+            tryCompare(combo, "visible", true)
+            compare(combo.model, ["Never opened", "Alpha · other.gp"])
+            root.rows = rows
         }
 
         // Q2-07: the menu of a piece had no way into a setlist.
