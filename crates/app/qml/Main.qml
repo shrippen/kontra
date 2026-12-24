@@ -388,6 +388,7 @@ Kirigami.ApplicationWindow {
         z: 10
         ctl: root.ctl
         texts: texts
+        place: root.current + "\n" + (ctl.loaded ? ctl.title : "")
     }
 
     // QA (P7): --focus-log writes each keyboard focus change, to find stops nobody can see.

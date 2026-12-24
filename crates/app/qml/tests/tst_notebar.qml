@@ -88,5 +88,23 @@ Item {
             compare(fakeCtl.answered, "microphone")
             compare(bar.visible, false)
         }
+
+        // QA Q2-17: a note about one piece stayed at the next piece and on other pages.
+        function test_message_goes_with_its_place() {
+            const bar = loader.item
+            bar.place = "library"
+            fakeCtl.message = "package opened"
+            // Told while the piece opens: the page changes within the same turn.
+            bar.place = "practice\nSong"
+            wait(0)
+            compare(fakeCtl.message, "package opened")
+            bar.place = "progress\nSong"
+            compare(fakeCtl.message, "")
+
+            fakeCtl.errorText = "cannot open"
+            wait(0)
+            bar.place = "progress\nOther"
+            compare(fakeCtl.errorText, "")
+        }
     }
 }

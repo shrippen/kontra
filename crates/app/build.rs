@@ -16,6 +16,8 @@ const PAGES: &[&str] = &[
     "qml/GenerateDialog.qml",
     "qml/RenameDialog.qml",
     "qml/PracticePage.qml",
+    "qml/BackingRows.qml",
+    "qml/ScrollRows.qml",
     "qml/TunerPage.qml",
     "qml/SettingsPage.qml",
     "qml/CalibrationBeat.qml",

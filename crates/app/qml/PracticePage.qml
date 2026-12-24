@@ -274,8 +274,15 @@ Kirigami.Page {
     readonly property bool compact: height < KanteStyle.unit(lowBelow)
     // Too low even then: the tablature stays alone.
     readonly property bool staffLeftOut: combinedLoader.item !== null && !combinedLoader.item.staffFits
+    // Height the notes keep, readable from the stool (QA Q2-01): a staff over a tablature needs
+    // more; a low window has less to give (S12).
+    readonly property real notesRoom: KanteStyle.unit(height < KanteStyle.unit(650) ? 130
+        : ctl.view === "combined" ? 290 : 170)
+    // The setting rows and the notes leave no height for the fretboard (padding, title, footer
+    // with fretboard, transport and gaps take about 350).
+    readonly property bool tight: controlRows.contentHeight + notesRoom + KanteStyle.unit(350) > height
     // Room for the fretboard under the notes: not in the keys view, a slim or low window.
-    readonly property bool fretboardRoom: ctl.view !== "keys" && !slim && !compact
+    readonly property bool fretboardRoom: ctl.view !== "keys" && !slim && !compact && !tight
     // A low window (QA 28.10., P4 at 1280×720, 150 %): transpose, timing aim and density stay
     // folded, so tab and staff keep their height; in the workshop also target tempo, kept loops
     // and the block choice (B6, P7 at 200 %). Bars and pass stay. The player unfolds them; a run
@@ -429,7 +436,8 @@ Kirigami.Page {
                 checkable: true
                 checked: ctl.showMixer
                 focusPolicy: Qt.StrongFocus
-                Accessible.name: text; Accessible.description: QQC2.ToolTip.text
+                Accessible.name: text
+                Accessible.description: QQC2.ToolTip.text
                 QQC2.ToolTip.text: texts.t("mixer.button.hint")
                 QQC2.ToolTip.visible: hovered
                 TextMetrics { id: mixerWords; font: mixerButton.font; text: mixerButton.text }
@@ -447,498 +455,422 @@ Kirigami.Page {
             }
         }
 
-        // How to play and what to see: modes, then views (a list where five do not fit).
-        Flow {
+        // Where the notes would get too small, these rows give way and scroll (QA Q2-01).
+        ScrollRows {
+            id: controlRows
+            objectName: "controlRows"
             Layout.fillWidth: true
-            visible: !page.presenting
-            spacing: KanteStyle.unit(12)
-            KanteSegmented {
-                Accessible.name: texts.t("mode.title")
-                model: page.modes.map(function(m) { return texts.t("mode." + m) })
-                tooltips: page.modes.map(function(m) { return texts.t("mode." + m + ".hint") })
-                currentIndex: Math.max(0, page.modes.indexOf(ctl.mode))
-                onActivated: function(index) { ctl.changeMode(page.modes[index]) }
-            }
-            KanteSegmented {
-                visible: !page.viewsAsList
-                Accessible.name: texts.t("view.title")
-                model: page.views.map(function(v) { return texts.t("view." + v) })
-                tooltips: page.views.map(function(v) { return v === "lane" ? texts.t("view.lane.hint") : "" })
-                currentIndex: Math.max(0, page.views.indexOf(ctl.view))
-                onActivated: function(index) { ctl.changeView(page.views[index]) }
-            }
-            // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
-            KanteComboBox {
-                visible: page.viewsAsList
-                // Low: "more settings" fits beside it, one row more for the notes (review #408).
-                width: KanteStyle.unit(page.lean ? 140 : 200)
-                Accessible.name: texts.t("view.title"); Accessible.description: ctl.view === "lane" ? texts.t("view.lane.hint") : ""
-                model: page.views.map(function(v) { return texts.t("view." + v) })
-                currentIndex: Math.max(0, page.views.indexOf(ctl.view))
-                onActivated: function(index) { ctl.changeView(page.views[index]) }
-                QQC2.ToolTip.text: Accessible.description; QQC2.ToolTip.visible: hovered && ctl.view === "lane"
-            }
-            // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
-            // again. Beside modes and views, so the notes keep the height (QA 13.10.). Stays while
-            // playing: a singer asks for it in the middle of the song (J-D1).
-            Row {
-            visible: !page.simple && !page.lean
-            height: KanteStyle.heightMedium
-            spacing: KanteStyle.unit(8)
-            KanteHud {
-                anchors.verticalCenter: parent.verticalCenter
-                fullText: texts.t("transpose.title")
-                color: KanteStyle.mutedTextColor
-            }
-            KanteSpinBox {
-                anchors.verticalCenter: parent.verticalCenter
-                from: -ctl.transposeMax
-                to: ctl.transposeMax
-                value: ctl.transpose
-                Accessible.name: texts.t("transpose.title")
-                textFromValue: function(value) {
-                    return value === 0 ? texts.t("transpose.none")
-                        : texts.t("transpose.semitones", { n: (value > 0 ? "+" : "") + value })
-                }
-                onValueModified: ctl.changeTranspose(value)
-            }
-            KanteInfoTip {
-                anchors.verticalCenter: parent.verticalCenter
-                term: texts.t("transpose.title")
-                info: texts.t("transpose.hint")
-                accessibleName: texts.t("help.about", { term: texts.t("transpose.title") })
-            }
-            }
-            // Aim against the beat (LH-BEW-08, DIDAKTIK I5): the summary says if the run held it.
-            BetweenRuns {
-                visible: !page.simple && !page.lean
-                readonly property var pockets: JSON.parse(ctl.choicesJson()).pocket
-                KanteHud {
-                    anchors.verticalCenter: parent.verticalCenter
-                    fullText: texts.t("pocket.title")
-                    color: KanteStyle.mutedTextColor
-                }
-                KanteComboBox {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: KanteStyle.unit(170)
-                    Accessible.name: texts.t("pocket.title")
-                    model: parent.pockets.map(function(p) { return texts.t("pocket." + p) })
-                    currentIndex: Math.max(0, parent.pockets.indexOf(ctl.pocket))
-                    onActivated: function(index) { ctl.changePocket(parent.pockets[index]) }
-                }
-                KanteInfoTip {
-                    anchors.verticalCenter: parent.verticalCenter
-                    term: texts.t("pocket.title")
-                    info: texts.t("pocket.hint")
-                    accessibleName: texts.t("help.about", { term: texts.t("pocket.title") })
-                }
-            }
-            KanteButton {
-                visible: page.compact
-                checkable: true
-                checked: page.unfolded
-                emphasis: KanteButton.Emphasis.Quiet
-                text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
-                onToggled: page.unfolded = checked
-            }
-        }
+            Layout.fillHeight: true
+            Layout.minimumHeight: Math.min(implicitHeight, KanteStyle.heightMedium)
+            Layout.maximumHeight: implicitHeight
+            spacing: pageContent.spacing
 
-        // Backing track (LH-WIE-01): chosen per piece, stretched with the speed.
-        RowLayout {
-            Layout.fillWidth: true
-            visible: !page.presenting && ctl.backingName !== "" && !page.simple
-            spacing: KanteStyle.unit(8)
-            KanteHud { fullText: texts.t("backing.title"); color: KanteStyle.mutedTextColor }
-            QQC2.Label {
+            // How to play and what to see: modes, then views (a list where five do not fit).
+            Flow {
                 Layout.fillWidth: true
-                elide: Text.ElideMiddle
-                text: ctl.backingName !== "" ? ctl.backingName : texts.t("backing.none")
-                color: ctl.backingName !== "" ? KanteStyle.textColor : KanteStyle.mutedTextColor
-            }
-            KanteButton {
-                text: texts.t("backing.other")
-                emphasis: KanteButton.Emphasis.Quiet
-                onClicked: page.openBacking()
-            }
-            KanteButton {
-                visible: ctl.backingName !== ""
-                text: texts.t("backing.align")
-                emphasis: KanteButton.Emphasis.Quiet
-                onClicked: page.openAlign()
-            }
-            KanteButton {
-                visible: ctl.backingName !== ""
-                text: texts.t("backing.remove")
-                emphasis: KanteButton.Emphasis.Quiet
-                onClicked: ctl.chooseBacking("")
-            }
-
-        }
-
-        // Without the recording's bass (LH-BIB-09, round 9): Demucs does it once, if installed;
-        // without it "without bass" is greyed out and the tip says how to install it. While it
-        // runs: progress, time left, cancel; once separated: switch at once, or delete the file.
-        RowLayout {
-            id: stemsRow
-            Layout.fillWidth: true
-            visible: !page.presenting && page.stems.state !== "none"
-            spacing: KanteStyle.unit(8)
-            readonly property bool running: page.stems.state === "running"
-            readonly property int chosen: page.stems.state === "on" || running ? 1 : 0
-            KanteHud { fullText: texts.t("stems.title"); color: KanteStyle.mutedTextColor }
-            KanteSegmented {
-                id: stemsChoice
-                Accessible.name: texts.t("stems.title")
-                model: [texts.t("stems.original"), texts.t("stems.without")]
-                tooltips: [texts.t("stems.original.hint"),
-                    page.stems.available ? texts.t("stems.without.hint") : texts.t("stems.without.missing")]
-                // A song separated before plays without bass even without Demucs.
-                disabledIndexes: page.stems.available || page.stems.cached ? [] : [1]
-                currentIndex: stemsRow.chosen
-                // A click replaces the binding; the state comes from Kontra (failed, busy).
-                onActivated: function(index) {
-                    if (stemsRow.running && index === 0)
-                        ctl.cancelStems()
-                    else
-                        ctl.removeBass(index === 1)
-                    currentIndex = Qt.binding(function() { return stemsRow.chosen })
-                }
-            }
-            KanteProgressBar {
-                visible: stemsRow.running
-                Layout.preferredWidth: KanteStyle.unit(120)
-                value: page.stems.progress || 0
-                // Before the first progress Demucs loads its model.
-                indeterminate: value <= 0
-                Accessible.role: Accessible.ProgressBar
-                Accessible.name: texts.t("stems.progress")
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: page.stems.text || ""
-                color: page.stems.state === "failed" ? KanteStyle.negativeTextColor : KanteStyle.mutedTextColor
-            }
-            KanteButton {
-                visible: stemsRow.running
-                text: texts.t("stems.cancel")
-                emphasis: KanteButton.Emphasis.Quiet
-                onClicked: ctl.cancelStems()
-            }
-            KanteButton {
-                visible: page.stems.cached === true && !stemsRow.running
-                text: texts.t("stems.delete")
-                emphasis: KanteButton.Emphasis.Quiet
-                Accessible.description: page.stems.deleteText || ""
-                QQC2.ToolTip.text: page.stems.deleteText || ""
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.delay: 500
-                onClicked: ctl.forgetStems()
-            }
-            KanteButton {
-                visible: !page.stems.available
-                text: texts.t("stems.retry")
-                emphasis: KanteButton.Emphasis.Quiet
-                onClicked: ctl.refreshStems()
-            }
-            // Failed: Demucs' words; without Demucs: how to install it; else where the files go.
-            KanteInfoTip {
-                readonly property bool failed: page.stems.state === "failed"
-                term: failed ? texts.t("stems.why")
-                    : page.stems.available ? texts.t("stems.where.title") : texts.t("stems.install.title")
-                info: failed ? page.stems.detail || ""
-                    : page.stems.available ? page.stems.cacheText || "" : page.stems.installText || ""
-                accessibleName: term
-            }
-        }
-
-        // The backing track is decoded in the background; play waits for it (QA 27.10., J2).
-        RowLayout {
-            Layout.fillWidth: true
-            visible: !page.presenting && ctl.backingLoading
-            spacing: KanteStyle.unit(8)
-            KanteLoader { running: parent.visible }
-            QQC2.Label {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: texts.t("backing.loading")
-                color: KanteStyle.mutedTextColor
-                Accessible.role: Accessible.StaticText
-                Accessible.name: text
-            }
-        }
-
-        // Workshop (LH-MOD-04): which bars, and how the tempo follows the hit rate (target band).
-        RowLayout {
-            id: workshopRow
-            Layout.fillWidth: true
-            visible: ctl.mode === "workshop" && !page.presenting
-            spacing: KanteStyle.unit(8)
-            readonly property int fromBar: ctl.loopStart >= 0 ? page.barAt(ctl.loopStart) + 1 : 0
-            readonly property int toBar: ctl.loopEnd >= 0 ? page.barAt(ctl.loopEnd - 0.001) + 1 : 0
-            property string lastChange: ""
-            Component.onCompleted: ctl.startWorkshopLoop()
-
-            KanteHud { fullText: texts.t("workshop.bars"); color: KanteStyle.mutedTextColor }
-            KanteSpinBox {
-                id: fromSpin
-                from: 1
-                to: Math.max(1, page.bars.length)
-                value: Math.max(1, workshopRow.fromBar)
-                editable: true
-                Accessible.name: texts.t("workshop.from")
-                onValueModified: ctl.loopBars(value - 1, Math.max(value, toSpin.value) - 1)
-                // The field passes Return on after taking the value; also when it was not valid.
-                Keys.onReturnPressed: page.endField()
-                Keys.onEnterPressed: page.endField()
-                Keys.onEscapePressed: page.cancelField(fromSpin)
-            }
-            QQC2.Label { text: texts.t("workshop.to"); color: KanteStyle.textColor }
-            KanteSpinBox {
-                id: toSpin
-                from: 1
-                to: Math.max(1, page.bars.length)
-                value: Math.max(1, workshopRow.toBar > 0 ? workshopRow.toBar : fromSpin.value)
-                editable: true
-                Accessible.name: texts.t("workshop.until")
-                onValueModified: ctl.loopBars(Math.min(fromSpin.value, value) - 1, value - 1)
-                // The field passes Return on after taking the value; also when it was not valid.
-                Keys.onReturnPressed: page.endField()
-                Keys.onEnterPressed: page.endField()
-                Keys.onEscapePressed: page.cancelField(toSpin)
-            }
-            QQC2.Label {
-                // Fills the row: tied to its own width it wrapped "Tempo 100 / %" after the
-                // text grew (QA 14.10.).
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                color: KanteStyle.textColor
-                text: {
-                    var band = texts.t("workshop.band", { low: Math.round(ctl.bandLow * 100), high: Math.round(ctl.bandHigh * 100) })
-                    var speed = texts.t("workshop.speed", { percent: Math.round(ctl.speed * 100) })
-                    if (ctl.loopStart < 0)
-                        return texts.t("workshop.choose") + " · " + band
-                    if (ctl.passRate < 0)
-                        return band + " · " + speed
-                    return texts.t("workshop.pass", { n: ctl.passes, percent: Math.round(ctl.passRate * 100) })
-                        + " · " + band + " · " + speed
-                        + (workshopRow.lastChange !== "" ? " · " + workshopRow.lastChange : "")
-                }
-            }
-            KanteInfoTip {
-                term: texts.t("help.band.term")
-                accessibleName: texts.t("help.about", { term: texts.t("help.band.term") })
-                info: texts.t("help.band", { low: Math.round(ctl.bandLow * 100), high: Math.round(ctl.bandHigh * 100) })
-            }
-            // Blind probe (DIDAKTIK I1): the bars once without notes; the summary compares.
-            KanteButton {
-                visible: ctl.loopStart >= 0
-                enabled: !ctl.playing
-                text: texts.t("probe.start")
-                emphasis: KanteButton.Emphasis.Quiet
-                Accessible.description: texts.t("probe.start.hint")
-                onClicked: ctl.startProbe()
-            }
-            KanteInfoTip {
-                visible: ctl.loopStart >= 0
-                term: texts.t("probe.start")
-                accessibleName: texts.t("help.about", { term: texts.t("probe.start") })
-                info: texts.t("probe.start.hint")
-            }
-            Item { Layout.fillWidth: true }
-            Connections {
-                target: ctl
-                function onPassComplete(clean, hitRate) {
-                    workshopRow.lastChange = hitRate > ctl.bandHigh ? texts.t("workshop.above")
-                        : hitRate < ctl.bandLow ? texts.t("workshop.below") : texts.t("workshop.inside")
-                }
-                function onModeChanged() {
-                    workshopRow.lastChange = ""
-                    ctl.startWorkshopLoop()
-                }
-                function onArrangementLoaded() { ctl.startWorkshopLoop() }
-            }
-        }
-
-        // Between runs: where the piece stands, bar by bar; dragging sets the loop (LH-FOR-06).
-        SongMap {
-            Layout.fillWidth: true
-            shown: !page.presenting && !page.lean
-            onChosen: (from, to) => ctl.loopBars(from, to)
-        }
-
-        // Kept loops and target tempo of the piece (LH-BIB-07, Runde 15): a teacher sets them, a
-        // Kontra package hands them on. A chip loops its bars; the cross drops it.
-        Flow {
-            id: loopsRow
-            Layout.fillWidth: true
-            visible: ctl.mode === "workshop" && !page.presenting && !page.lean
-            spacing: KanteStyle.unit(8)
-            readonly property var loops: JSON.parse(ctl.savedLoopsJson)
-            function barsText(loop) {
-                return loop.from === loop.to ? texts.t("workshop.loop.bar", { from: loop.from + 1 })
-                    : texts.t("workshop.loop.bars", { from: loop.from + 1, to: loop.to + 1 })
-            }
-
-            KanteHud { fullText: texts.t("workshop.target"); color: KanteStyle.mutedTextColor }
-            KanteSpinBox {
-                id: targetSpin
-                from: 25
-                to: 150
-                stepSize: 5
-                value: Math.round(ctl.targetSpeed * 100)
-                editable: true
-                textFromValue: function(v) { return v + " %" }
-                valueFromText: function(t) { return parseInt(t) }
-                Accessible.name: texts.t("workshop.target.name")
-                onValueModified: ctl.changeTargetSpeed(value / 100)
-                Keys.onReturnPressed: page.endField()
-                Keys.onEnterPressed: page.endField()
-                Keys.onEscapePressed: page.cancelField(targetSpin)
-            }
-            KanteButton {
-                enabled: ctl.loopStart >= 0
-                text: texts.t("workshop.loop.save")
-                emphasis: KanteButton.Emphasis.Quiet
-                Accessible.description: texts.t("workshop.loop.save.hint")
-                onClicked: ctl.saveLoop()
-            }
-            KanteHud {
-                visible: loopsRow.loops.length > 0
-                fullText: texts.t("workshop.loops")
-                color: KanteStyle.mutedTextColor
-            }
-            Repeater {
-                model: loopsRow.loops
-                delegate: KanteChip {
-                    required property var modelData
-                    required property int index
-                    text: loopsRow.barsText(modelData)
-                    // Filled while its bars are the loop (the bar fields say the same in numbers).
-                    checked: workshopRow.fromBar === modelData.from + 1 && workshopRow.toBar === modelData.to + 1
-                    removable: true
-                    removeText: texts.t("workshop.loop.remove", { bars: text })
-                    onClicked: ctl.loopBars(modelData.from, modelData.to)
-                    onRemoveRequested: ctl.removeLoop(index)
-                }
-            }
-        }
-
-        // Building blocks (DIDAKTIK I6, LH-MOD-08): the bars in blocks, joined step by step.
-        Flow {
-            id: chainRow
-            Layout.fillWidth: true
-            // Lean: only the step reached ("block 2 of 4") stays.
-            visible: ctl.mode === "workshop" && !page.presenting && !page.simple
-                     && (!page.lean || chain !== null)
-            spacing: KanteStyle.unit(8)
-            readonly property var chain: JSON.parse(ctl.chainJson)
-            // Bars per block or phrases (cut at rests), as ctl.startChain takes them.
-            readonly property var sizes: ["off", "2", "4", "phrases"]
-            // Blocks running now; choosing them again keeps the step reached.
-            property string size: "off"
-            readonly property string order: chainBackward.checked ? "backward" : "forward"
-            function start(size) {
-                chainRow.size = size
-                ctl.startChain(size, chainRow.order)
-            }
-            Row {
-                visible: !page.lean
-                spacing: KanteStyle.unit(8)
-                height: KanteStyle.heightMedium
-                KanteHud {
-                    anchors.verticalCenter: parent.verticalCenter
-                    fullText: texts.t("chain.title")
-                    color: KanteStyle.mutedTextColor
-                }
-                KanteComboBox {
-                    id: chainSize
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: KanteStyle.unit(160)
-                    Accessible.name: texts.t("chain.title")
-                    model: [texts.t("chain.off"), texts.t("chain.two"), texts.t("chain.four"), texts.t("chain.phrases")]
-                    onActivated: function(index) {
-                        if (chainRow.sizes[index] === chainRow.size) {
-                            return
-                        }
-                        chainRow.start(chainRow.sizes[index])
-                    }
-                }
-                KanteSwitch {
-                    id: chainBackward
-                    anchors.verticalCenter: parent.verticalCenter
-                    Accessible.name: texts.t("chain.backward")
-                    onToggled: { if (chainRow.chain !== null) { chainRow.start(chainRow.sizes[chainSize.currentIndex]) } }
-                }
-                QQC2.Label { anchors.verticalCenter: parent.verticalCenter; text: texts.t("chain.backward"); color: KanteStyle.textColor }
-                KanteInfoTip {
-                    anchors.verticalCenter: parent.verticalCenter
-                    term: texts.t("chain.title")
-                    info: texts.t("chain.hint")
-                    accessibleName: texts.t("help.about", { term: texts.t("chain.title") })
-                }
-            }
-            QQC2.Label {
-                visible: chainRow.chain !== null
-                height: KanteStyle.heightMedium
-                verticalAlignment: Text.AlignVCenter
-                text: chainRow.chain !== null ? chainRow.chain.text : ""
-                color: KanteStyle.textColor
-            }
-            // Bars chosen by hand end the blocks: the list says so.
-            Connections {
-                target: ctl
-                function onChainJsonChanged() {
-                    if (JSON.parse(ctl.chainJson) === null) {
-                        chainSize.currentIndex = 0
-                        chainRow.size = "off"
-                    }
-                }
-            }
-        }
-
-        // Note density (LH-MOD-06): fewer notes while a part is new; per section, fixable. A Flow:
-        // as one row its width pushed the whole page past a narrow window (QA 14.10., 700 px).
-        Flow {
-            id: densityRow
-            Layout.fillWidth: true
-            // Calls and answers have their own notes: no share of them (LH-LRN-19).
-            visible: (ctl.mode === "song" || ctl.mode === "workshop") && !page.presenting && !page.simple && !page.lean && !ctl.call
-            spacing: KanteStyle.unit(8)
-            // In a run-through the part is the whole piece (QA 14.10.: "this section" without one).
-            readonly property string fixedText: ctl.mode === "workshop" ? texts.t("density.fixed") : texts.t("density.fixed.piece")
-            BetweenRuns {
-                KanteHud { anchors.verticalCenter: parent.verticalCenter; fullText: texts.t("density.title"); color: KanteStyle.mutedTextColor }
+                visible: !page.presenting
+                spacing: KanteStyle.unit(12)
                 KanteSegmented {
-                    Accessible.name: texts.t("density.title")
-                    // Shares of 25 % each; the index is the share's step.
-                    model: [25, 50, 75].map(p => texts.t("density.share", {percent: p})).concat([texts.t("density.full")])
-                    tooltips: model.map(() => texts.t("density.hint"))
-                    currentIndex: ctl.density / 25 - 1
-                    onActivated: function(index) { ctl.changeDensity((index + 1) * 25, ctl.densityFixed ? "fixed" : "free") }
+                    Accessible.name: texts.t("mode.title")
+                    model: page.modes.map(function(m) { return texts.t("mode." + m) })
+                    tooltips: page.modes.map(function(m) { return texts.t("mode." + m + ".hint") })
+                    readonly property int chosen: Math.max(0, page.modes.indexOf(ctl.mode))
+                    currentIndex: chosen
+                    // A click replaces the binding; the mode also changes from outside (QA Q2-05).
+                    onActivated: function(index) {
+                        ctl.changeMode(page.modes[index])
+                        currentIndex = Qt.binding(function() { return chosen })
+                    }
                 }
-            }
-            BetweenRuns {
-                KanteSwitch {
+                KanteSegmented {
+                    visible: !page.viewsAsList
+                    Accessible.name: texts.t("view.title")
+                    model: page.views.map(function(v) { return texts.t("view." + v) })
+                    tooltips: page.views.map(function(v) { return v === "lane" ? texts.t("view.lane.hint") : "" })
+                    readonly property int chosen: Math.max(0, page.views.indexOf(ctl.view))
+                    currentIndex: chosen
+                    // A click replaces the binding; the view also changes from outside (QA Q2-05).
+                    onActivated: function(index) {
+                        ctl.changeView(page.views[index])
+                        currentIndex = Qt.binding(function() { return chosen })
+                    }
+                }
+                // Narrow windows (P4 at 1280×720, 150 %): five views do not fit next to the modes.
+                KanteComboBox {
+                    visible: page.viewsAsList
+                    // Low: "more settings" fits beside it, one row more for the notes (review #408).
+                    width: KanteStyle.unit(page.lean ? 140 : 200)
+                    Accessible.name: texts.t("view.title")
+                    Accessible.description: ctl.view === "lane" ? texts.t("view.lane.hint") : ""
+                    model: page.views.map(function(v) { return texts.t("view." + v) })
+                    QQC2.ToolTip.text: Accessible.description
+                    QQC2.ToolTip.visible: hovered && ctl.view === "lane"
+                    currentIndex: Math.max(0, page.views.indexOf(ctl.view))
+                    onActivated: function(index) { ctl.changeView(page.views[index]) }
+                }
+                // Transpose (LH-WIE-02): piece and backing move together; the notes are laid out
+                // again. Beside modes and views, so the notes keep the height (QA 13.10.). Stays while
+                // playing: a singer asks for it in the middle of the song (J-D1).
+                Row {
+                visible: !page.simple && !page.lean
+                height: KanteStyle.heightMedium
+                spacing: KanteStyle.unit(8)
+                KanteHud {
                     anchors.verticalCenter: parent.verticalCenter
-                    checked: ctl.densityFixed
-                    Accessible.name: densityRow.fixedText
-                    onToggled: ctl.changeDensity(ctl.density, checked ? "fixed" : "free")
+                    fullText: texts.t("transpose.title")
+                    color: KanteStyle.mutedTextColor
                 }
-                QQC2.Label { anchors.verticalCenter: parent.verticalCenter; text: densityRow.fixedText; color: KanteStyle.textColor }
+                KanteSpinBox {
+                    anchors.verticalCenter: parent.verticalCenter
+                    from: -ctl.transposeMax
+                    to: ctl.transposeMax
+                    value: ctl.transpose
+                    Accessible.name: texts.t("transpose.title")
+                    textFromValue: function(value) {
+                        return value === 0 ? texts.t("transpose.none")
+                            : texts.t("transpose.semitones", { n: (value > 0 ? "+" : "") + value })
+                    }
+                    onValueModified: ctl.changeTranspose(value)
+                }
+                KanteInfoTip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    term: texts.t("transpose.title")
+                    info: texts.t("transpose.hint")
+                    accessibleName: texts.t("help.about", { term: texts.t("transpose.title") })
+                }
+                }
+                // Aim against the beat (LH-BEW-08, DIDAKTIK I5): the summary says if the run held it.
+                BetweenRuns {
+                    visible: !page.simple && !page.lean
+                    readonly property var pockets: JSON.parse(ctl.choicesJson()).pocket
+                    KanteHud {
+                        anchors.verticalCenter: parent.verticalCenter
+                        fullText: texts.t("pocket.title")
+                        color: KanteStyle.mutedTextColor
+                    }
+                    KanteComboBox {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: KanteStyle.unit(170)
+                        Accessible.name: texts.t("pocket.title")
+                        model: parent.pockets.map(function(p) { return texts.t("pocket." + p) })
+                        currentIndex: Math.max(0, parent.pockets.indexOf(ctl.pocket))
+                        onActivated: function(index) { ctl.changePocket(parent.pockets[index]) }
+                    }
+                    KanteInfoTip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        term: texts.t("pocket.title")
+                        info: texts.t("pocket.hint")
+                        accessibleName: texts.t("help.about", { term: texts.t("pocket.title") })
+                    }
+                }
+                // A thinned copy says so where the density row is not shown: the simple view, a low
+                // window (QA Q1-18), with the way back to all notes.
+                Row {
+                    objectName: "thinned"
+                    visible: ctl.density < 100 && !densityRow.visible && !ctl.call
+                    height: KanteStyle.heightMedium
+                    spacing: KanteStyle.unit(8)
+                    QQC2.Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: texts.t("density.thinned", { percent: ctl.density })
+                        color: KanteStyle.textColor
+                    }
+                    KanteButton {
+                        objectName: "allNotes"
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: !ctl.playing
+                        text: texts.t("density.all")
+                        emphasis: KanteButton.Emphasis.Quiet
+                        onClicked: ctl.changeDensity(100, ctl.densityFixed ? "fixed" : "free")
+                    }
+                }
+                KanteButton {
+                    visible: page.compact
+                    checkable: true
+                    checked: page.unfolded
+                    emphasis: KanteButton.Emphasis.Quiet
+                    text: page.unfolded ? texts.t("practice.fold") : texts.t("practice.unfold")
+                    onToggled: page.unfolded = checked
+                }
             }
-        }
 
-        // Between runs only: Kontra suggests, the player decides (round 5).
-        DensityHint {
-            Layout.fillWidth: true
-        }
+            BackingRows {
+                Layout.fillWidth: true
+                practice: page
+            }
 
-        // Call and response (LH-LRN-19): needs chords and four bars.
-        CallResponse {
-            Layout.fillWidth: true
-            possible: page.bars.length >= 4 && page.bars.some(function(b) { return b.chord })
-            visible: !page.presenting && !page.lean && !ctl.probing
+            // Workshop (LH-MOD-04): which bars, and how the tempo follows the hit rate (target band).
+            RowLayout {
+                id: workshopRow
+                Layout.fillWidth: true
+                visible: ctl.mode === "workshop" && !page.presenting
+                spacing: KanteStyle.unit(8)
+                readonly property int fromBar: ctl.loopStart >= 0 ? page.barAt(ctl.loopStart) + 1 : 0
+                readonly property int toBar: ctl.loopEnd >= 0 ? page.barAt(ctl.loopEnd - 0.001) + 1 : 0
+                property string lastChange: ""
+                Component.onCompleted: ctl.startWorkshopLoop()
+
+                KanteHud { fullText: texts.t("workshop.bars"); color: KanteStyle.mutedTextColor }
+                KanteSpinBox {
+                    id: fromSpin
+                    from: 1
+                    to: Math.max(1, page.bars.length)
+                    value: Math.max(1, workshopRow.fromBar)
+                    editable: true
+                    Accessible.name: texts.t("workshop.from")
+                    onValueModified: ctl.loopBars(value - 1, Math.max(value, toSpin.value) - 1)
+                    // The field passes Return on after taking the value; also when it was not valid.
+                    Keys.onReturnPressed: page.endField()
+                    Keys.onEnterPressed: page.endField()
+                    Keys.onEscapePressed: page.cancelField(fromSpin)
+                }
+                QQC2.Label { text: texts.t("workshop.to"); color: KanteStyle.textColor }
+                KanteSpinBox {
+                    id: toSpin
+                    from: 1
+                    to: Math.max(1, page.bars.length)
+                    value: Math.max(1, workshopRow.toBar > 0 ? workshopRow.toBar : fromSpin.value)
+                    editable: true
+                    Accessible.name: texts.t("workshop.until")
+                    onValueModified: ctl.loopBars(Math.min(fromSpin.value, value) - 1, value - 1)
+                    // The field passes Return on after taking the value; also when it was not valid.
+                    Keys.onReturnPressed: page.endField()
+                    Keys.onEnterPressed: page.endField()
+                    Keys.onEscapePressed: page.cancelField(toSpin)
+                }
+                QQC2.Label {
+                    // Fills the row: tied to its own width it wrapped "Tempo 100 / %" after the
+                    // text grew (QA 14.10.).
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: KanteStyle.textColor
+                    text: {
+                        var band = texts.t("workshop.band", { low: Math.round(ctl.bandLow * 100), high: Math.round(ctl.bandHigh * 100) })
+                        var speed = texts.t("workshop.speed", { percent: Math.round(ctl.speed * 100) })
+                        if (ctl.loopStart < 0)
+                            return texts.t("workshop.choose") + " · " + band
+                        if (ctl.passRate < 0)
+                            return band + " · " + speed
+                        return texts.t("workshop.pass", { n: ctl.passes, percent: Math.round(ctl.passRate * 100) })
+                            + " · " + band + " · " + speed
+                            + (workshopRow.lastChange !== "" ? " · " + workshopRow.lastChange : "")
+                    }
+                }
+                KanteInfoTip {
+                    term: texts.t("help.band.term")
+                    accessibleName: texts.t("help.about", { term: texts.t("help.band.term") })
+                    info: texts.t("help.band", { low: Math.round(ctl.bandLow * 100), high: Math.round(ctl.bandHigh * 100) })
+                }
+                // Blind probe (DIDAKTIK I1): the bars once without notes; the summary compares.
+                KanteButton {
+                    visible: ctl.loopStart >= 0
+                    enabled: !ctl.playing
+                    text: texts.t("probe.start")
+                    emphasis: KanteButton.Emphasis.Quiet
+                    Accessible.description: texts.t("probe.start.hint")
+                    onClicked: ctl.startProbe()
+                }
+                KanteInfoTip {
+                    visible: ctl.loopStart >= 0
+                    term: texts.t("probe.start")
+                    accessibleName: texts.t("help.about", { term: texts.t("probe.start") })
+                    info: texts.t("probe.start.hint")
+                }
+                Item { Layout.fillWidth: true }
+                Connections {
+                    target: ctl
+                    function onPassComplete(clean, hitRate) {
+                        workshopRow.lastChange = hitRate > ctl.bandHigh ? texts.t("workshop.above")
+                            : hitRate < ctl.bandLow ? texts.t("workshop.below") : texts.t("workshop.inside")
+                    }
+                    function onModeChanged() {
+                        workshopRow.lastChange = ""
+                        ctl.startWorkshopLoop()
+                    }
+                    function onArrangementLoaded() { ctl.startWorkshopLoop() }
+                }
+            }
+
+            // Between runs: where the piece stands, bar by bar; dragging sets the loop (LH-FOR-06).
+            SongMap {
+                Layout.fillWidth: true
+                shown: !page.presenting && !page.lean
+                onChosen: (from, to) => ctl.loopBars(from, to)
+            }
+
+            // Kept loops and target tempo of the piece (LH-BIB-07, Runde 15): a teacher sets them, a
+            // Kontra package hands them on. A chip loops its bars; the cross drops it.
+            Flow {
+                id: loopsRow
+                Layout.fillWidth: true
+                visible: ctl.mode === "workshop" && !page.presenting && !page.lean
+                spacing: KanteStyle.unit(8)
+                readonly property var loops: JSON.parse(ctl.savedLoopsJson)
+                function barsText(loop) {
+                    return loop.from === loop.to ? texts.t("workshop.loop.bar", { from: loop.from + 1 })
+                        : texts.t("workshop.loop.bars", { from: loop.from + 1, to: loop.to + 1 })
+                }
+
+                KanteHud { fullText: texts.t("workshop.target"); color: KanteStyle.mutedTextColor }
+                KanteSpinBox {
+                    id: targetSpin
+                    from: 25
+                    to: 150
+                    stepSize: 5
+                    value: Math.round(ctl.targetSpeed * 100)
+                    editable: true
+                    textFromValue: function(v) { return v + " %" }
+                    valueFromText: function(t) { return parseInt(t) }
+                    Accessible.name: texts.t("workshop.target.name")
+                    onValueModified: ctl.changeTargetSpeed(value / 100)
+                    Keys.onReturnPressed: page.endField()
+                    Keys.onEnterPressed: page.endField()
+                    Keys.onEscapePressed: page.cancelField(targetSpin)
+                }
+                KanteButton {
+                    enabled: ctl.loopStart >= 0
+                    text: texts.t("workshop.loop.save")
+                    emphasis: KanteButton.Emphasis.Quiet
+                    Accessible.description: texts.t("workshop.loop.save.hint")
+                    onClicked: ctl.saveLoop()
+                }
+                KanteHud {
+                    visible: loopsRow.loops.length > 0
+                    fullText: texts.t("workshop.loops")
+                    color: KanteStyle.mutedTextColor
+                }
+                Repeater {
+                    model: loopsRow.loops
+                    delegate: KanteChip {
+                        required property var modelData
+                        required property int index
+                        text: loopsRow.barsText(modelData)
+                        // Filled while its bars are the loop (the bar fields say the same in numbers).
+                        checked: workshopRow.fromBar === modelData.from + 1 && workshopRow.toBar === modelData.to + 1
+                        removable: true
+                        removeText: texts.t("workshop.loop.remove", { bars: text })
+                        onClicked: ctl.loopBars(modelData.from, modelData.to)
+                        onRemoveRequested: ctl.removeLoop(index)
+                    }
+                }
+            }
+
+            // Building blocks (DIDAKTIK I6, LH-MOD-08): the bars in blocks, joined step by step.
+            Flow {
+                id: chainRow
+                Layout.fillWidth: true
+                // Lean: only the step reached ("block 2 of 4") stays.
+                visible: ctl.mode === "workshop" && !page.presenting && !page.simple
+                         && (!page.lean || chain !== null)
+                spacing: KanteStyle.unit(8)
+                readonly property var chain: JSON.parse(ctl.chainJson)
+                // Bars per block or phrases (cut at rests), as ctl.startChain takes them.
+                readonly property var sizes: ["off", "2", "4", "phrases"]
+                // Blocks running now; choosing them again keeps the step reached.
+                property string size: "off"
+                readonly property string order: chainBackward.checked ? "backward" : "forward"
+                function start(size) {
+                    chainRow.size = size
+                    ctl.startChain(size, chainRow.order)
+                }
+                Row {
+                    visible: !page.lean
+                    spacing: KanteStyle.unit(8)
+                    height: KanteStyle.heightMedium
+                    KanteHud {
+                        anchors.verticalCenter: parent.verticalCenter
+                        fullText: texts.t("chain.title")
+                        color: KanteStyle.mutedTextColor
+                    }
+                    KanteComboBox {
+                        id: chainSize
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: KanteStyle.unit(160)
+                        Accessible.name: texts.t("chain.title")
+                        model: [texts.t("chain.off"), texts.t("chain.two"), texts.t("chain.four"), texts.t("chain.phrases")]
+                        onActivated: function(index) {
+                            if (chainRow.sizes[index] === chainRow.size) {
+                                return
+                            }
+                            chainRow.start(chainRow.sizes[index])
+                        }
+                    }
+                    KanteSwitch {
+                        id: chainBackward
+                        anchors.verticalCenter: parent.verticalCenter
+                        Accessible.name: texts.t("chain.backward")
+                        onToggled: { if (chainRow.chain !== null) { chainRow.start(chainRow.sizes[chainSize.currentIndex]) } }
+                    }
+                    QQC2.Label { anchors.verticalCenter: parent.verticalCenter; text: texts.t("chain.backward"); color: KanteStyle.textColor }
+                    KanteInfoTip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        term: texts.t("chain.title")
+                        info: texts.t("chain.hint")
+                        accessibleName: texts.t("help.about", { term: texts.t("chain.title") })
+                    }
+                }
+                QQC2.Label {
+                    visible: chainRow.chain !== null
+                    height: KanteStyle.heightMedium
+                    verticalAlignment: Text.AlignVCenter
+                    text: chainRow.chain !== null ? chainRow.chain.text : ""
+                    color: KanteStyle.textColor
+                }
+                // Bars chosen by hand end the blocks: the list says so.
+                Connections {
+                    target: ctl
+                    function onChainJsonChanged() {
+                        if (JSON.parse(ctl.chainJson) === null) {
+                            chainSize.currentIndex = 0
+                            chainRow.size = "off"
+                        }
+                    }
+                }
+            }
+
+            // Note density (LH-MOD-06): fewer notes while a part is new; per section, fixable. A Flow:
+            // as one row its width pushed the whole page past a narrow window (QA 14.10., 700 px).
+            Flow {
+                id: densityRow
+                Layout.fillWidth: true
+                // Calls and answers have their own notes: no share of them (LH-LRN-19).
+                visible: (ctl.mode === "song" || ctl.mode === "workshop") && !page.presenting && !page.simple && !page.lean && !ctl.call
+                spacing: KanteStyle.unit(8)
+                // In a run-through the part is the whole piece (QA 14.10.: "this section" without one).
+                readonly property string fixedText: ctl.mode === "workshop" ? texts.t("density.fixed") : texts.t("density.fixed.piece")
+                BetweenRuns {
+                    KanteHud { anchors.verticalCenter: parent.verticalCenter; fullText: texts.t("density.title"); color: KanteStyle.mutedTextColor }
+                    KanteSegmented {
+                        Accessible.name: texts.t("density.title")
+                        // Shares of 25 % each; the index is the share's step.
+                        model: [25, 50, 75].map(p => texts.t("density.share", {percent: p})).concat([texts.t("density.full")])
+                        tooltips: model.map(() => texts.t("density.hint"))
+                        currentIndex: ctl.density / 25 - 1
+                        onActivated: function(index) { ctl.changeDensity((index + 1) * 25, ctl.densityFixed ? "fixed" : "free") }
+                    }
+                }
+                BetweenRuns {
+                    KanteSwitch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: ctl.densityFixed
+                        Accessible.name: densityRow.fixedText
+                        onToggled: ctl.changeDensity(ctl.density, checked ? "fixed" : "free")
+                    }
+                    QQC2.Label { anchors.verticalCenter: parent.verticalCenter; text: densityRow.fixedText; color: KanteStyle.textColor }
+                }
+            }
+
+            // Between runs only: Kontra suggests, the player decides (round 5).
+            DensityHint {
+                Layout.fillWidth: true
+            }
+
+            // Call and response (LH-LRN-19): needs chords and four bars.
+            CallResponse {
+                Layout.fillWidth: true
+                possible: page.bars.length >= 4 && page.bars.some(function(b) { return b.chord })
+                visible: !page.presenting && !page.lean && !ctl.probing
+            }
         }
 
         // Blind probe running: why the notes are gone (P1 would think they broke).
@@ -974,6 +906,8 @@ Kirigami.Page {
             id: notesArea
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.minimumHeight: page.notesRoom
+            Layout.preferredHeight: page.notesRoom
             KanteTabLane {
                 id: lane
                 anchors.fill: parent
@@ -1017,6 +951,7 @@ Kirigami.Page {
                 active: ctl.view === "notation"
                 sourceComponent: NotationStaff {
                     id: bassStaff
+                    objectName: "bassStaff"
                     anchors.fill: parent
                     presentScale: page.presentScale
                     densestBar: page.densestBar
@@ -1051,9 +986,15 @@ Kirigami.Page {
                     readonly property real staffUnits: (combinedBass.hasChords ? 16.5 : 14.5) + (parts ? 0.5 : 0)
                     readonly property real room: height - spacing - (parts ? KanteStyle.unit(18) : 0)
                     readonly property real spaceLeft: (room - tabLine) / staffUnits
+                    // Presenting, staff and tablature grow into the room, by one factor (QA Q2-20).
+                    readonly property real grow: !page.presenting ? 1 : Math.max(page.presentScale, Math.min(2.4,
+                        room / (staffUnits * KanteStyle.unit(10) + combinedTab.lineUnits * KanteStyle.unit(14)),
+                        // Not past what the densest bar has of the width (clef and names: 200).
+                        (width - KanteStyle.unit(200)) / Math.max(1, page.densestBar * KanteStyle.unit(26))))
                     readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
+                        objectName: "combinedBass"
                         visible: combined.staffFits
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
@@ -1061,8 +1002,8 @@ Kirigami.Page {
                         // Half the room is the staff's (G18); from the column, not its own height,
                         // which follows its size.
                         // In a low window the tablature keeps its height, the staff takes the rest (S12).
-                        staffSpace: Math.min(KanteStyle.unit(10) * page.presentScale,
-                                             combined.room / 2 / combined.staffUnits, combined.spaceLeft)
+                        staffSpace: Math.min(KanteStyle.unit(10) * combined.grow, combined.spaceLeft,
+                                             page.presenting ? combined.spaceLeft : combined.room / 2 / combined.staffUnits)
                         // The same bars as the tablature below, so each bar sits over its tab.
                         barsPerSystem: combinedTab.perSystem
                         alignTo: combinedTab
@@ -1079,6 +1020,7 @@ Kirigami.Page {
                     }
                     KanteTabStaff {
                         id: combinedTab
+                        objectName: "combinedTab"
                         alignTo: combinedBass
                         settleMs: applicationWindow().staffSettleMs
                         Layout.fillWidth: true
@@ -1086,10 +1028,11 @@ Kirigami.Page {
                         // Alone it takes the room there is, however low, with all its strings.
                         fill: !combined.staffFits
                         Layout.minimumHeight: fill ? 0 : implicitHeight
-                        lineSpacing: KanteStyle.unit(14) * page.presentScale
+                        lineSpacing: KanteStyle.unit(14) * combined.grow
                         // A low window keeps the level below (S12): the staff above shows the rhythm.
                         rhythm: !page.compact
-                        minBarWidth: Math.max(KanteStyle.unit(200), page.densestBar * page.tabNoteWidth)
+                        // The room per note grows with the lines, or fret numbers run together.
+                        minBarWidth: Math.max(KanteStyle.unit(200), page.densestBar * KanteStyle.unit(26) * combined.grow)
                         strings: page.stringNames.length
                         stringNames: page.stringNames
                         lowStringOnTop: ctl.lowStringOnTop
@@ -1150,16 +1093,20 @@ Kirigami.Page {
         }
 
         PracticeFooter {
+            objectName: "footer"
             Layout.fillWidth: true
+            Layout.minimumHeight: implicitHeight
             practice: page
         }
 
         RowLayout {
             id: transportRow
             Layout.fillWidth: true
+            Layout.minimumHeight: implicitHeight
             spacing: KanteStyle.unit(8)
             KanteTransportBar {
                 id: transport
+                objectName: "transport"
                 Layout.fillWidth: true
                 playing: ctl.playing
                 looping: ctl.loopStart >= 0
@@ -1204,7 +1151,21 @@ Kirigami.Page {
 
     // Made when first asked for: not seen on opening (a click on "Practice" waited for them).
     function openAlign() { alignLoader.active = true; alignLoader.item.open() }
-    function openBacking() { backingLoader.active = true; backingLoader.item.open() }
+    function openBacking() {
+        backingLoader.active = true
+        backingLoader.item.currentFolder = backingFolder()
+        backingLoader.item.open()
+    }
+    // Where the loaded piece lies (the library's newest entry), else Music, where recordings
+    // usually are (QA Q2-19; 14.10.: the working folder). Bundled pieces lie out of the way.
+    function backingFolder() {
+        const newest = JSON.parse(ctl.recentJson).sort((a, b) => b.lastUnix - a.lastUnix)[0]
+        const path = newest ? newest.path.replace(/\\/g, "/") : ""
+        if (path === "" || path.indexOf("/exercises/") >= 0 || path.indexOf("/pieces/") >= 0) {
+            return StandardPaths.writableLocation(StandardPaths.MusicLocation)
+        }
+        return ctl.folderUrl(newest.path)
+    }
     Loader {
         id: alignLoader; active: false
         anchors.centerIn: parent
@@ -1213,12 +1174,11 @@ Kirigami.Page {
     }
     Loader {
         id: backingLoader; active: false
+        objectName: "backingLoader"
         sourceComponent: FileDialog {
             // QA: Qt's dialog in the window, never the desktop portal.
             options: ctl.qaRun ? FileDialog.DontUseNativeDialog : 0
             title: texts.t("dialog.backing")
-            // Recordings of songs usually live in Music (QA 14.10.: it opened in the working folder).
-            currentFolder: StandardPaths.writableLocation(StandardPaths.MusicLocation)
             nameFilters: [texts.t("backing.filter") + " (*.wav *.flac *.ogg *.mp3)"]
             onAccepted: ctl.chooseBacking(selectedFile.toString())
         }
