@@ -697,6 +697,14 @@ QtObject {
     }
 
     /**
+     * `text` for a label the app's style draws, harmless like tipText(). "&" stays where it can:
+     * the desktop style underlines the letter after it.
+     */
+    function platformText(text) {
+        return String(text ?? "").replace(/<|&(?=lt;)/g, "$&\u200b")
+    }
+
+    /**
      * The label below `item` that shows `text` takes it as it is; the app's style leaves the
      * format to a guess. It does not read textFormat: a binding that calls this would then
      * depend on what it sets.
