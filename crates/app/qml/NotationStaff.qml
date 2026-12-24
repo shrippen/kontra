@@ -22,7 +22,8 @@ KanteBassStaff {
 
     // Smaller where one line does not fit (beamer at 150 %): cut off, its beams ran
     // over the transport (G18). A KanteBassStaff line is 14.5 staff spaces, 16.5 with
-    // chord symbols.
+    // chord symbols; rehearsal marks add half a space and their own height (the low B
+    // was cut, QA Q2-01).
     // Two lines rather than one with room left under it, as long as their staff space
     // keeps three quarters of the wanted one (QA 14.10., presentation at the beamer:
     // two bars and a third of the screen empty).
@@ -30,14 +31,15 @@ KanteBassStaff {
     // a bar is `barSpaces` staff spaces wide, the clef and key about 8.
     staffSpace: {
         var wanted = KanteStyle.unit(10) * presentScale
-        var lineSpaces = hasChords ? 16.5 : 14.5
+        var lineSpaces = (hasChords ? 16.5 : 14.5) + (hasSections ? 0.5 : 0)
+        var height = layoutSize.height - (hasSections ? KanteStyle.unit(24) : 0)
         for (var grown = wanted * 1.5; grown > wanted; grown -= wanted * 0.05) {
             var perLine = Math.max(1, Math.floor((layoutSize.width - grown * 8) / (grown * barSpaces)))
-            if (Math.ceil(bars.length / perLine) * lineSpaces * grown <= layoutSize.height) {
+            if (Math.ceil(bars.length / perLine) * lineSpaces * grown <= height) {
                 return grown
             }
         }
-        var line = layoutSize.height / lineSpaces
+        var line = height / lineSpaces
         return Math.min(wanted, line / 2 >= wanted * 0.75 ? line / 2 : line)
     }
     minBarWidth: staffSpace * barSpaces

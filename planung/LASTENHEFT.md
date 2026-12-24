@@ -163,7 +163,7 @@ Spalten: **ID** · **Anforderung** · **Prio** · **Phase** · **Personas** · *
 | LH-ANZ-08 | Linkshänder-Darstellung für Griffbrett. | Kann | 2 | – | Spiegelung korrekt. |
 | LH-ANZ-09 | Präsentationsmodus: große Darstellung, ruhige Oberfläche, für Beamer. | Soll | 2 | P4 | Bei 1280×720 und 150 % Schrift keine abgeschnittenen Elemente. |
 | LH-ANZ-10 | 3D-Highway. | entfällt bis 1.0 | – | – | – |
-| LH-ANZ-11 | Einstellung „Einfache Ansicht“: blendet auf der Übungsseite die seltenen Regler aus (Transponieren, Timing-Ziel, Notendichte, Bausteine, Backing, Präsentation); die Auswertung zeigt zuerst nur Ergebnis und einen Rat; die Einrichtung schaltet sie für „Neu am Bass“ ein. Das Ziel der Übung steht als Zeile unter dem Titel (Runde 15). | Soll | 1 | P1, P6 | J-A2: Lea sieht Modus, Tempo, Metronom und das Ziel. |
+| LH-ANZ-11 | Einstellung „Einfache Ansicht“: blendet auf der Übungsseite die seltenen Regler aus (Transponieren, Timing-Ziel, Notendichte, Bausteine, Backing, Präsentation); die Auswertung zeigt zuerst nur Ergebnis und einen Rat; die Einrichtung schaltet sie für „Neu am Bass“ ein. Das Ziel der Übung steht als Zeile unter dem Titel (Runde 15). Läuft eine leichtere Fassung, steht das dort mit „Alle Noten spielen“. | Soll | 1 | P1, P6 | J-A2: Lea sieht Modus, Tempo, Metronom und das Ziel. |
 
 ### 4.5 Modi (MOD)
 

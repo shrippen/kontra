@@ -43,7 +43,7 @@ RowLayout {
     GridLayout {
         id: levels
         // A low window has the height for one row only (B6): level and advice side by side.
-        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : practice.compact ? 2 : 1
+        columns: practice.fretboardRoom && !ctl.fretboardShown ? 5 : practice.compact || practice.tight ? 2 : 1
         columnSpacing: KanteStyle.unit(16)
         // Fixed shares, or the advice's length would resize the meter; the advice needs more.
         readonly property bool shared: columns === 2
