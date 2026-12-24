@@ -1,5 +1,6 @@
 {
   "app.name": "Kontra",
+  "app.locale": "en",
   "nav.library": "Library",
   "nav.practice": "Practice",
   "nav.tuner": "Tuner",

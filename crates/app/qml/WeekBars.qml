@@ -9,8 +9,6 @@ ColumnLayout {
     id: week
 
     required property var texts
-    // Kontra's language, "de" or "en".
-    property string language
     // Minutes per local day, oldest first, today last.
     property var minutes: []
     readonly property real today: minutes.length > 0 ? minutes[minutes.length - 1] : 0
@@ -34,8 +32,8 @@ ColumnLayout {
             : week.texts.t("home.today.some", { minutes: Math.round(week.today) })
     }
     KanteBarChart {
-        // The decimal sign of Kontra's language, not the system's (review #453).
-        locale: Qt.locale(week.language)
+        // The decimal sign of the language shown, not the system's (review #453).
+        locale: Qt.locale(week.texts.t("app.locale"))
         Layout.fillWidth: true
         Layout.preferredHeight: KanteStyle.unit(130)
         values: week.minutes.map(function(m) { return Math.round(m * 10) / 10 })

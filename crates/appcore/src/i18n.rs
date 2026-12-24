@@ -132,6 +132,17 @@ mod tests {
         }
     }
 
+    /// Numbers in diagrams follow the texts shown, also with no language chosen (review #453).
+    #[test]
+    fn catalogs_name_their_locale() {
+        for language in [Language::German, Language::English] {
+            assert_eq!(
+                Catalog::new(language).tr("app.locale", &[]),
+                language.code()
+            );
+        }
+    }
+
     #[test]
     fn fills_placeholders() {
         let de = Catalog::new(Language::German);

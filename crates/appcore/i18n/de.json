@@ -1,5 +1,6 @@
 {
   "app.name": "Kontra",
+  "app.locale": "de",
   "nav.library": "Bibliothek",
   "nav.practice": "Üben",
   "nav.tuner": "Stimmgerät",

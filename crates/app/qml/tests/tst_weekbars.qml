@@ -9,8 +9,10 @@ Item {
     width: 800
     height: 300
 
+    // The language Kontra shows.
+    property string shown: "de"
     readonly property QtObject texts: QtObject {
-        function t(key, args) { return args && args.minutes !== undefined ? key + " " + args.minutes : key }
+        function t(key, args) { return key === "app.locale" ? root.shown : args && args.minutes !== undefined ? key + " " + args.minutes : key }
     }
     Component { id: part; WeekBars { texts: root.texts; width: 800 } }
 
@@ -21,7 +23,8 @@ Item {
         // Review #453: the decimal sign follows Kontra's language, not the system's.
         function test_chartWritesKontrasDecimals() {
             for (const row of [["de", ","], ["en", "."]]) {
-                const week = createTemporaryObject(part, root, { minutes: [7.5], language: row[0] })
+                root.shown = row[0]
+                const week = createTemporaryObject(part, root, { minutes: [7.5] })
                 const chart = Array.from(week.children).find(function(child) { return child.axisTitle !== undefined })
                 compare(chart.locale.decimalPoint, row[1], row[0])
             }

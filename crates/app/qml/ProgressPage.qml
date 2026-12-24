@@ -128,7 +128,7 @@ Kirigami.ScrollablePage {
 
             KanteSectionLabel { text: texts.t("progress.days") }
             KanteBarChart {
-                locale: Qt.locale(ctl.language)
+                locale: Qt.locale(texts.t("app.locale"))
                 Layout.fillWidth: true
                 Layout.preferredHeight: KanteStyle.unit(180)
                 // Short days stay visible as bars: under two minutes a day the axis counts
@@ -215,7 +215,7 @@ Kirigami.ScrollablePage {
                                 color: KanteStyle.textColor
                             }
                             KanteLineChart {
-                                locale: Qt.locale(ctl.language)
+                                locale: Qt.locale(texts.t("app.locale"))
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: KanteStyle.unit(140)
                                 axis: true

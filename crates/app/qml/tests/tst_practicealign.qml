@@ -17,12 +17,12 @@ Item {
     })
 
     readonly property QtObject texts: QtObject {
-        function t(key) { return key }
+        function t(key) { return key === "app.locale" ? "de" : key }
     }
     readonly property var fourStrings: ["E", "A", "D", "G"]
     readonly property QtObject ctl: QtObject {
         property string mode: "song"
-        property string language: "de"
+        property string language: ""
         property string view: "combined"
         property bool playing: false
         property bool call: false

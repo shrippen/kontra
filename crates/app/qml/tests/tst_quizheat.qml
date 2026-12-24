@@ -11,14 +11,14 @@ Item {
 
     // QuizPage reads ctl and texts from the application window; keys stand for the texts.
     readonly property QtObject texts: QtObject {
-        function t(key) { return key }
+        function t(key) { return key === "app.locale" ? "de" : key }
     }
     readonly property QtObject ctl: QtObject {
         property string tuningJson: '[{"name":"E"},{"name":"A"},{"name":"D"},{"name":"G"}]'
         property bool lowStringOnTop: false
         property string tunerNote: ""
         property real tunerMidi: 0
-        property string language: "de"
+        property string language: ""
         // Wrong notes counted for B on the A string (string 1, fret 2).
         property int misses: 0
         function quizJson() {

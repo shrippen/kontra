@@ -209,7 +209,7 @@ Kirigami.Page {
 
     readonly property var times: bars.map(function(b) { return b.time })
     // Most onsets in one bar: tablature gives dense bars room (sixteenths with ghost notes ran
-    // together, QA 13.10.). Chords count once.
+    // together, QA 13.10.). Chords count once, rolled ones too.
     readonly property int densestBar: {
         var most = 0, bar = 0, count = 0, last = -1
         for (var i = 0; i < notes.length; i++) {
@@ -218,10 +218,11 @@ Kirigami.Page {
                 bar++
                 count = 0
             }
-            if (t === last) {
+            var rolled = last >= 0 && t - last <= barRoom.rolled
+            last = t
+            if (rolled) {
                 continue
             }
-            last = t
             count++
             most = Math.max(most, count)
         }
@@ -233,7 +234,7 @@ Kirigami.Page {
     readonly property BarRoom barRoom: BarRoom {
         notes: page.notes
         staffNotes: page.staff.notes
-        times: page.times
+        bars: page.bars
     }
     readonly property var stringNames: JSON.parse(ctl.stringNamesJson)
     // Keyboard view (J-E1): the instrument's range and the note names in the user's language.
@@ -1122,7 +1123,7 @@ Kirigami.Page {
             KanteTransportBar {
                 id: transport
                 objectName: "transport"
-                locale: Qt.locale(ctl.language)
+                locale: Qt.locale(texts.t("app.locale"))
                 Layout.fillWidth: true
                 playing: ctl.playing
                 looping: ctl.loopStart >= 0

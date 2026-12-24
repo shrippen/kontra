@@ -25,7 +25,9 @@ Item {
         return notes
     }
     property var piece: eighths(false)
+    property var barTimes: [0, 2, 4, 6, 8, 10, 12, 14]
     property string view: "tab"
+    property real position: 0
 
     readonly property QtObject texts: QtObject {
         function t(key) { return key }
@@ -35,11 +37,11 @@ Item {
         property string view: root.view
         property bool playing: false
         property bool call: false
-        property real position: 0
+        property real position: root.position
         property real duration: 16
         property real speed: 1
-        property string barsJson: JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(function(b) {
-            return { time: b * 2, numerator: 4, denominator: 4 }
+        property string barsJson: JSON.stringify(root.barTimes.map(function(time) {
+            return { time: time, numerator: 4, denominator: 4 }
         }))
         property string notesJson: JSON.stringify(root.piece)
         property string staffJson: JSON.stringify({ notes: root.piece, rests: [], keyFifths: 0, chords: [] })
@@ -58,6 +60,26 @@ Item {
     TestCase {
         name: "TabRoom"
         when: windowShown
+
+        // The piece in `shape`: eight bars; one bar; a pickup bar and the last bar, which is
+        // longer than the bar before it; two strings in turn (the finger reaches the lower one).
+        function shaped(shape, ghosts) {
+            let notes = root.eighths(ghosts)
+            root.barTimes = [0, 2, 4, 6, 8, 10, 12, 14]
+            root.position = 0
+            if (shape === "one bar") {
+                root.barTimes = [0]
+                notes = notes.slice(0, 8)
+            } else if (shape === "pickup") {
+                root.barTimes = [0, 0.25]
+                // Onto the line of the last bar.
+                root.position = 0.5
+                notes = notes.slice(0, 9)
+            } else if (shape === "two strings") {
+                notes.forEach(function(note, i) { note.string = 2 - i % 2 })
+            }
+            return notes
+        }
 
         // Fret numbers and fingers shown under `item`, as rectangles in `view`.
         function marks(item, view, found) {
@@ -89,25 +111,30 @@ Item {
             return { worst: worst, count: all.length }
         }
 
+        // Every row crossed with every value of `key`, the tag naming it.
+        function crossed(rows, key, values) {
+            return rows.reduce(function(all, row) {
+                return all.concat(values.map(function(value) {
+                    return Object.assign({}, row, { tag: row.tag + " " + value[1], [key]: value[0] })
+                }))
+            }, [])
+        }
+
+        function sizes(shapes) {
+            let rows = crossed([{ tag: "" }], "view", [["tab", "tab"], ["combined", "combined"]])
+            rows = crossed(rows, "size", [[[1296, 792], "1296"], [[1920, 1080], "1920"]])
+            rows = crossed(rows, "presenting", [[false, ""], [true, "present"]])
+            return crossed(rows, "shape", shapes.map(function(shape) { return [shape, shape] }))
+        }
+
         function test_numbersStandFree_data() {
-            const rows = []
-            for (const view of ["tab", "combined"]) {
-                for (const size of [[1296, 792], [1920, 1080]]) {
-                    for (const presenting of [false, true]) {
-                        for (const ghosts of [false, true]) {
-                            rows.push({ tag: view + " " + size[0] + (presenting ? " present" : "") + (ghosts ? " ghost" : ""),
-                                        view: view, size: size, presenting: presenting, ghosts: ghosts })
-                        }
-                    }
-                }
-            }
-            return rows
+            return crossed(sizes(["", "one bar", "pickup", "two strings"]), "ghosts", [[false, ""], [true, "ghost"]])
         }
 
         function test_numbersStandFree(row) {
             root.view = row.view
             root.presenting = row.presenting
-            root.piece = root.eighths(row.ghosts)
+            root.piece = shaped(row.shape, row.ghosts)
             const page = createTemporaryObject(pageComponent, root,
                                                { width: row.size[0], height: row.size[1] })
             tryVerify(function() { return page.noteViews.length >= 1 })
@@ -115,7 +142,7 @@ Item {
             waitForRendering(page)
             wait(50)
             const seen = covered(tab)
-            verify(seen.count >= 16, "numbers and fingers found: " + seen.count)
+            verify(seen.count >= (row.shape === "" ? 16 : row.shape === "pickup" ? 2 : 12), "numbers and fingers found: " + seen.count)
             verify(seen.worst <= 0.5, seen.worst.toFixed(1) + " px covered at ls " + tab.ls.toFixed(1))
         }
 
@@ -134,20 +161,14 @@ Item {
 
         // Eighths: h not heard, p played, an unheard ghost note, h played.
         function test_signsStandFree_data() {
-            const rows = []
-            for (const view of ["notation", "combined"]) {
-                for (const size of [[1296, 792], [1920, 1080]]) {
-                    for (const presenting of [false, true]) {
-                        rows.push({ tag: view + " " + size[0] + (presenting ? " present" : ""),
-                                    view: view, size: size, presenting: presenting })
-                    }
-                }
-            }
-            return rows
+            return sizes(["", "one bar", "pickup"]).map(function(row) {
+                return Object.assign(row, { view: row.view === "tab" ? "notation" : row.view,
+                                            tag: row.tag.replace(" tab", " notation") })
+            })
         }
 
         function test_signsStandFree(row) {
-            const notes = root.eighths(false)
+            const notes = shaped(row.shape, false)
             notes.forEach(function(note, i) { note.technique = ["hammer", "pull", "ghost", "hammer"][i % 4] })
             root.view = row.view
             root.presenting = row.presenting
@@ -161,7 +182,7 @@ Item {
             }
             wait(50)
             const all = signs(staff, staff, [])
-            verify(all.length >= 4, "signs found: " + all.length)
+            verify(all.length >= (row.shape === "" ? 4 : row.shape === "pickup" ? 1 : 2), "signs found: " + all.length)
             let worst = 0
             for (let i = 0; i < all.length; i++) {
                 for (let j = i + 1; j < all.length; j++) {
@@ -173,6 +194,33 @@ Item {
                 }
             }
             verify(worst <= 0.5, worst.toFixed(1) + " px covered")
+        }
+
+        // Quarters on three strings over sixteen bars, each string `roll` seconds after the last.
+        function chords(roll) {
+            const notes = []
+            for (let i = 0; i < 64; i++) {
+                for (let s = 0; s < 3; s++) {
+                    notes.push({ time: i * 0.5 + s * roll, duration: 0.4, beats: 1, midi: 40, string: s,
+                                 fret: 10 + s, finger: "1", technique: "" })
+                }
+            }
+            return notes
+        }
+
+        function test_rolledChordTakesNoMoreRoom() {
+            const perLine = [0, 0.02].map(function(roll) {
+                root.view = "tab"
+                root.presenting = false
+                root.barTimes = Array.from({ length: 16 }, function(_, b) { return b * 2 })
+                root.piece = chords(roll)
+                const page = createTemporaryObject(pageComponent, root, { width: 1296, height: 792 })
+                tryVerify(function() { return page.noteViews.length >= 1 })
+                waitForRendering(page)
+                wait(50)
+                return page.noteViews[page.noteViews.length - 1].perSystem
+            })
+            compare(perLine[1], perLine[0])
         }
     }
 }

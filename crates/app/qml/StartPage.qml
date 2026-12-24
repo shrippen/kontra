@@ -275,7 +275,6 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: !page.firstRun
             texts: page.texts
-            language: page.ctl.language
             minutes: page.summary.week.days
         }
 

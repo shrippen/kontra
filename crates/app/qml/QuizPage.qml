@@ -195,7 +195,7 @@ Kirigami.ScrollablePage {
         KanteHeatGrid {
             id: heat
 
-            locale: Qt.locale(ctl.language)
+            locale: Qt.locale(texts.t("app.locale"))
             readonly property var summary: page.question && page.question.heat
                 ? page.question.heat : { frets: [], rows: [] }
             readonly property var order: {

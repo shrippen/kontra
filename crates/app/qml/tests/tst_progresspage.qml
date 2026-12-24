@@ -10,13 +10,15 @@ Item {
     width: 1000
     height: 700
 
+    // The language Kontra shows; none chosen, as `ctl.language` says.
+    property string shown: "de"
     property var progress: ({ pieces: [], runs: [], lessons: [] })
     readonly property QtObject texts: QtObject {
-        function t(key, args) { return key + (args && args.title ? " " + args.title : "") }
+        function t(key, args) { return key === "app.locale" ? root.shown : key + (args && args.title ? " " + args.title : "") }
     }
     readonly property QtObject ctl: QtObject {
         property bool qaRun: true
-        property string language: "de"
+        property string language: ""
         function progressJson() { return JSON.stringify(root.progress) }
     }
     function applicationWindow() { return root }
@@ -51,14 +53,14 @@ Item {
                               runs: [], lessons: [] }
             const page = createTemporaryObject(pageComponent, root)
             for (const row of [["de", ","], ["en", "."]]) {
-                root.ctl.language = row[0]
+                root.shown = row[0]
                 const all = charts(page.flickable.contentItem, [])
                 compare(all.length, 2)
                 for (const chart of all) {
                     compare(chart.locale.decimalPoint, row[1], row[0])
                 }
             }
-            root.ctl.language = "de"
+            root.shown = "de"
         }
 
         function test_lessonsShowBeforeTheFirstRun() {
