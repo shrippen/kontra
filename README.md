@@ -1,11 +1,21 @@
 # Kontra
 
 Bass-Trainer für KDE Plasma: hört am echten Bass zu (Klinke, Interface), Tab-Lane, Tabulatur und Noten laufen mit,
-Rückmeldung zu Ton und Timing. Lernen oder einfach Lieder spielen. MIT-Lizenz.
+Rückmeldung zu Ton und Timing. Lernen oder einfach Lieder spielen. [MIT-Lizenz](LICENSE).
 
 Stand: vor 0.1, noch kein Release. Import, Üben, Lektionen, Gehör und Effekte sind gebaut; offen sind
 Prüfungen an echten Geräten ([Issues](https://git.arianw.de/shrippen/Kontra/issues)). Die Erkennung erfüllt die Lastenheft-Ziele auf
 synthetischen Aufnahmen, auf echten noch nicht.
+
+## Funktionen
+
+- Import: Guitar Pro 3–8, MIDI, MusicXML, MuseScore; Weitergabe als [`.kontra`-Paket](FORMAT.md)
+- Modi Frei spielen, Durchlauf, Warten, Werkstatt (Schleife, Tempo); Auswertung nach dem Lauf
+- Ansichten Tab-Lane, Tabulatur, Noten, Klaviatur
+- Stimmgerät, Latenz-Kalibrierung, Backing-Track in anderem Tempo
+- [Lektionen und Kurse](lessons/README.md), Gehörbildung
+- Effektkette mit CLAP- und VST3-Plugins
+- Songsuche bei Songsterr (öffnet die Seite im Browser); „Stück wünschen“ über einen LLM-Anbieter deiner Wahl
 
 ## Bauen
 
@@ -65,4 +75,4 @@ crates/model     gemeinsame Typen
 
 - [Konzept](planung/KONZEPT.md) mit Analyse von Rocksmith und Synthesia und den Entscheidungen
 - [Lastenheft](planung/LASTENHEFT.md) · [Personas](planung/PERSONAS.md) · [QA-Journeys](planung/QA.md) · [Issues](https://git.arianw.de/shrippen/Kontra/issues)
-- [Arbeitsregeln](agent.md)
+- [Architektur](ARCHITECTURE.md) · [Release-Schritte](RELEASE.md) · [Arbeitsregeln](agent.md)
