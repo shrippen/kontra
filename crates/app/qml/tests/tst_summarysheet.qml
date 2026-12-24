@@ -81,6 +81,22 @@ Item {
             root.ctl.simpleView = false
         }
 
+        // #427: the sheet opened where it had been scrolled to the last time.
+        function test_opensAtTheTop() {
+            sheet.height = 240
+            try {
+                sheet.open()
+                const flick = having(sheet, "flick")
+                verify(flick.contentHeight - flick.height >= 100, "the sheet scrolls")
+                flick.contentY = 100
+                sheet.close()
+                sheet.open()
+                compare(flick.contentY, 0)
+            } finally {
+                sheet.height = 800
+            }
+        }
+
         // QA Q1-04: a beginner got spread, song map and workshop with the first result.
         function test_simpleViewStartsShort() {
             root.ctl.simpleView = true

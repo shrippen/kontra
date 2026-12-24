@@ -22,6 +22,7 @@ QQC2.Switch {
         shape: KanteCheckSkin.Shape.Switch
     }
 
+    KantePlatformText { owner: toggle }
     Binding {
         target: toggle.contentItem
         when: toggle.contentItem instanceof Text

@@ -232,6 +232,7 @@ QQC2.Button {
         when: KanteStyle.themed
         restoreMode: Binding.RestoreBindingOrValue
     }
+    KantePlatformText { owner: control }
     Binding {
         target: control.background
         property: "opacity"

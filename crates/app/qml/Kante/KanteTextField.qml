@@ -45,6 +45,8 @@ QQC2.TextField {
         }
     }
 
+    KantePlatformText { owner: control }
+
     Binding {
         target: control.background
         property: "opacity"

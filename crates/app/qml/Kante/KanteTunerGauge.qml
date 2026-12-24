@@ -195,6 +195,8 @@ Item {
                 anchors.fill: parent
                 active: tuner.inTune
                 restInset: 0
+                // Lock on from no further out than the gap, or the travel crosses the cents line.
+                startInset: -readout.spacing
                 color: KanteStyle.positiveTextColor
             }
             Row {
