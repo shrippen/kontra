@@ -30,6 +30,7 @@ import "."
  *   showValues     the number (or label) in each cell (default true); the text carries the
  *                  value, so the colour is never the only sign
  *   formatter      function (value) -> string; default rounds to one decimal and adds `unit`
+ *   locale         its decimal point is used by that default; the language of the system by default
  *   showEmpty      a cell without data is drawn (ground, rule frame, `emptyText`) and takes
  *                  the focus (default true); false leaves a blank gap that the keys skip
  *                  ("no such combination"); then a grid of gaps only is no Tab stop, and a
@@ -96,6 +97,7 @@ FocusScope {
     property bool showValues: true
     property var formatter: null
     property string unit: ""
+    property var locale: Qt.locale()
     /** Text of a cell without data. */
     property string emptyText: "–"
     /** Cells without data are drawn and focusable; false leaves blank gaps the keys skip. */

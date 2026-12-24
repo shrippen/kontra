@@ -3,10 +3,12 @@ import QtQuick
 
 /**
  * The arithmetic of axes, without a look: round steps, the decimals a label needs, ends and
- * ticks. The charts, the scale bar and `KanteStyle.niceStep` use it.
+ * ticks, a number with the language's decimal point. The charts, the scale bar, the heat grid,
+ * the curve and the band editor and `KanteStyle.niceStep` use it.
  *
  *   data 0.3 … 9.2, 4 ticks
  *   niceStep(2.2) -> 2.5   axis -> 0 … 10   ticks -> 0, 2.5, 5, 7.5, 10   decimalsOf(2.5) -> 1
+ *   numberText(2.5, locale) -> "2,5", in English "2.5"
  */
 QtObject {
     id: math
@@ -67,6 +69,11 @@ QtObject {
             }
         }
         return maxDecimals
+    }
+
+    /** A number with the locale's decimal point and nothing else changed: thousands stay ungrouped. */
+    function numberText(x, locale) {
+        return String(x).replace(".", locale.decimalPoint)
     }
 
     /**

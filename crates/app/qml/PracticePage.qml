@@ -209,7 +209,7 @@ Kirigami.Page {
 
     readonly property var times: bars.map(function(b) { return b.time })
     // Most onsets in one bar: tablature gives dense bars room (sixteenths with ghost notes ran
-    // together, QA 13.10.). Chords count once.
+    // together, QA 13.10.). Chords count once, rolled ones too.
     readonly property int densestBar: {
         var most = 0, bar = 0, count = 0, last = -1
         for (var i = 0; i < notes.length; i++) {
@@ -218,10 +218,11 @@ Kirigami.Page {
                 bar++
                 count = 0
             }
-            if (t === last) {
+            var rolled = last >= 0 && t - last <= barRoom.rolled
+            last = t
+            if (rolled) {
                 continue
             }
-            last = t
             count++
             most = Math.max(most, count)
         }
@@ -229,6 +230,12 @@ Kirigami.Page {
     }
     // Room per onset in the tablature, ghost note brackets included.
     readonly property real tabNoteWidth: KanteStyle.unit(26) * presentScale
+    // What the signs at the notes take on top of that (review #453).
+    readonly property BarRoom barRoom: BarRoom {
+        notes: page.notes
+        staffNotes: page.staff.notes
+        bars: page.bars
+    }
     readonly property var stringNames: JSON.parse(ctl.stringNamesJson)
     // Keyboard view (J-E1): the instrument's range and the note names in the user's language.
     readonly property var keys: JSON.parse(ctl.keyRangeJson)
@@ -934,6 +941,7 @@ Kirigami.Page {
                 presentScale: page.presentScale
                 densestBar: page.densestBar
                 noteWidth: page.tabNoteWidth
+                room: page.barRoom
                 visible: ctl.view === "tab"
                 strings: page.stringNames.length
                 stringNames: page.stringNames
@@ -956,6 +964,7 @@ Kirigami.Page {
                     anchors.fill: parent
                     presentScale: page.presentScale
                     densestBar: page.densestBar
+                    signSpaces: page.barRoom.staffSpaces
                     visible: ctl.view === "notation"
                     notes: visible ? page.shownStaff : []
                     rests: page.staff.rests
@@ -980,6 +989,9 @@ Kirigami.Page {
                     visible: ctl.view === "combined"
                     spacing: KanteStyle.unit(8)
                     readonly property var views: [combinedBass, combinedTab]
+                    // Room a bar takes in the tablature before growing: per onset, and its fingers.
+                    readonly property real barRoom: Math.max(page.densestBar * KanteStyle.unit(26),
+                                                             page.barRoom.tabSpaces * KanteStyle.unit(14))
                     // Staff space that one line of the tablature leaves (not its height: that follows
                     // `staffFits`); below the smallest space the staff lay on it.
                     readonly property real tabLine: combinedTab.lineUnits * combinedTab.baseLs
@@ -991,7 +1003,7 @@ Kirigami.Page {
                     readonly property real grow: !page.presenting ? 1 : Math.max(page.presentScale, Math.min(2.4,
                         room / (staffUnits * KanteStyle.unit(10) + combinedTab.lineUnits * KanteStyle.unit(14)),
                         // Not past what the densest bar has of the width (clef and names: 200).
-                        (width - KanteStyle.unit(200)) / Math.max(1, page.densestBar * KanteStyle.unit(26))))
+                        (width - KanteStyle.unit(200)) / Math.max(1, barRoom)))
                     readonly property bool staffFits: spaceLeft >= KanteStyle.unit(4)
                     KanteBassStaff {
                         id: combinedBass
@@ -1032,8 +1044,11 @@ Kirigami.Page {
                         lineSpacing: KanteStyle.unit(14) * combined.grow
                         // A low window keeps the level below (S12): the staff above shows the rhythm.
                         rhythm: !page.compact
-                        // The room per note grows with the lines, or fret numbers run together.
-                        minBarWidth: Math.max(KanteStyle.unit(200), page.densestBar * KanteStyle.unit(26) * combined.grow)
+                        // The room per note grows with the lines, or fret numbers run together. The
+                        // staff above shares the bars, so its signs count too.
+                        minBarWidth: Math.max(KanteStyle.unit(200), combined.barRoom * combined.grow,
+                                              page.barRoom.staffSpaces * combinedBass.staffSpace)
+                        maxGrow: page.barRoom.growth(combinedTab)
                         strings: page.stringNames.length
                         stringNames: page.stringNames
                         lowStringOnTop: ctl.lowStringOnTop
@@ -1108,6 +1123,7 @@ Kirigami.Page {
             KanteTransportBar {
                 id: transport
                 objectName: "transport"
+                locale: Qt.locale(texts.t("app.locale"))
                 Layout.fillWidth: true
                 playing: ctl.playing
                 looping: ctl.loopStart >= 0

@@ -96,6 +96,7 @@ KanteMenuSection 1.0 KanteMenuSection.qml
 KanteMessage 1.0 KanteMessage.qml
 KanteMessageSkin 1.0 KanteMessageSkin.qml
 KanteMonoLayer 1.0 KanteMonoLayer.qml
+KanteNotation 1.0 KanteNotation.qml
 KanteNoteMark 1.0 KanteNoteMark.qml
 KanteNoteState 1.0 KanteNoteState.qml
 KanteNoteWords 1.0 KanteNoteWords.qml

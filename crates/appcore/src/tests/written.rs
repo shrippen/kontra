@@ -310,3 +310,19 @@ fn every_length_adds_up() {
         &failed[..failed.len().min(8)]
     );
 }
+
+/// What `tst_writtennotes.qml` draws: the views' test data, straight from the file through the
+/// core. In F major, a written F sharp (guessed: G flat), an eighth triplet and two crotchets.
+#[test]
+fn the_views_get_what_the_file_writes() {
+    let content = "<attributes><key><fifths>-1</fifths></key></attributes>".to_string()
+        + &standard()
+        + &note("<step>F</step><alter>1</alter><octave>2</octave>", 12, "")
+        + &note(C2, 4, "").repeat(3)
+        + &note(C2, 12, "").repeat(2);
+    let (notes, staff) = open_score("views", &content);
+    let drawn = serde_json::json!({ "notes": notes, "staff": staff });
+    let fixture = include_str!("../../../app/qml/tests/data/written.json");
+    let fixture: Value = serde_json::from_str(fixture).unwrap();
+    assert_eq!(drawn, fixture, "{drawn}");
+}

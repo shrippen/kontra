@@ -11,7 +11,8 @@ import "."
  *   ""         the sign alone (what the score asks for), muted
  *   "played"   a solid frame around the sign
  *   "other"    a solid frame, the sign struck through by a diagonal (another technique)
- *   "unheard"  a dashed frame, the sign struck through (nothing heard for the note)
+ *   "unheard"  a dashed frame, struck through, beside the sign (`boxPlace`: or above it), which stays readable
+ *              (nothing heard for the note; without a sign, `signVisible` false, around it)
  *
  *   technique  key: "slide", "hammer", "pull", "slap", "pop", "ghost", "dead"; anything else
  *              draws nothing (`drawn` false)
@@ -19,7 +20,8 @@ import "."
  *   color      `resultColor` by default: played as a hit, other as a wrong note, unheard
  *              as a missed one, none muted (KanteStyle.noteStateColor)
  *
- * Set the height; `implicitWidth` follows it (wider for "sl" and "( )").
+ * Set the height; `implicitWidth` follows it (wider for "sl" and "( )", and with the box of
+ * "unheard"). `signWidth` (1.88) is the part the sign takes: centre that over the note.
  *
  *   signVisible  (1.37) false: no sign, only the result's frame and stroke, drawn only with
  *                a result. For a sign the note already carries, a ghost note's fret in
@@ -31,6 +33,12 @@ import "."
  */
 Item {
     id: mark
+
+    /** Where the box of "unheard" stands. */
+    enum Box {
+        Beside,
+        Above
+    }
 
     property string technique: ""
     property string result: ""
@@ -63,8 +71,16 @@ Item {
     // signVisible false): screen readers still hear the technique (1.37).
     visible: sign !== ""
     implicitHeight: KanteStyle.unit(14)
+    // "Not heard" does not cross out the sign it is about: its box stands to the right.
+    readonly property bool aside: signVisible && result === "unheard"
+    readonly property real boxSize: Math.round(height * 0.8)
+    /** The part the sign takes, left of the box of "unheard". */
+    readonly property real signWidth: Math.max(height, label.implicitWidth + height * 0.5)
+    /** Above where there is no room beside (1.88): over the sign, outside the item's height. */
+    property int boxPlace: KanteTechniqueMark.Box.Beside
+    readonly property bool boxAbove: aside && boxPlace === KanteTechniqueMark.Box.Above
     // As wide as the sign needs at the height it is given.
-    implicitWidth: Math.max(height, label.implicitWidth + height * 0.5)
+    implicitWidth: signWidth + (aside && !boxAbove ? boxSize : 0)
 
     Accessible.role: Accessible.Graphic
     Accessible.name: KanteStyle.techniqueName(technique)
@@ -72,51 +88,67 @@ Item {
 
     readonly property real stroke: Math.max(1, Math.round(height * 0.09))
 
+    // The font's line per pixel of its size: about 1.2 for DejaVu, 1.45 for Noto CJK.
+    FontMetrics { id: metrics; font.family: KanteStyle.monoFont(10, true).family; font.weight: Font.Bold; font.pixelSize: 100 }
+
     KanteText {
         id: label
-        anchors.centerIn: parent
+        x: ((mark.aside ? mark.signWidth : mark.width) - width) / 2
+        anchors.verticalCenter: parent.verticalCenter
         text: mark.sign
         visible: mark.signVisible
         color: mark.color
         font.family: KanteStyle.monoFont(10, true).family
         font.weight: Font.Bold
-        font.pixelSize: Math.max(7, Math.round(mark.height * 0.68))
+        // 7 px at least, but never a line higher than the mark, whatever the font.
+        font.pixelSize: Math.max(1, Math.min(Math.max(7, Math.round(mark.height * 0.68)),
+                                             Math.floor((mark.height - 1) * 100 / metrics.height)))
         Accessible.ignored: true
     }
 
-    Shape {
+    // Frame and stroke of the result: over the sign, for "unheard" beside it.
+    Item {
+        id: box
+        objectName: "resultFrame"
         visible: mark.drawn && mark.framed
-        anchors.fill: parent
-        antialiasing: true
-        ShapePath {
-            strokeColor: mark.color
-            strokeWidth: mark.stroke
-            fillColor: "transparent"
-            joinStyle: ShapePath.MiterJoin
-            strokeStyle: mark.result === "unheard" ? ShapePath.DashLine : ShapePath.SolidLine
-            dashPattern: [2, 1.5]
-            PathSvg {
-                path: {
-                    var a = mark.stroke / 2, w = mark.width - a, h = mark.height - a
-                    return "M " + a + " " + a + " H " + w + " V " + h + " H " + a + " Z"
+        x: !mark.aside ? 0 : mark.boxAbove ? (mark.signWidth - width) / 2 : mark.signWidth
+        y: !mark.aside ? 0 : mark.boxAbove ? -height : (mark.height - height) / 2
+        width: mark.aside ? mark.boxSize : mark.width
+        height: mark.aside ? mark.boxSize : mark.height
+
+        Shape {
+            anchors.fill: parent
+            antialiasing: true
+            ShapePath {
+                strokeColor: mark.color
+                strokeWidth: mark.stroke
+                fillColor: "transparent"
+                joinStyle: ShapePath.MiterJoin
+                strokeStyle: mark.result === "unheard" ? ShapePath.DashLine : ShapePath.SolidLine
+                dashPattern: [2, 1.5]
+                PathSvg {
+                    path: {
+                        var a = mark.stroke / 2, w = box.width - a, h = box.height - a
+                        return "M " + a + " " + a + " H " + w + " V " + h + " H " + a + " Z"
+                    }
                 }
             }
         }
-    }
 
-    // Struck through: a diagonal from bottom left to top right over the sign.
-    Shape {
-        visible: mark.drawn && mark.struck
-        anchors.fill: parent
-        antialiasing: true
-        ShapePath {
-            strokeColor: mark.color
-            strokeWidth: mark.stroke
-            fillColor: "transparent"
-            capStyle: ShapePath.SquareCap
-            PathSvg {
-                path: "M " + (mark.width * 0.18) + " " + (mark.height * 0.82)
-                      + " L " + (mark.width * 0.82) + " " + (mark.height * 0.18)
+        // Struck through: a diagonal from bottom left to top right.
+        Shape {
+            visible: mark.struck
+            anchors.fill: parent
+            antialiasing: true
+            ShapePath {
+                strokeColor: mark.color
+                strokeWidth: mark.stroke
+                fillColor: "transparent"
+                capStyle: ShapePath.SquareCap
+                PathSvg {
+                    path: "M " + (box.width * 0.18) + " " + (box.height * 0.82)
+                          + " L " + (box.width * 0.82) + " " + (box.height * 0.18)
+                }
             }
         }
     }

@@ -32,6 +32,8 @@ ColumnLayout {
             : week.texts.t("home.today.some", { minutes: Math.round(week.today) })
     }
     KanteBarChart {
+        // The decimal sign of the language shown, not the system's (review #453).
+        locale: Qt.locale(week.texts.t("app.locale"))
         Layout.fillWidth: true
         Layout.preferredHeight: KanteStyle.unit(130)
         values: week.minutes.map(function(m) { return Math.round(m * 10) / 10 })

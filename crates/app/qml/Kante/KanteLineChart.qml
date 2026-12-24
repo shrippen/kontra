@@ -5,6 +5,8 @@ import "."
 /**
  * Line chart in the data palette. `series` is a list of lists of numbers, every
  * line its own colour; each ends in a square mark. Miter joins, 2 px lines, 1 px grid.
+ * A value that was not measured is a gap (NaN, null or undefined): the line stays open there, the
+ * read-out says "–". A value between two gaps has no line and gets a mark: ╱╲  ■  ╱■
  * `compact` drops the grid and the marks' room for a sparkline; `accentIndex` picks the colour of
  * a single line (default: the first data colour).
  * Hover (or `hoverIndex` set by the caller) shows a read-out: a rule at the nearest point,
@@ -67,9 +69,7 @@ Item {
         }
         let m = minValue + minSpan
         for (let i = 0; i < series.length; i++) {
-            for (let k = 0; k < series[i].length; k++) {
-                m = Math.max(m, series[i][k])
-            }
+            m = Math.max(m, ...series[i].filter(v => !isGap(v)))
         }
         for (let t = 0; t < thresholds.length; t++) {
             m = Math.max(m, thresholds[t].value)
@@ -78,8 +78,7 @@ Item {
         if (m <= minValue) {
             m = minValue + 1
         }
-        // A gap (NaN) in the values leaves the scale undefined.
-        if (!axis || isNaN(m)) {
+        if (!axis) {
             return m
         }
         return minValue + 4 * KanteAxisMath.niceStep((m - minValue) / 4)
@@ -114,8 +113,11 @@ Item {
         return Number(minValue + index * step).toLocaleString(locale, 'f', stepDecimals(step)) + unit
     }
 
-    /** A value of the read-out in `locale`: fixed notation, up to 6 decimals, none trailing, with `unit`. */
+    /** A value of the read-out in `locale`: fixed notation, up to 6 decimals, none trailing, with `unit`; "–" for a gap. */
     function valueText(v) {
+        if (isGap(v)) {
+            return "–"
+        }
         return Number(v).toLocaleString(locale, 'f', KanteAxisMath.decimalsOf(v)) + unit
     }
 
@@ -131,6 +133,27 @@ Item {
         visible: false
         text: "0"
         font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85, false)
+    }
+
+    /** Whether `v` is no value: nothing was measured there. */
+    function isGap(v) {
+        return v === null || v === undefined || isNaN(v)
+    }
+
+    /** The points of `values` in runs without a gap: [1, 2, NaN, 4] -> two runs, of 2 points and 1. */
+    function runsOf(values) {
+        const runs = []
+        const pts = pointsOf(values)
+        for (let i = 0; i < pts.length; i++) {
+            if (isGap(values[i])) {
+                continue
+            }
+            if (i === 0 || isGap(values[i - 1])) {
+                runs.push([])
+            }
+            runs[runs.length - 1].push(pts[i])
+        }
+        return runs
     }
 
     function pointsOf(values) {
@@ -244,7 +267,9 @@ Item {
         delegate: Item {
             id: line
             required property int index
-            readonly property var pts: chart.pointsOf(chart.series[index])
+            readonly property var runs: chart.runsOf(chart.series[index])
+            /** The end of the line, and every value between two gaps. */
+            readonly property var marks: runs.filter((run, i) => i === runs.length - 1 || run.length === 1).map(run => run[run.length - 1])
             readonly property color tone: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : index)
             anchors.fill: parent
 
@@ -256,16 +281,20 @@ Item {
                     strokeWidth: chart.lineWidth
                     fillColor: "transparent"
                     joinStyle: ShapePath.MiterJoin
-                    PathPolyline { path: line.pts }
+                    PathMultiline { paths: line.runs }
                 }
             }
-            Rectangle {
-                visible: line.pts.length > 0
-                width: chart.mark
-                height: chart.mark
-                color: line.tone
-                x: line.pts.length > 0 ? line.pts[line.pts.length - 1].x - width / 2 : 0
-                y: line.pts.length > 0 ? line.pts[line.pts.length - 1].y - height / 2 : 0
+            Repeater {
+                model: line.marks
+                delegate: Rectangle {
+                    required property point modelData
+                    objectName: "kanteLineMark"
+                    width: chart.mark
+                    height: chart.mark
+                    color: line.tone
+                    x: modelData.x - width / 2
+                    y: modelData.y - height / 2
+                }
             }
         }
     }
@@ -312,7 +341,8 @@ Item {
             delegate: Rectangle {
                 required property int index
                 readonly property var values: chart.series[index]
-                visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length
+                objectName: "kanteHoverMark"
+                visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length && !chart.isGap(values[chart.hoverIndex])
                 width: chart.mark + 2
                 height: width
                 color: KanteStyle.cardColor

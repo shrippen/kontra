@@ -27,6 +27,8 @@ FocusScope {
     property int maxPoints: 12
     property string xUnit: ""
     property string yUnit: ""
+    /** Its decimal point is used in every number; the language of the system by default. */
+    property var locale: Qt.locale()
     property int current: -1
     property var markers: []
     signal edited(var points)
@@ -65,7 +67,10 @@ FocusScope {
         }
         return points[n - 1].y
     }
-    function label(v, unit) { return Math.round(v * 10) / 10 + unit }
+    function label(v, unit) { return KanteAxisMath.numberText(Math.round(v * 10) / 10, locale) + unit }
+    function _pointText(point, between) {
+        return KanteAxisMath.numberText(point.x, locale) + xUnit + between + KanteAxisMath.numberText(point.y, locale) + yUnit
+    }
     function copy() {
         var c = []
         for (var i = 0; i < points.length; i++) {
@@ -307,7 +312,7 @@ FocusScope {
                 onDoubleTapped: ed.removePoint(dot.index)
             }
             Accessible.role: Accessible.Slider
-            Accessible.name: ed.points[index].x + ed.xUnit + " " + ed.points[index].y + ed.yUnit
+            Accessible.name: ed._pointText(ed.points[index], " ")
         }
     }
 
@@ -324,7 +329,7 @@ FocusScope {
         KanteText {
             id: readout
             anchors.centerIn: parent
-            text: ed.current >= 0 && ed.current < ed.points.length ? ed.points[ed.current].x + ed.xUnit + "  →  " + ed.points[ed.current].y + ed.yUnit : ""
+            text: ed.current >= 0 && ed.current < ed.points.length ? ed._pointText(ed.points[ed.current], "  →  ") : ""
             color: KanteStyle.textColor
             font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, false)
         }
